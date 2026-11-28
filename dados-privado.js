@@ -92,9 +92,7 @@ for (const faces of [4,6,8,10,12,20,100,0]) {
 
 async function rolarDados(faces) {
 
-    const jogador = document
-        .getElementById('jogador').value.trim();
-
+   
     const quantidade = Number(document
         .getElementById('quantidadeDados').value);
 
@@ -103,11 +101,7 @@ async function rolarDados(faces) {
             .getElementById('facesEspecial').value);
     }
 
-    if (!jogador) {
-        alert('Informe o nome do jogador.');
-        return;
-    }
-
+    
     if (!Number.isInteger(quantidade) ||
         quantidade < 1 || quantidade > 20) {
         alert('Escolha entre 1 e 20 dados.');
@@ -136,16 +130,9 @@ async function rolarDados(faces) {
         `🎲 ${quantidade}d${faces} → ` +
         `[${resultados.join(' + ')}] = ${total}`;
 
-    const { error } = await banco
-        .from('eventos')
-        .insert({
-            sala: sala,
-            jogador: jogador,
-            tipo: 'dado',
-            conteudo: conteudo
-        });
-
-    if (error) {
-        alert('Erro na rolagem: ' + error.message);
+    try {
+        await registrarEvento('dado', conteudo);
+    } catch (erro) {
+        alert('Erro na rolagem: ' + erro.message);
     }
 }
