@@ -1,0 +1,151 @@
+
+const painelDados = document.createElement('section');
+
+painelDados.innerHTML = `
+    <h2 style="color:#d4af37">Rolagem de dados</h2>
+
+    <label>Quantidade:</label>
+    <input id="quantidadeDados" type="number"
+           min="1" max="20" value="1"
+           style="width:80px">
+
+    <div id="botoesDados" style="
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        margin:10px 0;
+    "></div>
+
+    <label>Faces do dado especial:</label>
+    <input id="facesEspecial" type="number"
+           min="2" max="1000000" value="30"
+           style="width:110px">
+`;
+
+document.getElementById('chat').before(painelDados);
+
+const formas = {
+    4: 'M50 7 L94 81 L50 95 L6 81 Z',
+    6: 'M10 25 L64 10 L90 33 L90 78 L36 94 L10 69 Z',
+    8: 'M50 5 L95 50 L50 95 L5 50 Z',
+    10: 'M50 4 L86 30 L94 60 L50 96 L6 60 L14 30 Z',
+    12: 'M50 4 L81 16 L96 47 L85 80 L50 96 L15 80 L4 47 L19 16 Z',
+    20: 'M50 4 L89 26 L96 65 L50 96 L4 65 L11 26 Z',
+    100: 'M50 4 L86 30 L94 60 L50 96 L6 60 L14 30 Z',
+    0: 'M50 4 L94 35 L77 90 L23 90 L6 35 Z'
+};
+
+const detalhes = {
+    4: 'M50 7 L50 95',
+    6: 'M10 25 L36 48 L90 33 M36 48 L36 94',
+    8: 'M50 5 L50 95 M5 50 L50 65 L95 50',
+    10: 'M50 4 L27 58 L50 96 L73 58 Z',
+    12: 'M50 23 L77 42 L67 74 L33 74 L23 42 Z',
+    20: 'M50 4 L23 66 L77 66 Z M23 66 L50 96 L77 66',
+    100: 'M50 4 L27 58 L50 96 L73 58 Z',
+    0: ''
+};
+
+for (const faces of [4,6,8,10,12,20,100,0]) {
+
+    const botao = document.createElement('button');
+
+    botao.style.cssText = `
+        background:#252525;
+        color:#d4af37;
+        width:80px;
+        padding:5px;
+        text-align:center;
+    `;
+
+    botao.innerHTML = `
+        <svg viewBox="0 0 100 100"
+             width="60" height="60">
+
+            <path d="${formas[faces]}"
+                  fill="#51452f"
+                  stroke="#d4af37"
+                  stroke-width="2"/>
+
+            <path d="${detalhes[faces]}"
+                  fill="none"
+                  stroke="#bda05b"
+                  stroke-width="2"/>
+
+            <text x="50" y="57"
+                  text-anchor="middle"
+                  fill="#fff1c9"
+                  font-size="20"
+                  font-weight="bold">
+                ${faces || '?'}
+            </text>
+
+        </svg>
+        <div>${faces ? 'D' + faces : 'Especial'}</div>
+    `;
+
+    botao.onclick = () => rolarDados(faces);
+
+    document.getElementById('botoesDados')
+        .appendChild(botao);
+}
+
+async function rolarDados(faces) {
+
+    const jogador = document
+        .getElementById('jogador').value.trim();
+
+    const quantidade = Number(document
+        .getElementById('quantidadeDados').value);
+
+    if (faces === 0) {
+        faces = Number(document
+            .getElementById('facesEspecial').value);
+    }
+
+    if (!jogador) {
+        alert('Informe o nome do jogador.');
+        return;
+    }
+
+    if (!Number.isInteger(quantidade) ||
+        quantidade < 1 || quantidade > 20) {
+        alert('Escolha entre 1 e 20 dados.');
+        return;
+    }
+
+    if (!Number.isInteger(faces) ||
+        faces < 2 || faces > 1000000) {
+        alert('Número de faces inválido.');
+        return;
+    }
+
+    const resultados = [];
+
+    for (let i = 0; i < quantidade; i++) {
+        resultados.push(
+            Math.floor(Math.random() * faces) + 1
+        );
+    }
+
+    const total = resultados.reduce(
+        (a, b) => a + b, 0
+    );
+
+    const conteudo =
+        `🎲 ${quantidade}d${faces} → ` +
+        `[${resultados.join(' + ')}] = ${total}`;
+
+    const { error } = await banco
+        .from('eventos')
+        .insert({
+            sala: sala,
+            jogador: jogador,
+            tipo: 'dado',
+            conteudo: conteudo
+        });
+
+    if (error) {
+        alert('Erro na rolagem: ' + error.message);
+    }
+}
