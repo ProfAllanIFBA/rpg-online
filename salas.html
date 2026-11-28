@@ -246,6 +246,7 @@
                 el('status').style.color = '#4ade80';
                 el('status').textContent =
                     'Acesso realizado com sucesso!';
+                await carregarSalas();
                
 
             } catch (erro) {
@@ -253,7 +254,7 @@
                 el('status').style.color = '#ff7777';
                 el('status').textContent =
                     'Erro: ' + erro.message;
-                await carregarSalas();
+                
 
             } finally {
 
@@ -262,7 +263,67 @@
             }
         }
 
-        el('areaConvite').hidden = !mestre;
+                async function carregarSalas() {
+
+            const lista = el('listaSalas');
+
+            try {
+
+                const sessao = await banco.auth.getSession();
+
+                if (sessao.error) throw sessao.error;
+
+                if (!sessao.data.session) {
+                    lista.textContent = 'Você ainda não possui salas.';
+                    return;
+                }
+
+                const { data, error } =
+                    await banco.rpc('minhas_salas');
+
+                if (error) throw error;
+
+                lista.replaceChildren();
+
+                if (data.length === 0) {
+                    lista.textContent = 'Você ainda não possui salas.';
+                    return;
+                }
+
+                for (const sala of data) {
+
+                    const botao = document.createElement('button');
+
+                    const papel = sala.papel === 'mestre'
+                        ? '👑 Mestre'
+                        : '⚔️ Jogador';
+
+                    botao.textContent =
+                        sala.nome + ' — ' + papel;
+
+                    botao.onclick = () => selecionarSala(sala);
+
+                    lista.appendChild(botao);
+                }
+
+            } catch (erro) {
+
+                lista.textContent =
+                    'Erro ao carregar salas: ' + erro.message;
+            }
+        }
+
+        function selecionarSala(sala) {
+
+            const mestre = sala.papel === 'mestre';
+
+            el('tituloSala').textContent = sala.nome;
+
+            el('papel').textContent =
+                mestre ? '👑 Você é o mestre'
+                       : '⚔️ Você é um jogador';
+
+            el('areaConvite').hidden = !mestre;
 
             el('codigoGerado').value =
                 sala.codigo_convite || '';
