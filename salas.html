@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Online - Salas</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            background: #181818;
+            color: #eeeeee;
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            color: #d4af37;
+        }
+
+        h1, header {
+            text-align: center;
+        }
+
+        .opcoes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .painel {
+            background: #252525;
+            border: 1px solid #555;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border-radius: 5px;
+            border: 1px solid #555;
+            font-size: 16px;
+        }
+
+        input {
+            background: #181818;
+            color: white;
+        }
+
+        button {
+            background: #d4af37;
+            color: #181818;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        #status {
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>RPG Online</h1>
+        <p>Sua mesa virtual de RPG</p>
+    </header>
+
+    <label for="jogador">Seu nome:</label>
+    <input id="jogador" placeholder="Nome do jogador" maxlength="40">
+
+    <div class="opcoes">
+
+        <section class="painel">
+            <h2>👑 Criar sala</h2>
+            <p>Para o mestre</p>
+
+            <input id="nomeSala"
+                   placeholder="Nome da aventura"
+                   maxlength="80">
+
+            <button onclick="acessar('criar')">
+                Criar sala
+            </button>
+        </section>
+
+        <section class="painel">
+            <h2>⚔️ Entrar na sala</h2>
+            <p>Para os jogadores</p>
+
+            <input id="convite"
+                   placeholder="Código de convite">
+
+            <button onclick="acessar('entrar')">
+                Entrar na sala
+            </button>
+        </section>
+
+    </div>
+
+    <p id="status" aria-live="polite"></p>
+
+    <section id="resultado" class="painel" hidden>
+
+        <h2 id="tituloSala"></h2>
+        <p id="papel"></p>
+
+        <div id="areaConvite" hidden>
+            <label>Código de convite:</label>
+            <input id="codigoGerado" readonly>
+            <p>Compartilhe este código com seus jogadores.</p>
+        </div>
+
+    </section>
+
+    <script>
+        const banco = supabase.createClient(
+            'https://vtjymnfhsjdswnkxrbwr.supabase.co',
+            'sb_publishable_NFkoSqg8u2k5KD38-8Cxqg_2jQJgjs3',
+            {
+                auth: {
+                    storageKey: 'rpg-online-privado-v1'
+                }
+            }
+        );
+
+        const el = id => document.getElementById(id);
+
+        async function identificar() {
+
+            const { data, error } =
+                await banco.auth.getSession();
+
+            if (error) throw error;
+
+            if (!data.session) {
+                const login =
+                    await banco.auth.signInAnonymously();
+
+                if (login.error) throw login.error;
+            }
+        }
+
+        async function acessar(modo) {
+
+            const jogador = el('jogador').value.trim();
+            const nomeSala = el('nomeSala').value.trim();
+            const convite = el('convite').value.trim();
+
+            if (!jogador) {
+                alert('Informe seu nome.');
+                return;
+            }
+
+            if (modo === 'criar' && !nomeSala) {
+                alert('Informe o nome da sala.');
+                return;
+            }
+
+            if (modo === 'entrar' && !convite) {
+                alert('Informe o código de convite.');
+                return;
+            }
+
+            document.querySelectorAll('button')
+                .forEach(b => b.disabled = true);
+
+            el('resultado').hidden = true;
+            el('status').textContent = 'Conectando...';
+
+            try {
+
+                await identificar();
+
+                let resposta;
+
+                if (modo === 'criar') {
+
+                    resposta = await banco.rpc('criar_sala', {
+                        p_nome_sala: nomeSala,
+                        p_nome_jogador: jogador
+                    });
+
+                } else {
+
+                    resposta = await banco.rpc('entrar_sala', {
+                        p_codigo_convite: convite,
+                        p_nome_jogador: jogador
+                    });
+                }
+
+                if (resposta.error) throw resposta.error;
+
+                const sala = resposta.data;
+
+                const mestre =
+                    modo === 'criar' ||
+                    sala.papel === 'mestre';
+
+                el('tituloSala').textContent = sala.nome;
+
+                el('papel').textContent =
+                    mestre ? '👑 Você é o mestre'
+                           : '⚔️ Você é um jogador';
+
+                el('areaConvite').hidden = !mestre;
+
+                el('codigoGerado').value =
+                    sala.codigo_convite ||
+                    (mestre ? convite : '');
+
+                sessionStorage.setItem(
+                    'rpg-sala-atual',
+                    sala.id
+                );
+
+                el('resultado').hidden = false;
+
+                el('status').style.color = '#4ade80';
+                el('status').textContent =
+                    'Acesso realizado com sucesso!';
+
+            } catch (erro) {
+
+                el('status').style.color = '#ff7777';
+                el('status').textContent =
+                    'Erro: ' + erro.message;
+
+            } finally {
+
+                document.querySelectorAll('button')
+                    .forEach(b => b.disabled = false);
+            }
+        }
+    </script>
+
+</body>
+</html>
