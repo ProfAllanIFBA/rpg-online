@@ -253,6 +253,7 @@
                 el('status').style.color = '#ff7777';
                 el('status').textContent =
                     'Erro: ' + erro.message;
+                await carregarSalas();
 
             } finally {
 
