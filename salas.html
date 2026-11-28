@@ -115,6 +115,14 @@
 
     <p id="status" aria-live="polite"></p>
 
+    <section class="painel">
+        <h2>Minhas salas</h2>
+
+        <div id="listaSalas">
+            Carregando salas...
+        </div>
+    </section>
+
     <section id="resultado" class="painel" hidden>
 
         <h2 id="tituloSala"></h2>
@@ -252,6 +260,28 @@
                     .forEach(b => b.disabled = false);
             }
         }
+
+        el('areaConvite').hidden = !mestre;
+
+            el('codigoGerado').value =
+                sala.codigo_convite || '';
+
+            sessionStorage.setItem(
+                'rpg-sala-atual',
+                sala.id
+            );
+
+            el('resultado').hidden = false;
+
+            el('status').textContent = '';
+
+            el('resultado').scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+
+        carregarSalas();
+        
     </script>
 
 </body>
