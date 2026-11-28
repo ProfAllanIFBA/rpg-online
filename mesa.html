@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Online - Mesa privada</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            background: #181818;
+            color: #eeeeee;
+            font-family: Arial, sans-serif;
+            max-width: 850px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        h1, h2, a {
+            color: #d4af37;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input, button {
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #555;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        input {
+            background: #252525;
+            color: white;
+            width: 100%;
+        }
+
+        button {
+            background: #d4af37;
+            color: #181818;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #chat {
+            height: 350px;
+            overflow-y: auto;
+            background: #222;
+            border: 1px solid #555;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-wrap: anywhere;
+        }
+
+        #status {
+            color: #aaaaaa;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="salas.html">← Voltar às salas</a>
+
+    <h1>Mesa privada</h1>
+
+    <p id="status">Verificando acesso...</p>
+
+    <div id="chat"></div>
+
+    <input id="mensagem"
+           placeholder="Digite sua mensagem..."
+           maxlength="1000"
+           disabled>
+
+    <button id="botaoEnviar"
+            onclick="enviar()"
+            disabled>
+        Enviar mensagem
+    </button>
+
+    <script>
+        const banco = supabase.createClient(
+            'https://vtjymnfhsjdswnkxrbwr.supabase.co',
+            'sb_publishable_NFkoSqg8u2k5KD38-8Cxqg_2jQJgjs3',
+            {
+                auth: {
+                    storageKey: 'rpg-online-privado-v1'
+                }
+            }
+        );
+
+        const sala = sessionStorage.getItem('rpg-sala-atual');
+        const eventos = new Map();
+
+        const el = id => document.getElementById(id);
+
+        let conectado = false;
+        let enviando = false;
+
+        function status(texto, cor = '#aaaaaa') {
+            el('status').textContent = texto;
+            el('status').style.color = cor;
+        }
+
+        function mostrar(evento) {
+
+            eventos.set(evento.id, evento);
+
+            const chat = el('chat');
+            chat.replaceChildren();
+
+            const lista = [...eventos.values()].sort(
+                (a, b) => a.created_at.localeCompare(b.created_at)
+            );
+
+            for (const item of lista) {
+
+                const linha = document.createElement('p');
+                const nome = document.createElement('strong');
+
+                nome.textContent = item.jogador + ': ';
+                nome.style.color = '#d4af37';
+
+                linha.append(nome);
+                linha.append(
+                    document.createTextNode(item.conteudo)
+                );
+
+                chat.appendChild(linha);
+            }
+
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        async function carregarHistorico() {
+
+            const { data, error } = await banco
+                .from('eventos')
+                .select('*')
+                .eq('sala', sala)
+                .order('created_at', { ascending: false })
+                .limit(100);
+
+            if (error) throw error;
+
+            data.forEach(mostrar);
+        }
+
+        async function registrarEvento(tipo, conteudo) {
+
+            if (!conectado) {
+                throw new Error('Mesa desconectada.');
+            }
+
+            const { error } = await banco.rpc(
+                'enviar_evento',
+                {
+                    p_sala: sala,
+                    p_tipo: tipo,
+                    p_conteudo: conteudo
+                }
+            );
+
+            if (error) throw error;
+        }
+
+        async function enviar() {
+
+            if (!conectado || enviando) return;
+
+            const campo = el('mensagem');
+            const mensagem = campo.value.trim();
+
+            if (!mensagem) return;
+
+            enviando = true;
+            el('botaoEnviar').disabled = true;
+
+            try {
+
+                await registrarEvento('chat', mensagem);
+
+                if (campo.value.trim() === mensagem) {
+                    campo.value = '';
+                }
+
+                campo.focus();
+
+            } catch (erro) {
+
+                alert('Erro: ' + erro.message);
+
+            } finally {
+
+                enviando = false;
+                el('botaoEnviar').disabled = !conectado;
+            }
+        }
+
+        async function iniciar() {
+
+            try {
+
+                if (!sala) {
+                    throw new Error(
+                        'Nenhuma sala selecionada. Volte às salas.'
+                    );
+                }
+
+                const { data, error } =
+                    await banco.auth.getSession();
+
+                if (error) throw error;
+
+                if (!data.session) {
+                    throw new Error('Sessão não encontrada.');
+                }
+
+                const acesso = await banco.rpc(
+                    'eh_participante',
+                    { p_sala: sala }
+                );
+
+                if (acesso.error) throw acesso.error;
+
+                if (!acesso.data) {
+                    throw new Error('Acesso não autorizado.');
+                }
+
+                banco.channel('mesa-' + sala)
+                    .on(
+                        'postgres_changes',
+                        {
+                            event: 'INSERT',
+                            schema: 'public',
+                            table: 'eventos',
+                            filter: 'sala=eq.' + sala
+                        },
+                        payload => mostrar(payload.new)
+                    )
+                    .subscribe(async estado => {
+
+                        conectado = estado === 'SUBSCRIBED';
+
+                        el('mensagem').disabled = !conectado;
+                        el('botaoEnviar').disabled =
+                            !conectado || enviando;
+
+                        if (conectado) {
+
+                            status(
+                                '● Conectado à sala',
+                                '#4ade80'
+                            );
+
+                            try {
+                                await carregarHistorico();
+                            } catch (erro) {
+                                status(
+                                    'Erro no histórico: ' + erro.message,
+                                    '#ff7777'
+                                );
+                            }
+
+                        } else {
+
+                            status('Conexão: ' + estado);
+                        }
+                    });
+
+            } catch (erro) {
+
+                status('Erro: ' + erro.message, '#ff7777');
+            }
+        }
+
+        el('mensagem').addEventListener(
+            'keydown',
+            evento => {
+                if (evento.key === 'Enter') enviar();
+            }
+        );
+
+        iniciar();
+    </script>
+
+</body>
+</html>
