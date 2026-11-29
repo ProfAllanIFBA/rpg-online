@@ -88,3 +88,79 @@ function criarBotaoRemover(nome) {
 
     return botao;
 }
+
+// =============================================
+// SINCRONIZACAO DOS PARTICIPANTES
+// =============================================
+
+let sincronizandoParticipantes = false;
+let sincronizacaoPendente = false;
+let saindoDaMesa = false;
+
+async function sincronizarParticipantes() {
+
+    if (saindoDaMesa) return;
+
+    sincronizacaoPendente = true;
+
+    if (sincronizandoParticipantes) return;
+
+    sincronizandoParticipantes = true;
+
+    try {
+
+        while (sincronizacaoPendente && !saindoDaMesa) {
+
+            sincronizacaoPendente = false;
+
+            const { data, error } = await banco.rpc(
+                'eh_participante',
+                { p_sala: sala }
+            );
+
+            if (error) throw error;
+
+            if (data === false) {
+
+                saindoDaMesa = true;
+                conectado = false;
+
+                sessionStorage.removeItem(
+                    'rpg-sala-atual'
+                );
+
+                banco.removeAllChannels();
+
+                alert(
+                    'Voce nao pertence mais a esta sala.'
+                );
+
+                window.location.replace('salas.html');
+
+                return;
+            }
+
+            // Aguarda uma eventual atualizacao em andamento.
+
+            while (carregandoParticipantes) {
+
+                await new Promise(
+                    resolver => setTimeout(resolver, 100)
+                );
+            }
+
+            await carregarParticipantes();
+        }
+
+    } catch (erro) {
+
+        console.error(
+            'Erro na sincronizacao:',
+            erro
+        );
+
+    } finally {
+
+        sincronizandoParticipantes = false;
+    }
+}
