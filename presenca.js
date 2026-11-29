@@ -86,6 +86,8 @@ function sincronizarPresenca() {
 
     const estado = canalPresenca.presenceState();
 
+    const anteriores = participantesOnline;
+
     participantesOnline = new Set();
 
     for (const conexoes of Object.values(estado)) {
@@ -98,6 +100,43 @@ function sincronizarPresenca() {
             }
         }
     }
+
+    presencaDisponivel = true;
+
+    atualizarIndicadoresPresenca();
+
+    // Identifica os participantes ja cadastrados
+    // na barra lateral.
+
+    const cadastrados = new Set(
+        Array.from(
+            document.querySelectorAll(
+                '#listaParticipantes .participante'
+            ),
+            linha => linha.dataset.nome
+        )
+    );
+
+    // Verifica se entrou um participante novo.
+
+    const novoParticipante =
+        [...participantesOnline].some(
+            nome =>
+                !cadastrados.has(nome) &&
+                !anteriores.has(nome)
+        );
+
+    // Atualiza a lista somente quando necessario.
+
+    if (novoParticipante) {
+
+        setTimeout(() => {
+
+            carregarParticipantes();
+
+        }, 500);
+    }
+}
 
     presencaDisponivel = true;
 
