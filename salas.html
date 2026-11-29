@@ -66,7 +66,7 @@
             cursor: wait;
         }
 
-        #status {
+        #status, #statusEdicao {
             text-align: center;
             overflow-wrap: anywhere;
         }
@@ -94,6 +94,70 @@
         .botao-excluir:hover:not(:disabled) {
             background: #b33333;
         }
+
+        .botao-editar {
+            width: 50px;
+            flex-shrink: 0;
+            background: #414141;
+            color: #d4af37;
+        }
+
+        .botao-editar:hover:not(:disabled) {
+            background: #555555;
+        }
+
+        .botao-secundario {
+            background: #414141;
+            color: #eeeeee;
+        }
+
+        .linha-convite {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .linha-convite input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .botao-copiar {
+            width: 50px;
+            flex-shrink: 0;
+            background: #414141;
+            color: #eeeeee;
+        }
+
+        dialog {
+            background: #252525;
+            color: #eeeeee;
+            border: 1px solid #777;
+            border-radius: 10px;
+            padding: 24px;
+            width: calc(100% - 40px);
+            max-width: 460px;
+            box-sizing: border-box;
+        }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.75);
+        }
+
+        dialog h2 {
+            margin-top: 0;
+        }
+
+        .acoes-edicao {
+            display: flex;
+            gap: 10px;
+        }
+
+        .observacao {
+            color: #bbbbbb;
+            font-size: 13px;
+            line-height: 1.5;
+        }
     </style>
 </head>
 
@@ -105,6 +169,7 @@
     </header>
 
     <label for="jogador">Seu nome:</label>
+
     <input id="jogador"
            placeholder="Nome do jogador"
            maxlength="40">
@@ -129,7 +194,8 @@
             <p>Para os jogadores</p>
 
             <input id="convite"
-                   placeholder="Código de convite">
+                   placeholder="Código de convite"
+                   maxlength="40">
 
             <button onclick="acessar('entrar')">
                 Entrar na sala
@@ -154,9 +220,26 @@
         <p id="papel"></p>
 
         <div id="areaConvite" hidden>
-            <label>Código de convite:</label>
-            <input id="codigoGerado" readonly>
+
+            <label for="codigoGerado">
+                Código de convite:
+            </label>
+
+            <div class="linha-convite">
+
+                <input id="codigoGerado" readonly>
+
+                <button class="botao-copiar"
+                        title="Copiar convite"
+                        aria-label="Copiar convite"
+                        onclick="copiarCodigo('codigoGerado', 'status')">
+                    📋
+                </button>
+
+            </div>
+
             <p>Compartilhe este código com seus jogadores.</p>
+
         </div>
 
         <button onclick="window.location.href='mesa.html'">
@@ -165,7 +248,77 @@
 
     </section>
 
+    <!-- JANELA DE EDICAO -->
+
+    <dialog id="janelaEdicao">
+
+        <h2>✏️ Editar sala</h2>
+
+        <label for="editarNome">
+            Nome da sala:
+        </label>
+
+        <input id="editarNome"
+               maxlength="80">
+
+        <label for="editarConvite">
+            Código de convite:
+        </label>
+
+        <div class="linha-convite">
+
+            <input id="editarConvite"
+                   minlength="8"
+                   maxlength="40"
+                   autocomplete="off"
+                   spellcheck="false">
+
+            <button class="botao-copiar"
+                    title="Copiar código"
+                    aria-label="Copiar código"
+                    onclick="copiarCodigo('editarConvite', 'statusEdicao')">
+                📋
+            </button>
+
+        </div>
+
+        <p class="observacao">
+            Utilize de 8 a 40 caracteres: letras,
+            números, hífens ou sublinhados.
+            Maiúsculas e minúsculas são equivalentes.
+        </p>
+
+        <button class="botao-secundario"
+                onclick="gerarCodigo()">
+            🎲 Gerar código aleatório
+        </button>
+
+        <p class="observacao">
+            Ao alterar o convite, o código anterior
+            perderá a validade. Os jogadores já
+            cadastrados continuarão na sala.
+            Evite códigos fáceis de adivinhar.
+        </p>
+
+        <p id="statusEdicao" aria-live="polite"></p>
+
+        <div class="acoes-edicao">
+
+            <button class="botao-secundario"
+                    onclick="fecharEdicao()">
+                Cancelar
+            </button>
+
+            <button onclick="salvarEdicao()">
+                Salvar alterações
+            </button>
+
+        </div>
+
+    </dialog>
+
     <script>
+
         const banco = supabase.createClient(
             'https://vtjymnfhsjdswnkxrbwr.supabase.co',
             'sb_publishable_NFkoSqg8u2k5KD38-8Cxqg_2jQJgjs3',
@@ -179,6 +332,7 @@
         const el = id => document.getElementById(id);
 
         let ocupado = false;
+        let salaEmEdicao = null;
 
         function bloquearBotoes(bloquear) {
 
@@ -186,6 +340,14 @@
 
             document.querySelectorAll('button')
                 .forEach(b => b.disabled = bloquear);
+        }
+
+        function informar(id, mensagem, sucesso = true) {
+
+            el(id).style.color =
+                sucesso ? '#4ade80' : '#ff7777';
+
+            el(id).textContent = mensagem;
         }
 
         async function identificar() {
@@ -203,6 +365,10 @@
                 if (login.error) throw login.error;
             }
         }
+
+        // =============================================
+        // CRIACAO E INGRESSO NAS SALAS
+        // =============================================
 
         async function acessar(modo) {
 
@@ -230,6 +396,7 @@
             bloquearBotoes(true);
 
             el('resultado').hidden = true;
+            el('status').style.color = '#eeeeee';
             el('status').textContent = 'Conectando...';
 
             try {
@@ -261,42 +428,35 @@
                     modo === 'criar' ||
                     sala.papel === 'mestre';
 
-                el('tituloSala').textContent = sala.nome;
+                exibirSala({
+                    ...sala,
+                    papel: mestre ? 'mestre' : 'jogador'
+                });
 
-                el('papel').textContent =
-                    mestre ? '👑 Você é o mestre'
-                           : '⚔️ Você é um jogador';
-
-                el('areaConvite').hidden = !mestre;
-
-                el('codigoGerado').value =
-                    sala.codigo_convite ||
-                    (mestre ? convite : '');
-
-                sessionStorage.setItem(
-                    'rpg-sala-atual',
-                    sala.id
+                informar(
+                    'status',
+                    'Acesso realizado com sucesso!'
                 );
-
-                el('resultado').hidden = false;
-
-                el('status').style.color = '#4ade80';
-                el('status').textContent =
-                    'Acesso realizado com sucesso!';
 
                 await carregarSalas();
 
             } catch (erro) {
 
-                el('status').style.color = '#ff7777';
-                el('status').textContent =
-                    'Erro: ' + erro.message;
+                informar(
+                    'status',
+                    'Erro: ' + erro.message,
+                    false
+                );
 
             } finally {
 
                 bloquearBotoes(false);
             }
         }
+
+        // =============================================
+        // LISTAGEM DE SALAS
+        // =============================================
 
         async function carregarSalas() {
 
@@ -309,8 +469,10 @@
                 if (sessao.error) throw sessao.error;
 
                 if (!sessao.data.session) {
+
                     lista.textContent =
                         'Você ainda não possui salas.';
+
                     return;
                 }
 
@@ -322,8 +484,10 @@
                 lista.replaceChildren();
 
                 if (data.length === 0) {
+
                     lista.textContent =
                         'Você ainda não possui salas.';
+
                     return;
                 }
 
@@ -352,9 +516,29 @@
 
                     linha.appendChild(botao);
 
-                    // Apenas o mestre visualiza a lixeira.
-
                     if (sala.papel === 'mestre') {
+
+                        // Botao de edicao
+
+                        const editar =
+                            document.createElement('button');
+
+                        editar.className = 'botao-editar';
+                        editar.textContent = '✏️';
+                        editar.title = 'Editar sala';
+                        editar.disabled = ocupado;
+
+                        editar.setAttribute(
+                            'aria-label',
+                            'Editar sala ' + sala.nome
+                        );
+
+                        editar.onclick =
+                            () => abrirEdicao(sala);
+
+                        linha.appendChild(editar);
+
+                        // Botao de exclusao
 
                         const excluir =
                             document.createElement('button');
@@ -385,9 +569,11 @@
             }
         }
 
-        function selecionarSala(sala) {
+        // =============================================
+        // SELECAO DE SALAS
+        // =============================================
 
-            if (ocupado) return;
+        function exibirSala(sala) {
 
             const mestre = sala.papel === 'mestre';
 
@@ -400,7 +586,7 @@
             el('areaConvite').hidden = !mestre;
 
             el('codigoGerado').value =
-                sala.codigo_convite || '';
+                mestre ? (sala.codigo_convite || '') : '';
 
             sessionStorage.setItem(
                 'rpg-sala-atual',
@@ -408,12 +594,224 @@
             );
 
             el('resultado').hidden = false;
+        }
+
+        function selecionarSala(sala) {
+
+            if (ocupado) return;
+
+            exibirSala(sala);
 
             el('status').textContent = '';
 
             el('resultado').scrollIntoView({
                 behavior: 'smooth'
             });
+        }
+
+        // =============================================
+        // COPIAR CODIGO DE CONVITE
+        // =============================================
+
+        async function copiarCodigo(campo, destino) {
+
+            const codigo = el(campo).value.trim();
+
+            if (!codigo) {
+
+                informar(
+                    destino,
+                    'Não há código para copiar.',
+                    false
+                );
+
+                return;
+            }
+
+            try {
+
+                await navigator.clipboard.writeText(codigo);
+
+                informar(
+                    destino,
+                    'Código copiado!'
+                );
+
+            } catch (erro) {
+
+                el(campo).focus();
+                el(campo).select();
+
+                informar(
+                    destino,
+                    'Selecione e copie o código manualmente.',
+                    false
+                );
+            }
+        }
+
+        // =============================================
+        // EDICAO DE SALAS
+        // =============================================
+
+        function abrirEdicao(sala) {
+
+            if (ocupado) return;
+
+            if (sala.papel !== 'mestre') return;
+
+            salaEmEdicao = sala;
+
+            el('editarNome').value = sala.nome;
+
+            el('editarConvite').value =
+                sala.codigo_convite || '';
+
+            el('statusEdicao').textContent = '';
+
+            el('janelaEdicao').showModal();
+        }
+
+        function fecharEdicao() {
+
+            if (ocupado) return;
+
+            el('janelaEdicao').close();
+
+            salaEmEdicao = null;
+        }
+
+        el('janelaEdicao').addEventListener(
+            'cancel',
+            evento => {
+
+                if (ocupado) {
+                    evento.preventDefault();
+                } else {
+                    salaEmEdicao = null;
+                }
+            }
+        );
+
+        function gerarCodigo() {
+
+            if (ocupado) return;
+
+            const caracteres =
+                'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+            const valores = new Uint8Array(16);
+
+            crypto.getRandomValues(valores);
+
+            let codigo = '';
+
+            for (const valor of valores) {
+
+                codigo += caracteres[
+                    valor % caracteres.length
+                ];
+            }
+
+            el('editarConvite').value = codigo;
+
+            informar(
+                'statusEdicao',
+                'Novo código gerado. Salve para ativá-lo.'
+            );
+        }
+
+        async function salvarEdicao() {
+
+            if (ocupado || !salaEmEdicao) return;
+
+            const sala = salaEmEdicao;
+
+            const nome =
+                el('editarNome').value.trim();
+
+            const codigo =
+                el('editarConvite').value.trim();
+
+            if (!nome || nome.length > 80) {
+
+                informar(
+                    'statusEdicao',
+                    'Informe um nome válido para a sala.',
+                    false
+                );
+
+                return;
+            }
+
+            if (!/^[A-Za-z0-9_-]{8,40}$/.test(codigo)) {
+
+                informar(
+                    'statusEdicao',
+                    'O código deve ter de 8 a 40 caracteres válidos.',
+                    false
+                );
+
+                return;
+            }
+
+            bloquearBotoes(true);
+
+            el('statusEdicao').style.color = '#eeeeee';
+
+            el('statusEdicao').textContent =
+                'Salvando alterações...';
+
+            try {
+
+                const { data, error } =
+                    await banco.rpc('editar_sala', {
+                        p_sala: sala.id,
+                        p_nome: nome,
+                        p_codigo_convite: codigo
+                    });
+
+                if (error) throw error;
+
+                if (!data || data.id !== sala.id) {
+
+                    throw new Error(
+                        'Alteração não confirmada pelo servidor.'
+                    );
+                }
+
+                if (
+                    sessionStorage.getItem('rpg-sala-atual')
+                    === sala.id
+                ) {
+
+                    exibirSala(data);
+                }
+
+                el('janelaEdicao').close();
+
+                salaEmEdicao = null;
+
+                informar(
+                    'status',
+                    'Sala "' + data.nome +
+                    '" atualizada com sucesso!'
+                );
+
+                await carregarSalas();
+
+            } catch (erro) {
+
+                informar(
+                    'statusEdicao',
+                    'Erro: ' + erro.message,
+                    false
+                );
+
+            } finally {
+
+                bloquearBotoes(false);
+            }
         }
 
         // =============================================
@@ -425,7 +823,9 @@
             if (ocupado) return;
 
             if (sala.papel !== 'mestre') {
+
                 alert('Apenas o mestre pode excluir a sala.');
+
                 return;
             }
 
@@ -443,7 +843,9 @@
             bloquearBotoes(true);
 
             el('status').style.color = '#eeeeee';
-            el('status').textContent = 'Excluindo sala...';
+
+            el('status').textContent =
+                'Excluindo sala...';
 
             try {
 
@@ -455,20 +857,20 @@
                 if (error) throw error;
 
                 if (data !== true) {
+
                     throw new Error(
                         'A exclusão não foi confirmada pelo servidor.'
                     );
                 }
-
-                // Limpa a seleção se a sala excluída
-                // for a sala atualmente selecionada.
 
                 if (
                     sessionStorage.getItem('rpg-sala-atual')
                     === sala.id
                 ) {
 
-                    sessionStorage.removeItem('rpg-sala-atual');
+                    sessionStorage.removeItem(
+                        'rpg-sala-atual'
+                    );
 
                     el('resultado').hidden = true;
                     el('tituloSala').textContent = '';
@@ -477,20 +879,21 @@
                     el('areaConvite').hidden = true;
                 }
 
-                el('status').style.color = '#4ade80';
-
-                el('status').textContent =
+                informar(
+                    'status',
                     'Sala "' + sala.nome +
-                    '" excluída com sucesso!';
+                    '" excluída com sucesso!'
+                );
 
                 await carregarSalas();
 
             } catch (erro) {
 
-                el('status').style.color = '#ff7777';
-
-                el('status').textContent =
-                    'Erro ao excluir sala: ' + erro.message;
+                informar(
+                    'status',
+                    'Erro ao excluir sala: ' + erro.message,
+                    false
+                );
 
             } finally {
 
