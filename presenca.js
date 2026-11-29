@@ -138,10 +138,6 @@ function sincronizarPresenca() {
     }
 }
 
-    presencaDisponivel = true;
-
-    atualizarIndicadoresPresenca();
-}
 
 // =============================================
 // INICIALIZACAO
