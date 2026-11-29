@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -71,6 +70,30 @@
             text-align: center;
             overflow-wrap: anywhere;
         }
+
+        .linha-sala {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .botao-sala {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .botao-excluir {
+            width: 50px;
+            flex-shrink: 0;
+            background: #8c2929;
+            color: white;
+            border-color: #b44444;
+        }
+
+        .botao-excluir:hover:not(:disabled) {
+            background: #b33333;
+        }
     </style>
 </head>
 
@@ -82,7 +105,9 @@
     </header>
 
     <label for="jogador">Seu nome:</label>
-    <input id="jogador" placeholder="Nome do jogador" maxlength="40">
+    <input id="jogador"
+           placeholder="Nome do jogador"
+           maxlength="40">
 
     <div class="opcoes">
 
@@ -133,7 +158,7 @@
             <input id="codigoGerado" readonly>
             <p>Compartilhe este código com seus jogadores.</p>
         </div>
-        
+
         <button onclick="window.location.href='mesa.html'">
             Acessar mesa de jogo
         </button>
@@ -153,6 +178,16 @@
 
         const el = id => document.getElementById(id);
 
+        let ocupado = false;
+
+        function bloquearBotoes(bloquear) {
+
+            ocupado = bloquear;
+
+            document.querySelectorAll('button')
+                .forEach(b => b.disabled = bloquear);
+        }
+
         async function identificar() {
 
             const { data, error } =
@@ -161,6 +196,7 @@
             if (error) throw error;
 
             if (!data.session) {
+
                 const login =
                     await banco.auth.signInAnonymously();
 
@@ -169,6 +205,8 @@
         }
 
         async function acessar(modo) {
+
+            if (ocupado) return;
 
             const jogador = el('jogador').value.trim();
             const nomeSala = el('nomeSala').value.trim();
@@ -189,8 +227,7 @@
                 return;
             }
 
-            document.querySelectorAll('button')
-                .forEach(b => b.disabled = true);
+            bloquearBotoes(true);
 
             el('resultado').hidden = true;
             el('status').textContent = 'Conectando...';
@@ -246,24 +283,22 @@
                 el('status').style.color = '#4ade80';
                 el('status').textContent =
                     'Acesso realizado com sucesso!';
+
                 await carregarSalas();
-               
 
             } catch (erro) {
 
                 el('status').style.color = '#ff7777';
                 el('status').textContent =
                     'Erro: ' + erro.message;
-                
 
             } finally {
 
-                document.querySelectorAll('button')
-                    .forEach(b => b.disabled = false);
+                bloquearBotoes(false);
             }
         }
 
-                async function carregarSalas() {
+        async function carregarSalas() {
 
             const lista = el('listaSalas');
 
@@ -274,7 +309,8 @@
                 if (sessao.error) throw sessao.error;
 
                 if (!sessao.data.session) {
-                    lista.textContent = 'Você ainda não possui salas.';
+                    lista.textContent =
+                        'Você ainda não possui salas.';
                     return;
                 }
 
@@ -286,13 +322,23 @@
                 lista.replaceChildren();
 
                 if (data.length === 0) {
-                    lista.textContent = 'Você ainda não possui salas.';
+                    lista.textContent =
+                        'Você ainda não possui salas.';
                     return;
                 }
 
                 for (const sala of data) {
 
-                    const botao = document.createElement('button');
+                    const linha =
+                        document.createElement('div');
+
+                    linha.className = 'linha-sala';
+
+                    const botao =
+                        document.createElement('button');
+
+                    botao.className = 'botao-sala';
+                    botao.disabled = ocupado;
 
                     const papel = sala.papel === 'mestre'
                         ? '👑 Mestre'
@@ -301,9 +347,35 @@
                     botao.textContent =
                         sala.nome + ' — ' + papel;
 
-                    botao.onclick = () => selecionarSala(sala);
+                    botao.onclick =
+                        () => selecionarSala(sala);
 
-                    lista.appendChild(botao);
+                    linha.appendChild(botao);
+
+                    // Apenas o mestre visualiza a lixeira.
+
+                    if (sala.papel === 'mestre') {
+
+                        const excluir =
+                            document.createElement('button');
+
+                        excluir.className = 'botao-excluir';
+                        excluir.textContent = '🗑️';
+                        excluir.title = 'Excluir sala';
+                        excluir.disabled = ocupado;
+
+                        excluir.setAttribute(
+                            'aria-label',
+                            'Excluir sala ' + sala.nome
+                        );
+
+                        excluir.onclick =
+                            () => excluirSala(sala);
+
+                        linha.appendChild(excluir);
+                    }
+
+                    lista.appendChild(linha);
                 }
 
             } catch (erro) {
@@ -314,6 +386,8 @@
         }
 
         function selecionarSala(sala) {
+
+            if (ocupado) return;
 
             const mestre = sala.papel === 'mestre';
 
@@ -342,8 +416,90 @@
             });
         }
 
+        // =============================================
+        // EXCLUSAO DE SALAS
+        // =============================================
+
+        async function excluirSala(sala) {
+
+            if (ocupado) return;
+
+            if (sala.papel !== 'mestre') {
+                alert('Apenas o mestre pode excluir a sala.');
+                return;
+            }
+
+            const confirmar = window.confirm(
+                'Deseja excluir permanentemente a sala "' +
+                sala.nome +
+                '"?\n\n' +
+                'Todas as mensagens, rolagens de dados ' +
+                'e vínculos dos participantes serão apagados.' +
+                '\n\nEsta ação não poderá ser desfeita.'
+            );
+
+            if (!confirmar) return;
+
+            bloquearBotoes(true);
+
+            el('status').style.color = '#eeeeee';
+            el('status').textContent = 'Excluindo sala...';
+
+            try {
+
+                const { data, error } =
+                    await banco.rpc('excluir_sala', {
+                        p_sala: sala.id
+                    });
+
+                if (error) throw error;
+
+                if (data !== true) {
+                    throw new Error(
+                        'A exclusão não foi confirmada pelo servidor.'
+                    );
+                }
+
+                // Limpa a seleção se a sala excluída
+                // for a sala atualmente selecionada.
+
+                if (
+                    sessionStorage.getItem('rpg-sala-atual')
+                    === sala.id
+                ) {
+
+                    sessionStorage.removeItem('rpg-sala-atual');
+
+                    el('resultado').hidden = true;
+                    el('tituloSala').textContent = '';
+                    el('papel').textContent = '';
+                    el('codigoGerado').value = '';
+                    el('areaConvite').hidden = true;
+                }
+
+                el('status').style.color = '#4ade80';
+
+                el('status').textContent =
+                    'Sala "' + sala.nome +
+                    '" excluída com sucesso!';
+
+                await carregarSalas();
+
+            } catch (erro) {
+
+                el('status').style.color = '#ff7777';
+
+                el('status').textContent =
+                    'Erro ao excluir sala: ' + erro.message;
+
+            } finally {
+
+                bloquearBotoes(false);
+            }
+        }
+
         carregarSalas();
-        
+
     </script>
 
 </body>
