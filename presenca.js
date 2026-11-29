@@ -165,10 +165,19 @@ async function iniciarPresenca(nomeJogador) {
             { event: 'sync' },
             sincronizarPresenca
         )
+        .on(
+            'broadcast',
+            { event: 'participantes_alterados' },
+            sincronizarParticipantes
+        )
         .subscribe(async estado => {
 
             if (estado === 'SUBSCRIBED') {
 
+                await sincronizarParticipantes();
+            
+                if (saindoDaMesa) return;
+            
                 try {
 
                     const resultado =
