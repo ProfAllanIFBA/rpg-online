@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -109,6 +110,11 @@
             font-weight: bold;
         }
 
+        #contadorOnline {
+            font-size: 12px;
+            color: #888888;
+        }
+
         .participante {
             display: flex;
             align-items: center;
@@ -164,7 +170,9 @@
             overflow-wrap: anywhere;
         }
 
-        /* Adaptacao para celulares */
+        /* =========================================
+           ADAPTACAO PARA CELULARES
+           ========================================= */
 
         @media (max-width: 700px) {
 
@@ -208,6 +216,11 @@
 
             <hr style="border: 0; border-top: 1px solid #555;">
 
+            <p id="contadorOnline"
+               aria-live="polite">
+                Aguardando presença...
+            </p>
+
             <div id="listaParticipantes">
                 Aguardando conexão...
             </div>
@@ -244,6 +257,10 @@
         </main>
 
     </div>
+
+    <!-- MODULO DE PRESENCA -->
+
+    <script src="presenca.js"></script>
 
     <script>
 
@@ -320,6 +337,10 @@
 
                     linha.className = 'participante';
 
+                    // Identificacao para o modulo de presenca.
+
+                    linha.dataset.nome = pessoa.nome;
+
                     if (mestre) {
 
                         linha.classList.add(
@@ -376,6 +397,23 @@
                     (data.length === 1
                         ? ' participante cadastrado'
                         : ' participantes cadastrados');
+
+                // Atualiza os indicadores online e offline.
+
+                atualizarIndicadoresPresenca();
+
+                // Identifica o usuario atual.
+
+                const eu = data.find(
+                    pessoa => pessoa.sou_eu
+                );
+
+                // Inicializa o canal privado de presenca.
+
+                if (eu) {
+
+                    await iniciarPresenca(eu.nome);
+                }
 
             } catch (erro) {
 
@@ -550,7 +588,9 @@
                     throw new Error('Acesso não autorizado.');
                 }
 
-                banco.channel('mesa-' + sala)
+                // Canal de chat separado do canal de presenca.
+
+                banco.channel('chat-' + sala)
                     .on(
                         'postgres_changes',
                         {
@@ -580,7 +620,8 @@
                                 '#4ade80'
                             );
 
-                            // Carrega os participantes.
+                            // Carrega os participantes
+                            // e inicializa a presenca.
 
                             carregarParticipantes();
 
