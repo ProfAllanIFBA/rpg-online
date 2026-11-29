@@ -174,6 +174,12 @@
            ADAPTACAO PARA CELULARES
            ========================================= */
 
+        #painelControle { background:#252525; border:1px solid #555; border-radius:8px; padding:12px; margin:12px 0; }
+        .linha-controle { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin:8px 0; }
+        .linha-controle select { background:#303030; color:#eee; border:1px solid #666; border-radius:5px; padding:8px; max-width:100%; }
+        .linha-controle label { display:flex; align-items:center; gap:4px; }
+        .linha-controle input[type=checkbox] { width:auto; accent-color:#d4af37; }
+        .participante-turno { outline:2px solid #d4af37; }
         @media (max-width: 700px) {
 
             body {
@@ -243,6 +249,8 @@
 
         <main class="area-principal">
 
+            <section id="painelControle" aria-label="Controle da mesa">Aguardando permissões da mesa...</section>
+
             <div id="chat"></div>
 
             <input id="mensagem"
@@ -264,6 +272,7 @@
 
     <script src="presenca.js"></script>
     <script src="gerenciamento.js"></script>
+    <script src="controle-mesa.js?v=1"></script>
 
     <script>
 
@@ -336,11 +345,13 @@
 
                 const { data, error } =
                     await banco.rpc(
-                        'listar_participantes',
+                        'listar_participantes_controle',
                         { p_sala: sala }
                     );
 
                 if (error) throw error;
+
+                renderizarControle(data);
 
                 const souMestre = data.some(
                     pessoa =>
@@ -372,6 +383,7 @@
                     // Identificacao para o modulo de presenca.
 
                     linha.dataset.nome = pessoa.nome;
+                    if (pessoa.turno) linha.classList.add('participante-turno');
 
                     if (mestre) {
 
@@ -407,7 +419,7 @@
 
                     nome.textContent =
                         pessoa.nome +
-                        (pessoa.sou_eu ? ' (você)' : '');
+                        (pessoa.sou_eu ? ' (você)' : '') + (pessoa.turno ? ' • Turno' : '');
 
                     const papel =
                         document.createElement('div');
@@ -458,6 +470,7 @@ lista.appendChild(linha);
 
             } catch (erro) {
 
+                renderizarControle([]);
                 el('statusParticipantes').style.color =
                     '#ff7777';
 
@@ -538,6 +551,7 @@ lista.appendChild(linha);
 
                 throw new Error('Mesa desconectada.');
             }
+            if (!permissaoAcao(tipo)) throw new Error('Ação bloqueada ou permissões ainda não carregadas.');
 
             const { error } = await banco.rpc(
                 'enviar_evento',
@@ -557,7 +571,7 @@ lista.appendChild(linha);
 
         async function enviar() {
 
-            if (!conectado || enviando) return;
+            if (!permissaoAcao('chat') || enviando) return;
 
             const campo = el('mensagem');
 
@@ -588,7 +602,7 @@ lista.appendChild(linha);
 
                 enviando = false;
 
-                el('botaoEnviar').disabled = !conectado;
+                atualizarDisponibilidade();
             }
         }
 
@@ -644,12 +658,9 @@ lista.appendChild(linha);
                     )
                     .subscribe(async estado => {
 
-                        conectado = estado === 'SUBSCRIBED';
-
-                        el('mensagem').disabled = !conectado;
-
-                        el('botaoEnviar').disabled =
-                            !conectado || enviando;
+                        conectado = estado === 'SUBSCRIBED' && !saindoDaMesa;
+                        if (saindoDaMesa) return;
+                        renderizarControle([]);
 
                         el('botaoAtualizarParticipantes').disabled =
                             !conectado || carregandoParticipantes;
@@ -702,6 +713,10 @@ lista.appendChild(linha);
                 if (evento.key === 'Enter') enviar();
             }
         );
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && conectado && !saindoDaMesa) sincronizarParticipantes();
+        });
 
         iniciar();
 
