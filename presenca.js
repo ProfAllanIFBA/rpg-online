@@ -1,0 +1,170 @@
+// =============================================
+// RPG ONLINE - PRESENCA EM TEMPO REAL
+// =============================================
+
+let canalPresenca = null;
+let presencaDisponivel = false;
+let participantesOnline = new Set();
+
+// =============================================
+// ATUALIZACAO DOS INDICADORES
+// =============================================
+
+function atualizarIndicadoresPresenca() {
+
+    const linhas = document.querySelectorAll(
+        '#listaParticipantes .participante'
+    );
+
+    let quantidadeOnline = 0;
+
+    for (const linha of linhas) {
+
+        const nome = linha.dataset.nome;
+
+        const online = participantesOnline.has(nome);
+
+        let indicador = linha.querySelector(
+            '.indicador-presenca'
+        );
+
+        if (!indicador) {
+
+            indicador = document.createElement('div');
+
+            indicador.className = 'indicador-presenca';
+
+            linha.querySelector(
+                '.dados-participante'
+            ).appendChild(indicador);
+        }
+
+        indicador.style.fontSize = '12px';
+        indicador.style.marginTop = '5px';
+
+        if (!presencaDisponivel) {
+
+            indicador.textContent = '● Indisponível';
+            indicador.style.color = '#888888';
+
+        } else if (online) {
+
+            indicador.textContent = '● Online';
+            indicador.style.color = '#4ade80';
+
+            quantidadeOnline++;
+
+        } else {
+
+            indicador.textContent = '● Offline';
+            indicador.style.color = '#888888';
+        }
+    }
+
+    const contador = document.getElementById(
+        'contadorOnline'
+    );
+
+    if (contador) {
+
+        contador.textContent = presencaDisponivel
+            ? quantidadeOnline + ' online de ' +
+              linhas.length + ' cadastrados'
+            : 'Presença indisponível';
+
+        contador.style.color = presencaDisponivel
+            ? '#4ade80'
+            : '#888888';
+    }
+}
+
+// =============================================
+// SINCRONIZACAO
+// =============================================
+
+function sincronizarPresenca() {
+
+    const estado = canalPresenca.presenceState();
+
+    participantesOnline = new Set();
+
+    for (const conexoes of Object.values(estado)) {
+
+        for (const pessoa of conexoes) {
+
+            if (typeof pessoa.nome === 'string') {
+
+                participantesOnline.add(pessoa.nome);
+            }
+        }
+    }
+
+    presencaDisponivel = true;
+
+    atualizarIndicadoresPresenca();
+}
+
+// =============================================
+// INICIALIZACAO
+// =============================================
+
+async function iniciarPresenca(nomeJogador) {
+
+    if (canalPresenca) return;
+
+    canalPresenca = banco.channel(
+        'mesa-' + sala,
+        {
+            config: {
+                private: true,
+                presence: {
+                    enabled: true
+                }
+            }
+        }
+    );
+
+    canalPresenca
+        .on(
+            'presence',
+            { event: 'sync' },
+            sincronizarPresenca
+        )
+        .subscribe(async estado => {
+
+            if (estado === 'SUBSCRIBED') {
+
+                try {
+
+                    const resultado =
+                        await canalPresenca.track({
+                            nome: nomeJogador
+                        });
+
+                    if (resultado !== 'ok') {
+
+                        throw new Error(resultado);
+                    }
+
+                } catch (erro) {
+
+                    presencaDisponivel = false;
+
+                    atualizarIndicadoresPresenca();
+
+                    console.error(
+                        'Erro na presença:',
+                        erro
+                    );
+                }
+
+            } else {
+
+                presencaDisponivel = false;
+
+                participantesOnline.clear();
+
+                atualizarIndicadoresPresenca();
+            }
+        });
+}
