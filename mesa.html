@@ -321,7 +321,13 @@
 
                 if (error) throw error;
 
-                const lista = el('listaParticipantes');
+                const souMestre = data.some(
+                    pessoa =>
+                        pessoa.sou_eu &&
+                        pessoa.papel === 'mestre'
+                );
+
+const lista = el('listaParticipantes');
 
                 lista.replaceChildren();
 
@@ -390,7 +396,16 @@
 
                     linha.append(icone, dados);
 
-                    lista.appendChild(linha);
+                    // Somente o mestre pode remover jogadores.
+
+                    if (souMestre && !mestre) {
+
+                        linha.appendChild(
+                            criarBotaoRemover(pessoa.nome)
+                        );
+                    }
+
+lista.appendChild(linha);
                 }
 
                 el('statusParticipantes').textContent =
