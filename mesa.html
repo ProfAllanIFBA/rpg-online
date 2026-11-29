@@ -194,7 +194,7 @@
 
 <body>
 
-    <a href="salas.html">← Voltar às salas</a>
+    <a href="salas.html">← Sair da mesa (voltar às salas)</a>
 
     <h1>Mesa privada</h1>
 
@@ -231,6 +231,8 @@
                     disabled>
                 ↻ Atualizar participantes
             </button>
+
+            <button id="botaoAbandonarSala" class="botao-atualizar" style="background:#482828;color:#ffaaaa" hidden disabled onclick="abandonarSala()">Abandonar sala</button>
 
             <p id="statusParticipantes"
                aria-live="polite"></p>
@@ -284,6 +286,25 @@
         let enviando = false;
         let carregandoParticipantes = false;
 
+        async function abandonarSala() {
+            if (!conectado || saindoDaMesa) return;
+            if (!confirm('Abandonar esta sala? Seu histórico será preservado. Para retornar, será necessário o convite.')) return;
+            saindoDaMesa = true;
+            el('botaoAbandonarSala').disabled = true;
+            try {
+                const {data, error} = await banco.rpc('abandonar_sala', {p_sala: sala});
+                if (error) throw error;
+                if (data !== true) throw new Error('Não foi possível abandonar a sala.');
+                conectado = false;
+                sessionStorage.removeItem('rpg-sala-atual');
+                window.location.replace('salas.html');
+            } catch (erro) {
+                saindoDaMesa = false;
+                el('botaoAbandonarSala').disabled = false;
+                alert('Erro: ' + erro.message);
+            }
+        }
+
         function status(texto, cor = '#aaaaaa') {
 
             el('status').textContent = texto;
@@ -327,7 +348,11 @@
                         pessoa.papel === 'mestre'
                 );
 
-const lista = el('listaParticipantes');
+                const abandonar = el('botaoAbandonarSala');
+                abandonar.hidden = souMestre || !data.some(p => p.sou_eu);
+                abandonar.disabled = abandonar.hidden || saindoDaMesa;
+
+                const lista = el('listaParticipantes');
 
                 lista.replaceChildren();
 
