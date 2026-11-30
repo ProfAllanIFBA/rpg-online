@@ -76,7 +76,7 @@ function cardFicha(mesa, ficha) {
 export function mostrarFichas(mesa) {
     const { mestre, fichas, eu } = mesa.estado;
     const minha = fichas.find(f => f.dono_id === eu);
-    const modelo = fichas.find(f => f.tipo === 'modelo');
+    const modelo = mesa.estado.modelo_ficha ?? fichas.find(f => f.tipo === 'modelo');
     const painel = no('section', null, 'rpg9-pilha');
     const pessoais = grupo('rpg9-linha', no('h3', 'Minha ficha'));
 
@@ -91,8 +91,8 @@ export function mostrarFichas(mesa) {
     else painel.append(textoVazio('Comece com uma ficha em branco ou use a de Sophia como modelo.'));
 
     if (modelo) {
-        painel.append(no('h3', 'Ficha de exemplo'), cardFicha(mesa, modelo));
-        if (!minha) painel.append(grupo('rpg9-acoes', botao('Usar ficha de exemplo', () => editarFicha(mesa, { modelo }))));
+        if (mestre) painel.append(no('h3', 'Ficha de exemplo'), cardFicha(mesa, modelo));
+        if (!minha) painel.append(grupo('rpg9-acoes', botao('Usar atributos de Sophia', () => editarFicha(mesa, { modelo }))));
     }
 
     if (mestre) {
@@ -136,25 +136,26 @@ function abrirFicha(mesa, id) {
         ] : []),
         botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha))))
     ));
-    pagina.append(no('h3', 'Cartas anexadas'));
+    pagina.append(no('h3', 'Cartas equipadas'));
 
     const anexadas = cartas.filter(carta => ficha.cartas.includes(carta.id));
-    if (!anexadas.length) pagina.append(textoVazio('Nenhuma carta anexada.'));
+    if (!anexadas.length) pagina.append(textoVazio('Nenhuma carta equipada.'));
     else pagina.append(listarPorCategoria(mesa, id, anexadas, carta => {
         const linha = no('li');
         linha.append(botao(carta.nome + ' · ' + carta.codigo, b => abrirCarta(mesa, carta.id, b, () => abrirFicha(mesa, id)), 'rpg9-link'));
         if (podeEditar) {
-            const remover = botao('Desanexar', b => mesa.executar(b, async () => {
+            const remover = botao('Desequipar', b => mesa.executar(b, async () => {
                 await mesa.operar('vinculo', { ficha_id: id, carta_id: carta.id, anexar: false });
                 abrirFicha(mesa, id);
             }));
-            remover.setAttribute('aria-label', 'Desanexar ' + carta.nome);
+            remover.setAttribute('aria-label', 'Desequipar ' + carta.nome);
             linha.append(remover);
         }
         return linha;
     }));
 
-    const disponiveis = cartas.filter(carta => !ficha.cartas.includes(carta.id));
+    const permitidas = new Set(ficha.cartas_disponiveis ?? []);
+    const disponiveis = cartas.filter(carta => permitidas.has(carta.id) && !ficha.cartas.includes(carta.id));
     if (podeEditar && disponiveis.length) {
         const escolher = seletor([['', 'Escolha uma carta']], '');
         for (const [categoria, itens] of agruparCartas(disponiveis)) {
@@ -165,9 +166,9 @@ function abrirFicha(mesa, id) {
         }
         escolher.required = true;
         const formulario = no('form', null, 'rpg9-grade');
-        const anexar = no('button', 'Anexar carta');
+        const anexar = no('button', 'Equipar carta');
         anexar.type = 'submit';
-        formulario.append(campo('Carta disponível', escolher), anexar);
+        formulario.append(campo('Disponível para equipar', escolher), anexar);
         formulario.addEventListener('submit', evento => {
             evento.preventDefault();
             mesa.executar(anexar, async () => {
@@ -243,7 +244,7 @@ function editorDeCartas(mesa, iniciais) {
 
 export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) {
     const base = importada ?? ficha ?? modelo;
-    const cartas = editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa,ficha ?? modelo));
+    const cartas = editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa,ficha));
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
     const nivel = entrada('number', base?.nivel ?? 1, { min: 1, max: 999, required: true });
     const nivelInicial = base?.nivel ?? 1;
@@ -326,7 +327,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada }
         no('small','Confira os IDs na aba Cartas. As cartas precisam estar disponíveis nesta sala.'),
         cartas.painel
     ], 'Salvar ficha', () => mesa.operar('ficha', {
-        id: ficha?.id, revisao: ficha?.revisao, modelo_id: modelo?.id, tipo, nome: nome.value,
+        id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value,
         nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paManual), notas: notas.value, codigos_cartas:cartas.ler(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
         atuais: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.atual)])),
@@ -354,7 +355,7 @@ export function mostrarCartas(mesa) {
         const linha = no('li');
         linha.append(
             botao(carta.nome, b => abrirCarta(mesa, carta.id, b), 'rpg9-link'),
-            no('small', carta.codigo + (mestre ? (carta.publica ? ' · Para todos' : ' · Restrita') : ''))
+            no('small', carta.codigo)
         );
         return linha;
     }));
@@ -428,22 +429,21 @@ function editarCarta(mesa, carta) {
     const atributo = seletorAtributo(carta?.atributo ?? '', true);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
-    const publica = marcar('Disponível para todos', 'sim', Boolean(carta?.publica));
-    const acesso = no('fieldset', null, 'rpg9-fichas-destino');
-    acesso.append(no('legend', 'Disponibilizar para jogadores'));
-    for (const pessoa of mesa.estado.jogadores.filter(p => !p.mestre)) {
-        acesso.append(marcar(pessoa.nome, pessoa.id, Boolean(carta?.disponivel_para?.includes(pessoa.id))));
-    }
-    if (!acesso.querySelector('input')) acesso.append(no('small', 'Os jogadores aparecem aqui depois de entrar na sala.'));
-
     const destinos = no('fieldset', null, 'rpg9-fichas-destino');
-    destinos.append(no('legend', 'Entregar diretamente às fichas'));
-    const antes = carta?.fichas ?? [];
-    for (const f of mesa.personagens) {
+    destinos.append(no('legend', 'Acesso por ficha'));
+    const permitidas = new Set(carta?.fichas ?? []);
+    const equipadas = new Set(carta?.equipadas ?? []);
+    const opcoes = [['bloqueada','Bloqueada'], ['disponivel','Disponível para equipar'], ['equipada','Equipada']];
+    const acessos = mesa.personagens.map(f => {
         const dono = f.dono_id ? mesa.nomeJogador(f.dono_id) : 'NPC';
-        destinos.append(marcar(f.nome + ' · ' + dono, f.id, antes.includes(f.id)));
-    }
-    if (!mesa.personagens.length) destinos.append(no('small','Cadastre uma ficha de jogador ou NPC nesta campanha.'));
+        const estado = equipadas.has(f.id) ? 'equipada' : permitidas.has(f.id) ? 'disponivel' : 'bloqueada';
+        const controle = seletor(opcoes, estado);
+        destinos.append(campo(f.nome + ' · ' + dono, controle));
+        return { ficha:f.id, estado, controle };
+    });
+    if (!acessos.length) destinos.append(no('small','Cadastre uma ficha de jogador ou NPC nesta campanha.'));
+    else destinos.append(no('small','Bloquear a carta também a retira do equipamento desta ficha.'));
+
     mesa.abrirFormulario(carta ? 'Editar carta' : 'Cadastrar carta', [
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
@@ -455,7 +455,7 @@ function editarCarta(mesa, carta) {
         campo('Atributo depois da faixa', atributo),
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
         ...(carta?.imagem ? [tirarFoto] : []),
-        publica, acesso, destinos
+        destinos
     ], 'Salvar carta', async () => {
         const valores = faixas.map(numero);
         const temFaixas = valores.some(valor => valor != null);
@@ -464,14 +464,11 @@ function editarCarta(mesa, carta) {
         }
         const idPublico = normalizarCodigo(codigo.value);
         if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
-        const marcadas = [...destinos.querySelectorAll('input:checked')].map(c => c.value);
         const dados = {
-            fichas_adicionar: marcadas.filter(id => !antes.includes(id)),
-            fichas_remover: antes.filter(id => !marcadas.includes(id)),
+            fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
+                .map(a => ({ ficha:a.ficha, estado:a.controle.value })),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
-            pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null,
-            publica: publica.querySelector('input').checked,
-            disponivel_para: [...acesso.querySelectorAll('input:checked')].map(c => c.value)
+            pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null
         };
         if (foto.files.length) dados.imagem = await prepararFoto(foto.files[0]);
         else if (tirarFoto.querySelector('input').checked) dados.imagem = null;

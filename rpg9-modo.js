@@ -1,4 +1,4 @@
-import { mostrarCartas, mostrarFichas, editarFicha } from './rpg9-fichas.js?v=6';
+import { mostrarCartas, mostrarFichas, editarFicha } from './rpg9-fichas.js?v=7';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=5';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
