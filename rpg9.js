@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { CenaRpg9 } from './rpg9-cena.js?v=2';
+import { CenaRpg9 } from './rpg9-cena.js?v=3';
 import { MidiasRpg9 } from './rpg9-midia.js?v=2';
 
 const mostrarCena = mesa => mesa.cena.painel;
@@ -133,6 +133,7 @@ export class MesaCampanha {
             this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : mostrarAba(this));
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
+        this.cena.atualizarControles();
         this.cena.exibir(emCena);
     }
 
@@ -158,8 +159,17 @@ export class MesaCampanha {
                 const estado = await this.rpc(resumir ? 'mesa_resumo' : 'estado_da_mesa');
                 if (resumir && this.aba === 0) { this.pendente = true; continue; }
                 if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
+                    const mudouMestre = this.estado.mestre !== estado.mestre;
+                    if (mudouMestre) {
+                        this.pedidoFicha = null;
+                        if (this.dialogo.open) this.dialogo.close();
+                        this.dialogo.replaceChildren();
+                    }
                     this.estado = estado;
                     this.renderizar();
+                    if (mudouMestre) {
+                        this.informar(estado.mestre ? 'Você assumiu a mestria desta mesa.' : 'Você agora participa como jogador.');
+                    }
                 }
                 if (this.aviso.dataset.erro === 'sincronizacao') this.informar('');
             } catch (erro) {

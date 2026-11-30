@@ -42,6 +42,35 @@ async function alterarControle(funcao, parametros) {
     }
 }
 
+async function abrirRodizio(botao) {
+    await campanhaAtual.executar(botao, async () => {
+        const opcoes = await campanhaAtual.rpc('mesa_rodizio_opcoes');
+        if (!opcoes.length) {
+            const texto = document.createElement('p');
+            texto.textContent = 'O rodízio precisa de outro integrante com conta cadastrada.';
+            campanhaAtual.abrirDialogo('Passar a vez de mestre', texto);
+            return;
+        }
+
+        const campo = document.createElement('label');
+        campo.className = 'rpg9-campo';
+        campo.textContent = 'Quem vai mestrar';
+        const seletor = document.createElement('select');
+        seletor.setAttribute('aria-label', 'Quem vai mestrar');
+        seletor.required = true;
+        seletor.add(new Option('Escolha um integrante', ''));
+        for (const pessoa of opcoes) seletor.add(new Option(pessoa.nome, pessoa.id));
+        campo.append(seletor);
+
+        const aviso = document.createElement('p');
+        aviso.textContent = 'A pessoa escolhida assume todos os controles da sala. Você continua como jogador. O novo mestre pode passar a vez de volta.';
+        campanhaAtual.abrirFormulario('Passar a vez de mestre', [campo,aviso], 'Confirmar rodízio', async () => {
+            await campanhaAtual.rpc('mesa_passar_mestria', { p_destino:seletor.value });
+            await sincronizarParticipantes();
+        });
+    });
+}
+
 function renderizarControle(participantes) {
     estadoControle = participantes;
     const painel = el('painelControle');
@@ -83,6 +112,13 @@ function renderizarControle(participantes) {
     }
     if (mestre) {
         const jogadores = participantes.filter(p => p.papel !== 'mestre');
+        if (campanhaAtual && !mesaComoVisitante && jogadores.length) {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.textContent = 'Passar a vez de mestre';
+            botao.addEventListener('click', () => abrirRodizio(botao));
+            painel.append(botao);
+        }
         if (eu.chat_modo === 'individual' || eu.dado_modo === 'individual') {
             const tituloIndividual = document.createElement('p');
             tituloIndividual.textContent = 'Autorizações individuais';

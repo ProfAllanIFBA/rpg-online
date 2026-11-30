@@ -300,7 +300,7 @@
 
     <script src="presenca.js?v=6"></script>
     <script src="gerenciamento.js"></script>
-    <script src="controle-mesa.js?v=5"></script>
+    <script src="controle-mesa.js?v=6"></script>
     <script src="dados-privado.js?v=5"></script>
 
     <script>
@@ -324,6 +324,7 @@
         let enviando = false;
         let carregandoParticipantes = false;
         let modoRpg9 = false;
+        let mesaComoVisitante = true;
         let campanhaAtual = null;
         let sessaoDoChat;
         let chatEmConsulta = false;
@@ -773,6 +774,7 @@
                     throw new Error('Sessão não encontrada.');
                 }
 
+                mesaComoVisitante = data.session.user.is_anonymous === true;
                 const acesso = await banco.rpc(
                     'estado_da_mesa',
                     { p_sala: sala }
@@ -790,7 +792,7 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=9'),
+                    import('./rpg9.js?v=10'),
                     modoRpg9 ? import('./rpg9-modo.js?v=2').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);

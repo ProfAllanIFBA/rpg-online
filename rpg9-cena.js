@@ -66,11 +66,10 @@ export class CenaRpg9 {
         this.abrirFicha.hidden = true;
         navegacao.prepend(this.abrirFicha);
         this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
-        const controles = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.personagens);
-        if (mesa.estado.mestre && mesa.sistema.criarPino) controles.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
-        controles.hidden = !mesa.estado.mestre;
+        this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.personagens);
+        if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
-            grupo('rpg9-linha', no('h2', 'Cena'), controles),
+            grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
             this.palco);
         this.atualizarControles();
@@ -308,6 +307,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        this.controlesMestre.hidden = !this.mesa.estado.mestre;
         const temImagem = Boolean(this.estado?.fundo);
         this.enviarImagem.disabled = !this.estado;
         this.enviarImagem.textContent = temImagem ? 'Trocar imagem' : 'Enviar imagem';
