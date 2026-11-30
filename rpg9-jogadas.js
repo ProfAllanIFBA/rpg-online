@@ -69,15 +69,10 @@ export function mostrarJogadas(mesa) {
 export function dadosAvulsos(mesa) {
     const estado = mesa.estado;
     const { fichas, cartas } = estado;
-    const sessao_id = estado.sessao_ativa_id ?? null;
     const bloqueado = cartasBloqueadas(estado);
     const cartaPorId = new Map(cartas.map(c => [c.id, c]));
     const candidatas = fichas.filter(f => fichaAcionavel(estado, f) && f.cartas.some(id => cartaPorId.has(id)));
-    const rolar = botao('Rolar d10 avulso', () => {
-        const bonus = entrada('number', 0, { required: true, min: -9999, max: 9999 });
-        mesa.abrirFormulario('Rolar 1d10', [campo('Bônus total', bonus)], 'Rolar d10',
-            () => mesa.operar('rolar', { sessao_id, bonus: numero(bonus) }));
-    });
+    const rolar = botao('Rolar d10 avulso', () => abrirD10Avulso(mesa));
     const usar = botao('Usar carta', () => escolherCartas(mesa, candidatas));
     rolar.disabled = bloqueado;
     usar.disabled = bloqueado || !candidatas.length;
@@ -85,6 +80,57 @@ export function dadosAvulsos(mesa) {
         ? 'Aguarde o mestre liberar suas ações e o d10 avulso.'
         : candidatas.length ? '' : 'Equipe uma carta na ficha para usá-la aqui.';
     return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, usar), ...(ajuda ? [no('small', ajuda)] : []));
+}
+
+function abrirD10Avulso(mesa) {
+    const { mestre, eu, fichas, sessao_ativa_id: sessao_id = null } = mesa.estado;
+    const minha = fichas.find(f => f.tipo === 'jogador' && f.dono_id === eu);
+    const personagem = mestre ? seletor([
+        ['', 'Sem ficha'],
+        ...fichas.filter(f => fichaAcionavel(mesa.estado, f))
+            .map(f => [f.id, f.nome + (f.tipo === 'npc' ? ' · NPC' : '')])
+    ], minha?.id ?? '') : null;
+    const obterFicha = () => {
+        const id = personagem ? personagem.value : minha?.id;
+        const estado = mesa.estado;
+        return estado.fichas.find(f => f.id === id && fichaAcionavel(estado, f));
+    };
+    const atributo = seletorAtributo('', true);
+    const bonus = entrada('number', '', { min: -9999, max: 9999, placeholder: '0' });
+    const valorNaFicha = no('small');
+    valorNaFicha.setAttribute('aria-live', 'polite');
+    function atualizarAtributos(limparIndisponivel = false) {
+        const ficha = obterFicha();
+        for (const opcao of atributo.options) {
+            opcao.disabled = Boolean(opcao.value) && valorAtributo(ficha, opcao.value) == null;
+        }
+        if (limparIndisponivel && atributo.selectedOptions[0]?.disabled) atributo.value = '';
+        atributo.disabled = !ficha;
+        const valor = valorAtributo(ficha, atributo.value);
+        valorNaFicha.textContent = atributo.value
+            ? valor == null ? 'Atributo indisponível nesta ficha.' : 'Valor atual na ficha · ' + valor
+            : '';
+    }
+    personagem?.addEventListener('change', () => atualizarAtributos(true));
+    atributo.addEventListener('change', () => atualizarAtributos());
+    atualizarAtributos();
+    const campoAtributo = campo('Atributo', atributo);
+    campoAtributo.append(valorNaFicha);
+    mesa.abrirFormulario('Rolar 1d10', [
+        ...(personagem ? [campo('Personagem', personagem)] : []),
+        campoAtributo, campo('Bônus ou redutor', bonus)
+    ], 'Rolar d10', () => {
+        const ficha = obterFicha();
+        if (atributo.value && valorAtributo(ficha, atributo.value) == null) {
+            throw new Error('O atributo escolhido está indisponível na ficha.');
+        }
+        return mesa.operar('rolar', {
+            sessao_id, bonus: numero(bonus) ?? 0,
+            ficha_id: personagem?.value || (atributo.value ? ficha.id : undefined),
+            atributo: atributo.value || undefined
+        });
+    });
+    mesa.dialogo.querySelector('form')?.addEventListener('mesa:estado', () => atualizarAtributos());
 }
 
 function cartasBloqueadas({ mestre, dado_livre, vez, eu }) {
