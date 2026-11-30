@@ -43,6 +43,7 @@ export function seletor(opcoes, valor) {
 
 export function campo(rotulo, controle, ajuda) {
     const grupo = no('label', null, 'rpg9-campo');
+    controle.setAttribute('aria-label', rotulo);
     grupo.append(no('span', rotulo), controle);
     if (ajuda) grupo.append(no('small', ajuda));
     return grupo;

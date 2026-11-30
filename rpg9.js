@@ -1,6 +1,6 @@
-import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=1';
-import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=1';
-import { mostrarJogadas } from './rpg9-jogadas.js?v=1';
+import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
+import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=2';
+import { mostrarJogadas } from './rpg9-jogadas.js?v=2';
 
 const abas = [
     ['Fichas', mostrarFichas],
@@ -17,7 +17,6 @@ export class MesaRpg9 {
         this.estado = estado;
         this.mostrarEvento = mostrar;
         this.aba = 0;
-        this.salvando = false;
         this.atualizacao = null;
         this.pendente = false;
 
@@ -55,7 +54,7 @@ export class MesaRpg9 {
         this.dialogo = no('dialog', null, 'rpg9-dialogo');
         this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
         this.dialogo.addEventListener('cancel', evento => {
-            if (this.salvando) evento.preventDefault();
+            if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
         });
         this.raiz.replaceChildren(cabecalho, menu, this.aviso, this.conteudo, this.dialogo);
         this.raiz.hidden = false;
@@ -128,11 +127,11 @@ export class MesaRpg9 {
     }
 
     async executar(controle, agir) {
-        if (this.salvando) return false;
-        this.salvando = true;
+        if (controle.disabled) return false;
         controle.disabled = true;
+        controle.setAttribute('aria-busy', 'true');
         this.informar('');
-        const avisoDialogo = this.dialogo.open && this.dialogo.querySelector('.rpg9-aviso');
+        const avisoDialogo = this.dialogo.contains(controle) && this.dialogo.querySelector('.rpg9-aviso');
         if (avisoDialogo) avisoDialogo.textContent = '';
         try {
             await agir();
@@ -147,7 +146,7 @@ export class MesaRpg9 {
             }
             return false;
         } finally {
-            this.salvando = false;
+            controle.removeAttribute('aria-busy');
             controle.disabled = false;
         }
     }
@@ -156,7 +155,7 @@ export class MesaRpg9 {
         const nome = no('h2', titulo);
         nome.id = 'rpg9-dialogo-titulo';
         const fechar = botao('Fechar', () => {
-            if (!this.salvando) this.dialogo.close();
+            if (!this.dialogo.querySelector('[aria-busy="true"]')) this.dialogo.close();
         });
         const cabecalho = grupo('rpg9-linha rpg9-dialogo-cabecalho', nome, fechar);
         const aviso = no('p', null, 'rpg9-aviso');

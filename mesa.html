@@ -656,7 +656,7 @@ lista.appendChild(linha);
                     el('tituloMesa').textContent = 'RPG 9';
                     el('tituloChat').hidden = false;
                     document.title = 'RPG Online - RPG 9';
-                    const { MesaRpg9 } = await import('./rpg9.js?v=1');
+                    const { MesaRpg9 } = await import('./rpg9.js?v=2');
                     mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
                 }
 

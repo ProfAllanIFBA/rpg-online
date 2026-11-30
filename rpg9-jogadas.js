@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=1';
+import { botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=2';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -255,8 +255,13 @@ function revisar(mesa, teste, jogada) {
 function rolarNpc(mesa, teste) {
     const obterFicha = () => mesa.estado.fichas.find(f => f.id === teste.npc_id);
     const { atributo, bonus, elemento } = camposBonus(obterFicha, teste.atributo_npc, teste.bonus_npc);
-    mesa.abrirFormulario('Defesa de ' + teste.npc, [elemento], 'Rolar d10',
-        () => mesa.operar('rolar_npc', { ...dadosEtapa(teste), atributo: atributo.value, bonus: numero(bonus) }));
+    const cartas = mesa.estado.cartas.filter(c => obterFicha()?.cartas.includes(c.id));
+    const carta = seletor([['', 'Nenhuma'], ...cartas.map(c => [c.id, c.nome])], '');
+    const campos = cartas.length ? [elemento, campo('Carta ou habilidade do NPC', carta)] : [elemento];
+    mesa.abrirFormulario('Defesa de ' + teste.npc, campos, 'Rolar d10',
+        () => mesa.operar('rolar_npc', {
+            ...dadosEtapa(teste), atributo: atributo.value, bonus: numero(bonus), carta_id: carta.value || null
+        }));
 }
 
 function fecharEtapa(mesa, teste) {

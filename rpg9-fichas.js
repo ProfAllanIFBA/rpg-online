@@ -1,6 +1,6 @@
 import {
     atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=1';
+} from './rpg9-ui.js?v=2';
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
