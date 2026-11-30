@@ -2,6 +2,8 @@ import {
     atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=2';
 
+import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=1';
+
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
 function resumoForcas(ficha) {
@@ -45,6 +47,11 @@ export function mostrarFichas(mesa) {
     const pessoais = grupo('rpg9-linha', no('h3', 'Minha ficha'));
 
     if (!minha) pessoais.append(botao('Criar minha ficha', () => editarFicha(mesa), 'rpg9-primario'));
+    const modeloExcel = no('a', 'Baixar modelo Excel', 'rpg9-link');
+    modeloExcel.href = modeloRpg9;
+    modeloExcel.download = 'Modelo RPG 9.xlsx';
+    painel.append(grupo('rpg9-acoes', modeloExcel));
+    if (!minha) painel.append(botao('Importar ficha Excel', () => importarFicha(mesa)));
     painel.append(pessoais);
     if (minha) painel.append(cardFicha(mesa, minha));
     else painel.append(textoVazio('Comece com uma ficha em branco ou use a de Sophia como modelo.'));
@@ -65,6 +72,7 @@ export function mostrarFichas(mesa) {
             painel.append(cartao);
         }
         painel.append(grupo('rpg9-linha', no('h3', 'NPCs'), botao('Cadastrar NPC', () => editarFicha(mesa, { tipo: 'npc' }))));
+        painel.append(botao('Importar NPC do Excel', () => importarFicha(mesa,{tipo:'npc'})));
         for (const ficha of npcs) painel.append(cardFicha(mesa, ficha));
     }
     return painel;
@@ -83,7 +91,13 @@ function abrirFicha(mesa, id) {
         ]))
     );
     if (ficha.notas) pagina.append(no('h3', 'Anotações'), no('p', ficha.notas, 'rpg9-texto'));
-    if (podeEditar) pagina.append(grupo('rpg9-acoes', botao('Editar valores e notas', () => editarFicha(mesa, { ficha }))));
+    pagina.append(grupo('rpg9-acoes',
+        ...(podeEditar ? [
+            botao('Editar ficha', () => editarFicha(mesa, { ficha })),
+            botao('Importar para esta ficha', () => importarFicha(mesa,{ficha}))
+        ] : []),
+        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha))))
+    ));
     pagina.append(no('h3', 'Cartas anexadas'));
 
     const anexadas = cartas.filter(carta => ficha.cartas.includes(carta.id));
@@ -91,7 +105,7 @@ function abrirFicha(mesa, id) {
     const lista = no('ul', null, 'rpg9-itens-cartas');
     for (const carta of anexadas) {
         const linha = no('li');
-        linha.append(botao(carta.nome, b => abrirCarta(mesa, carta.id, b, () => abrirFicha(mesa, id)), 'rpg9-link'));
+        linha.append(botao(carta.nome + ' · ' + carta.codigo, b => abrirCarta(mesa, carta.id, b, () => abrirFicha(mesa, id)), 'rpg9-link'));
         if (podeEditar) {
             const remover = botao('Desanexar', b => mesa.executar(b, async () => {
                 await mesa.operar('vinculo', { ficha_id: id, carta_id: carta.id, anexar: false });
@@ -124,8 +138,70 @@ function abrirFicha(mesa, id) {
     mesa.abrirDialogo(ficha.nome, pagina);
 }
 
-function editarFicha(mesa, { ficha, modelo, tipo = 'jogador' } = {}) {
-    const base = ficha ?? modelo;
+function codigosDaFicha(mesa, ficha) {
+    return mesa.estado.cartas.filter(c => ficha?.cartas?.includes(c.id)).map(c => c.codigo);
+}
+
+function importarFicha(mesa, {ficha, tipo} = {}) {
+    const arquivo = entrada('file','',{accept:'.xlsx', required:true});
+    const form = no('form', null, 'rpg9-pilha');
+    const ler = no('button','Ler Excel');
+    ler.type = 'submit';
+    form.append(campo('Arquivo Excel do RPG 9',arquivo),ler);
+    form.addEventListener('submit', evento => {
+        evento.preventDefault();
+        mesa.executar(ler,async () => editarFicha(mesa,{ficha,tipo,importada:await lerFichaExcel(arquivo.files[0])}));
+    });
+    mesa.abrirDialogo(ficha ? 'Importar para ' + ficha.nome : 'Importar ficha Excel',form);
+}
+
+function editorDeCartas(mesa, iniciais) {
+    const linhas = no('div',null,'rpg9-pilha');
+    const adiciona = botao('Adicionar ID', () => inserir('').focus());
+    const painel = grupo('rpg9-pilha', linhas, adiciona);
+    const cards = new Map(mesa.estado.cartas.map(c => [c.codigo,c.nome]));
+    const campos = () => [...linhas.querySelectorAll('input')];
+    function verificar() {
+        const usados = new Set();
+        let erro = false;
+        for (const input of campos()) {
+            const id = normalizarCodigo(input.value);
+            const msg = input.closest('.rpg9-bloco').querySelector('output');
+            const falha = id && (usados.has(id) ? 'ID repetido' : !cards.has(id) ? 'Carta inexistente ou indisponível' : '');
+            if (id) usados.add(id);
+            input.setAttribute('aria-invalid', String(Boolean(falha)));
+            msg.textContent = falha ? '⚠ ' + falha : cards.get(id) ?? '';
+            erro ||= Boolean(falha);
+        }
+        return !erro;
+    }
+    function inserir(valor) {
+        if (campos().length >= maxCartas) return campos().at(-1);
+        const input = entrada('text',valor,{maxLength:40});
+        const status = no('output');
+        status.setAttribute('aria-live','polite');
+        const item = grupo('rpg9-bloco');
+        item.append(grupo('rpg9-linha',campo('ID da carta',input),botao('Remover ID',() => {
+            item.remove();
+            adiciona.disabled=false;
+            verificar();
+        })),status);
+        linhas.append(item);
+        input.addEventListener('input',verificar);
+        adiciona.disabled=campos().length >= maxCartas;
+        verificar();
+        return input;
+    }
+    iniciais.forEach(inserir);
+    return {painel, ler:() => {
+        if (!verificar()) throw new Error('Corrija os IDs de cartas marcados com ⚠ antes de salvar.');
+        return campos().map(c => normalizarCodigo(c.value)).filter(Boolean);
+    }};
+}
+
+function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) {
+    const base = importada ?? ficha ?? modelo;
+    const cartas = editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa,ficha ?? modelo));
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
     const nivel = entrada('number', base?.nivel ?? 1, { min: 1, max: 999, required: true });
     const pa = entrada('number', base?.pa ?? 2, { required: true });
@@ -182,10 +258,13 @@ function editarFicha(mesa, { ficha, modelo, tipo = 'jogador' } = {}) {
         no('h3', 'Forças'),
         no('small', 'O máximo usa os atributos-base. Preencha o máximo manual para ajustar uma reserva.'),
         painelForcas,
-        campo('Anotações', notas)
+        campo('Anotações', notas),
+        no('h3','Cartas por ID'),
+        no('small','Confira os IDs na aba Cartas. As cartas precisam estar disponíveis nesta sala.'),
+        cartas.painel
     ], 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, modelo_id: modelo?.id, tipo, nome: nome.value,
-        nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paTurno), notas: notas.value,
+        nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paTurno), notas: notas.value, codigos_cartas:cartas.ler(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
         atuais: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.atual)])),
         forcas: Object.fromEntries(camposForcas.map(f => [f.sigla, { limite: numero(f.limite), atual: numero(f.atual) }]))
@@ -193,23 +272,62 @@ function editarFicha(mesa, { ficha, modelo, tipo = 'jogador' } = {}) {
 }
 
 export function mostrarCartas(mesa) {
-    const { mestre, cartas } = mesa.estado;
+    const { mestre, cartas, administrador } = mesa.estado;
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', mestre ? 'Acervo de cartas' : 'Cartas disponíveis'));
     if (mestre) cabecalho.append(botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'));
     painel.append(cabecalho);
+    if (mestre && administrador) {
+        const modelo = no('a','Baixar molde TXT','rpg9-link');
+        modelo.href = './modelo-cartas-rpg9.txt';
+        modelo.download = 'modelo-cartas-rpg9.txt';
+        painel.append(grupo('rpg9-acoes',modelo,botao('Importar cartas por TXT', () => importarCartas(mesa))));
+    } else if (mestre) {
+        painel.append(botao('Ativar administração da plataforma', () => ativarAdministracao(mesa)));
+    }
     if (!cartas.length) painel.append(textoVazio('Nenhuma carta disponível por enquanto.'));
     const lista = no('ul', null, 'rpg9-itens-cartas');
     for (const carta of cartas) {
         const linha = no('li');
         linha.append(
             botao(carta.nome, b => abrirCarta(mesa, carta.id, b), 'rpg9-link'),
-            no('small', carta.tipo + (mestre ? (carta.publica ? ' · Para todos' : ' · Restrita') : ''))
+            no('small', carta.codigo + ' · ' + carta.tipo + (mestre ? (carta.publica ? ' · Para todos' : ' · Restrita') : ''))
         );
         lista.append(linha);
     }
     painel.append(lista);
     return painel;
+}
+
+function ativarAdministracao(mesa) {
+    const codigo = entrada('password','',{required:true, minLength:48,maxLength:48,autocomplete:'off'});
+    mesa.abrirFormulario('Ativar administração da plataforma', [campo('Chave de ativação',codigo)],
+        'Ativar', async () => {
+            const {error} = await mesa.banco.rpc('rpg9_ativar_administracao',{p_codigo:codigo.value.trim()});
+            if (error) throw error;
+            await mesa.atualizar();
+            mesa.informar('Administração da plataforma ativada.');
+        });
+}
+
+function importarCartas(mesa) {
+    const arquivo = entrada('file','',{accept:'.txt',required:true});
+    mesa.abrirFormulario('Importar cartas por TXT', [
+        campo('Arquivo TXT das cartas',arquivo),
+        no('small','Use o molde. A importação cadastra cartas novas nesta sala.')
+    ],'Cadastrar cartas', async () => {
+        const ficheiro = arquivo.files[0];
+        if (!/\.txt$/i.test(ficheiro.name) || ficheiro.size > 131072) throw new Error('Escolha um TXT de até 128 KB.');
+        const conteudo = new TextDecoder('utf-8',{fatal:true}).decode(await ficheiro.arrayBuffer());
+        const cartas = conteudo.split(/\r?\n/).flatMap((linha,i) => {
+            if (!linha.trim() || linha.trimStart().startsWith('#')) return [];
+            try { return [JSON.parse(linha)]; }
+            catch { throw new Error('Linha ' + (i+1) + ' fora do formato do molde.'); }
+        });
+        const quantidade = await mesa.rpc('rpg9_importar_cartas',{p_cartas:cartas});
+        await mesa.atualizar();
+        mesa.informar(quantidade + ' carta(s) cadastrada(s).');
+    });
 }
 
 function abrirCarta(mesa, id, controle, voltar) {
@@ -222,7 +340,7 @@ function abrirCarta(mesa, id, controle, voltar) {
             foto.src = carta.imagem;
             pagina.append(foto);
         }
-        pagina.append(grupo('rpg9-linha', no('strong', carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA')));
+        pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA')));
         const info = no('div', null, 'rpg9-carta-texto');
         if (carta.faixas) {
             const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
@@ -237,6 +355,7 @@ function abrirCarta(mesa, id, controle, voltar) {
 }
 
 function editarCarta(mesa, carta) {
+    const codigo = entrada('text', carta?.codigo, { required:true,maxLength:40,readOnly:Boolean(carta) });
     const nome = entrada('text', carta?.nome, { required: true, maxLength: 80 });
     const tipo = seletor(tiposCarta.map(t => [t, t]), carta?.tipo ?? 'Item');
     const pa = entrada('number', carta?.pa, { min: 0 });
@@ -254,6 +373,7 @@ function editarCarta(mesa, carta) {
     if (!acesso.querySelector('input')) acesso.append(no('small', 'Os jogadores aparecem aqui depois de entrar na sala.'));
 
     mesa.abrirFormulario(carta ? 'Editar carta' : 'Cadastrar carta', [
+        campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa)),
         campo('Informações da carta', texto),
@@ -270,8 +390,10 @@ function editarCarta(mesa, carta) {
         if ((temFaixas && valores.includes(null)) || (!temFaixas && atributo.value)) {
             throw new Error('Preencha as três faixas para incluir uma rolagem.');
         }
+        const idPublico = normalizarCodigo(codigo.value);
+        if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
         const dados = {
-            id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
+            codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
             pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null,
             publica: publica.querySelector('input').checked,
             disponivel_para: [...acesso.querySelectorAll('input:checked')].map(c => c.value)

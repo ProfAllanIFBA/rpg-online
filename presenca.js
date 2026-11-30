@@ -175,11 +175,6 @@ async function iniciarPresenca(nomeJogador) {
             { event: 'rpg9_alterado' },
             () => mesaRpg9?.atualizar()
         )
-        .on(
-            'broadcast',
-            { event: 'gurps_fichas_alteradas' },
-            () => mesaGurps?.atualizar()
-        )
         .subscribe(async estado => {
 
             if (estado === 'SUBSCRIBED') {

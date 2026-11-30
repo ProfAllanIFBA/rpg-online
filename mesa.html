@@ -278,7 +278,7 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=3"></script>
+    <script src="presenca.js?v=4"></script>
     <script src="gerenciamento.js"></script>
     <script src="controle-mesa.js?v=2"></script>
 
@@ -304,7 +304,6 @@
         let carregandoParticipantes = false;
         let modoRpg9 = false;
         let mesaRpg9 = null;
-        let mesaGurps = null;
 
         async function abandonarSala() {
             if (!conectado || saindoDaMesa) return;
@@ -364,7 +363,6 @@
 
                 renderizarControle(data);
                 mesaRpg9?.atualizar();
-                mesaGurps?.atualizar();
 
                 const souMestre = data.some(
                     pessoa =>
@@ -663,12 +661,12 @@ lista.appendChild(linha);
                     document.title = 'RPG Online - ' + nome;
                 }
                 if (modoRpg9) {
-                    const { MesaRpg9 } = await import('./rpg9.js?v=2');
+                    const { MesaRpg9 } = await import('./rpg9.js?v=3');
                     mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
                 }
                 if (modoGurps) {
-                    const { MesaGurps } = await import('./gurps/mesa.js?v=2');
-                    mesaGurps = new MesaGurps({ banco, sala, elemento: el('gurps'), estado: acesso.data });
+                    const { MesaGurps } = await import('./gurps/mesa.js?v=3');
+                    new MesaGurps({ banco, sala, elemento: el('gurps'), estado: acesso.data });
                 }
 
                 // Canal de chat separado do canal de presenca.

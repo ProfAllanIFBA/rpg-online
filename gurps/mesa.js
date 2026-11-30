@@ -1,7 +1,7 @@
 import { botao, campo, entrada, grupo, no, seletor } from '../rpg9-ui.js?v=2';
 import { calcular, fichaVazia } from './regras.js?v=1';
 import { montarEditor, resumo } from './editor.js?v=1';
-import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=2';
+import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=3';
 
 export class MesaGurps {
     constructor({banco,sala,elemento,estado}) {
@@ -119,7 +119,11 @@ export class MesaGurps {
         const atalhos = grupo('rpg9-acoes gurps-acoes',
             botao('Criar personagem', () => this.novaFicha(eu), 'rpg9-primario'),
             botao('Importar Excel', () => this.importar()),
-            modelo
+            modelo,
+            botao('Atualizar fichas', b => this.executar(b, async () => {
+                await this.atualizar();
+                if (this.aviso.dataset.erro !== 'sincronizacao') this.mensagem(this.aviso,'Fichas atualizadas.');
+            }))
         );
         const jogadores = fichas.filter(f => f.dono_id != null);
         const personagens = grupo('rpg9-pilha',no('h3',mestre ? 'Personagens dos jogadores' : 'Meus personagens'));

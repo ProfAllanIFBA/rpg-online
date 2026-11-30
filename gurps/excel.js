@@ -7,7 +7,7 @@ const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 let bibExcel;
 let modelo;
 
-function biblioteca() {
+export function biblioteca() {
     if (globalThis.ExcelJS) return Promise.resolve(globalThis.ExcelJS);
     if (!bibExcel) {
         bibExcel = new Promise((resolve, reject) => {
@@ -25,7 +25,7 @@ function biblioteca() {
 
 export const enderecoModelo = new URL('./modelo-gurps.xlsx?v=2', import.meta.url).href;
 
-function conferirZip(bytes) {
+function conferirZip(bytes, restrito) {
     const d = new DataView(bytes);
     let fim = d.byteLength - 22;
     for (; fim >= Math.max(0, d.byteLength - 65557); fim--) {
@@ -39,8 +39,16 @@ function conferirZip(bytes) {
         if (offset + 46 > fim || d.getUint32(offset, true) !== 0x02014b50) {
             throw new Error('A estrutura do arquivo Excel está incompleta.');
         }
+        const tamanhoNome = d.getUint16(offset + 28, true);
+        if (offset + 46 + tamanhoNome > fim) throw new Error('Arquivo Excel incompleto.');
+        if (restrito) {
+            const nome = new TextDecoder().decode(new Uint8Array(bytes, offset + 46, tamanhoNome)).toLowerCase();
+            if (/vbaproject|activex|embeddings|externallinks|connections\.xml|macrosheets/.test(nome)) {
+                throw new Error('Use um modelo RPG 9 sem macros, objetos incorporados ou conexões externas.');
+            }
+        }
         total += d.getUint32(offset + 24, true);
-        if (total > 120 * 1024 * 1024) throw new Error('A pasta de trabalho é grande demais. Exporte só a aba do personagem.');
+        if (total > (restrito ? 6 : 120) * 1024 * 1024) throw new Error('A pasta de trabalho é grande demais. Exporte só a aba do personagem.');
         offset += 46 + d.getUint16(offset + 28, true) + d.getUint16(offset + 30, true) + d.getUint16(offset + 32, true);
     }
 }
@@ -227,16 +235,20 @@ export function detectarFichas(wb) {
     return fichas;
 }
 
-export async function abrirExcel(arquivo) {
-    if (!arquivo || !/\.xlsx$/i.test(arquivo.name) || arquivo.size > 25 * 1024 * 1024) {
-        throw new Error('Escolha um arquivo .xlsx de até 25 MB.');
+export async function abrirPastaExcel(arquivo, restrito = false) {
+    if (!arquivo || !/\.xlsx$/i.test(arquivo.name) || arquivo.size > (restrito ? 2 : 25) * 1024 * 1024) {
+        throw new Error('Escolha um arquivo .xlsx de até ' + (restrito ? 2 : 25) + ' MB.');
     }
     const dados = await arquivo.arrayBuffer();
-    conferirZip(dados);
+    conferirZip(dados, restrito);
     const Excel = await biblioteca();
     const wb = new Excel.Workbook();
     await wb.xlsx.load(dados);
-    return detectarFichas(wb);
+    return wb;
+}
+
+export async function abrirExcel(arquivo) {
+    return detectarFichas(await abrirPastaExcel(arquivo));
 }
 
 async function obterModelo() {
