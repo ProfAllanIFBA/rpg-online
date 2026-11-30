@@ -53,10 +53,10 @@ for (const aba of [ficha, ...Object.values(tabelas), ref]) aba.showGridLines = f
 larguras(ficha, [31, 27, 4, 29, 22]);
 faixa(ficha, 'A1:E1', formato, corTitulo);
 nota(ficha, 'A2:E2', 'Preencha os campos azul-claros. Os valores em verde são calculados.');
+ficha.getRange('A5:E40').format.font.color = tinta;
 faixa(ficha, 'A4:B4', 'Identificação');
 faixa(ficha, 'A16:B16', 'Atributos e ajustes');
 faixa(ficha, 'D4:E4', 'Valores calculados');
-ficha.getRange('A5:E40').format.font.color = tinta;
 for (const [chave, rotulo, linha, padrao] of Object.values(campos).flat()) {
     valor(ficha, 'A' + linha, rotulo);
     if (padrao !== '') valor(ficha, 'B' + linha, padrao);
@@ -135,9 +135,9 @@ for (let linha = primeiraLinha; linha <= fim('itens'); linha++) {
     formula(tabelas.itens, 'L' + linha, '=IF(A' + linha + '="","",IF(F' + linha + '="Sim",C' + linha + '*D' + linha + ',0))');
     formula(tabelas.itens, 'M' + linha, '=IF(A' + linha + '="","",C' + linha + '*E' + linha + ')');
 }
-tabelas.itens.getRange('D5:D' + fim('itens')).setNumberFormat('0.###');
+tabelas.itens.getRange('D5:D' + fim('itens')).setNumberFormat('0.000');
 tabelas.itens.getRange('E5:E' + fim('itens')).setNumberFormat('0.00');
-tabelas.itens.getRange('L5:L' + fim('itens')).setNumberFormat('0.###');
+tabelas.itens.getRange('L5:L' + fim('itens')).setNumberFormat('0.000');
 tabelas.itens.getRange('M5:M' + fim('itens')).setNumberFormat('0.00');
 
 function refDefesa(coluna, modificador) {
@@ -165,7 +165,7 @@ for (const [chave, label, linha] of indicadores) {
     ficha.getRange('E' + linha).format.fill = calculado;
 }
 ficha.getRange('E11').setNumberFormat('0.00');
-ficha.getRange('E16:E17').setNumberFormat('0.###');
+ficha.getRange('E16:E17').setNumberFormat('0.000');
 ficha.getRange('E31').setNumberFormat('0.00');
 workbook.recalculate();
 const checks = ficha.getRange('E5:E31').values.map(row => row[0]);

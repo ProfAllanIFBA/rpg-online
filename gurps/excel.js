@@ -23,7 +23,7 @@ function biblioteca() {
     return bibExcel;
 }
 
-export const enderecoModelo = new URL('./modelo-gurps.xlsx?v=1', import.meta.url).href;
+export const enderecoModelo = new URL('./modelo-gurps.xlsx?v=2', import.meta.url).href;
 
 function conferirZip(bytes) {
     const d = new DataView(bytes);

@@ -1,7 +1,7 @@
 import { botao, campo, entrada, grupo, no, seletor } from '../rpg9-ui.js?v=2';
 import { calcular, fichaVazia } from './regras.js?v=1';
 import { montarEditor, resumo } from './editor.js?v=1';
-import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=1';
+import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=2';
 
 export class MesaGurps {
     constructor({banco,sala,elemento,estado}) {
