@@ -17,7 +17,7 @@ function atualizarDisponibilidade() {
     const dado = permissaoAcao('dado');
     el('mensagem').disabled = !chat;
     el('botaoEnviar').disabled = !chat || enviando;
-    for (const campo of document.querySelectorAll('#botoesDados button, #quantidadeDados, #facesEspecial')) {
+    for (const campo of document.querySelectorAll('#painelDadosGenericos button, #quantidadeDados, #facesEspecial')) {
         campo.disabled = !dado;
     }
     for (const campo of el('painelControle').querySelectorAll('select, input, button')) {

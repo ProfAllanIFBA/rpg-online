@@ -94,7 +94,7 @@ function dadosAvulsos(mesa) {
 
 function criarTeste(mesa) {
     const { jogadores, fichas } = mesa.estado;
-    const titulo = entrada('text', '', { required: true, maxLength: 200 });
+    const titulo = entrada('text', '', { maxLength: 200 });
     const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]));
     const nd = entrada('number', 7, { required: true });
     const meta = entrada('number', 5, { required: true, min: 1 });
@@ -130,7 +130,7 @@ function criarTeste(mesa) {
     ajustarModo();
 
     mesa.abrirFormulario('Criar teste', [
-        campo('O que está em jogo', titulo), campo('Tipo de teste', modo), nota,
+        campo('O que está em jogo (opcional)', titulo), campo('Tipo de teste', modo), nota,
         grupo('rpg9-grade', ndCampo, metaCampo), selecao, oponenteCampo, bonus.elemento
     ], 'Abrir teste', () => {
         const escolhidos = [...selecao.querySelectorAll('input:checked')].map(input => input.value);
@@ -230,11 +230,11 @@ function mostrarTeste(mesa, teste) {
 }
 
 function propor(mesa, teste, jogada) {
-    const descricao = entrada('textarea', jogada?.descricao, { rows: 4, required: true, maxLength: 800 });
+    const descricao = entrada('textarea', jogada?.descricao, { rows: 4, maxLength: 800 });
     const obterFicha = () => mesa.estado.fichas.find(f => f.dono_id === mesa.estado.eu);
     const { atributo, bonus, elemento } = camposBonus(obterFicha, jogada?.atributo, jogada?.bonus);
     mesa.abrirFormulario('Propor jogada', [
-        campo(teste.etapa === 1 ? 'O que você faz?' : 'O que você acrescenta nesta etapa?', descricao), elemento
+        campo(teste.etapa === 1 ? 'O que você faz? (opcional)' : 'O que você acrescenta nesta etapa? (opcional)', descricao), elemento
     ], 'Enviar ao mestre', () => mesa.operar('propor', {
         ...dadosEtapa(teste), atributo: atributo.value, bonus: numero(bonus), descricao: descricao.value
     }));
@@ -243,7 +243,7 @@ function propor(mesa, teste, jogada) {
 function revisar(mesa, teste, jogada) {
     const bonus = entrada('number', jogada.bonus, { required: true, min: -9999, max: 9999 });
     mesa.abrirFormulario('Liberar jogada de ' + jogada.nome, [
-        no('p', jogada.descricao, 'rpg9-texto'),
+        ...(jogada.descricao ? [no('p', jogada.descricao, 'rpg9-texto')] : []),
         no('small', 'Atributo ' + jogada.atributo + ' · Bônus proposto ' + sinal(jogada.bonus)),
         campo('Bônus aprovado', bonus)
     ], 'Liberar d10', () => mesa.operar('liberar', {

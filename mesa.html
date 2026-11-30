@@ -280,7 +280,8 @@
 
     <script src="presenca.js?v=4"></script>
     <script src="gerenciamento.js"></script>
-    <script src="controle-mesa.js?v=2"></script>
+    <script src="controle-mesa.js?v=3"></script>
+    <script src="dados-privado.js?v=3"></script>
 
     <script>
 
@@ -661,10 +662,11 @@ lista.appendChild(linha);
                     document.title = 'RPG Online - ' + nome;
                 }
                 if (modoRpg9) {
-                    const { MesaRpg9 } = await import('./rpg9.js?v=4');
+                    const { MesaRpg9 } = await import('./rpg9.js?v=5');
                     mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
                 }
                 if (modoGurps) {
+                    configurarDadosGurps();
                     const { MesaGurps } = await import('./gurps/mesa.js?v=3');
                     new MesaGurps({ banco, sala, elemento: el('gurps'), estado: acesso.data });
                 }
@@ -747,8 +749,6 @@ lista.appendChild(linha);
         iniciar();
 
     </script>
-
-    <script src="dados-privado.js?v=2"></script>
 
 </body>
 </html>

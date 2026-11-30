@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
 import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=4';
-import { mostrarJogadas } from './rpg9-jogadas.js?v=2';
+import { mostrarJogadas } from './rpg9-jogadas.js?v=3';
 
 const abas = [
     ['Fichas', mostrarFichas],

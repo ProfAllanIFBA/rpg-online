@@ -6,7 +6,7 @@ painelDados.hidden = true;
 painelDados.innerHTML = `
     <h2 style="color:#d4af37">Rolagem de dados</h2>
 
-    <label>Quantidade:</label>
+    <label for="quantidadeDados">Quantidade:</label>
     <input id="quantidadeDados" type="number"
            min="1" max="20" value="1"
            style="width:80px">
@@ -18,7 +18,7 @@ painelDados.innerHTML = `
         margin:10px 0;
     "></div>
 
-    <label>Faces do dado especial:</label>
+    <label for="facesEspecial">Faces do dado especial:</label>
     <input id="facesEspecial" type="number"
            min="2" max="1000000" value="30"
            style="width:110px">
@@ -86,10 +86,28 @@ for (const faces of [4,6,8,10,12,20,100,0]) {
         <div>${faces ? 'D' + faces : 'Especial'}</div>
     `;
 
+    botao.dataset.faces = faces;
     botao.onclick = () => rolarDados(faces);
 
     document.getElementById('botoesDados')
         .appendChild(botao);
+}
+
+function configurarDadosGurps() {
+    document.getElementById('quantidadeDados').value = '3';
+
+    const outros = document.createElement('details');
+    const resumo = document.createElement('summary');
+    resumo.textContent = 'Outros dados';
+    resumo.style.cursor = 'pointer';
+    const grade = document.createElement('div');
+    grade.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
+    for (const botao of painelDados.querySelectorAll('#botoesDados button:not([data-faces="6"])')) {
+        grade.append(botao);
+    }
+    const faces = document.getElementById('facesEspecial');
+    outros.append(resumo, grade, faces.labels[0], faces);
+    painelDados.append(outros);
 }
 
 async function rolarDados(faces) {
