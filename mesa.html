@@ -608,6 +608,7 @@
 
                 nome.style.color = '#d4af37';
 
+                linha.style.whiteSpace = 'pre-wrap';
                 linha.append(nome);
 
                 linha.append(
@@ -792,8 +793,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=10'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=2').then(m => m.sistema)
+                    import('./rpg9.js?v=11'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=3').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

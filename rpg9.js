@@ -135,6 +135,7 @@ export class MesaCampanha {
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
         this.cena.atualizarControles();
         this.cena.exibir(emCena);
+        this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
     }
 
     async rpc(nome, dados = {}) {

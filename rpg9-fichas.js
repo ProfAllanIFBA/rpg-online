@@ -202,18 +202,29 @@ function editorDeCartas(mesa, iniciais) {
     const linhas = no('div',null,'rpg9-pilha');
     const adiciona = botao('Adicionar ID', () => inserir('').focus());
     const painel = grupo('rpg9-pilha', linhas, adiciona);
-    const cards = new Map(mesa.estado.cartas.map(c => [c.codigo,c.nome]));
     const campos = () => [...linhas.querySelectorAll('input')];
     function verificar() {
+        const cards = new Map(mesa.estado.cartas.map(c => [c.codigo, c]));
         const usados = new Set();
         let erro = false;
         for (const input of campos()) {
             const id = normalizarCodigo(input.value);
-            const msg = input.closest('.rpg9-bloco').querySelector('output');
+            const item = input.closest('.rpg9-bloco');
+            const msg = item.querySelector('output');
+            const consulta = item.querySelector('[data-consultar-carta]');
+            const previa = item.querySelector('[data-previa-carta]');
+            const carta = cards.get(id);
+            if (consulta.dataset.consultarCarta !== (carta?.id ?? '')) {
+                consulta.dataset.consultarCarta = carta?.id ?? '';
+                consulta.setAttribute('aria-expanded', 'false');
+                previa.hidden = true;
+                previa.replaceChildren();
+            }
+            consulta.hidden = !carta;
             const falha = id && (usados.has(id) ? 'ID repetido' : !cards.has(id) ? 'Carta inexistente ou indisponível' : '');
             if (id) usados.add(id);
             input.setAttribute('aria-invalid', String(Boolean(falha)));
-            msg.textContent = falha ? '⚠ ' + falha : cards.get(id) ?? '';
+            msg.textContent = falha ? '⚠ ' + falha : carta?.nome ?? '';
             erro ||= Boolean(falha);
         }
         return !erro;
@@ -224,11 +235,32 @@ function editorDeCartas(mesa, iniciais) {
         const status = no('output');
         status.setAttribute('aria-live','polite');
         const item = grupo('rpg9-bloco');
+        const previa = grupo('rpg9-pilha');
+        previa.dataset.previaCarta = '';
+        previa.hidden = true;
+        const consulta = botao('Consultar carta', controle => {
+            if (!previa.hidden) {
+                previa.hidden = true;
+                controle.setAttribute('aria-expanded', 'false');
+                return;
+            }
+            const id = controle.dataset.consultarCarta;
+            if (!id) return;
+            mesa.executar(controle, async () => {
+                const carta = await mesa.rpc('rpg9_carta', { p_carta: id });
+                if (controle.dataset.consultarCarta !== id || !item.isConnected) return;
+                previa.replaceChildren(no('h4', carta.nome), conteudoCarta(carta));
+                previa.hidden = false;
+                controle.setAttribute('aria-expanded', 'true');
+            });
+        });
+        consulta.dataset.consultarCarta = '';
+        consulta.setAttribute('aria-expanded', 'false');
         item.append(grupo('rpg9-linha',campo('ID da carta',input),botao('Remover ID',() => {
             item.remove();
             adiciona.disabled=false;
             verificar();
-        })),status);
+        })), grupo('rpg9-linha', status, consulta), previa);
         linhas.append(item);
         input.addEventListener('input',verificar);
         adiciona.disabled=campos().length >= maxCartas;
@@ -324,7 +356,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada }
         painelAtributos,
         campo('Anotações', notas),
         no('h3','Cartas por ID'),
-        no('small','Confira os IDs na aba Cartas. As cartas precisam estar disponíveis nesta sala.'),
+        no('small','Consulte as cartas aqui pelo ID. Para encontrar outros IDs, use a aba Cartas.'),
         cartas.painel
     ], 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value,
@@ -393,25 +425,29 @@ function importarCartas(mesa) {
     });
 }
 
+function conteudoCarta(carta) {
+    const pagina = no('article', null, 'rpg9-carta');
+    if (carta.imagem) {
+        const foto = no('img', null, 'rpg9-carta-arte');
+        foto.alt = 'Imagem de ' + carta.nome;
+        foto.src = carta.imagem;
+        pagina.append(foto);
+    }
+    pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA')));
+    const info = no('div', null, 'rpg9-carta-texto');
+    if (carta.faixas) {
+        const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
+        info.append(no('p', 'Faixas · ' + expressao, 'rpg9-resultado'));
+    }
+    info.append(no('p', carta.texto, 'rpg9-texto'));
+    pagina.append(info);
+    return pagina;
+}
+
 function abrirCarta(mesa, id, controle, voltar) {
     return mesa.executar(controle, async () => {
         const carta = await mesa.rpc('rpg9_carta', { p_carta: id });
-        const pagina = no('article', null, 'rpg9-carta');
-        if (carta.imagem) {
-            const foto = no('img', null, 'rpg9-carta-arte');
-            foto.alt = 'Imagem de ' + carta.nome;
-            foto.src = carta.imagem;
-            pagina.append(foto);
-        }
-        pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA')));
-        const info = no('div', null, 'rpg9-carta-texto');
-        if (carta.faixas) {
-            const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
-            info.append(no('p', 'Faixas · ' + expressao, 'rpg9-resultado'));
-        }
-        info.append(no('p', carta.texto, 'rpg9-texto'));
-        pagina.append(info);
-        const conteudo = grupo('rpg9-pilha', pagina);
+        const conteudo = grupo('rpg9-pilha', conteudoCarta(carta));
         if (mesa.estado.mestre) conteudo.append(grupo('rpg9-acoes', botao('Editar carta e acesso', () => editarCarta(mesa, carta))));
         if (mesa.estado.mestre && carta.autor) conteudo.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
