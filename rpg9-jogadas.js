@@ -105,7 +105,9 @@ function escolherCartas(mesa, fichas) {
     const enviar = no('button', 'Confirmar e enviar ao chat');
     enviar.type = 'submit';
     const formulario = no('form', null, 'rpg9-formulario');
-    formulario.append(campo('Personagem', personagem), lista, resumo, enviar);
+    formulario.append(campo('Personagem', personagem),
+        no('small', 'O custo de uma mesma carta dobra a cada novo uso no turno. Cartas de 0 PA continuam gratuitas.'),
+        lista, resumo, enviar);
     let escolhas = [];
 
     function validar() {
@@ -113,8 +115,15 @@ function escolherCartas(mesa, fichas) {
         const ficha = estado.fichas.find(f => f.id === personagem.value && fichaAcionavel(estado, f));
         const cartas = new Map(estado.cartas.map(c => [c.id, c]));
         const selecionadas = escolhas.filter(a => a.usar.checked);
-        const custo = selecionadas.reduce((total, a) => total + a.carta.pa, 0);
-        const falta = custo - (ficha?.pa ?? 0);
+        const custos = new Map(escolhas.map(({ carta, rotulo }) => {
+            const usos = ficha?.usos_cartas_turno?.[carta.id] ?? 0;
+            const custo = carta.pa == null ? 0n : BigInt(carta.pa) * (2n ** BigInt(Math.min(usos, 31)));
+            rotulo.textContent = carta.nome + ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA')
+                + (usos > 0 ? ' · ' + (usos + 1) + 'º uso' : '');
+            return [carta.id, custo];
+        }));
+        const custo = selecionadas.reduce((total, { carta }) => total + custos.get(carta.id), 0n);
+        const falta = custo - BigInt(ficha?.pa ?? 0);
         let erro = '';
         if (turno !== estado.turno || sessao !== (estado.sessao_ativa_id ?? null)) {
             erro = 'O turno ou a sessão mudou. Abra o seletor novamente.';
@@ -144,8 +153,9 @@ function escolherCartas(mesa, fichas) {
         const equipadas = atuais.find(f => f.id === personagem.value)?.cartas ?? [];
         lista.replaceChildren(no('legend', 'Cartas equipadas'));
         escolhas = cartas.filter(c => equipadas.includes(c.id)).map(carta => {
-            const marcarUso = marcar(carta.nome + ' · ' + (carta.pa == null ? 'PA a definir' : carta.pa + ' PA'), carta.id, false);
+            const marcarUso = marcar(carta.nome, carta.id, false);
             const usar = marcarUso.querySelector('input');
+            const rotulo = marcarUso.querySelector('span');
             usar.disabled = carta.pa == null;
             if (usar.disabled) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
             const item = grupo('rpg9-bloco', marcarUso);
@@ -164,7 +174,7 @@ function escolherCartas(mesa, fichas) {
                 atualizarRolagem();
             }
             lista.append(item);
-            return { carta, usar, rolar, bonus };
+            return { carta, usar, rolar, bonus, rotulo };
         });
         if (!escolhas.length) lista.append(no('small', 'Esta ficha não tem cartas equipadas.'));
         validar();
