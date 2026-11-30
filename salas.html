@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RPG Online - Salas</title>
 
+    <link rel="stylesheet" href="conta.css?v=1">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
@@ -168,93 +169,167 @@
         <p>Sua mesa virtual de RPG</p>
     </header>
 
-    <label for="jogador">Seu nome:</label>
-
-    <input id="jogador"
-           placeholder="Nome do jogador"
-           maxlength="40">
-
-    <div class="opcoes">
-
-        <section class="painel">
-            <h2>👑 Criar sala</h2>
-            <p>Para o mestre</p>
-
-            <input id="nomeSala"
-                   placeholder="Nome da aventura"
-                   maxlength="80">
-
-            <label for="modoSala">Modo da mesa</label>
-            <select id="modoSala">
-                <option value="generico">Mesa genérica</option>
-                <option value="rpg9">RPG 9</option>
-                <option value="gurps">GURPS 4ª edição</option>
-            </select>
-
-            <button onclick="acessar('criar')">
-                Criar sala
-            </button>
-        </section>
-
-        <section class="painel">
-            <h2>⚔️ Entrar na sala</h2>
-            <p>Para os jogadores</p>
-
-            <input id="convite"
-                   placeholder="Código de convite"
-                   maxlength="40">
-
-            <button onclick="acessar('entrar')">
-                Entrar na sala
-            </button>
-        </section>
-
-    </div>
-
-    <p id="status" aria-live="polite"></p>
-
-    <section class="painel">
-        <h2>Minhas salas</h2>
-
-        <div id="listaSalas">
-            Carregando salas...
+    <section class="painel acesso-conta" aria-label="Conta">
+        <div id="contaAtiva" class="barra-conta" hidden>
+            <span>Conta <strong id="identificacaoConta"></strong></span>
+            <button id="sairConta" type="button" class="botao-secundario">Sair</button>
         </div>
+        <p id="notaLegado" hidden>As salas antigas deste navegador aparecem abaixo. Crie uma conta aqui para mantê-las ou entre na conta em que quer reuni-las.</p>
+        <form id="formConta">
+            <h2>Acessar sua conta</h2>
+            <label for="usuarioConta">Nome de usuário</label>
+            <input id="usuarioConta" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            <label for="senhaConta">Senha</label>
+            <input id="senhaConta" type="password" maxlength="72" autocomplete="current-password" required>
+            <div class="conta-acoes">
+                <button type="submit" value="entrar">Entrar</button>
+                <button type="submit" value="criar" class="botao-secundario">Criar conta</button>
+            </div>
+            <p class="observacao">Para criar uma conta, use de 3 a 32 caracteres no usuário e pelo menos 10 na senha. Guarde esses dados para entrar em outros navegadores.</p>
+        </form>
+        <details id="acoesLegado" hidden>
+            <summary>Transferir as salas antigas com um código</summary>
+            <div>
+                <p>Gere o código aqui e use-o na opção “Trazer salas antigas” da conta de destino.</p>
+                <button id="consolidarContas" type="button" class="botao-secundario">Gerar código de transferência</button>
+                <input id="codigoTransferencia" aria-label="Código de transferência" readonly hidden>
+            </div>
+        </details>
+        <details id="secaoTransferencia" hidden>
+            <summary>Trazer salas antigas</summary>
+            <form id="formTransferencia">
+                <label for="receberCodigo">Código gerado no navegador antigo</label>
+                <input id="receberCodigo" maxlength="48" minlength="48" required autocomplete="off" spellcheck="false">
+                <button type="submit" class="botao-secundario">Trazer para esta conta</button>
+            </form>
+        </details>
+        <form id="ativarAdmin" hidden>
+            <label for="chaveAdmin">Chave de ativação da administração</label>
+            <input id="chaveAdmin" type="password" minlength="48" maxlength="48" required autocomplete="off">
+            <button type="submit" class="botao-secundario">Ativar administração</button>
+        </form>
+        <button id="backupBanco" type="button" class="botao-secundario" hidden>Baixar backup do banco de cartas</button>
+        <p id="contaStatus" aria-live="polite"></p>
     </section>
 
-    <section id="resultado" class="painel" hidden>
+    <nav id="menuAdmin" class="conta-acoes" aria-label="Seções da plataforma" hidden>
+        <button type="button" id="abaSalas" class="botao-secundario" aria-controls="painelSalas" aria-pressed="true">Salas</button>
+        <button type="button" id="abaAdmin" class="botao-secundario" aria-controls="adminSalas" aria-pressed="false">Administração</button>
+    </nav>
 
-        <h2 id="tituloSala"></h2>
-        <p id="papel"></p>
-        <p id="modoSelecionado"></p>
+    <section class="painel" id="adminSalas" hidden>
+        <h2>Códigos para criar salas</h2>
+        <form id="formCodigo">
+            <label for="novoCodigo">Código de criação</label>
+            <div class="admin-codigo">
+                <input id="novoCodigo" minlength="10" maxlength="80" required autocomplete="off" spellcheck="false">
+                <button id="sugerirCodigo" type="button" class="botao-secundario">Sugerir código</button>
+            </div>
+            <label for="rotuloCodigo">Rótulo (opcional)</label>
+            <input id="rotuloCodigo" maxlength="80" placeholder="Ex.: mesa de sábado">
+            <button type="submit">Cadastrar código de uso único</button>
+        </form>
+        <p id="adminStatus" aria-live="polite"></p>
+        <ul id="listaCodigos" aria-label="Códigos cadastrados"></ul>
+    </section>
 
-        <div id="areaConvite" hidden>
+    <main id="painelSalas">
+        <div id="acessoSalas" hidden>
+        <label for="jogador">Seu nome:</label>
 
-            <label for="codigoGerado">
-                Código de convite:
-            </label>
+        <input id="jogador"
+               placeholder="Nome do jogador"
+               maxlength="40">
 
-            <div class="linha-convite">
+        <div class="opcoes">
 
-                <input id="codigoGerado" readonly>
+            <section class="painel">
+                <h2>👑 Criar sala</h2>
+                <p>Para o mestre</p>
 
-                <button class="botao-copiar"
-                        title="Copiar convite"
-                        aria-label="Copiar convite"
-                        onclick="copiarCodigo('codigoGerado', 'status')">
-                    📋
+                <input id="nomeSala"
+                       placeholder="Nome da aventura"
+                       maxlength="80">
+
+                <label for="modoSala">Modo da mesa</label>
+                <select id="modoSala">
+                    <option value="generico">Mesa genérica</option>
+                    <option value="rpg9">RPG 9</option>
+                    <option value="gurps">GURPS 4ª edição</option>
+                </select>
+
+                <div id="campoCodigoCriacao">
+                    <label for="codigoCriacao">Código de criação</label>
+                    <input id="codigoCriacao" type="password" maxlength="80" autocomplete="off">
+                </div>
+                <button id="botaoCriarSala" onclick="acessar('criar')">
+                    Criar sala
                 </button>
+            </section>
+
+            <section class="painel">
+                <h2>⚔️ Entrar na sala</h2>
+                <p>Para os jogadores</p>
+
+                <input id="convite"
+                       placeholder="Código de convite"
+                       maxlength="40">
+
+                <button onclick="acessar('entrar')">
+                    Entrar na sala
+                </button>
+            </section>
+
+        </div>
+        </div>
+
+        <p id="status" aria-live="polite"></p>
+
+        <section id="listaMinhasSalas" class="painel" hidden>
+            <h2>Minhas salas</h2>
+
+            <div id="listaSalas">
+                Carregando salas...
+            </div>
+        </section>
+
+        <section id="resultado" class="painel" hidden>
+
+            <h2 id="tituloSala"></h2>
+            <p id="papel"></p>
+            <p id="modoSelecionado"></p>
+
+            <div id="areaConvite" hidden>
+
+                <label for="codigoGerado">
+                    Código de convite:
+                </label>
+
+                <div class="linha-convite">
+
+                    <input id="codigoGerado" readonly>
+
+                    <button class="botao-copiar"
+                            title="Copiar convite"
+                            aria-label="Copiar convite"
+                            onclick="copiarCodigo('codigoGerado', 'status')">
+                        📋
+                    </button>
+
+                </div>
+
+                <p>Compartilhe este código com seus jogadores.</p>
 
             </div>
 
-            <p>Compartilhe este código com seus jogadores.</p>
+            <div class="conta-acoes">
+                <button onclick="window.location.href='mesa.html'">Acessar mesa de jogo</button>
+                <button id="backupCampanha" type="button" class="botao-secundario" onclick="exportarCampanha()">Baixar backup da mesa</button>
+            </div>
 
-        </div>
+        </section>
 
-        <button onclick="window.location.href='mesa.html'">
-            Acessar mesa de jogo
-        </button>
-
-    </section>
+    </main>
 
     <!-- JANELA DE EDICAO -->
 
@@ -327,18 +402,20 @@
 
     <script>
 
-        const banco = supabase.createClient(
-            'https://vtjymnfhsjdswnkxrbwr.supabase.co',
-            'sb_publishable_NFkoSqg8u2k5KD38-8Cxqg_2jQJgjs3',
-            {
-                auth: {
-                    storageKey: 'rpg-online-privado-v1'
-                }
-            }
-        );
+        const endpoint = 'https://vtjymnfhsjdswnkxrbwr.supabase.co';
+        const publicavel = 'sb_publishable_NFkoSqg8u2k5KD38-8Cxqg_2jQJgjs3';
+        const banco = supabase.createClient(endpoint, publicavel, { auth: { storageKey: 'rpg-online-privado-v1' } });
+        const temporario = () => supabase.createClient(endpoint, publicavel, {
+            auth: { storageKey:'rpg-online-transferencia-em-memoria', persistSession:false, detectSessionInUrl:false, autoRefreshToken:false }
+        });
 
         const el = id => document.getElementById(id);
 
+        let conta;
+        let mensagemEspera;
+        let pedidoCriacao;
+        let esperaAte = 0;
+        let temporizadorCriacao;
         let ocupado = false;
         let salaEmEdicao = null;
 
@@ -349,6 +426,7 @@
             document.querySelectorAll('button')
                 .forEach(b => b.disabled = bloquear);
             el('modoSala').disabled = bloquear;
+            if (!bloquear) atualizarEsperaCriacao();
         }
 
         function informar(id, mensagem, sucesso = true) {
@@ -359,20 +437,22 @@
             el(id).textContent = mensagem;
         }
 
-        async function identificar() {
+        function atualizarEsperaCriacao() {
+            clearTimeout(temporizadorCriacao);
+            const segundos = Math.ceil((esperaAte - Date.now()) / 1000);
+            const travado = segundos > 0 && conta?.perfil.conta && !conta.perfil.administrador;
+            el('botaoCriarSala').disabled = ocupado || travado;
+            el('botaoCriarSala').textContent = travado ? 'Criar sala em ' + Math.ceil(segundos / 60) + ' min' : 'Criar sala';
+            if (travado) temporizadorCriacao = setTimeout(atualizarEsperaCriacao, Math.min(segundos, 15) * 1000);
+        }
 
-            const { data, error } =
-                await banco.auth.getSession();
-
-            if (error) throw error;
-
-            if (!data.session) {
-
-                const login =
-                    await banco.auth.signInAnonymously();
-
-                if (login.error) throw login.error;
+        function obterLimiteCriacao() {
+            esperaAte = 0;
+            if (conta?.sessao) {
+                const chave = 'rpg-online-criacao-ate-' + conta.sessao.user.id;
+                try { esperaAte = Number(localStorage.getItem(chave)) || 0; } catch {}
             }
+            atualizarEsperaCriacao();
         }
 
         // =============================================
@@ -381,7 +461,7 @@
 
         async function acessar(modo) {
 
-            if (ocupado) return;
+            if (ocupado || !conta?.perfil.conta) return;
 
             const jogador = el('jogador').value.trim();
             const nomeSala = el('nomeSala').value.trim();
@@ -397,6 +477,16 @@
                 return;
             }
 
+            const codigo = el('codigoCriacao').value.trim();
+            if (modo === 'criar' && !conta.perfil.administrador) {
+                if (esperaAte > Date.now()) return;
+                if (codigo.length < 10) {
+                    informar('status','Informe o código de criação que você recebeu.',false);
+                    el('codigoCriacao').focus();
+                    return;
+                }
+            }
+
             if (modo === 'entrar' && !convite) {
                 alert('Informe o código de convite.');
                 return;
@@ -410,19 +500,31 @@
 
             try {
 
-                await identificar();
-
                 let resposta;
 
                 if (modo === 'criar') {
-
-                    const modosCriacao = { generico: 'criar_sala', rpg9: 'criar_sala_rpg9', gurps: 'criar_sala_gurps' };
-                    const criacao = modosCriacao[el('modoSala').value];
-                    resposta = await banco.rpc(criacao, {
-                        p_nome_sala: nomeSala,
-                        p_nome_jogador: jogador
+                    const sistema = el('modoSala').value;
+                    const dados = JSON.stringify([conta.sessao.user.id, sistema, nomeSala, jogador]);
+                    if (pedidoCriacao?.dados !== dados) pedidoCriacao = { dados, id:crypto.randomUUID() };
+                    resposta = await banco.rpc('mesa_criar_sala', {
+                        p_modo:sistema, p_nome_sala:nomeSala, p_nome_jogador:jogador,
+                        p_codigo:conta.perfil.administrador ? null : codigo, p_solicitacao:pedidoCriacao.id
                     });
-
+                    const falha = resposta.data?.erro;
+                    if (falha === 'limite') {
+                        esperaAte = Date.now() + resposta.data.espera * 1000;
+                        try { localStorage.setItem('rpg-online-criacao-ate-' + conta.sessao.user.id, String(esperaAte)); } catch {}
+                        informar('status',mensagemEspera(resposta.data.espera),false);
+                        return;
+                    }
+                    if (falha === 'codigo') {
+                        informar('status','Código de criação inválido, usado ou revogado.',false);
+                        return;
+                    }
+                    if (!resposta.error) {
+                        pedidoCriacao = null;
+                        el('codigoCriacao').value = '';
+                    }
                 } else {
 
                     resposta = await banco.rpc('entrar_sala', {
@@ -931,7 +1033,29 @@
             }
         }
 
-        carregarSalas();
+        async function exportarCampanha() {
+            const sala = sessionStorage.getItem('rpg-sala-atual');
+            if (!sala || ocupado) return;
+            bloquearBotoes(true);
+            try {
+                const { baixarCampanha } = await import('./backup.js?v=1');
+                await baixarCampanha(banco,sala,msg => informar('status',msg));
+            } catch (erro) {
+                informar('status','Erro no backup. ' + erro.message,false);
+            } finally {
+                bloquearBotoes(false);
+            }
+        }
+
+        import('./conta.js?v=1').then(modulo => {
+            mensagemEspera = modulo.mensagemEspera;
+            conta = new modulo.ContaRpg({ banco, temporario, el, informar, mostrarSalas:async () => {
+                obterLimiteCriacao();
+                await carregarSalas();
+            } });
+            return conta.iniciar();
+        }).catch(erro => informar('contaStatus','Não foi possível abrir o acesso. ' + erro.message,false));
+
 
     </script>
 

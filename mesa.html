@@ -862,6 +862,10 @@
             }
         }
 
+        banco.auth.onAuthStateChange(evento => {
+            if (evento === 'SIGNED_OUT') window.location.replace('salas.html');
+        });
+
         el('voltarChatAtual').addEventListener('click', () => campanhaAtual?.verSessao());
         el('chatAnterior').addEventListener('click', () => carregarChatDaSessao(true));
 
