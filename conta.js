@@ -75,11 +75,13 @@ export class ContaRpg {
         if (this.ocupada) return;
         this.ocupada = true;
         elemento.inert = true;
+        this.el('menuAdmin').inert = true;
         this.informar(area,'');
         try { await agir(); }
         catch (erro) { this.informar(area,erro.message || 'Não foi possível concluir.',false); }
         finally {
             elemento.inert = false;
+            this.el('menuAdmin').inert = false;
             this.ocupada = false;
         }
     }
