@@ -188,6 +188,7 @@
             <select id="modoSala">
                 <option value="generico">Mesa genérica</option>
                 <option value="rpg9">RPG 9</option>
+                <option value="gurps">GURPS 4ª edição</option>
             </select>
 
             <button onclick="acessar('criar')">
@@ -415,7 +416,8 @@
 
                 if (modo === 'criar') {
 
-                    const criacao = el('modoSala').value === 'rpg9' ? 'criar_sala_rpg9' : 'criar_sala';
+                    const modosCriacao = { generico: 'criar_sala', rpg9: 'criar_sala_rpg9', gurps: 'criar_sala_gurps' };
+                    const criacao = modosCriacao[el('modoSala').value];
                     resposta = await banco.rpc(criacao, {
                         p_nome_sala: nomeSala,
                         p_nome_jogador: jogador
@@ -520,7 +522,7 @@
                         : '⚔️ Jogador';
 
                     botao.textContent =
-                        sala.nome + ' — ' + papel + (sala.modo === 'rpg9' ? ' · RPG 9' : '');
+                        sala.nome + ' — ' + papel + (sala.modo && sala.modo !== 'generico' ? ' · ' + nomeModo(sala.modo) : '');
 
                     botao.onclick =
                         () => selecionarSala(sala);
@@ -587,7 +589,7 @@
 
         function nomeModo(modo) {
             if (!modo) return '';
-            return modo === 'rpg9' ? 'RPG 9' : 'Mesa genérica';
+            return { rpg9: 'RPG 9', gurps: 'GURPS 4ª edição', generico: 'Mesa genérica' }[modo] ?? '';
         }
 
         function exibirSala(sala) {
@@ -847,15 +849,16 @@
                 return;
             }
 
-            const dadosRpg9 = sala.modo === 'rpg9'
-                ? 'As fichas, cartas, anotações de turno e testes também serão apagados.\n'
-                : '';
+            const dadosDoModo = {
+                rpg9: 'As fichas, cartas, anotações de turno e testes também serão apagados.\n',
+                gurps: 'As fichas dos personagens e NPCs da sala também serão apagadas.\n'
+            }[sala.modo] ?? '';
             const confirmar = window.confirm(
                 'Deseja excluir permanentemente a sala "' +
                 sala.nome +
                 '"?\n\n' +
                 'Todas as mensagens, rolagens de dados ' +
-                'e vínculos dos participantes serão apagados.\n' + dadosRpg9 +
+                'e vínculos dos participantes serão apagados.\n' + dadosDoModo +
                 '\n\nEsta ação não poderá ser desfeita.'
             );
 

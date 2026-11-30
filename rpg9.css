@@ -1,18 +1,18 @@
-body.rpg9-mesa {
+body.mesa-com-painel {
     max-width: 1500px;
 }
 
-.rpg9-mesa #campanhaMesa {
+.mesa-com-painel #campanhaMesa {
     display: grid;
     gap: 16px;
     align-items: start;
 }
 
-.rpg9-mesa #conversaMesa {
+.mesa-com-painel #conversaMesa {
     min-width: 0;
 }
 
-#rpg9 {
+:is(#rpg9, #gurps) {
     --rpg9-fundo: #22201e;
     --rpg9-bloco: #2b2824;
     --rpg9-borda: #554b3e;
@@ -28,21 +28,21 @@ body.rpg9-mesa {
     color-scheme: dark;
 }
 
-#rpg9 h2,
-#rpg9 h3,
-#rpg9 h4,
-#rpg9 p,
-#rpg9 fieldset {
+:is(#rpg9, #gurps) h2,
+:is(#rpg9, #gurps) h3,
+:is(#rpg9, #gurps) h4,
+:is(#rpg9, #gurps) p,
+:is(#rpg9, #gurps) fieldset {
     margin: 0;
 }
 
-#rpg9 h2 { color: var(--rpg9-dourado); font-size: 1.3rem; }
-#rpg9 h3 { font-size: 1.08rem; }
-#rpg9 h4 { font-size: 1rem; }
-#rpg9 p,
-#rpg9 li { line-height: 1.5; overflow-wrap: anywhere; }
+:is(#rpg9, #gurps) h2 { color: var(--rpg9-dourado); font-size: 1.3rem; }
+:is(#rpg9, #gurps) h3 { font-size: 1.08rem; }
+:is(#rpg9, #gurps) h4 { font-size: 1rem; }
+:is(#rpg9, #gurps) p,
+:is(#rpg9, #gurps) li { line-height: 1.5; overflow-wrap: anywhere; }
 
-#rpg9 button {
+:is(#rpg9, #gurps) button {
     padding: 8px 12px;
     font-size: .94rem;
     min-height: 38px;
@@ -53,13 +53,13 @@ body.rpg9-mesa {
     color: #241d12;
 }
 
-#rpg9 button.rpg9-secundario {
+:is(#rpg9, #gurps) button.rpg9-secundario {
     color: var(--rpg9-texto);
     background: var(--rpg9-bloco);
     border-color: var(--rpg9-borda);
 }
 
-#rpg9 button.rpg9-link {
+:is(#rpg9, #gurps) button.rpg9-link {
     min-height: 34px;
     min-width: 0;
     padding: 4px 0;
@@ -72,9 +72,9 @@ body.rpg9-mesa {
     overflow-wrap: anywhere;
 }
 
-#rpg9 button:hover:not(:disabled) { filter: brightness(1.15); }
+:is(#rpg9, #gurps) button:hover:not(:disabled) { filter: brightness(1.15); }
 
-#rpg9 :focus-visible {
+:is(#rpg9, #gurps) :focus-visible {
     outline: 2px solid var(--rpg9-dourado);
     outline-offset: 2px;
 }
@@ -99,7 +99,7 @@ body.rpg9-mesa {
     flex-wrap: wrap;
 }
 
-#rpg9 button.rpg9-aba {
+:is(#rpg9, #gurps) button.rpg9-aba {
     color: var(--rpg9-suave);
     border-color: transparent;
     border-bottom-style: solid;
@@ -108,7 +108,7 @@ body.rpg9-mesa {
     border-radius: 5px 5px 0 0;
 }
 
-#rpg9 button.rpg9-aba[aria-selected="true"] {
+:is(#rpg9, #gurps) button.rpg9-aba[aria-selected="true"] {
     color: var(--rpg9-dourado);
     border-bottom-color: var(--rpg9-dourado);
     background: var(--rpg9-bloco);
@@ -135,17 +135,17 @@ body.rpg9-mesa {
 .rpg9-formulario > fieldset { min-width: 0; }
 
 .rpg9-aviso:empty { display: none; }
-#rpg9 .rpg9-aviso:not(:empty) { margin: 10px 0; color: var(--rpg9-dourado); }
-#rpg9 .rpg9-aviso[data-erro]:not([data-erro=""]) { color: #ffb7ad; }
+:is(#rpg9, #gurps) .rpg9-aviso:not(:empty) { margin: 10px 0; color: var(--rpg9-dourado); }
+:is(#rpg9, #gurps) .rpg9-aviso[data-erro]:not([data-erro=""]) { color: #ffb7ad; }
 
 .rpg9-suave,
-#rpg9 small { color: var(--rpg9-suave); }
+:is(#rpg9, #gurps) small { color: var(--rpg9-suave); }
 .rpg9-texto { white-space: pre-wrap; }
 .rpg9-resultado { color: var(--rpg9-dourado); font-weight: 700; }
 
-#rpg9 input,
-#rpg9 select,
-#rpg9 textarea {
+:is(#rpg9, #gurps) input,
+:is(#rpg9, #gurps) select,
+:is(#rpg9, #gurps) textarea {
     color: var(--rpg9-texto);
     background: #1d1b19;
     border: 1px solid #756755;
@@ -158,8 +158,8 @@ body.rpg9-mesa {
     padding: 8px;
 }
 
-#rpg9 textarea { resize: vertical; }
-#rpg9 input[type="checkbox"] {
+:is(#rpg9, #gurps) textarea { resize: vertical; }
+:is(#rpg9, #gurps) input[type="checkbox"] {
     accent-color: var(--rpg9-dourado);
     width: auto;
     min-height: 16px;
@@ -177,7 +177,7 @@ body.rpg9-mesa {
     align-items: end;
 }
 
-#rpg9 fieldset {
+:is(#rpg9, #gurps) fieldset {
     border: 1px solid var(--rpg9-borda);
     border-radius: 8px;
     padding: 10px;
@@ -230,7 +230,7 @@ body.rpg9-mesa {
 .rpg9-dialogo-cabecalho { margin-bottom: 14px; }
 .rpg9-dialogo-cabecalho h2 { overflow-wrap: anywhere; }
 .rpg9-dialogo::backdrop { background: rgb(0 0 0 / .72); }
-#rpg9 .rpg9-dialogo > button { margin-top: 12px; }
+:is(#rpg9, #gurps) .rpg9-dialogo > button { margin-top: 12px; }
 .rpg9-dialogo-carta { width: min(426px, calc(100% - 24px)); }
 
 .rpg9-carta {
@@ -261,7 +261,7 @@ body.rpg9-mesa {
     padding: 12px;
 }
 
-#rpg9 .rpg9-carta-texto p + p { margin-top: 8px; }
+:is(#rpg9, #gurps) .rpg9-carta-texto p + p { margin-top: 8px; }
 
 .rpg9-teste-historico summary {
     color: var(--rpg9-dourado);
@@ -282,18 +282,107 @@ body.rpg9-mesa {
 
 @media (min-width: 1180px) {
     .rpg9-ir-chat { display: none; }
-    .rpg9-mesa #campanhaMesa {
+    .mesa-com-painel #campanhaMesa {
         grid-template-columns: minmax(475px, 1.6fr) minmax(270px, 1fr);
     }
-    .rpg9-mesa #conversaMesa { position: sticky; top: 12px; }
-    .rpg9-mesa #chat { height: 390px; }
+    .mesa-com-painel #conversaMesa { position: sticky; top: 12px; }
+    .mesa-com-painel #chat { height: 390px; }
 }
 
 @media (max-width: 430px) {
-    #rpg9 button.rpg9-aba { font-size: .86rem; padding-inline: 7px; }
-    #rpg9 input,
-    #rpg9 select,
-    #rpg9 textarea { font-size: 1rem; }
+    :is(#rpg9, #gurps) button.rpg9-aba { font-size: .86rem; padding-inline: 7px; }
+    :is(#rpg9, #gurps) input,
+    :is(#rpg9, #gurps) select,
+    :is(#rpg9, #gurps) textarea { font-size: 1rem; }
 }
 
-#rpg9 [hidden] { display: none; }
+:is(#rpg9, #gurps) [hidden] { display: none; }
+
+#gurps {
+    --rpg9-fundo: #1d2728;
+    --rpg9-bloco: #263437;
+    --rpg9-borda: #465b5d;
+    --rpg9-dourado: #9bd6cd;
+    --rpg9-texto: #edf5f2;
+    --rpg9-suave: #b9cfcb;
+}
+
+#gurps .gurps-dialogo {
+    width: min(810px, calc(100% - 24px));
+    border-color: #668681;
+}
+
+#gurps .rpg9-link {
+    color: var(--rpg9-dourado);
+    text-underline-offset: 3px;
+    font-size: .94rem;
+}
+
+.gurps-acoes {
+    border-bottom: 1px solid var(--rpg9-borda);
+    padding-bottom: 12px;
+    margin-bottom: 4px;
+}
+
+.gurps-indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(106px, 100%), 1fr));
+    gap: 6px;
+    margin: 0;
+}
+
+.gurps-indicador {
+    border: 1px solid var(--rpg9-borda);
+    border-radius: 7px;
+    padding: 7px 8px;
+    overflow-wrap: anywhere;
+}
+
+.gurps-indicador dt {
+    color: var(--rpg9-suave);
+    font-size: .82rem;
+}
+
+.gurps-indicador dd {
+    margin: 3px 0 0;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.gurps-secao {
+    border: 1px solid var(--rpg9-borda);
+    border-radius: 8px;
+    padding: 10px;
+    min-width: 0;
+}
+
+.gurps-secao > summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--rpg9-dourado);
+}
+
+.gurps-secao[open] > summary { margin-bottom: 12px; }
+
+.gurps-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(162px, 100%), 1fr));
+    gap: 9px;
+    align-items: start;
+}
+
+.gurps-campos label:has(textarea) { grid-column: 1 / -1; }
+.gurps-nh { color: var(--rpg9-dourado); font-weight: bold; }
+
+#gurps input[type="checkbox"] {
+    margin-top: 3px;
+}
+
+#gurps input[type="file"]::file-selector-button {
+    background: var(--rpg9-dourado);
+    color: #182924;
+    border: 0;
+    padding: 6px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+}

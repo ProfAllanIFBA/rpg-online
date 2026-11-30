@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=1">
+    <link rel="stylesheet" href="rpg9.css?v=2">
 
     <style>
         body {
@@ -254,6 +254,7 @@
 
             <div id="campanhaMesa">
                 <section id="rpg9" aria-label="Mesa RPG 9" hidden></section>
+                <section id="gurps" aria-label="Mesa GURPS" hidden></section>
 
                 <div id="conversaMesa">
                     <h2 id="tituloChat" hidden>Chat da mesa</h2>
@@ -277,7 +278,7 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=2"></script>
+    <script src="presenca.js?v=3"></script>
     <script src="gerenciamento.js"></script>
     <script src="controle-mesa.js?v=2"></script>
 
@@ -303,6 +304,7 @@
         let carregandoParticipantes = false;
         let modoRpg9 = false;
         let mesaRpg9 = null;
+        let mesaGurps = null;
 
         async function abandonarSala() {
             if (!conectado || saindoDaMesa) return;
@@ -362,6 +364,7 @@
 
                 renderizarControle(data);
                 mesaRpg9?.atualizar();
+                mesaGurps?.atualizar();
 
                 const souMestre = data.some(
                     pessoa =>
@@ -643,21 +646,29 @@ lista.appendChild(linha);
                 }
 
                 const acesso = await banco.rpc(
-                    'rpg9_estado',
+                    'estado_da_mesa',
                     { p_sala: sala }
                 );
 
                 if (acesso.error) throw acesso.error;
 
                 modoRpg9 = acesso.data.modo === 'rpg9';
+                const modoGurps = acesso.data.modo === 'gurps';
                 el('painelDadosGenericos').hidden = modoRpg9;
-                if (modoRpg9) {
-                    document.body.classList.add('rpg9-mesa');
-                    el('tituloMesa').textContent = 'RPG 9';
+                if (modoRpg9 || modoGurps) {
+                    const nome = modoRpg9 ? 'RPG 9' : 'GURPS 4ª edição';
+                    document.body.classList.add('mesa-com-painel');
+                    el('tituloMesa').textContent = nome;
                     el('tituloChat').hidden = false;
-                    document.title = 'RPG Online - RPG 9';
+                    document.title = 'RPG Online - ' + nome;
+                }
+                if (modoRpg9) {
                     const { MesaRpg9 } = await import('./rpg9.js?v=2');
                     mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
+                }
+                if (modoGurps) {
+                    const { MesaGurps } = await import('./gurps/mesa.js?v=1');
+                    mesaGurps = new MesaGurps({ banco, sala, elemento: el('gurps'), estado: acesso.data });
                 }
 
                 // Canal de chat separado do canal de presenca.
