@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RPG Online - Salas</title>
 
-    <link rel="stylesheet" href="conta.css?v=1">
+    <link rel="stylesheet" href="conta.css?v=2">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
@@ -176,7 +176,8 @@
         </div>
         <p id="notaLegado" hidden>As salas antigas deste navegador aparecem abaixo. Crie uma conta aqui para mantê-las ou entre na conta em que quer reuni-las.</p>
         <form id="formConta" hidden>
-            <h2>Acessar sua conta</h2>
+            <h2>Entrar com usuário e senha</h2>
+            <p><a href="#criarComCodigo">Tenho um código para criar sala</a></p>
             <label for="usuarioConta">Nome de usuário</label>
             <input id="usuarioConta" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
             <label for="senhaConta">Senha</label>
@@ -187,6 +188,16 @@
             </div>
             <p class="observacao">Para criar uma conta, use de 3 a 32 caracteres no usuário e pelo menos 10 na senha. Guarde esses dados para entrar em outros navegadores.</p>
         </form>
+        <details id="trocarSenha" hidden>
+            <summary>Trocar senha mestre</summary>
+            <form id="formTrocarSenha">
+                <label for="senhaAtual">Senha atual</label>
+                <input id="senhaAtual" type="password" maxlength="72" autocomplete="current-password" required>
+                <label for="novaSenha">Nova senha</label>
+                <input id="novaSenha" type="password" minlength="10" maxlength="72" autocomplete="new-password" required>
+                <button type="submit" class="botao-secundario">Salvar nova senha</button>
+            </form>
+        </details>
         <details id="acoesLegado" hidden>
             <summary>Transferir as salas antigas com um código</summary>
             <div>
@@ -219,10 +230,11 @@
 
     <section class="painel" id="adminSalas" hidden>
         <h2>Códigos para criar salas</h2>
+        <p class="observacao">Cada código cria uma sala. Use de 4 a 80 caracteres.</p>
         <form id="formCodigo">
             <label for="novoCodigo">Código de criação</label>
             <div class="admin-codigo">
-                <input id="novoCodigo" minlength="10" maxlength="80" required autocomplete="off" spellcheck="false">
+                <input id="novoCodigo" minlength="4" maxlength="80" required autocomplete="off" spellcheck="false">
                 <button id="sugerirCodigo" type="button" class="botao-secundario">Sugerir código</button>
             </div>
             <label for="rotuloCodigo">Rótulo (opcional)</label>
@@ -243,9 +255,9 @@
 
         <div class="opcoes">
 
-            <section class="painel">
+            <section class="painel" id="criarComCodigo">
                 <h2>👑 Criar sala</h2>
-                <p>Para o mestre</p>
+                <p id="ajudaCriacao">Recebeu um código? Informe seu nome e use o código aqui.</p>
 
                 <input id="nomeSala"
                        placeholder="Nome da aventura"
@@ -275,7 +287,7 @@
                        placeholder="Código de convite"
                        maxlength="40">
 
-                <button onclick="acessar('entrar')">
+                <button id="botaoEntrarSala" onclick="acessar('entrar')">
                     Entrar na sala
                 </button>
             </section>
@@ -298,6 +310,7 @@
             <h2 id="tituloSala"></h2>
             <p id="papel"></p>
             <p id="modoSelecionado"></p>
+            <p id="retomarVisitante" class="observacao" hidden>Para retomar esta sala como visitante, use este mesmo navegador.</p>
 
             <div id="areaConvite" hidden>
 
@@ -440,7 +453,7 @@
         function atualizarEsperaCriacao() {
             clearTimeout(temporizadorCriacao);
             const segundos = Math.ceil((esperaAte - Date.now()) / 1000);
-            const travado = segundos > 0 && conta?.perfil.conta && !conta.perfil.administrador;
+            const travado = segundos > 0 && conta && !conta.perfil.administrador;
             el('botaoCriarSala').disabled = ocupado || travado;
             el('botaoCriarSala').textContent = travado ? 'Criar sala em ' + Math.ceil(segundos / 60) + ' min' : 'Criar sala';
             if (travado) temporizadorCriacao = setTimeout(atualizarEsperaCriacao, Math.min(segundos, 15) * 1000);
@@ -461,7 +474,12 @@
 
         async function acessar(modo) {
 
-            if (ocupado || !conta?.perfil.conta) return;
+            if (ocupado || !conta || conta.ocupada) return;
+            if (modo === 'entrar' && !conta.perfil.conta) {
+                informar('status','Entre com sua conta antes de usar o convite de uma sala.',false);
+                el('usuarioConta').focus();
+                return;
+            }
 
             const jogador = el('jogador').value.trim();
             const nomeSala = el('nomeSala').value.trim();
@@ -480,7 +498,7 @@
             const codigo = el('codigoCriacao').value.trim();
             if (modo === 'criar' && !conta.perfil.administrador) {
                 if (esperaAte > Date.now()) return;
-                if (codigo.length < 10) {
+                if (codigo.length < 4) {
                     informar('status','Informe o código de criação que você recebeu.',false);
                     el('codigoCriacao').focus();
                     return;
@@ -503,6 +521,11 @@
                 let resposta;
 
                 if (modo === 'criar') {
+                    if (!conta.sessao) {
+                        await conta.iniciarVisitante();
+                        bloquearBotoes(true);
+                        el('codigoCriacao').value = codigo;
+                    }
                     const sistema = el('modoSala').value;
                     const dados = JSON.stringify([conta.sessao.user.id, sistema, nomeSala, jogador]);
                     if (pedidoCriacao?.dados !== dados) pedidoCriacao = { dados, id:crypto.randomUUID() };
@@ -536,6 +559,9 @@
                 if (resposta.error) throw resposta.error;
 
                 const sala = resposta.data;
+                if (modo === 'criar' && !conta.perfil.conta && !conta.perfil.tem_dados) {
+                    await conta.atualizar(conta.sessao);
+                }
 
                 const mestre =
                     modo === 'criar' ||
@@ -704,6 +730,7 @@
                 mestre ? '👑 Você é o mestre'
                        : '⚔️ Você é um jogador';
             el('modoSelecionado').textContent = nomeModo(sala.modo);
+            el('retomarVisitante').hidden = Boolean(conta?.perfil.conta);
 
             el('areaConvite').hidden = !mestre;
 
@@ -1047,7 +1074,7 @@
             }
         }
 
-        import('./conta.js?v=2').then(modulo => {
+        import('./conta.js?v=3').then(modulo => {
             mensagemEspera = modulo.mensagemEspera;
             conta = new modulo.ContaRpg({ banco, temporario, el, informar, mostrarSalas:async () => {
                 obterLimiteCriacao();

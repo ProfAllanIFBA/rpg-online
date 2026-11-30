@@ -21,6 +21,10 @@ export class ContaRpg {
             this.executar(el('formConta'), () => this.autenticar(acao));
         });
         el('sairConta').addEventListener('click', () => this.executar(el('contaAtiva'), () => this.sair()));
+        el('formTrocarSenha').addEventListener('submit', e => {
+            e.preventDefault();
+            this.executar(el('formTrocarSenha'), () => this.trocarSenha());
+        });
         el('consolidarContas').addEventListener('click', () => this.executar(el('consolidarContas'), () => this.gerarTransferencia()));
         el('formTransferencia').addEventListener('submit', e => {
             e.preventDefault();
@@ -98,7 +102,10 @@ export class ContaRpg {
         el('contaAtiva').hidden = !perfil.conta;
         el('identificacaoConta').textContent = sessao?.user.email?.replace(dominio,'') ?? '';
         el('formConta').hidden = Boolean(perfil.conta);
-        el('acessoSalas').hidden = !perfil.conta;
+        el('acessoSalas').hidden = false;
+        el('trocarSenha').hidden = !perfil.administrador;
+        el('ajudaCriacao').hidden = Boolean(perfil.administrador);
+        if (el('trocarSenha').hidden) el('formTrocarSenha').reset();
         el('listaMinhasSalas').hidden = !sessao;
         el('notaLegado').hidden = !(perfil.legado && perfil.tem_dados);
         el('acoesLegado').hidden = !(perfil.legado && perfil.tem_dados);
@@ -167,6 +174,37 @@ export class ContaRpg {
         if (error) throw error;
         this.el('senhaConta').value = '';
         await this.atualizar(null);
+    }
+
+    async iniciarVisitante() {
+        if (this.sessao) return;
+        this.ocupada = true;
+        try {
+            const { data, error } = await this.banco.auth.signInAnonymously();
+            if (error) throw error;
+            await this.atualizar(data.session);
+        } finally {
+            this.ocupada = false;
+        }
+    }
+
+    async trocarSenha() {
+        const form = this.el('formTrocarSenha');
+        const password = this.el('novaSenha').value;
+        const atual = this.el('senhaAtual').value;
+        if (!this.perfil.administrador) throw new Error('Entre com a conta mestre.');
+        if (password.length < 10 || new TextEncoder().encode(password).length > 72) {
+            throw new Error('Use uma senha de pelo menos 10 caracteres e até 72 bytes.');
+        }
+        const verificado = await this.banco.auth.signInWithPassword({
+            email: this.sessao.user.email, password: atual
+        });
+        if (verificado.error) throw new Error('Não foi possível confirmar a senha atual. ' + verificado.error.message);
+        const { error } = await this.banco.auth.updateUser({ password });
+        if (error) throw error;
+        form.reset();
+        this.el('trocarSenha').open = false;
+        this.informar('contaStatus','Senha mestre atualizada.');
     }
 
     async gerarTransferencia() {

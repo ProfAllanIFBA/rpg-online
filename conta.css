@@ -21,3 +21,5 @@ nav.conta-acoes button[aria-pressed="true"] { box-shadow: inset 0 -3px 0 #b69230
     .admin-codigo { grid-template-columns: 1fr; gap: 0; }
     .admin-codigo button { margin-top: 0; }
 }
+
+.acesso-conta a { color: #e0bb56; }
