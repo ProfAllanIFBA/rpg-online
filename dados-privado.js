@@ -94,27 +94,41 @@ for (const faces of [4,6,8,10,12,20,100,0]) {
 }
 
 function configurarDadosGurps() {
-    document.getElementById('quantidadeDados').value = '3';
+    painelDados.classList.add('dados-gurps');
+    const quantidade = document.getElementById('quantidadeDados');
+    quantidade.value = '3';
 
     const outros = document.createElement('details');
     const resumo = document.createElement('summary');
     resumo.textContent = 'Outros dados';
-    resumo.style.cursor = 'pointer';
     const grade = document.createElement('div');
-    grade.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:10px 0';
-    for (const botao of painelDados.querySelectorAll('#botoesDados button:not([data-faces="6"])')) {
-        grade.append(botao);
-    }
+    grade.className = 'dados-gurps-grade';
+    const atalhos = document.getElementById('botoesDados');
+    grade.append(...atalhos.querySelectorAll('button:not([data-faces="6"])'));
+    atalhos.replaceChildren(...[1, 2, 3, 4, 5].map(total => botaoD6(total + 'd6', total)));
+
+    const personalizada = document.createElement('div');
+    personalizada.className = 'dados-gurps-personalizados';
+    const rotulo = quantidade.labels[0];
+    rotulo.textContent = 'Quantidade de dados';
+    personalizada.append(rotulo, quantidade, botaoD6('Rolar d6'));
+    atalhos.after(personalizada);
     const faces = document.getElementById('facesEspecial');
     outros.append(resumo, grade, faces.labels[0], faces);
     painelDados.append(outros);
 }
 
-async function rolarDados(faces) {
+function botaoD6(texto, quantidade) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.textContent = texto;
+    botao.dataset.faces = '6';
+    if (quantidade) botao.dataset.quantidade = quantidade;
+    botao.addEventListener('click', () => rolarDados(6, quantidade));
+    return botao;
+}
 
-   
-    const quantidade = Number(document
-        .getElementById('quantidadeDados').value);
+async function rolarDados(faces, quantidade = Number(document.getElementById('quantidadeDados').value)) {
 
     if (faces === 0) {
         faces = Number(document

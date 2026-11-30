@@ -1,0 +1,372 @@
+import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=2';
+import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=1';
+
+const limite = 10000;
+const ajustar = valor => Math.max(0, Math.min(limite, Math.round(valor)));
+const escalas = [1, 1.5, 2, 3];
+const setas = { ArrowLeft: [-250, 0], ArrowRight: [250, 0], ArrowUp: [0, -250], ArrowDown: [0, 250] };
+
+export class CenaRpg9 {
+    constructor(mesa) {
+        this.mesa = mesa;
+        this.estado = null;
+        this.revisaoRecebida = -1;
+        this.ativo = false;
+        this.carregando = null;
+        this.proporcao = 16 / 9;
+        this.zoom = 0;
+        this.botoes = new Map();
+        this.movendo = new Set();
+        this.arraste = null;
+        this.selecionado = null;
+
+        this.aviso = no('p', 'Carregando cena…', 'rpg9-aviso');
+        this.aviso.setAttribute('role', 'status');
+        this.tentar = botao('Atualizar cena', () => this.carregar());
+        this.tentar.hidden = true;
+        this.imagem = no('img', null, 'rpg9-cena-fundo');
+        this.imagem.alt = '';
+        this.imagem.draggable = false;
+        this.imagem.hidden = true;
+        this.imagem.addEventListener('load', () => {
+            this.proporcao = this.imagem.naturalWidth / this.imagem.naturalHeight;
+            this.imagem.hidden = false;
+            this.dimensionar();
+        });
+        this.imagem.addEventListener('error', () => this.erroFundo());
+        this.quadro = grupo('rpg9-cena-quadro', this.imagem);
+        this.quadro.addEventListener('click', evento => this.moverParaPonto(evento));
+        this.area = grupo('rpg9-cena-area', grupo('rpg9-cena-area-interna', this.quadro));
+        this.area.setAttribute('role', 'region');
+        this.area.setAttribute('aria-label', 'Tabuleiro da cena');
+        new ResizeObserver(() => this.dimensionar()).observe(this.area);
+
+        this.diminuir = botao('−', () => this.mudarZoom(-1));
+        this.diminuir.setAttribute('aria-label', 'Diminuir zoom');
+        this.aumentar = botao('+', () => this.mudarZoom(1));
+        this.aumentar.setAttribute('aria-label', 'Aumentar zoom');
+        this.telaCheia = botao('Tela cheia', () => this.alternarTelaCheia());
+        const navegacao = grupo('rpg9-acoes rpg9-cena-navegacao', this.diminuir, this.aumentar, this.telaCheia);
+        this.palco = grupo('rpg9-cena-palco', this.area, navegacao);
+        document.addEventListener('fullscreenchange', () => this.atualizarTelaCheia());
+        this.palco.addEventListener('keydown', evento => {
+            if (evento.key === 'Escape' && this.palco.classList.contains('rpg9-cena-expandida')) {
+                this.atualizarTelaCheia(false);
+            }
+        });
+
+        this.enviarImagem = botao('Enviar imagem', () => this.escolherImagem(), 'rpg9-primario');
+        this.apagarImagem = botao('Apagar imagem', controle => {
+            if (confirm('Apagar o fundo atual da cena?')) this.mesa.executar(controle, async () => {
+                await this.mesa.midias.salvar(this.mesa.sala, null, null);
+                await this.carregar();
+            });
+        });
+        this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
+        const controles = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.personagens);
+        controles.hidden = !mesa.estado.mestre;
+        this.painel = grupo('rpg9-pilha rpg9-cena',
+            grupo('rpg9-linha', no('h2', 'Cena'), controles),
+            grupo('rpg9-cena-retorno', this.aviso, this.tentar),
+            this.palco);
+        this.atualizarControles();
+    }
+
+    exibir(ativo) {
+        if (this.ativo === ativo) return;
+        this.ativo = ativo;
+        if (ativo) this.carregar();
+        else {
+            this.soltarSemMover();
+            this.selecionar(null);
+        }
+    }
+
+    async carregar() {
+        if (!this.ativo) return;
+        if (this.carregando) return this.carregando;
+        const alvo = this.revisaoRecebida;
+        this.carregando = this.mesa.rpc('rpg9_cena').then(estado => {
+            if (!this.estado || estado.revisao >= this.estado.revisao) this.mostrar(estado);
+        }).catch(erro => {
+            this.avisar('Não foi possível carregar a cena. ' + erro.message, true);
+        }).finally(() => {
+            this.carregando = null;
+            if (this.ativo && this.revisaoRecebida > alvo &&
+                this.revisaoRecebida > (this.estado?.revisao ?? -1)) this.carregar();
+        });
+        return this.carregando;
+    }
+
+    receber(evento) {
+        if (!evento || !Number.isInteger(evento.revisao)) return;
+        this.revisaoRecebida = Math.max(this.revisaoRecebida, evento.revisao);
+        if (!this.ativo || evento.revisao <= (this.estado?.revisao ?? -1)) return;
+        const pino = this.estado?.pinos.find(item => item.id === evento.id);
+        if (!pino || evento.revisao !== this.estado.revisao + 1) {
+            return this.carregar();
+        }
+        pino.x = evento.x;
+        pino.y = evento.y;
+        this.estado.revisao = evento.revisao;
+        if (this.arraste?.id !== pino.id) this.posicionar(this.botoes.get(pino.id), pino);
+    }
+
+    mostrar(estado) {
+        const fundoAnterior = this.estado?.fundo;
+        this.estado = estado;
+        this.revisaoRecebida = Math.max(this.revisaoRecebida, estado.revisao);
+        if (estado.fundo !== fundoAnterior || (estado.fundo && this.imagem.hidden)) {
+            this.soltarSemMover();
+            if (fundoAnterior && fundoAnterior !== estado.fundo) this.mesa.midias.liberar(fundoAnterior);
+            this.imagem.hidden = true;
+            this.imagem.removeAttribute('src');
+            if (estado.fundo) {
+                this.mesa.midias.carregar(estado.fundo).then(url => {
+                    if (this.estado?.fundo === estado.fundo) this.imagem.src = url;
+                }, () => {
+                    if (this.estado?.fundo === estado.fundo) this.erroFundo();
+                });
+            } else {
+                this.proporcao = 16 / 9;
+                this.dimensionar();
+            }
+        }
+        const ids = new Set(estado.pinos.map(pino => pino.id));
+        if (this.arraste && !ids.has(this.arraste.id)) this.soltarSemMover();
+        for (const [id, elemento] of this.botoes) {
+            if (ids.has(id)) continue;
+            elemento.remove();
+            this.botoes.delete(id);
+        }
+        for (const pino of estado.pinos) this.mostrarPino(pino);
+        if (!ids.has(this.selecionado)) this.selecionar(null);
+        this.atualizarControles();
+        this.avisar('');
+    }
+
+    avisar(texto, tentar = false) {
+        this.aviso.hidden = !texto;
+        this.aviso.textContent = texto;
+        this.tentar.hidden = !tentar;
+    }
+
+    erroFundo() {
+        this.imagem.hidden = true;
+        if (this.estado?.fundo) this.mesa.midias.liberar(this.estado.fundo);
+        this.avisar('Não foi possível abrir o fundo da cena.', true);
+    }
+
+    mostrarPino(pino) {
+        let elemento = this.botoes.get(pino.id);
+        if (!elemento) {
+            elemento = no('button', null, 'rpg9-cena-pino');
+            elemento.type = 'button';
+            elemento.addEventListener('click', evento => {
+                if (!evento.detail) this.selecionar(pino.id);
+            });
+            elemento.addEventListener('pointerdown', evento => this.iniciarArraste(pino.id, evento));
+            elemento.addEventListener('pointermove', evento => this.arrastar(evento));
+            elemento.addEventListener('pointerup', evento => this.soltar(evento));
+            elemento.addEventListener('pointercancel', evento => this.cancelar(evento));
+            elemento.addEventListener('lostpointercapture', evento => this.cancelar(evento));
+            elemento.addEventListener('keydown', evento => this.moverComTeclado(pino.id, evento));
+            this.botoes.set(pino.id, elemento);
+            this.quadro.append(elemento);
+        }
+        if (elemento.dataset.nome !== pino.nome || elemento.dataset.avatar !== (pino.avatar ?? '')) {
+            elemento.replaceChildren(mostrarAvatar(this.mesa.midias, pino.nome, pino.avatar),
+                no('span', pino.nome, 'rpg9-cena-nome'));
+            elemento.dataset.nome = pino.nome;
+            elemento.dataset.avatar = pino.avatar ?? '';
+        }
+        elemento.dataset.movel = String(pino.movel);
+        elemento.dataset.tipo = pino.tipo;
+        elemento.setAttribute('aria-disabled', String(!pino.movel));
+        elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
+        elemento.tabIndex = pino.movel ? 0 : -1;
+        if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
+    }
+
+    posicionar(elemento, pino) {
+        if (!elemento) return;
+        elemento.style.left = pino.x / 100 + '%';
+        elemento.style.top = pino.y / 100 + '%';
+    }
+
+    selecionar(id) {
+        const pino = this.estado?.pinos.find(item => item.id === id);
+        this.botoes.get(this.selecionado)?.classList.remove('rpg9-pino-selecionado');
+        this.selecionado = pino?.movel ? pino.id : null;
+        this.botoes.get(this.selecionado)?.classList.add('rpg9-pino-selecionado');
+    }
+
+    iniciarArraste(id, evento) {
+        if (evento.button !== 0 || !evento.isPrimary || this.arraste || this.movendo.has(id)) return;
+        const pino = this.estado.pinos.find(item => item.id === id);
+        if (!pino?.movel) return;
+        const { clientX, clientY, pointerId, currentTarget: elemento } = evento;
+        const area = this.quadro.getBoundingClientRect();
+        this.arraste = { id, pointerId, clientX, clientY, x: pino.x, y: pino.y, area, destino: null };
+        elemento.focus({ preventScroll: true });
+        elemento.setPointerCapture(pointerId);
+    }
+
+    arrastar(evento) {
+        const arraste = this.arraste;
+        if (!arraste || evento.pointerId !== arraste.pointerId) return;
+        const dx = evento.clientX - arraste.clientX;
+        const dy = evento.clientY - arraste.clientY;
+        if (!arraste.destino && Math.hypot(dx, dy) < 4) return;
+        arraste.destino = {
+            x: ajustar(arraste.x + dx / arraste.area.width * limite),
+            y: ajustar(arraste.y + dy / arraste.area.height * limite)
+        };
+        this.posicionar(evento.currentTarget, arraste.destino);
+    }
+
+    soltar(evento) {
+        if (this.arraste?.pointerId !== evento.pointerId) return;
+        this.arrastar(evento);
+        const { id, destino } = this.arraste;
+        this.arraste = null;
+        if (destino) {
+            this.selecionar(null);
+            this.salvarPosicao(id, destino);
+        } else this.selecionar(id);
+    }
+
+    cancelar(evento) {
+        if (this.arraste?.pointerId === evento.pointerId) this.soltarSemMover();
+    }
+
+    soltarSemMover() {
+        const id = this.arraste?.id;
+        if (!id) return;
+        this.arraste = null;
+        const pino = this.estado?.pinos.find(item => item.id === id);
+        if (pino) this.posicionar(this.botoes.get(id), pino);
+    }
+
+    moverParaPonto(evento) {
+        if (!this.selecionado || evento.target.closest('.rpg9-cena-pino')) return;
+        const { left, top, width, height } = this.quadro.getBoundingClientRect();
+        this.salvarPosicao(this.selecionado, {
+            x: ajustar((evento.clientX - left) / width * limite),
+            y: ajustar((evento.clientY - top) / height * limite)
+        });
+        this.selecionar(null);
+    }
+
+    moverComTeclado(id, evento) {
+        const vetor = setas[evento.key];
+        if (!vetor) return;
+        evento.preventDefault();
+        const pino = this.estado?.pinos.find(item => item.id === id);
+        if (pino?.movel && !evento.repeat) this.salvarPosicao(id, {
+            x: ajustar(pino.x + vetor[0]), y: ajustar(pino.y + vetor[1])
+        });
+    }
+
+    async salvarPosicao(id, destino) {
+        const pino = this.estado?.pinos.find(item => item.id === id);
+        if (!pino?.movel || this.movendo.has(id)) return;
+        const elemento = this.botoes.get(id);
+        if (pino.x === destino.x && pino.y === destino.y) {
+            this.posicionar(elemento, pino);
+            return;
+        }
+        this.movendo.add(id);
+        this.posicionar(elemento, destino);
+        try {
+            await this.receber(await this.mesa.rpc('rpg9_alterar_cena', {
+                p_acao: 'mover', p_dados: { id, ...destino }
+            }));
+        } catch (erro) {
+            this.avisar(erro.message || 'Não foi possível mover o pino.', true);
+        } finally {
+            this.movendo.delete(id);
+            const atual = this.estado?.pinos.find(item => item.id === id);
+            if (atual) this.posicionar(elemento, atual);
+        }
+    }
+
+    atualizarControles() {
+        const temImagem = Boolean(this.estado?.fundo);
+        this.enviarImagem.disabled = !this.estado;
+        this.enviarImagem.textContent = temImagem ? 'Trocar imagem' : 'Enviar imagem';
+        this.apagarImagem.hidden = !temImagem;
+        this.personagens.disabled = !this.estado;
+        this.diminuir.disabled = this.zoom === 0;
+        this.aumentar.disabled = this.zoom === escalas.length - 1;
+    }
+
+    dimensionar() {
+        const largura = Math.min(this.area.clientWidth, this.area.clientHeight * this.proporcao);
+        if (!largura) return;
+        this.quadro.style.width = largura * escalas[this.zoom] + 'px';
+        this.quadro.style.height = largura / this.proporcao * escalas[this.zoom] + 'px';
+    }
+
+    mudarZoom(delta) {
+        const x = (this.area.scrollLeft + this.area.clientWidth / 2) / this.area.scrollWidth || 0.5;
+        const y = (this.area.scrollTop + this.area.clientHeight / 2) / this.area.scrollHeight || 0.5;
+        this.zoom += delta;
+        this.dimensionar();
+        this.area.scrollTo(x * this.area.scrollWidth - this.area.clientWidth / 2,
+            y * this.area.scrollHeight - this.area.clientHeight / 2);
+        this.atualizarControles();
+    }
+
+    async alternarTelaCheia() {
+        if (document.fullscreenElement === this.palco) {
+            await document.exitFullscreen();
+        } else if (this.palco.classList.contains('rpg9-cena-expandida')) {
+            this.atualizarTelaCheia(false);
+        } else if (this.palco.requestFullscreen) {
+            try {
+                await this.palco.requestFullscreen();
+            } catch {
+                this.atualizarTelaCheia(true);
+            }
+        } else {
+            this.atualizarTelaCheia(true);
+        }
+    }
+
+    atualizarTelaCheia(expandida = false) {
+        this.palco.classList.toggle('rpg9-cena-expandida', expandida);
+        this.telaCheia.textContent = expandida || document.fullscreenElement === this.palco ? 'Sair da tela cheia' : 'Tela cheia';
+    }
+
+    escolherImagem() {
+        const arquivo = entrada('file', '', { accept: formatosImagem, required: true });
+        const trocando = Boolean(this.estado.fundo);
+        this.mesa.abrirFormulario(trocando ? 'Trocar imagem' : 'Enviar imagem', [
+            campo('Imagem da cena', arquivo, trocando
+                ? 'O novo fundo substitui o anterior. Os pinos mantêm suas posições.'
+                : 'Escolha um mapa ou outra imagem em JPG, PNG ou WebP.')
+        ], 'Publicar imagem', async () => {
+            await this.mesa.midias.salvar(this.mesa.sala, null, arquivo.files[0]);
+            await this.carregar();
+        });
+    }
+
+    escolherPersonagens() {
+        const fichas = this.mesa.estado.fichas.filter(ficha => ficha.tipo === 'jogador' || ficha.tipo === 'npc');
+        const visiveis = new Set(this.estado.pinos.map(pino => pino.id));
+        const lista = no('fieldset', null, 'rpg9-cena-selecao');
+        lista.append(no('legend', 'Quem aparece na cena'));
+        for (const ficha of fichas) {
+            lista.append(marcar(ficha.nome + (ficha.tipo === 'npc' ? ' · NPC' : ''), ficha.id, visiveis.has(ficha.id)));
+        }
+        if (!fichas.length) lista.append(textoVazio('Cadastre personagens ou NPCs na aba Fichas.'));
+        this.mesa.abrirFormulario('Personagens da cena', [lista], 'Aplicar seleção', async () => {
+            const selecionados = Array.from(lista.querySelectorAll('input:checked'), item => item.value);
+            const evento = await this.mesa.rpc('rpg9_alterar_cena', {
+                p_acao: 'pinos', p_dados: { fichas: selecionados }
+            });
+            await this.receber(evento);
+        });
+    }
+}

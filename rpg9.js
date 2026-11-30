@@ -1,29 +1,37 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=4';
-import { mostrarJogadas, criarTeste, resumirTeste } from './rpg9-jogadas.js?v=4';
+import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=5';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=5';
+import { CenaRpg9 } from './rpg9-cena.js?v=1';
+import { MidiasRpg9 } from './rpg9-midia.js?v=1';
+
+const mostrarCena = mesa => mesa.cena.painel;
 
 const abas = [
     ['Fichas', mostrarFichas],
     ['Cartas', mostrarCartas],
     ['Turnos e efeitos', mostrarTurnos],
     ['Jogadas', mostrarJogadas],
-    ['Sessões', mostrarSessoes]
+    ['Sessões', mostrarSessoes],
+    ['Cena', mostrarCena]
 ];
 
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
 export class MesaRpg9 {
-    constructor({ banco, sala, elemento, estado, mostrar, mudarChat }) {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena }) {
         this.banco = banco;
         this.sala = sala;
         this.raiz = elemento;
         this.estado = estado;
         this.mostrarEvento = mostrar;
         this.mudarChat = mudarChat;
+        this.mudarCena = mudarCena;
         this.sessaoConsultada = undefined;
         this.aba = 0;
         this.atualizacao = null;
         this.pendente = false;
+        this.midias = new MidiasRpg9(banco);
+        this.cena = new CenaRpg9(this);
 
         this.tituloTurno = no('span', null, 'rpg9-turno');
         this.tituloTurno.setAttribute('aria-live', 'polite');
@@ -68,6 +76,7 @@ export class MesaRpg9 {
 
     abrirAba(indice) {
         this.aba = indice;
+        if (abas[indice][1] === mostrarCena) this.sessaoConsultada = undefined;
         this.renderizar();
     }
 
@@ -97,7 +106,13 @@ export class MesaRpg9 {
             aba.tabIndex = i === this.aba ? 0 : -1;
         });
         this.conteudo.setAttribute('aria-labelledby', this.botoes[this.aba].id);
-        this.conteudo.replaceChildren(abas[this.aba][1](this));
+        const mostrarAba = abas[this.aba][1];
+        const emCena = mostrarAba === mostrarCena;
+        if (!emCena || this.conteudo.firstElementChild !== this.cena.painel) {
+            this.conteudo.replaceChildren(mostrarAba(this));
+        }
+        this.mudarCena(emCena ? dadosAvulsos(this) : null);
+        this.cena.exibir(emCena);
     }
 
     async rpc(nome, dados = {}) {

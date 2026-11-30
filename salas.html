@@ -850,7 +850,7 @@
             }
 
             const dadosDoModo = {
-                rpg9: 'As fichas, cartas, anotações de turno e testes também serão apagados.\n',
+                rpg9: 'Fichas, cartas, anotações de turno, testes e imagens da sala também serão apagados.\n',
                 gurps: 'As fichas dos personagens e NPCs da sala também serão apagadas.\n'
             }[sala.modo] ?? '';
             const confirmar = window.confirm(
@@ -885,6 +885,12 @@
                     throw new Error(
                         'A exclusão não foi confirmada pelo servidor.'
                     );
+                }
+
+                if (sala.modo === 'rpg9') {
+                    const corpo = new FormData();
+                    corpo.append('acao', 'limpar');
+                    await banco.functions.invoke('rpg9-imagens', { body: corpo });
                 }
 
                 if (

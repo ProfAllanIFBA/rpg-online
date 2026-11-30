@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=4">
+    <link rel="stylesheet" href="rpg9.css?v=5">
 
     <style>
         body {
@@ -257,7 +257,19 @@
                 <section id="gurps" aria-label="Mesa GURPS" hidden></section>
 
                 <div id="conversaMesa">
-                    <h2 id="tituloChat" hidden>Chat da mesa</h2>
+                    <div class="cabecalho-chat">
+                        <h2 id="tituloChat" hidden>Chat da mesa</h2>
+                        <div class="fonte-chat">
+                            <label for="tamanhoChat">Fonte do chat</label>
+                            <select id="tamanhoChat">
+                                <option value="13">Compacta</option>
+                                <option value="16" selected>Padrão</option>
+                                <option value="19">Grande</option>
+                                <option value="22">Maior</option>
+                            </select>
+                        </div>
+                    </div>
+                    <section id="dadosCena" aria-label="Dados da cena" hidden></section>
                     <button type="button" id="voltarChatAtual" hidden>Voltar ao chat atual</button>
                     <button type="button" id="chatAnterior" hidden>Carregar mensagens anteriores</button>
                     <p id="avisoChatRpg9" role="status" hidden></p>
@@ -281,10 +293,10 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=4"></script>
+    <script src="presenca.js?v=5"></script>
     <script src="gerenciamento.js"></script>
     <script src="controle-mesa.js?v=4"></script>
-    <script src="dados-privado.js?v=3"></script>
+    <script src="dados-privado.js?v=4"></script>
 
     <script>
 
@@ -313,6 +325,27 @@
         let versaoDoChat = 0;
         let cursorDoChat = null;
         const rascunhosDoChat = new Map();
+
+        const tamanhoChat = el('tamanhoChat');
+        function aplicarTamanhoChat() {
+            el('conversaMesa').style.setProperty('--fonte-chat', tamanhoChat.value + 'px');
+        }
+        try {
+            const gravado = localStorage.getItem('rpg-online-fonte-chat');
+            if ([...tamanhoChat.options].some(opcao => opcao.value === gravado)) tamanhoChat.value = gravado;
+        } catch {}
+        aplicarTamanhoChat();
+        tamanhoChat.addEventListener('change', () => {
+            aplicarTamanhoChat();
+            try { localStorage.setItem('rpg-online-fonte-chat', tamanhoChat.value); } catch {}
+        });
+
+        function mudarCena(dados) {
+            document.body.classList.toggle('mesa-vendo-cena', Boolean(dados));
+            const painel = el('dadosCena');
+            painel.hidden = !dados;
+            painel.replaceChildren(...(dados ? [dados] : []));
+        }
 
         async function abandonarSala() {
             if (!conectado || saindoDaMesa) return;
@@ -743,9 +776,9 @@ lista.appendChild(linha);
                     document.title = 'RPG Online - ' + nome;
                 }
                 if (modoRpg9) {
-                    const { MesaRpg9 } = await import('./rpg9.js?v=6');
+                    const { MesaRpg9 } = await import('./rpg9.js?v=7');
                     mesaRpg9 = new MesaRpg9({
-                        banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar, mudarChat: mudarChatRpg9
+                        banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar, mudarChat: mudarChatRpg9, mudarCena
                     });
                 }
                 if (modoGurps) {
@@ -830,7 +863,10 @@ lista.appendChild(linha);
         );
 
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && conectado && !saindoDaMesa) sincronizarParticipantes();
+            if (!document.hidden && conectado && !saindoDaMesa) {
+                sincronizarParticipantes();
+                mesaRpg9?.cena.carregar();
+            }
         });
 
         iniciar();

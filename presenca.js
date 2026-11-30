@@ -175,11 +175,17 @@ async function iniciarPresenca(nomeJogador) {
             { event: 'rpg9_alterado' },
             () => mesaRpg9?.atualizar()
         )
+        .on(
+            'broadcast',
+            { event: 'rpg9_cena_alterada' },
+            ({ payload }) => mesaRpg9?.cena.receber(payload)
+        )
         .subscribe(async estado => {
 
             if (estado === 'SUBSCRIBED') {
 
                 await sincronizarParticipantes();
+                mesaRpg9?.cena.carregar();
             
                 if (saindoDaMesa) return;
             

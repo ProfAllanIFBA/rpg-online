@@ -66,7 +66,7 @@ export function mostrarJogadas(mesa) {
     return painel;
 }
 
-function dadosAvulsos(mesa) {
+export function dadosAvulsos(mesa) {
     const { mestre, dado_livre, vez, eu, fichas, cartas } = mesa.estado;
     const sessao_id = mesa.estado.sessao_ativa_id ?? null;
     const bloqueado = !mestre && (!dado_livre || Boolean(vez && vez !== eu));
