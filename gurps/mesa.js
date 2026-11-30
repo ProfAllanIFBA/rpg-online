@@ -1,118 +1,38 @@
 import { botao, campo, entrada, grupo, no, seletor } from '../rpg9-ui.js?v=2';
 import { calcular, fichaVazia } from './regras.js?v=1';
-import { montarEditor, resumo } from './editor.js?v=1';
-import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=3';
+import { montarEditor, resumo } from './editor.js?v=2';
+import { abrirExcel, baixarExcel, enderecoModelo } from './excel.js?v=4';
 
-export class MesaGurps {
-    constructor({banco,sala,elemento,estado}) {
-        this.banco = banco;
-        this.sala = sala;
-        this.estado = estado;
-        this.pendente = false;
-        this.atualizacao = null;
-        this.aviso = no('p', null, 'rpg9-aviso');
-        this.aviso.setAttribute('role','status');
-        this.conteudo = no('div', null, 'rpg9-pilha');
-        this.dialogo = no('dialog', null, 'rpg9-dialogo gurps-dialogo');
-        this.dialogo.setAttribute('aria-labelledby','gurps-dialogo-titulo');
-        this.dialogo.addEventListener('cancel', evento => {
-            if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
-        });
-        const linkChat = no('a','Ir ao chat','rpg9-ir-chat');
-        linkChat.href = '#tituloChat';
-        const titulo = grupo('rpg9-linha rpg9-cabecalho',no('h2','Fichas de GURPS'),linkChat);
-        elemento.replaceChildren(titulo,this.aviso,this.conteudo,this.dialogo);
-        elemento.hidden = false;
-        this.renderizar();
-    }
+import { fotoDaFicha } from '../rpg9-midia.js?v=2';
 
-    async rpc(nome, dados = {}) {
-        const {data,error} = await this.banco.rpc(nome,{ p_sala:this.sala, ...dados });
-        if (error) throw error;
-        return data;
-    }
+export function mostrarFichas(mesa) { return new FichasGurps(mesa).renderizar(); }
+export function editarFicha(mesa, ficha) { new FichasGurps(mesa).editar(ficha.dados, ficha, ficha.dono_id); }
 
-    atualizar() {
-        this.pendente = true;
-        if (!this.atualizacao) {
-            this.atualizacao = this.carregar().finally(() => { this.atualizacao = null; });
-        }
-        return this.atualizacao;
-    }
-
-    async carregar() {
-        while (this.pendente) {
-            this.pendente = false;
-            try {
-                const estado = await this.rpc('estado_da_mesa');
-                if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
-                    this.estado = estado;
-                    this.renderizar();
-                }
-                if (this.aviso.dataset.erro === 'sincronizacao') this.mensagem(this.aviso,'');
-            } catch (erro) {
-                this.mensagem(this.aviso,'Não foi possível atualizar as fichas. ' + erro.message,'sincronizacao');
-            }
-        }
-    }
-
-    mensagem(area, texto, erro = '') {
-        area.textContent = texto;
-        area.dataset.erro = erro;
-    }
-
-    async executar(controle, agir) {
-        if (controle.disabled) return;
-        const mensagem = this.dialogo.contains(controle) ? this.dialogo.querySelector('.rpg9-aviso') : this.aviso;
-        this.mensagem(mensagem,'');
-        controle.disabled = true;
-        controle.setAttribute('aria-busy','true');
-        try {
-            await agir();
-        } catch (erro) {
-            this.mensagem(mensagem,erro.message || 'A operação falhou.','acao');
-        } finally {
-            controle.disabled = false;
-            controle.removeAttribute('aria-busy');
-        }
-    }
-
-    abrirDialogo(titulo, conteudo) {
-        const texto = no('h2',titulo);
-        texto.id = 'gurps-dialogo-titulo';
-        const fechar = botao('Fechar', () => {
-            if (!this.dialogo.querySelector('[aria-busy="true"]')) this.dialogo.close();
-        });
-        const aviso = no('p',null,'rpg9-aviso');
-        aviso.setAttribute('role','status');
-        this.dialogo.replaceChildren(grupo('rpg9-linha rpg9-dialogo-cabecalho',texto,fechar),aviso,conteudo);
-        this.dialogo.scrollTop = 0;
-        if (!this.dialogo.open) this.dialogo.showModal();
-    }
-
-    nomeJogador(id) {
-        return this.estado.jogadores.find(p => p.id === id)?.nome ?? 'Jogador fora da sala';
-    }
+class FichasGurps {
+    constructor(mesa) { this.mesa = mesa; }
 
     novaFicha(dono) {
         const dados = fichaVazia();
-        if (dono) dados.jogador = this.nomeJogador(dono);
+        if (dono) dados.jogador = this.mesa.nomeJogador(dono);
         this.editar(dados,null,dono);
     }
 
     cartao(ficha) {
-        const rotulo = ficha.dono_id ? this.nomeJogador(ficha.dono_id) : 'NPC';
+        const rotulo = ficha.dono_id ? this.mesa.nomeJogador(ficha.dono_id) : 'NPC';
         const titulo = grupo('rpg9-pilha', no('h4',ficha.dados.nome), no('small',rotulo));
         const botoes = grupo('rpg9-acoes',
             botao('Editar ficha', () => this.editar(ficha.dados,ficha,ficha.dono_id)),
-            botao('Exportar Excel', b => this.executar(b,() => baixarExcel(ficha.dados))),
+            botao('Avatar', () => this.mesa.abrirDialogo(ficha.dados.nome, fotoDaFicha(this.mesa, { id:ficha.id, nome:ficha.dados.nome }, true))),
+            botao('Exportar Excel', b => this.mesa.executar(b,() => baixarExcel(ficha.dados))),
             botao('Importar para esta ficha', () => this.importar(ficha))
         );
-        return grupo('rpg9-bloco',titulo,resumo(calcular(ficha.dados),ficha.dados,true),botoes);
+        const cartao = grupo('rpg9-bloco',titulo,resumo(calcular(ficha.dados),ficha.dados,true),botoes);
+        cartao.addEventListener('dblclick', e => { if (!e.target.closest('button')) this.mesa.abrirFicha(ficha.id); });
+        return cartao;
     }
 
     renderizar() {
-        const {mestre, eu, fichas} = this.estado;
+        const {mestre, eu, fichas} = this.mesa.estado;
         const modelo = no('a','Baixar modelo Excel','rpg9-link');
         modelo.href = enderecoModelo;
         modelo.download = 'Modelo GURPS.xlsx';
@@ -120,16 +40,16 @@ export class MesaGurps {
             botao('Criar personagem', () => this.novaFicha(eu), 'rpg9-primario'),
             botao('Importar Excel', () => this.importar()),
             modelo,
-            botao('Atualizar fichas', b => this.executar(b, async () => {
-                await this.atualizar();
-                if (this.aviso.dataset.erro !== 'sincronizacao') this.mensagem(this.aviso,'Fichas atualizadas.');
+            botao('Atualizar fichas', b => this.mesa.executar(b, async () => {
+                await this.mesa.atualizar();
+                if (this.mesa.aviso.dataset.erro !== 'sincronizacao') this.mesa.informar('Fichas atualizadas.');
             }))
         );
         const jogadores = fichas.filter(f => f.dono_id != null);
         const personagens = grupo('rpg9-pilha',no('h3',mestre ? 'Personagens dos jogadores' : 'Meus personagens'));
         if (!jogadores.length) personagens.append(no('p','Nenhum personagem cadastrado.', 'rpg9-suave'));
         personagens.append(...jogadores.map(f => this.cartao(f)));
-        this.conteudo.replaceChildren(atalhos,personagens);
+        const conteudo = grupo('rpg9-pilha', atalhos, personagens);
         if (mestre) {
             const npcs = fichas.filter(f => f.dono_id == null);
             const painel = grupo('rpg9-pilha',
@@ -137,13 +57,14 @@ export class MesaGurps {
             );
             if (!npcs.length) painel.append(no('p','Nenhum NPC cadastrado.', 'rpg9-suave'));
             painel.append(...npcs.map(f => this.cartao(f)));
-            this.conteudo.append(painel);
+            conteudo.append(painel);
         }
+        return conteudo;
     }
 
     editar(dados, ficha, dono, legada = false) {
         const id = ficha?.id ?? crypto.randomUUID();
-        const {form, salvar, dadosAtuais, donoAtual} = montarEditor(dados,dono,this.estado,!ficha);
+        const {form, salvar, dadosAtuais, donoAtual} = montarEditor(dados,dono,this.mesa.estado,!ficha);
         if (legada) form.prepend(no('p','A unidade veio em libras para conservar a escala de carga da planilha original. Confira a unidade, as perícias e os ajustes antes de salvar.', 'rpg9-suave'));
         if (ficha && dados !== ficha.dados) {
             form.prepend(no('p','Ao salvar, os dados importados substituirão os campos desta ficha.', 'rpg9-suave'));
@@ -151,23 +72,23 @@ export class MesaGurps {
         }
         form.addEventListener('submit', evento => {
             evento.preventDefault();
-            this.executar(salvar, async () => {
+            this.mesa.executar(salvar, async () => {
                 const atual = dadosAtuais();
                 if (!atual.nome) throw new Error('Informe o nome do personagem.');
                 form.inert = true;
                 try {
-                    await this.rpc('gurps_salvar_ficha',{
+                    await this.mesa.rpc('gurps_salvar_ficha',{
                         p_id:id, p_dono:donoAtual(), p_revisao:ficha?.revisao ?? null, p_dados:atual
                     });
-                    this.dialogo.close();
-                    this.mensagem(this.aviso,'Ficha de ' + atual.nome + ' salva.');
-                    await this.atualizar();
+                    this.mesa.dialogo.close();
+                    this.mesa.informar('Ficha de ' + atual.nome + ' salva.');
+                    await this.mesa.atualizar();
                 } finally {
                     form.inert = false;
                 }
             });
         });
-        this.abrirDialogo(ficha ? 'Editar ' + ficha.dados.nome : dono == null ? 'Ficha de NPC' : 'Ficha de personagem', form);
+        this.mesa.abrirDialogo(ficha ? 'Editar ' + ficha.dados.nome : dono == null ? 'Ficha de NPC' : 'Ficha de personagem', form);
     }
 
     importar(ficha) {
@@ -182,23 +103,23 @@ export class MesaGurps {
         );
         form.addEventListener('submit', evento => {
             evento.preventDefault();
-            this.executar(ler, async () => {
+            this.mesa.executar(ler, async () => {
                 const fichas = await abrirExcel(arquivo.files[0]);
                 if (fichas.length === 1) this.revisarImportacao(fichas[0],ficha);
                 else this.selecionarAba(fichas,ficha);
             });
         });
-        this.abrirDialogo(ficha ? 'Importar para ' + ficha.dados.nome : 'Importar ficha',form);
+        this.mesa.abrirDialogo(ficha ? 'Importar para ' + ficha.dados.nome : 'Importar ficha',form);
     }
 
     selecionarAba(fichas, ficha) {
         const seletorAba = seletor(fichas.map((f,i) => [String(i),f.nome]));
-        const btn = botao('Revisar ficha', b => this.executar(b, () => this.revisarImportacao(fichas[Number(seletorAba.value)],ficha)), 'rpg9-primario');
-        this.abrirDialogo('Escolher a ficha do Excel',
+        const btn = botao('Revisar ficha', b => this.mesa.executar(b, () => this.revisarImportacao(fichas[Number(seletorAba.value)],ficha)), 'rpg9-primario');
+        this.mesa.abrirDialogo('Escolher a ficha do Excel',
             grupo('rpg9-pilha',campo('Aba do personagem',seletorAba),grupo('rpg9-acoes',btn)));
     }
 
     revisarImportacao(origem, ficha) {
-        this.editar(origem.ler(),ficha,ficha ? ficha.dono_id : this.estado.eu,origem.legada);
+        this.editar(origem.ler(),ficha,ficha ? ficha.dono_id : this.mesa.estado.eu,origem.legada);
     }
 }

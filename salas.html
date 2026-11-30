@@ -887,7 +887,7 @@
                     );
                 }
 
-                if (sala.modo === 'rpg9') {
+                {
                     const corpo = new FormData();
                     corpo.append('acao', 'limpar');
                     await banco.functions.invoke('rpg9-imagens', { body: corpo });

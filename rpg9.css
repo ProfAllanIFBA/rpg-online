@@ -523,7 +523,7 @@ body.mesa-com-painel {
 .rpg9-cena-palco.rpg9-cena-expandida { position: fixed; inset: 0; z-index: 20; box-sizing: border-box; }
 .rpg9-cena-palco:is(:fullscreen, .rpg9-cena-expandida) .rpg9-cena-area { flex: 1; height: auto; }
 
-#rpg9 button.rpg9-cena-pino {
+:is(#rpg9, #gurps) button.rpg9-cena-pino {
     position: absolute;
     z-index: 1;
     display: grid;
@@ -540,10 +540,10 @@ body.mesa-com-painel {
     cursor: default;
 }
 
-#rpg9 .rpg9-cena-pino[data-tipo="npc"] { --rpg9-avatar-borda: #8ebcd7; }
-#rpg9 .rpg9-cena-pino[data-movel="true"] { touch-action: none; cursor: grab; }
-#rpg9 .rpg9-cena-pino[data-movel="true"]:active { cursor: grabbing; z-index: 3; }
-#rpg9 .rpg9-pino-selecionado { z-index: 2; outline: 2px solid #fff1b2; outline-offset: 3px; }
+:is(#rpg9, #gurps) .rpg9-cena-pino[data-tipo="npc"] { --rpg9-avatar-borda: #8ebcd7; }
+:is(#rpg9, #gurps) .rpg9-cena-pino[data-movel="true"] { touch-action: none; cursor: grab; }
+:is(#rpg9, #gurps) .rpg9-cena-pino[data-movel="true"]:active { cursor: grabbing; z-index: 3; }
+:is(#rpg9, #gurps) .rpg9-pino-selecionado { z-index: 2; outline: 2px solid #fff1b2; outline-offset: 3px; }
 
 .rpg9-avatar {
     position: relative;
@@ -577,3 +577,15 @@ body.mesa-com-painel {
 
 .rpg9-cena-selecao { max-height: 45dvh; overflow: auto; }
 .rpg9-ficha-avatar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+#bonusDados { width: 6rem; margin-inline: .5rem; }
+.rpg9-fichas-destino { max-height: 14rem; overflow-y: auto; }
+.rpg9-fichas-destino label { display: flex; }
+.rpg9-fichas-destino legend { font-weight: 600; }
+.rpg9-orcamento[data-excedido="true"] { color: #ffc786; }
+.participante[tabindex]:focus-visible { outline: 2px solid #e6bc61; }
+
+#atalhosNpcs { margin-block: 12px; border-block: 1px solid #555; }
+#atalhosNpcs summary { color: #e6bc61; padding-block: 8px; cursor: pointer; }
+#listaNpcs { display: grid; gap: 4px; max-height: 14rem; overflow-y: auto; padding-bottom: 7px; }
+#listaNpcs button { text-align: left; background: #303030; color: #eee; padding: 7px 10px; margin: 0; }

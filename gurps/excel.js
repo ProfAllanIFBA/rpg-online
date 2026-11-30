@@ -44,7 +44,7 @@ function conferirZip(bytes, restrito) {
         if (restrito) {
             const nome = new TextDecoder().decode(new Uint8Array(bytes, offset + 46, tamanhoNome)).toLowerCase();
             if (/vbaproject|activex|embeddings|externallinks|connections\.xml|macrosheets/.test(nome)) {
-                throw new Error('Use um modelo RPG 9 sem macros, objetos incorporados ou conexões externas.');
+                throw new Error('Use um modelo .xlsx sem macros, objetos incorporados ou conexões externas.');
             }
         }
         total += d.getUint32(offset + 24, true);

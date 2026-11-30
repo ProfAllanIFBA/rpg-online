@@ -1,5 +1,5 @@
 import { Workbook, SpreadsheetFile } from '@oai/artifact-tool';
-import { execFileSync } from 'node:child_process';
+import { normalizarModelo } from './normalizar-modelo.mjs';
 
 const wb=Workbook.create();
 const aba=wb.worksheets.add('Ficha');
@@ -15,10 +15,10 @@ function faixa(str, label) {
     r.format.rowHeight=23;
 }
 function editavel(a) { aba.getRange(a).format.fill='#FFF2D8'; }
-for(const [col,largura] of [['A',26],['B',17],['C',19],['D',16],['E',5],['F',33]]) {
+for(const [col,largura] of [['A',26],['B',17],['C',19],['D',22],['E',5],['F',33]]) {
     aba.getRange(col+':'+col).format.columnWidth=largura;
 }
-faixa('A1:F1','RPG Online | Ficha RPG 9 | 1');
+faixa('A1:F1','RPG Online | Ficha RPG 9 | 2');
 aba.getRange('A2:F2').merge();
 valor('A2','Edite os campos amarelos. Em F, informe um ID de carta por linha.');
 faixa('A4:D4','Personagem');
@@ -26,8 +26,12 @@ valor('F4','IDs de cartas da sala');
 aba.getRange('F4').format.fill='#574433';
 aba.getRange('F4').format.font={bold:true,color:'#FFFFFF'};
 aba.getRange('A5:A8').values=[['Nome'],['Nível'],['PA atual'],['PA por turno']];
-aba.getRange('B6:B8').values=[[1],[2],[2]];
-editavel('B5:B8');
+valor('B6',1);
+aba.getRange('B8').formulas=[['=IF(D8<>"",D8,2+INT((B6-1)/2))']];
+valor('C8','PA base manual');
+editavel('B5:B7');
+editavel('D8');
+aba.getRange('B8').format.fill='#E1EDDD';
 faixa('A9:D9','Atributos');
 aba.getRange('A10:C10').values=[['Atributo','Base','Atual']];
 aba.getRange('A11:A19').values=['F · Força','A · Agilidade','V · Vigor','I · Intelecto','P · Percepção','D · Determinação','E · Essência','C · Carisma','S · Sorte'].map(x=>[x]);
@@ -43,34 +47,28 @@ aba.getRange('A24:D24').format.rowHeight=68;
 aba.getRange('A24:D24').format.wrapText=true;
 editavel('A24:D24');
 faixa('A26:D26','Forças');
-aba.getRange('A27:D27').values=[['Força','Atual','Máximo manual','Máximo']];
+aba.getRange('A27:D27').values=[['Força','Base','Atual','Base manual']];
 aba.getRange('A28:A30').values=[['FV'],['FM'],['FE']];
 for(let i=0;i<3;i++) {
     const lin=28+i;
     const base='B'+(11+3*i)+':B'+(13+3*i);
-    aba.getRange('D'+lin).formulas=[['=IF(C'+lin+'<>"",C'+lin+',IF(COUNT('+base+')=3,MAX(1,2*(SUM('+base+')+$B$6)),""))']];
+    aba.getRange('B'+lin).formulas=[['=IF(D'+lin+'<>"",D'+lin+',IF(COUNT('+base+')=3,MAX(1,2*(SUM('+base+')+$B$6)),""))']];
 }
-editavel('B28:C30');
-aba.getRange('D28:D30').format.fill='#E1EDDD';
+editavel('C28:D30');
+aba.getRange('B28:B30').format.fill='#E1EDDD';
+faixa('A32:D32','Pontos de atributo do jogador');
+valor('A33','Orçamento do nível');
+aba.getRange('B33').formulas=[['=5+B6']];
+valor('A34','Saldo');
+aba.getRange('B34').formulas=[['=B33-SUMIF(B11:B19,">0",B11:B19)+MIN(4,-SUMIF(B11:B19,"<0",B11:B19))']];
+aba.getRange('A36:D36').merge();
+valor('A36','Atual em branco começa na base. Use a base manual para uma exceção.');
+aba.getRange('A36:D36').format.wrapText=true;
+aba.getRange('A36:D36').format.rowHeight=30;
 editavel('F5:F104');
 aba.getRange('F5:F104').setNumberFormat('@');
 aba.freezePanes.freezeRows(4);
 wb.recalculate();
-if(aba.getRange('D28').values[0][0]!==2) throw new Error('Máximo de FV incorreto.');
+if(aba.getRange('B28').values[0][0]!==2) throw new Error('Máximo de FV incorreto.');
 await (await SpreadsheetFile.exportXlsx(wb)).save(destino);
-// Mantém o namespace OOXML como padrão para leitores que esperam workbook e worksheet sem prefixo.
-execFileSync('python3', ['-c', `
-import io, pathlib, sys, zipfile
-path = pathlib.Path(sys.argv[1])
-buffer = io.BytesIO()
-with zipfile.ZipFile(path) as original, zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as final:
-    for nome in original.namelist():
-        dados = original.read(nome)
-        if nome.startswith('xl/') and nome.endswith('.xml'):
-            namespace = b'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
-            if namespace in dados:
-                dados = dados.replace(namespace, namespace.replace(b'xmlns:x', b'xmlns'))
-                dados = dados.replace(b'<x:', b'<').replace(b'</x:', b'</')
-        final.writestr(nome, dados)
-path.write_bytes(buffer.getvalue())
-`, destino]);
+normalizarModelo(destino);

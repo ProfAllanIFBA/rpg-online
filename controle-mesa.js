@@ -14,10 +14,10 @@ function permissaoAcao(tipo) {
 
 function atualizarDisponibilidade() {
     const chat = permissaoAcao('chat') && !chatEmConsulta;
-    const dado = permissaoAcao('dado');
+    const dado = permissaoAcao('dado') && !chatEmConsulta;
     el('mensagem').disabled = !chat;
     el('botaoEnviar').disabled = !chat || enviando;
-    for (const campo of document.querySelectorAll('#painelDadosGenericos button, #quantidadeDados, #facesEspecial')) {
+    for (const campo of document.querySelectorAll('#painelDadosGenericos button, #quantidadeDados, #facesEspecial, #bonusDados')) {
         campo.disabled = !dado;
     }
     for (const campo of el('painelControle').querySelectorAll('select, input, button')) {
@@ -53,16 +53,10 @@ function renderizarControle(participantes) {
         return;
     }
     const mestre = eu.papel === 'mestre';
-    const atual = participantes.find(p => p.turno);
     const titulo = document.createElement('h2');
     titulo.textContent = mestre ? 'Controle da mesa' : 'Estado da mesa';
     titulo.style.fontSize = '18px';
     painel.append(titulo);
-    const turno = document.createElement('p');
-    turno.textContent = atual ? 'Turno: ' + atual.nome : 'Turno livre';
-    turno.style.color = '#d4af37';
-    turno.setAttribute('aria-live','polite');
-    if (!modoRpg9) painel.append(turno);
     const acoes = [['chat', 'Chat'], ['dado', modoRpg9 ? 'D10 avulso e dano' : 'Dados']];
     for (const [tipo, rotulo] of acoes) {
         const modo = eu[tipo + '_modo'];
@@ -114,29 +108,6 @@ function renderizarControle(participantes) {
                 painel.append(linha);
             }
         }
-    }
-    if (mestre && !modoRpg9) {
-        const seletor = document.createElement('select');
-        seletor.setAttribute('aria-label','Definir turno');
-        const livre = document.createElement('option');
-        livre.value = '';
-        livre.textContent = 'Sem turno definido';
-        seletor.append(livre);
-        for (const pessoa of participantes) {
-            const opcao = document.createElement('option');
-            opcao.value = pessoa.nome;
-            opcao.textContent = pessoa.nome;
-            seletor.append(opcao);
-        }
-        seletor.value = atual ? atual.nome : '';
-        seletor.addEventListener('change',() => alterarControle('definir_turno',{p_nome:seletor.value || null}));
-        const linha = document.createElement('div');
-        linha.className = 'linha-controle';
-        linha.append(document.createTextNode('Definir turno:'),seletor);
-        painel.append(linha);
-        const nota = document.createElement('small');
-        nota.textContent = 'O turno é indicativo; não altera as permissões de chat ou dados.';
-        painel.append(nota);
     }
     atualizarDisponibilidade();
 }

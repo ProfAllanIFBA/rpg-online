@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=5">
+    <link rel="stylesheet" href="rpg9.css?v=9">
 
     <style>
         body {
@@ -232,6 +232,11 @@
                 Aguardando conexão...
             </div>
 
+            <details id="atalhosNpcs" hidden>
+                <summary>NPCs <span id="totalNpcs"></span></summary>
+                <div id="listaNpcs"></div>
+            </details>
+
             <button id="botaoAtualizarParticipantes"
                     class="botao-atualizar"
                     onclick="carregarParticipantes()"
@@ -293,10 +298,10 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=5"></script>
+    <script src="presenca.js?v=6"></script>
     <script src="gerenciamento.js"></script>
-    <script src="controle-mesa.js?v=4"></script>
-    <script src="dados-privado.js?v=4"></script>
+    <script src="controle-mesa.js?v=5"></script>
+    <script src="dados-privado.js?v=5"></script>
 
     <script>
 
@@ -319,7 +324,7 @@
         let enviando = false;
         let carregandoParticipantes = false;
         let modoRpg9 = false;
-        let mesaRpg9 = null;
+        let campanhaAtual = null;
         let sessaoDoChat;
         let chatEmConsulta = false;
         let versaoDoChat = 0;
@@ -340,11 +345,34 @@
             try { localStorage.setItem('rpg-online-fonte-chat', tamanhoChat.value); } catch {}
         });
 
-        function mudarCena(dados) {
-            document.body.classList.toggle('mesa-vendo-cena', Boolean(dados));
+        function mudarCena(ativa, dados) {
+            document.body.classList.toggle('mesa-vendo-cena', ativa);
             const painel = el('dadosCena');
             painel.hidden = !dados;
             painel.replaceChildren(...(dados ? [dados] : []));
+        }
+
+        let atalhosAnteriores;
+        function atualizarAtalhos(mesa) {
+            const nomeDaVez = mesa.estado.vez ? mesa.nomeJogador(mesa.estado.vez) : null;
+            for (const linha of el('listaParticipantes').querySelectorAll('.participante')) {
+                linha.classList.toggle('participante-turno', linha.dataset.nome === nomeDaVez);
+            }
+            const npcs = mesa.estado.mestre ? mesa.personagens.filter(f => f.tipo === 'npc') : [];
+            const chave = JSON.stringify(npcs.map(f => [f.id, f.nome]));
+            if (chave === atalhosAnteriores) return;
+            atalhosAnteriores = chave;
+            el('atalhosNpcs').hidden = !npcs.length;
+            el('totalNpcs').textContent = '(' + npcs.length + ')';
+            const botoes = npcs.map(f => {
+                const abrir = document.createElement('button');
+                abrir.type = 'button';
+                abrir.textContent = f.nome;
+                abrir.title = 'Abrir ficha de ' + f.nome;
+                abrir.addEventListener('click', () => mesa.abrirFicha(f.id));
+                return abrir;
+            });
+            el('listaNpcs').replaceChildren(...botoes);
         }
 
         async function abandonarSala() {
@@ -404,7 +432,7 @@
                 if (error) throw error;
 
                 renderizarControle(data);
-                mesaRpg9?.atualizar();
+                campanhaAtual?.atualizar();
 
                 const souMestre = data.some(
                     pessoa =>
@@ -436,7 +464,15 @@
                     // Identificacao para o modulo de presenca.
 
                     linha.dataset.nome = pessoa.nome;
-                    const temTurno = !modoRpg9 && pessoa.turno;
+                    if (souMestre || pessoa.sou_eu) {
+                        const abrir = () => campanhaAtual?.abrirFichasDoJogador(pessoa.nome);
+                        linha.title = 'Duplo clique ou Enter para abrir a ficha';
+                        linha.tabIndex = 0;
+                        linha.setAttribute('aria-label', pessoa.nome + ' · abrir ficha com Enter');
+                        linha.addEventListener('dblclick', e => { if (!e.target.closest('button')) abrir(); });
+                        linha.addEventListener('keydown', e => { if (e.target === linha && e.key === 'Enter') abrir(); });
+                    }
+                    const temTurno = pessoa.turno;
                     if (temTurno) linha.classList.add('participante-turno');
 
                     if (mestre) {
@@ -496,7 +532,7 @@
                         );
                     }
 
-lista.appendChild(linha);
+                    lista.appendChild(linha);
                 }
 
                 el('statusParticipantes').textContent =
@@ -544,7 +580,7 @@ lista.appendChild(linha);
         // =============================================
 
         function mostrar(evento) {
-            if (modoRpg9 && (evento.sessao_rpg9_id ?? null) !== sessaoDoChat) return;
+            if ((evento.sessao_rpg9_id ?? null) !== sessaoDoChat) return;
             if (eventos.has(evento.id)) return;
             eventos.set(evento.id, evento);
             renderizarEventos();
@@ -599,35 +635,28 @@ lista.appendChild(linha);
                 .eq('sala', sala)
                 .order('created_at', { ascending: false });
 
-            if (modoRpg9) {
-                consulta = sessaoDoChat === null
-                    ? consulta.is('sessao_rpg9_id', null)
-                    : consulta.eq('sessao_rpg9_id', sessaoDoChat);
-                consulta = consulta.order('id', { ascending: false });
-                if (anterior && cursorDoChat) {
-                    const { created_at: data, id } = cursorDoChat;
-                    consulta = consulta.or('created_at.lt.' + data + ',and(created_at.eq.' + data + ',id.lt.' + id + ')');
-                }
-                chatAnterior.disabled = true;
+            consulta = sessaoDoChat === null
+                ? consulta.is('sessao_rpg9_id', null)
+                : consulta.eq('sessao_rpg9_id', sessaoDoChat);
+            consulta = consulta.order('id', { ascending: false });
+            if (anterior && cursorDoChat) {
+                const { created_at: data, id } = cursorDoChat;
+                consulta = consulta.or('created_at.lt.' + data + ',and(created_at.eq.' + data + ',id.lt.' + id + ')');
             }
-
-            const { data, error } = await consulta.limit(modoRpg9 ? 101 : 100);
+            chatAnterior.disabled = true;
+            const { data, error } = await consulta.limit(101);
             if (versao !== versaoDoChat) return;
-            if (modoRpg9) chatAnterior.disabled = false;
-
+            chatAnterior.disabled = false;
             if (error) throw error;
-
             const pagina = data.slice(0, 100);
             for (const item of pagina) eventos.set(item.id, item);
-            if (modoRpg9) {
-                cursorDoChat = data.length > 100 ? pagina.at(-1) : null;
-                chatAnterior.hidden = !cursorDoChat;
-                el('avisoChatRpg9').hidden = true;
-            }
+            cursorDoChat = data.length > 100 ? pagina.at(-1) : null;
+            chatAnterior.hidden = !cursorDoChat;
+            el('avisoChatRpg9').hidden = true;
             renderizarEventos({ inicial: !anterior, anterior });
         }
 
-        function carregarChatRpg9(anterior = false) {
+        function carregarChatDaSessao(anterior = false) {
             const versao = versaoDoChat;
             return carregarHistorico(anterior).catch(erro => {
                 if (versao !== versaoDoChat) return;
@@ -637,7 +666,7 @@ lista.appendChild(linha);
             });
         }
 
-        function mudarChatRpg9(sessao, consulta) {
+        function mudarChatDaSessao(sessao, consulta) {
             el('tituloChat').textContent = 'Chat · ' + sessao.titulo;
             el('voltarChatAtual').hidden = !consulta;
             const mensagem = el('mensagem');
@@ -655,7 +684,7 @@ lista.appendChild(linha);
             el('avisoChatRpg9').hidden = true;
             eventos.clear();
             el('chat').replaceChildren();
-            if (conectado) carregarChatRpg9();
+            if (conectado) carregarChatDaSessao();
         }
 
         // =============================================
@@ -670,24 +699,10 @@ lista.appendChild(linha);
             }
             if (!permissaoAcao(tipo)) throw new Error('Ação bloqueada ou permissões ainda não carregadas.');
 
-            if (modoRpg9 && tipo === 'chat') {
-                if (chatEmConsulta) throw new Error('Volte ao chat da sessão ativa para escrever.');
-                const { error } = await banco.rpc('rpg9_enviar_chat', {
-                    p_sala: sala, p_conteudo: conteudo, p_sessao: sessaoDoChat
-                });
-                if (error) throw error;
-                return;
-            }
-
-            const { error } = await banco.rpc(
-                'enviar_evento',
-                {
-                    p_sala: sala,
-                    p_tipo: tipo,
-                    p_conteudo: conteudo
-                }
-            );
-
+            if (chatEmConsulta) throw new Error('Volte à sessão ativa para enviar mensagens ou rolar dados.');
+            const { error } = await banco.rpc('mesa_enviar_evento', {
+                p_sala: sala, p_tipo: tipo, p_conteudo: conteudo, p_sessao: sessaoDoChat
+            });
             if (error) throw error;
         }
 
@@ -768,24 +783,21 @@ lista.appendChild(linha);
                 modoRpg9 = acesso.data.modo === 'rpg9';
                 const modoGurps = acesso.data.modo === 'gurps';
                 el('painelDadosGenericos').hidden = modoRpg9;
-                if (modoRpg9 || modoGurps) {
-                    const nome = modoRpg9 ? 'RPG 9' : 'GURPS 4ª edição';
-                    document.body.classList.add('mesa-com-painel');
-                    el('tituloMesa').textContent = nome;
-                    el('tituloChat').hidden = false;
-                    document.title = 'RPG Online - ' + nome;
-                }
-                if (modoRpg9) {
-                    const { MesaRpg9 } = await import('./rpg9.js?v=7');
-                    mesaRpg9 = new MesaRpg9({
-                        banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar, mudarChat: mudarChatRpg9, mudarCena
-                    });
-                }
-                if (modoGurps) {
-                    configurarDadosGurps();
-                    const { MesaGurps } = await import('./gurps/mesa.js?v=3');
-                    new MesaGurps({ banco, sala, elemento: el('gurps'), estado: acesso.data });
-                }
+                const nome = modoRpg9 ? 'RPG 9' : modoGurps ? 'GURPS 4ª edição' : 'Mesa genérica';
+                document.body.classList.add('mesa-com-painel');
+                el('tituloMesa').textContent = nome;
+                el('tituloChat').hidden = false;
+                document.title = 'RPG Online - ' + nome;
+                if (modoGurps) configurarDadosGurps();
+                const [{ MesaCampanha }, sistema] = await Promise.all([
+                    import('./rpg9.js?v=9'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=1').then(m => m.sistema)
+                        : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
+                ]);
+                const elemento = el(modoGurps ? 'gurps' : 'rpg9');
+                elemento.setAttribute('aria-label', nome);
+                campanhaAtual = new MesaCampanha({ banco, sala, elemento, estado: acesso.data, mostrar,
+                    mudarChat: mudarChatDaSessao, mudarCena, atualizarAtalhos, sistema });
 
                 // Canal de chat separado do canal de presenca.
 
@@ -825,8 +837,7 @@ lista.appendChild(linha);
 
                             try {
 
-                                if (modoRpg9) await carregarChatRpg9();
-                                else await carregarHistorico();
+                                await carregarChatDaSessao();
 
                             } catch (erro) {
 
@@ -851,8 +862,8 @@ lista.appendChild(linha);
             }
         }
 
-        el('voltarChatAtual').addEventListener('click', () => mesaRpg9?.verSessao());
-        el('chatAnterior').addEventListener('click', () => carregarChatRpg9(true));
+        el('voltarChatAtual').addEventListener('click', () => campanhaAtual?.verSessao());
+        el('chatAnterior').addEventListener('click', () => carregarChatDaSessao(true));
 
         el('mensagem').addEventListener(
             'keydown',
@@ -865,7 +876,7 @@ lista.appendChild(linha);
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden && conectado && !saindoDaMesa) {
                 sincronizarParticipantes();
-                mesaRpg9?.cena.carregar();
+                campanhaAtual?.cena.carregar();
             }
         });
 

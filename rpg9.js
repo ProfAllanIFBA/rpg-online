@@ -1,24 +1,16 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=5';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=5';
-import { CenaRpg9 } from './rpg9-cena.js?v=1';
-import { MidiasRpg9 } from './rpg9-midia.js?v=1';
+import { CenaRpg9 } from './rpg9-cena.js?v=2';
+import { MidiasRpg9 } from './rpg9-midia.js?v=2';
 
 const mostrarCena = mesa => mesa.cena.painel;
-
-const abas = [
-    ['Fichas', mostrarFichas],
-    ['Cartas', mostrarCartas],
-    ['Turnos e efeitos', mostrarTurnos],
-    ['Jogadas', mostrarJogadas],
-    ['Sessões', mostrarSessoes],
-    ['Cena', mostrarCena]
-];
-
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
-export class MesaRpg9 {
-    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena }) {
+export class MesaCampanha {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, sistema }) {
+        this.sistema = sistema;
+        this.atualizarAtalhos = atualizarAtalhos;
+        this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
+        const abas = this.abas;
         this.banco = banco;
         this.sala = sala;
         this.raiz = elemento;
@@ -40,7 +32,7 @@ export class MesaRpg9 {
         const cabecalho = grupo('rpg9-linha rpg9-cabecalho', this.tituloTurno, irAoChat);
         const menu = no('div', null, 'rpg9-abas');
         menu.setAttribute('role', 'tablist');
-        menu.setAttribute('aria-label', 'Mesa RPG 9');
+        menu.setAttribute('aria-label', 'Menu da campanha');
         this.botoes = abas.map(([nome], i) => {
             const aba = botao(nome, () => this.abrirAba(i), 'rpg9-aba');
             aba.id = 'rpg9-aba-' + i;
@@ -65,6 +57,7 @@ export class MesaRpg9 {
         this.conteudo.setAttribute('role', 'tabpanel');
 
         this.dialogo = no('dialog', null, 'rpg9-dialogo');
+        if (estado.modo === 'gurps') this.dialogo.classList.add('gurps-dialogo');
         this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
         this.dialogo.addEventListener('cancel', evento => {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
@@ -76,12 +69,38 @@ export class MesaRpg9 {
 
     abrirAba(indice) {
         this.aba = indice;
-        if (abas[indice][1] === mostrarCena) this.sessaoConsultada = undefined;
+        this.pedidoFicha = null;
+        if (indice === 0 && this.estado.fichas_completas === false) this.atualizar();
+        if (this.abas[indice][1] === mostrarCena) this.sessaoConsultada = undefined;
         this.renderizar();
     }
 
     abrirJogadas() {
-        this.abrirAba(abas.findIndex(([, mostrar]) => mostrar === mostrarJogadas));
+        this.abrirAba(this.abas.findIndex(([, mostrar]) => mostrar === this.sistema.jogadas));
+    }
+
+    get personagens() {
+        return this.estado.fichas.filter(f => f.tipo !== 'modelo').map(f => ({
+            id: f.id, nome: f.nome ?? f.dados.nome, dono_id: f.dono_id, tipo: f.dono_id ? 'jogador' : 'npc'
+        }));
+    }
+
+    async abrirFicha(id) {
+        let ficha = this.estado.fichas.find(f => f.id === id);
+        if (!ficha || (!this.estado.mestre && ficha.dono_id !== this.estado.eu)) return;
+        const pedido = this.pedidoFicha = Symbol();
+        try {
+            if (this.estado.fichas_completas === false) ficha = await this.rpc('mesa_ler_ficha', { p_ficha: id });
+            if (pedido === this.pedidoFicha) this.sistema.editar(this, ficha);
+        } catch (erro) { this.informar(erro.message || 'Não foi possível abrir a ficha.', 'acao'); }
+    }
+
+    abrirFichasDoJogador(nome) {
+        const dono = this.estado.jogadores.find(j => j.nome === nome)?.id;
+        const fichas = dono ? this.personagens.filter(f => f.dono_id === dono) : [];
+        if (!fichas.length) return this.informar('Este participante ainda não tem ficha.');
+        if (fichas.length === 1) return this.abrirFicha(fichas[0].id);
+        this.abrirDialogo('Fichas de ' + nome, grupo('rpg9-pilha', ...fichas.map(f => botao(f.nome, () => this.abrirFicha(f.id)))));
     }
 
     nomeJogador(id) {
@@ -95,6 +114,7 @@ export class MesaRpg9 {
 
     renderizar() {
         const { turno, vez, sessao_ativa_id, sessoes = [] } = this.estado;
+        this.atualizarAtalhos?.(this);
         const ativa = sessao_ativa_id ?? null;
         if (this.sessaoConsultada === ativa) this.sessaoConsultada = undefined;
         const id = this.sessaoConsultada === undefined ? ativa : this.sessaoConsultada;
@@ -106,12 +126,13 @@ export class MesaRpg9 {
             aba.tabIndex = i === this.aba ? 0 : -1;
         });
         this.conteudo.setAttribute('aria-labelledby', this.botoes[this.aba].id);
-        const mostrarAba = abas[this.aba][1];
+        const mostrarAba = this.abas[this.aba][1];
         const emCena = mostrarAba === mostrarCena;
         if (!emCena || this.conteudo.firstElementChild !== this.cena.painel) {
-            this.conteudo.replaceChildren(mostrarAba(this));
+            const faltamFichas = this.aba === 0 && this.estado.fichas_completas === false;
+            this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : mostrarAba(this));
         }
-        this.mudarCena(emCena ? dadosAvulsos(this) : null);
+        this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
         this.cena.exibir(emCena);
     }
 
@@ -133,7 +154,9 @@ export class MesaRpg9 {
         while (this.pendente) {
             this.pendente = false;
             try {
-                const estado = await this.rpc('rpg9_estado');
+                const resumir = this.aba !== 0 && this.estado.modo !== 'rpg9';
+                const estado = await this.rpc(resumir ? 'mesa_resumo' : 'estado_da_mesa');
+                if (resumir && this.aba === 0) { this.pendente = true; continue; }
                 if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
                     this.estado = estado;
                     this.renderizar();
@@ -151,7 +174,7 @@ export class MesaRpg9 {
     }
 
     async operar(acao, dados) {
-        const resultado = await this.rpc('rpg9_operar', { p_acao: acao, p_dados: dados ?? {} });
+        const resultado = await this.rpc(this.estado.modo === 'rpg9' ? 'rpg9_operar' : 'mesa_operar', { p_acao: acao, p_dados: dados ?? {} });
         if (resultado.evento) {
             this.mostrarEvento(resultado.evento);
             this.informar(resultado.evento.conteudo);
@@ -215,7 +238,7 @@ export class MesaRpg9 {
 }
 
 function mostrarSessoes(mesa) {
-    const { campanha, mestre, sessoes = [], tarefas = [] } = mesa.estado;
+    const { campanha, mestre, sessoes = [] } = mesa.estado;
     const ativa = mesa.estado.sessao_ativa_id ?? null;
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', campanha ? 'Campanha · ' + campanha : 'Campanha'));
@@ -242,18 +265,7 @@ function mostrarSessoes(mesa) {
         painel.append(item);
     }
 
-    if (mestre) {
-        painel.append(grupo('rpg9-linha', no('h3', 'Tarefas da campanha'),
-            grupo('rpg9-acoes', botao('Preparar tarefa', () => criarTeste(mesa, { preparar: true })),
-                botao('Criar teste na hora', () => criarTeste(mesa)))));
-        if (!tarefas.length) painel.append(textoVazio('As tarefas que você preparar podem ser abertas em qualquer sessão.'));
-        for (const tarefa of tarefas) {
-            painel.append(grupo('rpg9-bloco',
-                grupo('rpg9-linha', no('h4', tarefa.titulo),
-                    botao('Usar tarefa', () => criarTeste(mesa, { base: tarefa }))),
-                no('small', resumirTeste(tarefa))));
-        }
-    }
+    if (mestre) mesa.sistema.tarefas(mesa, painel);
     return painel;
 }
 

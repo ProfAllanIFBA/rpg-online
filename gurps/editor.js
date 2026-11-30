@@ -227,11 +227,13 @@ export function montarEditor(ficha, dono, estado, nova) {
         no('h3','Defesas e carga'),
         grupo('gurps-campos', ...blocos.defesas)
     );
-    form.append(saida,
+    const perdas = [controles.pv_perdidos, controles.pf_perdidos].map(el => el.closest('label'));
+    const sessao = nova ? [] : [secao('Durante a sessão', true, grupo('gurps-campos', ...perdas, anotacoes))];
+    form.append(saida, ...sessao,
         secao('Identificação',true,identidade),
         secao('Atributos, reservas e defesas',true,atributosDefesas),
         ...Object.values(listas).map(lista => lista.elemento),
-        secao('Anotações',false,anotacoes),
+        ...(nova ? [secao('Anotações',false,anotacoes)] : []),
         resumoExpandido, grupo('rpg9-acoes', salvar));
     form.addEventListener('input',atualizar);
     form.addEventListener('invalid',evento => {

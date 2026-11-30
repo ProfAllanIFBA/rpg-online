@@ -112,6 +112,17 @@ function configurarDadosGurps() {
     const rotulo = quantidade.labels[0];
     rotulo.textContent = 'Quantidade de dados';
     personalizada.append(rotulo, quantidade, botaoD6('Rolar d6'));
+    const bonus = document.createElement('input');
+    bonus.id = 'bonusDados';
+    bonus.type = 'number';
+    bonus.min = '-9999';
+    bonus.max = '9999';
+    bonus.step = '1';
+    bonus.placeholder = '0';
+    const labelBonus = document.createElement('label');
+    labelBonus.htmlFor = bonus.id;
+    labelBonus.textContent = 'Bônus ou redutor';
+    atalhos.before(labelBonus, bonus);
     atalhos.after(personalizada);
     const faces = document.getElementById('facesEspecial');
     outros.append(resumo, grade, faces.labels[0], faces);
@@ -148,6 +159,11 @@ async function rolarDados(faces, quantidade = Number(document.getElementById('qu
         return;
     }
 
+    const bonus = Number(document.getElementById('bonusDados')?.value || 0);
+    if (!Number.isInteger(bonus) || Math.abs(bonus) > 9999) {
+        alert('Informe um modificador inteiro entre −9999 e +9999.');
+        return;
+    }
     const resultados = [];
 
     for (let i = 0; i < quantidade; i++) {
@@ -160,9 +176,9 @@ async function rolarDados(faces, quantidade = Number(document.getElementById('qu
         (a, b) => a + b, 0
     );
 
-    const conteudo =
-        `🎲 ${quantidade}d${faces} → ` +
-        `[${resultados.join(' + ')}] = ${total}`;
+    const modificador = bonus > 0 ? '+' + bonus : bonus < 0 ? String(bonus) : '';
+    const parcela = bonus ? (bonus > 0 ? ' + ' : ' − ') + Math.abs(bonus) : '';
+    const conteudo = `🎲 ${quantidade}d${faces}${modificador} → [${resultados.join(' + ')}]${parcela} = ${total + bonus}`;
 
     try {
         await registrarEvento('dado', conteudo);

@@ -1,4 +1,4 @@
-import { no } from './rpg9-ui.js?v=2';
+import { botao, campo, entrada, grupo, marcar, no } from './rpg9-ui.js?v=2';
 
 export const formatosImagem = 'image/jpeg,image/png,image/webp';
 const mb = 1024 * 1024;
@@ -99,4 +99,34 @@ async function compactarImagem(arquivo, avatar) {
     } finally {
         URL.revokeObjectURL(url);
     }
+}
+
+export function fotoDaFicha(mesa, ficha, podeEditar) {
+    const foto = grupo('rpg9-ficha-avatar', mostrarAvatar(mesa.midias, ficha.nome));
+    let caminho = null;
+    if (podeEditar) {
+        foto.append(botao('Foto do avatar', () => {
+            const arquivo = entrada('file', '', { accept: formatosImagem, required: !caminho });
+            const remover = marcar('Remover foto atual', 'sim', false);
+            mesa.abrirFormulario('Foto do avatar · ' + ficha.nome, [
+                campo('Imagem do avatar', arquivo, 'JPG, PNG ou WebP. A imagem será recortada ao centro.'),
+                ...(caminho ? [remover] : [])
+            ], 'Salvar foto', async () => {
+                const imagem = arquivo.files[0];
+                if (!imagem && !remover.querySelector('input').checked) {
+                    throw new Error('Escolha uma imagem ou marque a remoção da foto atual.');
+                }
+                await mesa.midias.salvar(mesa.sala, ficha.id, imagem);
+                if (caminho) mesa.midias.liberar(caminho);
+                mesa.informar(imagem ? 'Foto do avatar salva.' : 'Foto do avatar removida.');
+            });
+        }));
+    }
+    mesa.rpc('rpg9_avatar', { p_ficha: ficha.id }).then(atual => {
+        caminho = atual;
+        if (caminho && foto.isConnected) foto.firstElementChild.replaceWith(mostrarAvatar(mesa.midias, ficha.nome, caminho));
+    }, erro => {
+        if (foto.isConnected) foto.append(no('small', 'Não foi possível carregar a foto. ' + erro.message));
+    });
+    return foto;
 }

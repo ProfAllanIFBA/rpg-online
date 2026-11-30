@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=2';
-import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=1';
+import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=2';
 
 const limite = 10000;
 const ajustar = valor => Math.max(0, Math.min(limite, Math.round(valor)));
@@ -62,8 +62,12 @@ export class CenaRpg9 {
                 await this.carregar();
             });
         });
+        this.abrirFicha = botao('Abrir ficha', () => this.mesa.abrirFicha(this.selecionado));
+        this.abrirFicha.hidden = true;
+        navegacao.prepend(this.abrirFicha);
         this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
         const controles = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.personagens);
+        if (mesa.estado.mestre && mesa.sistema.criarPino) controles.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         controles.hidden = !mesa.estado.mestre;
         this.painel = grupo('rpg9-pilha rpg9-cena',
             grupo('rpg9-linha', no('h2', 'Cena'), controles),
@@ -165,6 +169,16 @@ export class CenaRpg9 {
             elemento.addEventListener('click', evento => {
                 if (!evento.detail) this.selecionar(pino.id);
             });
+            elemento.addEventListener('dblclick', evento => {
+                evento.stopPropagation();
+                this.mesa.abrirFicha(pino.id);
+            });
+            elemento.addEventListener('keydown', evento => {
+                if (evento.key === 'Enter') {
+                    evento.preventDefault();
+                    this.mesa.abrirFicha(pino.id);
+                }
+            });
             elemento.addEventListener('pointerdown', evento => this.iniciarArraste(pino.id, evento));
             elemento.addEventListener('pointermove', evento => this.arrastar(evento));
             elemento.addEventListener('pointerup', evento => this.soltar(evento));
@@ -185,6 +199,7 @@ export class CenaRpg9 {
         elemento.setAttribute('aria-disabled', String(!pino.movel));
         elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
         elemento.tabIndex = pino.movel ? 0 : -1;
+        elemento.title = pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome;
         if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
     }
 
@@ -198,6 +213,7 @@ export class CenaRpg9 {
         const pino = this.estado?.pinos.find(item => item.id === id);
         this.botoes.get(this.selecionado)?.classList.remove('rpg9-pino-selecionado');
         this.selecionado = pino?.movel ? pino.id : null;
+        this.abrirFicha.hidden = !this.selecionado;
         this.botoes.get(this.selecionado)?.classList.add('rpg9-pino-selecionado');
     }
 
@@ -353,7 +369,7 @@ export class CenaRpg9 {
     }
 
     escolherPersonagens() {
-        const fichas = this.mesa.estado.fichas.filter(ficha => ficha.tipo === 'jogador' || ficha.tipo === 'npc');
+        const fichas = this.mesa.personagens;
         const visiveis = new Set(this.estado.pinos.map(pino => pino.id));
         const lista = no('fieldset', null, 'rpg9-cena-selecao');
         lista.append(no('legend', 'Quem aparece na cena'));

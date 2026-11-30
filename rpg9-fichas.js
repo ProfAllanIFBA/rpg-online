@@ -2,8 +2,9 @@ import {
     atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=2';
 
-import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=1';
-import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=1';
+import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=2';
+import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
+import { fotoDaFicha } from './rpg9-midia.js?v=2';
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
@@ -67,7 +68,9 @@ function cardFicha(mesa, ficha) {
     const titulo = no('h4', ficha.nome);
     const detalhe = no('small', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha));
     const abrir = botao('Ver ficha', () => abrirFicha(mesa, ficha.id));
-    return grupo('rpg9-bloco', grupo('rpg9-linha', titulo, abrir), detalhe);
+    const cartao = grupo('rpg9-bloco', grupo('rpg9-linha', titulo, abrir), detalhe);
+    cartao.addEventListener('dblclick', evento => { if (!evento.target.closest('button')) mesa.abrirFicha(ficha.id); });
+    return cartao;
 }
 
 export function mostrarFichas(mesa) {
@@ -122,6 +125,9 @@ function abrirFicha(mesa, id) {
             sigla + ' · ' + nome, ficha.atributos[sigla], ficha.atuais[sigla] ?? ficha.atributos[sigla]
         ]))
     );
+    pagina.append(tabela(['Força', 'Base', 'Atual'], reservas.map(([sigla, nome]) => [
+        sigla + ' · ' + nome, ficha.forcas[sigla].maximo, ficha.forcas[sigla].atual
+    ])));
     if (ficha.notas) pagina.append(no('h3', 'Anotações'), no('p', ficha.notas, 'rpg9-texto'));
     pagina.append(grupo('rpg9-acoes',
         ...(podeEditar ? [
@@ -172,36 +178,6 @@ function abrirFicha(mesa, id) {
         pagina.append(formulario);
     }
     mesa.abrirDialogo(ficha.nome, pagina);
-}
-
-function fotoDaFicha(mesa, ficha, podeEditar) {
-    const foto = grupo('rpg9-ficha-avatar', mostrarAvatar(mesa.midias, ficha.nome));
-    let caminho = null;
-    if (podeEditar) {
-        foto.append(botao('Foto do avatar', () => {
-            const arquivo = entrada('file', '', { accept: formatosImagem, required: !caminho });
-            const remover = marcar('Remover foto atual', 'sim', false);
-            mesa.abrirFormulario('Foto do avatar · ' + ficha.nome, [
-                campo('Imagem do avatar', arquivo, 'JPG, PNG ou WebP. A imagem será recortada ao centro.'),
-                ...(caminho ? [remover] : [])
-            ], 'Salvar foto', async () => {
-                const imagem = arquivo.files[0];
-                if (!imagem && !remover.querySelector('input').checked) {
-                    throw new Error('Escolha uma imagem ou marque a remoção da foto atual.');
-                }
-                await mesa.midias.salvar(mesa.sala, ficha.id, imagem);
-                if (caminho) mesa.midias.liberar(caminho);
-                mesa.informar(imagem ? 'Foto do avatar salva.' : 'Foto do avatar removida.');
-            });
-        }));
-    }
-    mesa.rpc('rpg9_avatar', { p_ficha: ficha.id }).then(atual => {
-        caminho = atual;
-        if (caminho && foto.isConnected) foto.firstElementChild.replaceWith(mostrarAvatar(mesa.midias, ficha.nome, caminho));
-    }, erro => {
-        if (foto.isConnected) foto.append(no('small', 'Não foi possível carregar a foto. ' + erro.message));
-    });
-    return foto;
 }
 
 function codigosDaFicha(mesa, ficha) {
@@ -265,13 +241,20 @@ function editorDeCartas(mesa, iniciais) {
     }};
 }
 
-function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) {
+export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) {
     const base = importada ?? ficha ?? modelo;
     const cartas = editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa,ficha ?? modelo));
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
     const nivel = entrada('number', base?.nivel ?? 1, { min: 1, max: 999, required: true });
-    const pa = entrada('number', base?.pa ?? 2, { required: true });
-    const paTurno = entrada('number', base?.pa_turno ?? 2, { min: 0, required: true });
+    const nivelInicial = base?.nivel ?? 1;
+    const paPadrao = n => 2 + Math.floor((n - 1) / 2);
+    const paAnterior = base?.pa_turno ?? paPadrao(nivelInicial);
+    const pa = entrada('number', base?.pa === paAnterior ? null : base?.pa);
+    const paManual = entrada('number', paAnterior === paPadrao(nivelInicial) ? null : paAnterior, { min:0 });
+    const paTurno = no('output');
+    const pontos = no('output', null, 'rpg9-orcamento');
+    pontos.setAttribute('aria-live', 'polite');
+    const jogador = (ficha?.tipo ?? tipo) === 'jogador';
     const notas = entrada('textarea', base?.notas, { maxLength: 4000, rows: 4 });
 
     const camposAtributos = atributos.map(([sigla, rotulo]) => {
@@ -283,11 +266,12 @@ function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) 
     });
     const camposForcas = reservas.map(([sigla, , conjunto]) => {
         const forca = base?.forcas[sigla];
-        const atual = entrada('number', forca?.atual);
+        const acompanha = !importada && forca?.atual === forca?.maximo;
+        const atual = entrada('number', acompanha ? null : forca?.atual);
         const limite = entrada('number', forca?.limite, { min: 1 });
         const maximo = no('output');
         atual.setAttribute('aria-label', sigla + ' atual');
-        limite.setAttribute('aria-label', sigla + ' máximo manual');
+        limite.setAttribute('aria-label', sigla + ' base manual');
         return { sigla, conjunto, atual, limite, maximo };
     });
 
@@ -301,15 +285,29 @@ function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) 
             forca.maximo.textContent = maximo ?? '—';
             forca.atual.placeholder = maximo ?? '—';
         }
+        const n = numero(nivel) ?? 1;
+        const basePa = numero(paManual) ?? paPadrao(n);
+        paTurno.value = String(basePa);
+        pa.placeholder = String(basePa);
+        const valores = camposAtributos.map(a => numero(a.original) ?? 0);
+        const gastos = valores.reduce((total, v) => total + Math.max(0,v), 0)
+            - Math.min(4, valores.reduce((total, v) => total + Math.max(0,-v), 0));
+        const saldo = 5 + n - gastos;
+        pontos.value = 'Saldo de atributos: ' + saldo + ' · ' + gastos + ' de ' + (5+n) + ' pontos usados';
+        pontos.dataset.excedido = String(saldo < 0);
         for (const atributo of camposAtributos) atributo.atual.placeholder = atributo.original.value || '—';
     }
 
     const painelAtributos = tabela(['Atributo', 'Base', 'Atual'], camposAtributos.map(a => [
         a.sigla + ' · ' + a.rotulo, a.original, a.atual
     ]));
-    const painelForcas = tabela(['Força', 'Atual', 'Máximo manual', 'Máximo'], camposForcas.map(f => [
-        f.sigla, f.atual, f.limite, f.maximo
+    const painelForcas = tabela(['Força', 'Base', 'Atual'], camposForcas.map(f => [
+        f.sigla, f.maximo, f.atual
     ]));
+    const ajustes = no('details', null, 'rpg9-categoria');
+    ajustes.append(no('summary','Ajustar bases manualmente'), grupo('rpg9-grade',
+        ...camposForcas.map(f => campo(f.sigla + ' base manual', f.limite)), campo('PA por turno manual', paManual)));
+    ajustes.addEventListener('input', atualizarForcas);
     painelAtributos.addEventListener('input', atualizarForcas);
     painelForcas.addEventListener('input', atualizarForcas);
     nivel.addEventListener('input', atualizarForcas);
@@ -317,20 +315,19 @@ function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) 
 
     mesa.abrirFormulario(ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem'), [
         campo('Nome do personagem', nome),
-        grupo('rpg9-grade', campo('Nível', nivel), campo('PA atual', pa), campo('PA por turno', paTurno)),
+        grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa)),
+        no('h3', 'Forças'), painelForcas, ajustes,
         no('h3', 'Atributos'),
         no('small', 'Atual em branco acompanha a base. Base em branco indica atributo ausente.'),
+        ...(jogador ? [pontos, no('small', 'Seis pontos no nível 1, mais um por nível alcançado. As limitações devolvem até quatro pontos.')] : []),
         painelAtributos,
-        no('h3', 'Forças'),
-        no('small', 'O máximo usa os atributos-base. Preencha o máximo manual para ajustar uma reserva.'),
-        painelForcas,
         campo('Anotações', notas),
         no('h3','Cartas por ID'),
         no('small','Confira os IDs na aba Cartas. As cartas precisam estar disponíveis nesta sala.'),
         cartas.painel
     ], 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, modelo_id: modelo?.id, tipo, nome: nome.value,
-        nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paTurno), notas: notas.value, codigos_cartas:cartas.ler(),
+        nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paManual), notas: notas.value, codigos_cartas:cartas.ler(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
         atuais: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.atual)])),
         forcas: Object.fromEntries(camposForcas.map(f => [f.sigla, { limite: numero(f.limite), atual: numero(f.atual) }]))
@@ -342,6 +339,7 @@ export function mostrarCartas(mesa) {
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', mestre ? 'Acervo de cartas' : 'Cartas disponíveis'));
     if (mestre) cabecalho.append(botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'));
+    if (mestre) cabecalho.append(botao('Banco de cartas', b => mesa.executar(b, () => abrirBanco(mesa))));
     painel.append(cabecalho);
     if (mestre && administrador) {
         const modelo = no('a','Baixar molde TXT','rpg9-link');
@@ -414,6 +412,8 @@ function abrirCarta(mesa, id, controle, voltar) {
         pagina.append(info);
         const conteudo = grupo('rpg9-pilha', pagina);
         if (mesa.estado.mestre) conteudo.append(grupo('rpg9-acoes', botao('Editar carta e acesso', () => editarCarta(mesa, carta))));
+        if (mesa.estado.mestre && carta.autor) conteudo.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
+            () => guardarNoBanco(mesa, carta)));
         mesa.abrirDialogo(carta.nome, conteudo, { carta: true, voltar });
     });
 }
@@ -429,13 +429,21 @@ function editarCarta(mesa, carta) {
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const publica = marcar('Disponível para todos', 'sim', Boolean(carta?.publica));
-    const acesso = no('fieldset');
+    const acesso = no('fieldset', null, 'rpg9-fichas-destino');
     acesso.append(no('legend', 'Disponibilizar para jogadores'));
     for (const pessoa of mesa.estado.jogadores.filter(p => !p.mestre)) {
         acesso.append(marcar(pessoa.nome, pessoa.id, Boolean(carta?.disponivel_para?.includes(pessoa.id))));
     }
     if (!acesso.querySelector('input')) acesso.append(no('small', 'Os jogadores aparecem aqui depois de entrar na sala.'));
 
+    const destinos = no('fieldset', null, 'rpg9-fichas-destino');
+    destinos.append(no('legend', 'Entregar diretamente às fichas'));
+    const antes = carta?.fichas ?? [];
+    for (const f of mesa.personagens) {
+        const dono = f.dono_id ? mesa.nomeJogador(f.dono_id) : 'NPC';
+        destinos.append(marcar(f.nome + ' · ' + dono, f.id, antes.includes(f.id)));
+    }
+    if (!mesa.personagens.length) destinos.append(no('small','Cadastre uma ficha de jogador ou NPC nesta campanha.'));
     mesa.abrirFormulario(carta ? 'Editar carta' : 'Cadastrar carta', [
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
@@ -447,7 +455,7 @@ function editarCarta(mesa, carta) {
         campo('Atributo depois da faixa', atributo),
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
         ...(carta?.imagem ? [tirarFoto] : []),
-        publica, acesso
+        publica, acesso, destinos
     ], 'Salvar carta', async () => {
         const valores = faixas.map(numero);
         const temFaixas = valores.some(valor => valor != null);
@@ -456,7 +464,10 @@ function editarCarta(mesa, carta) {
         }
         const idPublico = normalizarCodigo(codigo.value);
         if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
+        const marcadas = [...destinos.querySelectorAll('input:checked')].map(c => c.value);
         const dados = {
+            fichas_adicionar: marcadas.filter(id => !antes.includes(id)),
+            fichas_remover: antes.filter(id => !marcadas.includes(id)),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
             pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null,
             publica: publica.querySelector('input').checked,
