@@ -39,7 +39,7 @@
             margin-top: 15px;
         }
 
-        input, button {
+        input, button, select {
             width: 100%;
             padding: 12px;
             margin: 8px 0;
@@ -49,7 +49,7 @@
             font-size: 16px;
         }
 
-        input {
+        input, select {
             background: #181818;
             color: white;
         }
@@ -184,6 +184,12 @@
                    placeholder="Nome da aventura"
                    maxlength="80">
 
+            <label for="modoSala">Modo da mesa</label>
+            <select id="modoSala">
+                <option value="generico">Mesa genérica</option>
+                <option value="rpg9">RPG 9</option>
+            </select>
+
             <button onclick="acessar('criar')">
                 Criar sala
             </button>
@@ -218,6 +224,7 @@
 
         <h2 id="tituloSala"></h2>
         <p id="papel"></p>
+        <p id="modoSelecionado"></p>
 
         <div id="areaConvite" hidden>
 
@@ -340,6 +347,7 @@
 
             document.querySelectorAll('button')
                 .forEach(b => b.disabled = bloquear);
+            el('modoSala').disabled = bloquear;
         }
 
         function informar(id, mensagem, sucesso = true) {
@@ -407,7 +415,8 @@
 
                 if (modo === 'criar') {
 
-                    resposta = await banco.rpc('criar_sala', {
+                    const criacao = el('modoSala').value === 'rpg9' ? 'criar_sala_rpg9' : 'criar_sala';
+                    resposta = await banco.rpc(criacao, {
                         p_nome_sala: nomeSala,
                         p_nome_jogador: jogador
                     });
@@ -438,7 +447,9 @@
                     'Acesso realizado com sucesso!'
                 );
 
-                await carregarSalas();
+                const salas = await carregarSalas();
+                const modoAtual = salas?.find(item => item.id === sala.id)?.modo;
+                if (modoAtual) el('modoSelecionado').textContent = nomeModo(modoAtual);
 
             } catch (erro) {
 
@@ -477,7 +488,7 @@
                 }
 
                 const { data, error } =
-                    await banco.rpc('minhas_salas');
+                    await banco.rpc('minhas_salas_com_modo');
 
                 if (error) throw error;
 
@@ -509,7 +520,7 @@
                         : '⚔️ Jogador';
 
                     botao.textContent =
-                        sala.nome + ' — ' + papel;
+                        sala.nome + ' — ' + papel + (sala.modo === 'rpg9' ? ' · RPG 9' : '');
 
                     botao.onclick =
                         () => selecionarSala(sala);
@@ -561,6 +572,7 @@
 
                     lista.appendChild(linha);
                 }
+                return data;
 
             } catch (erro) {
 
@@ -573,6 +585,11 @@
         // SELECAO DE SALAS
         // =============================================
 
+        function nomeModo(modo) {
+            if (!modo) return '';
+            return modo === 'rpg9' ? 'RPG 9' : 'Mesa genérica';
+        }
+
         function exibirSala(sala) {
 
             const mestre = sala.papel === 'mestre';
@@ -582,6 +599,7 @@
             el('papel').textContent =
                 mestre ? '👑 Você é o mestre'
                        : '⚔️ Você é um jogador';
+            el('modoSelecionado').textContent = nomeModo(sala.modo);
 
             el('areaConvite').hidden = !mestre;
 
@@ -829,12 +847,15 @@
                 return;
             }
 
+            const dadosRpg9 = sala.modo === 'rpg9'
+                ? 'As fichas, cartas, anotações de turno e testes também serão apagados.\n'
+                : '';
             const confirmar = window.confirm(
                 'Deseja excluir permanentemente a sala "' +
                 sala.nome +
                 '"?\n\n' +
                 'Todas as mensagens, rolagens de dados ' +
-                'e vínculos dos participantes serão apagados.' +
+                'e vínculos dos participantes serão apagados.\n' + dadosRpg9 +
                 '\n\nEsta ação não poderá ser desfeita.'
             );
 

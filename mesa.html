@@ -7,6 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="rpg9.css?v=1">
 
     <style>
         body {
@@ -202,7 +203,7 @@
 
     <a href="salas.html">← Sair da mesa (voltar às salas)</a>
 
-    <h1>Mesa privada</h1>
+    <h1 id="tituloMesa">Mesa privada</h1>
 
     <p id="status">Verificando acesso...</p>
 
@@ -251,28 +252,34 @@
 
             <section id="painelControle" aria-label="Controle da mesa">Aguardando permissões da mesa...</section>
 
-            <div id="chat"></div>
+            <div id="campanhaMesa">
+                <section id="rpg9" aria-label="Mesa RPG 9" hidden></section>
 
-            <input id="mensagem"
-                   placeholder="Digite sua mensagem..."
-                   maxlength="1000"
-                   disabled>
+                <div id="conversaMesa">
+                    <h2 id="tituloChat" hidden>Chat da mesa</h2>
+                    <div id="chat" aria-label="Histórico da mesa"></div>
 
-            <button id="botaoEnviar"
-                    onclick="enviar()"
-                    disabled>
-                Enviar mensagem
-            </button>
+                    <input id="mensagem"
+                           placeholder="Digite sua mensagem..."
+                           maxlength="1000"
+                           disabled>
 
+                    <button id="botaoEnviar"
+                            onclick="enviar()"
+                            disabled>
+                        Enviar mensagem
+                    </button>
+                </div>
+            </div>
         </main>
 
     </div>
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js"></script>
+    <script src="presenca.js?v=2"></script>
     <script src="gerenciamento.js"></script>
-    <script src="controle-mesa.js?v=1"></script>
+    <script src="controle-mesa.js?v=2"></script>
 
     <script>
 
@@ -294,6 +301,8 @@
         let conectado = false;
         let enviando = false;
         let carregandoParticipantes = false;
+        let modoRpg9 = false;
+        let mesaRpg9 = null;
 
         async function abandonarSala() {
             if (!conectado || saindoDaMesa) return;
@@ -352,6 +361,7 @@
                 if (error) throw error;
 
                 renderizarControle(data);
+                mesaRpg9?.atualizar();
 
                 const souMestre = data.some(
                     pessoa =>
@@ -383,7 +393,8 @@
                     // Identificacao para o modulo de presenca.
 
                     linha.dataset.nome = pessoa.nome;
-                    if (pessoa.turno) linha.classList.add('participante-turno');
+                    const temTurno = !modoRpg9 && pessoa.turno;
+                    if (temTurno) linha.classList.add('participante-turno');
 
                     if (mestre) {
 
@@ -419,7 +430,7 @@
 
                     nome.textContent =
                         pessoa.nome +
-                        (pessoa.sou_eu ? ' (você)' : '') + (pessoa.turno ? ' • Turno' : '');
+                        (pessoa.sou_eu ? ' (você)' : '') + (temTurno ? ' • Turno' : '');
 
                     const papel =
                         document.createElement('div');
@@ -632,15 +643,21 @@ lista.appendChild(linha);
                 }
 
                 const acesso = await banco.rpc(
-                    'eh_participante',
+                    'rpg9_estado',
                     { p_sala: sala }
                 );
 
                 if (acesso.error) throw acesso.error;
 
-                if (!acesso.data) {
-
-                    throw new Error('Acesso não autorizado.');
+                modoRpg9 = acesso.data.modo === 'rpg9';
+                el('painelDadosGenericos').hidden = modoRpg9;
+                if (modoRpg9) {
+                    document.body.classList.add('rpg9-mesa');
+                    el('tituloMesa').textContent = 'RPG 9';
+                    el('tituloChat').hidden = false;
+                    document.title = 'RPG Online - RPG 9';
+                    const { MesaRpg9 } = await import('./rpg9.js?v=1');
+                    mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
                 }
 
                 // Canal de chat separado do canal de presenca.
@@ -722,7 +739,7 @@ lista.appendChild(linha);
 
     </script>
 
-    <script src="dados-privado.js"></script>
+    <script src="dados-privado.js?v=2"></script>
 
 </body>
 </html>

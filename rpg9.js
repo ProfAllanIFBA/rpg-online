@@ -1,0 +1,218 @@
+import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=1';
+import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=1';
+import { mostrarJogadas } from './rpg9-jogadas.js?v=1';
+
+const abas = [
+    ['Fichas', mostrarFichas],
+    ['Cartas', mostrarCartas],
+    ['Turnos e efeitos', mostrarTurnos],
+    ['Jogadas', mostrarJogadas]
+];
+
+export class MesaRpg9 {
+    constructor({ banco, sala, elemento, estado, mostrar }) {
+        this.banco = banco;
+        this.sala = sala;
+        this.raiz = elemento;
+        this.estado = estado;
+        this.mostrarEvento = mostrar;
+        this.aba = 0;
+        this.salvando = false;
+        this.atualizacao = null;
+        this.pendente = false;
+
+        this.tituloTurno = no('span', null, 'rpg9-turno');
+        this.tituloTurno.setAttribute('aria-live', 'polite');
+        const irAoChat = no('a', 'Ir ao chat', 'rpg9-ir-chat');
+        irAoChat.href = '#tituloChat';
+        const cabecalho = grupo('rpg9-linha rpg9-cabecalho', this.tituloTurno, irAoChat);
+        const menu = no('div', null, 'rpg9-abas');
+        menu.setAttribute('role', 'tablist');
+        menu.setAttribute('aria-label', 'Mesa RPG 9');
+        this.botoes = abas.map(([nome], i) => {
+            const aba = botao(nome, () => this.abrirAba(i), 'rpg9-aba');
+            aba.id = 'rpg9-aba-' + i;
+            aba.setAttribute('role', 'tab');
+            aba.setAttribute('aria-controls', 'rpg9-conteudo');
+            aba.addEventListener('keydown', evento => {
+                const destinos = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: abas.length - 1 };
+                if (!(evento.key in destinos)) return;
+                evento.preventDefault();
+                const indice = (destinos[evento.key] + abas.length) % abas.length;
+                this.abrirAba(indice);
+                this.botoes[indice].focus();
+            });
+            return aba;
+        });
+        menu.append(...this.botoes);
+
+        this.aviso = no('p', null, 'rpg9-aviso');
+        this.aviso.setAttribute('role', 'status');
+        this.conteudo = no('div', null, 'rpg9-conteudo');
+        this.conteudo.id = 'rpg9-conteudo';
+        this.conteudo.setAttribute('role', 'tabpanel');
+
+        this.dialogo = no('dialog', null, 'rpg9-dialogo');
+        this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
+        this.dialogo.addEventListener('cancel', evento => {
+            if (this.salvando) evento.preventDefault();
+        });
+        this.raiz.replaceChildren(cabecalho, menu, this.aviso, this.conteudo, this.dialogo);
+        this.raiz.hidden = false;
+        this.renderizar();
+    }
+
+    abrirAba(indice) {
+        this.aba = indice;
+        this.renderizar();
+    }
+
+    nomeJogador(id) {
+        return this.estado.jogadores.find(pessoa => pessoa.id === id)?.nome ?? 'Jogador ausente';
+    }
+
+    renderizar() {
+        const { turno, vez } = this.estado;
+        this.tituloTurno.textContent = 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
+        this.botoes.forEach((aba, i) => {
+            aba.setAttribute('aria-selected', String(i === this.aba));
+            aba.tabIndex = i === this.aba ? 0 : -1;
+        });
+        this.conteudo.setAttribute('aria-labelledby', this.botoes[this.aba].id);
+        this.conteudo.replaceChildren(abas[this.aba][1](this));
+    }
+
+    async rpc(nome, dados = {}) {
+        const { data, error } = await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
+        if (error) throw error;
+        return data;
+    }
+
+    atualizar() {
+        this.pendente = true;
+        if (!this.atualizacao) {
+            this.atualizacao = this.carregarEstado().finally(() => { this.atualizacao = null; });
+        }
+        return this.atualizacao;
+    }
+
+    async carregarEstado() {
+        while (this.pendente) {
+            this.pendente = false;
+            try {
+                const estado = await this.rpc('rpg9_estado');
+                if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
+                    this.estado = estado;
+                    this.renderizar();
+                }
+                if (this.aviso.dataset.erro === 'sincronizacao') this.informar('');
+            } catch (erro) {
+                this.informar('Não foi possível atualizar a mesa. ' + erro.message, 'sincronizacao');
+            }
+        }
+    }
+
+    informar(texto, erro = '') {
+        this.aviso.textContent = texto;
+        this.aviso.dataset.erro = erro;
+    }
+
+    async operar(acao, dados) {
+        const resultado = await this.rpc('rpg9_operar', { p_acao: acao, p_dados: dados ?? {} });
+        if (resultado.evento) {
+            this.mostrarEvento(resultado.evento);
+            this.informar(resultado.evento.conteudo);
+        }
+        if (acao !== 'rolar') await this.atualizar();
+        return resultado;
+    }
+
+    async executar(controle, agir) {
+        if (this.salvando) return false;
+        this.salvando = true;
+        controle.disabled = true;
+        this.informar('');
+        const avisoDialogo = this.dialogo.open && this.dialogo.querySelector('.rpg9-aviso');
+        if (avisoDialogo) avisoDialogo.textContent = '';
+        try {
+            await agir();
+            return true;
+        } catch (erro) {
+            const texto = erro.message || 'A ação não foi concluída.';
+            if (avisoDialogo) {
+                avisoDialogo.textContent = texto;
+                avisoDialogo.dataset.erro = 'acao';
+            } else {
+                this.informar(texto, 'acao');
+            }
+            return false;
+        } finally {
+            this.salvando = false;
+            controle.disabled = false;
+        }
+    }
+
+    abrirDialogo(titulo, conteudo, { voltar, carta } = {}) {
+        const nome = no('h2', titulo);
+        nome.id = 'rpg9-dialogo-titulo';
+        const fechar = botao('Fechar', () => {
+            if (!this.salvando) this.dialogo.close();
+        });
+        const cabecalho = grupo('rpg9-linha rpg9-dialogo-cabecalho', nome, fechar);
+        const aviso = no('p', null, 'rpg9-aviso');
+        aviso.setAttribute('role', 'status');
+        this.dialogo.replaceChildren(cabecalho, aviso, conteudo);
+        if (voltar) this.dialogo.append(botao('Voltar à ficha', voltar));
+        this.dialogo.classList.toggle('rpg9-dialogo-carta', Boolean(carta));
+        this.dialogo.scrollTop = 0;
+        if (!this.dialogo.open) this.dialogo.showModal();
+    }
+
+    abrirFormulario(titulo, campos, rotulo, salvar) {
+        const formulario = no('form', null, 'rpg9-formulario');
+        const enviar = no('button', rotulo);
+        enviar.type = 'submit';
+        formulario.append(...campos, enviar);
+        formulario.addEventListener('submit', async evento => {
+            evento.preventDefault();
+            if (await this.executar(enviar, salvar)) this.dialogo.close();
+        });
+        this.abrirDialogo(titulo, formulario);
+    }
+}
+
+function mostrarTurnos(mesa) {
+    const { turno, vez, mestre, jogadores, efeitos } = mesa.estado;
+    const painel = no('section', null, 'rpg9-pilha');
+    if (mestre) {
+        const jogador = seletor([['', 'Vez livre'], ...jogadores.map(p => [p.id, p.nome])], vez ?? '');
+        const definir = botao('Liberar vez', b => mesa.executar(b, () => mesa.operar('vez', { vez: jogador.value || null })));
+        const avancar = botao('Avançar turno', b => mesa.executar(b,
+            () => mesa.operar('avancar', { turno, vez: jogador.value || null })), 'rpg9-primario');
+        painel.append(grupo('rpg9-turnos-controles', campo('Quem pode agir', jogador), grupo('rpg9-acoes', definir, avancar)));
+    }
+    const cabecalho = grupo('rpg9-linha', no('h3', 'Efeitos por turno'));
+    if (mestre) cabecalho.append(botao('Anotar efeito', () => {
+        const texto = entrada('textarea', '', { required: true, maxLength: 2000, rows: 4 });
+        const duracao = entrada('number', 3, { required: true, min: 1, max: 9999 });
+        mesa.abrirFormulario('Anotar efeito', [
+            campo('Efeito e alvo', texto), campo('Duração em turnos', duracao)
+        ], 'Iniciar contagem', () => mesa.operar('efeito', { texto: texto.value, duracao: numero(duracao) }));
+    }));
+    painel.append(cabecalho, textoVazio('Cada efeito perde um turno quando o mestre usa “Avançar turno”.'));
+    if (!efeitos.length) painel.append(textoVazio('Nenhum efeito anotado.'));
+    for (const efeito of [...efeitos].sort((a, b) => Number(b.restam > 0) - Number(a.restam > 0))) {
+        const status = efeito.restam > 0
+            ? efeito.restam + ' de ' + efeito.duracao + ' turno(s)'
+            : efeito.fim_manual ? 'Encerrado pelo mestre' : 'Duração cumprida';
+        const cartao = no('article', null, 'rpg9-bloco');
+        const topo = grupo('rpg9-linha', no('strong', status), no('small', 'Início no turno ' + efeito.inicio));
+        cartao.append(topo, no('p', efeito.texto, 'rpg9-texto'));
+        if (mestre && efeito.restam > 0) {
+            cartao.append(botao('Encerrar efeito', b => mesa.executar(b,
+                () => mesa.operar('encerrar_efeito', { id: efeito.id }))));
+        }
+        painel.append(cartao);
+    }
+    return painel;
+}

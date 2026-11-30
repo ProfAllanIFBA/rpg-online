@@ -62,8 +62,9 @@ function renderizarControle(participantes) {
     turno.textContent = atual ? 'Turno: ' + atual.nome : 'Turno livre';
     turno.style.color = '#d4af37';
     turno.setAttribute('aria-live','polite');
-    painel.append(turno);
-    for (const [tipo, rotulo] of [['chat','Chat'], ['dado','Dados']]) {
+    if (!modoRpg9) painel.append(turno);
+    const acoes = [['chat', 'Chat'], ['dado', modoRpg9 ? 'D10 avulso e dano' : 'Dados']];
+    for (const [tipo, rotulo] of acoes) {
         const modo = eu[tipo + '_modo'];
         const linha = document.createElement('div');
         linha.className = 'linha-controle';
@@ -99,7 +100,7 @@ function renderizarControle(participantes) {
                 const nome = document.createElement('span');
                 nome.textContent = pessoa.nome;
                 linha.append(nome);
-                for (const [tipo, rotulo] of [['chat','Chat'],['dado','Dados']]) {
+                for (const [tipo, rotulo] of acoes) {
                     if (eu[tipo + '_modo'] !== 'individual') continue;
                     const label = document.createElement('label');
                     const campo = document.createElement('input');
@@ -113,6 +114,8 @@ function renderizarControle(participantes) {
                 painel.append(linha);
             }
         }
+    }
+    if (mestre && !modoRpg9) {
         const seletor = document.createElement('select');
         seletor.setAttribute('aria-label','Definir turno');
         const livre = document.createElement('option');

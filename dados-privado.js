@@ -1,5 +1,7 @@
 
 const painelDados = document.createElement('section');
+painelDados.id = 'painelDadosGenericos';
+painelDados.hidden = true;
 
 painelDados.innerHTML = `
     <h2 style="color:#d4af37">Rolagem de dados</h2>
