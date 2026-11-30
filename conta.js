@@ -52,6 +52,7 @@ export class ContaRpg {
         const { data, error } = await this.banco.auth.getSession();
         if (error) throw error;
         await this.atualizar(data.session);
+        this.informar('contaStatus','');
         this.banco.auth.onAuthStateChange((evento, sessao) => {
             if (this.ocupada || evento === 'INITIAL_SESSION' || evento === 'TOKEN_REFRESHED') return;
             if (sessao?.user.id !== this.sessao?.user.id) {

@@ -175,7 +175,7 @@
             <button id="sairConta" type="button" class="botao-secundario">Sair</button>
         </div>
         <p id="notaLegado" hidden>As salas antigas deste navegador aparecem abaixo. Crie uma conta aqui para mantê-las ou entre na conta em que quer reuni-las.</p>
-        <form id="formConta">
+        <form id="formConta" hidden>
             <h2>Acessar sua conta</h2>
             <label for="usuarioConta">Nome de usuário</label>
             <input id="usuarioConta" maxlength="32" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -209,7 +209,7 @@
             <button type="submit" class="botao-secundario">Ativar administração</button>
         </form>
         <button id="backupBanco" type="button" class="botao-secundario" hidden>Baixar backup do banco de cartas</button>
-        <p id="contaStatus" aria-live="polite"></p>
+        <p id="contaStatus" aria-live="polite">Carregando acesso…</p>
     </section>
 
     <nav id="menuAdmin" class="conta-acoes" aria-label="Seções da plataforma" hidden>
@@ -1047,7 +1047,7 @@
             }
         }
 
-        import('./conta.js?v=1').then(modulo => {
+        import('./conta.js?v=2').then(modulo => {
             mensagemEspera = modulo.mensagemEspera;
             conta = new modulo.ContaRpg({ banco, temporario, el, informar, mostrarSalas:async () => {
                 obterLimiteCriacao();
