@@ -1,21 +1,26 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
 import { mostrarCartas, mostrarFichas } from './rpg9-fichas.js?v=4';
-import { mostrarJogadas } from './rpg9-jogadas.js?v=3';
+import { mostrarJogadas, criarTeste, resumirTeste } from './rpg9-jogadas.js?v=4';
 
 const abas = [
     ['Fichas', mostrarFichas],
     ['Cartas', mostrarCartas],
     ['Turnos e efeitos', mostrarTurnos],
-    ['Jogadas', mostrarJogadas]
+    ['Jogadas', mostrarJogadas],
+    ['Sessões', mostrarSessoes]
 ];
 
+const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
+
 export class MesaRpg9 {
-    constructor({ banco, sala, elemento, estado, mostrar }) {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat }) {
         this.banco = banco;
         this.sala = sala;
         this.raiz = elemento;
         this.estado = estado;
         this.mostrarEvento = mostrar;
+        this.mudarChat = mudarChat;
+        this.sessaoConsultada = undefined;
         this.aba = 0;
         this.atualizacao = null;
         this.pendente = false;
@@ -66,12 +71,26 @@ export class MesaRpg9 {
         this.renderizar();
     }
 
+    abrirJogadas() {
+        this.abrirAba(abas.findIndex(([, mostrar]) => mostrar === mostrarJogadas));
+    }
+
     nomeJogador(id) {
         return this.estado.jogadores.find(pessoa => pessoa.id === id)?.nome ?? 'Jogador ausente';
     }
 
+    verSessao(id) {
+        this.sessaoConsultada = id;
+        this.renderizar();
+    }
+
     renderizar() {
-        const { turno, vez } = this.estado;
+        const { turno, vez, sessao_ativa_id, sessoes = [] } = this.estado;
+        const ativa = sessao_ativa_id ?? null;
+        if (this.sessaoConsultada === ativa) this.sessaoConsultada = undefined;
+        const id = this.sessaoConsultada === undefined ? ativa : this.sessaoConsultada;
+        const sessao = sessoes.find(item => item.id === id) ?? sessaoInicial;
+        this.mudarChat(sessao, id !== ativa);
         this.tituloTurno.textContent = 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
         this.botoes.forEach((aba, i) => {
             aba.setAttribute('aria-selected', String(i === this.aba));
@@ -178,6 +197,49 @@ export class MesaRpg9 {
         });
         this.abrirDialogo(titulo, formulario);
     }
+}
+
+function mostrarSessoes(mesa) {
+    const { campanha, mestre, sessoes = [], tarefas = [] } = mesa.estado;
+    const ativa = mesa.estado.sessao_ativa_id ?? null;
+    const painel = no('section', null, 'rpg9-pilha');
+    const cabecalho = grupo('rpg9-linha', no('h3', campanha ? 'Campanha · ' + campanha : 'Campanha'));
+    if (mestre) cabecalho.append(botao('Nova sessão', () => {
+        const titulo = entrada('text', '', { required: true, maxLength: 120 });
+        mesa.abrirFormulario('Nova sessão', [
+            campo('Nome da sessão', titulo, 'A nova sessão começa com chat próprio e fica ativa para a mesa.')
+        ], 'Criar e ativar', () => mesa.operar('criar_sessao', { titulo: titulo.value }));
+    }, 'rpg9-primario'));
+    painel.append(cabecalho);
+
+    for (const sessao of [...sessoes, sessaoInicial]) {
+        const atual = sessao.id === ativa;
+        const rotulo = atual ? 'Sessão ativa' : mesa.sessaoConsultada === sessao.id ? 'Em consulta' : '';
+        const item = grupo('rpg9-bloco',
+            grupo('rpg9-linha', no('h4', sessao.titulo), ...(rotulo ? [no('small', rotulo)] : [])));
+        const chat = no('a', 'Ver chat');
+        chat.href = '#tituloChat';
+        chat.addEventListener('click', () => mesa.verSessao(sessao.id));
+        const acoes = grupo('rpg9-acoes', chat);
+        if (mestre && !atual) acoes.append(botao('Ativar sessão', b => mesa.executar(b,
+            () => mesa.operar('ativar_sessao', { sessao_id: sessao.id }))));
+        item.append(acoes);
+        painel.append(item);
+    }
+
+    if (mestre) {
+        painel.append(grupo('rpg9-linha', no('h3', 'Tarefas da campanha'),
+            grupo('rpg9-acoes', botao('Preparar tarefa', () => criarTeste(mesa, { preparar: true })),
+                botao('Criar teste na hora', () => criarTeste(mesa)))));
+        if (!tarefas.length) painel.append(textoVazio('As tarefas que você preparar podem ser abertas em qualquer sessão.'));
+        for (const tarefa of tarefas) {
+            painel.append(grupo('rpg9-bloco',
+                grupo('rpg9-linha', no('h4', tarefa.titulo),
+                    botao('Usar tarefa', () => criarTeste(mesa, { base: tarefa }))),
+                no('small', resumirTeste(tarefa))));
+        }
+    }
+    return painel;
 }
 
 function mostrarTurnos(mesa) {

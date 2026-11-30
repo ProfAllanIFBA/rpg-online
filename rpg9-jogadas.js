@@ -12,6 +12,13 @@ const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
+export function resumirTeste(teste) {
+    const partes = [modos[teste.modo][0]];
+    if (teste.nd != null) partes.push('ND ' + teste.nd + (teste.meta != null ? '/' + teste.meta : ''));
+    else if (teste.meta != null) partes.push('Meta +' + teste.meta);
+    return partes.join(' · ');
+}
+
 function valorAtributo(ficha, sigla) {
     return ficha?.atuais[sigla] ?? ficha?.atributos[sigla] ?? null;
 }
@@ -61,6 +68,7 @@ export function mostrarJogadas(mesa) {
 
 function dadosAvulsos(mesa) {
     const { mestre, dado_livre, vez, eu, fichas, cartas } = mesa.estado;
+    const sessao_id = mesa.estado.sessao_ativa_id ?? null;
     const bloqueado = !mestre && (!dado_livre || Boolean(vez && vez !== eu));
     const cartaPorId = new Map(cartas.map(c => [c.id, c]));
     const candidatas = fichas.filter(f => (mestre || f.dono_id === eu) &&
@@ -68,7 +76,7 @@ function dadosAvulsos(mesa) {
     const rolar = botao('Rolar d10 avulso', () => {
         const bonus = entrada('number', 0, { required: true, min: -9999, max: 9999 });
         mesa.abrirFormulario('Rolar 1d10', [campo('Bônus total', bonus)], 'Rolar d10',
-            () => mesa.operar('rolar', { bonus: numero(bonus) }));
+            () => mesa.operar('rolar', { sessao_id, bonus: numero(bonus) }));
     });
     const dano = botao('Rolar dano ou potência', () => {
         const ficha = seletor(candidatas.map(f => [f.id, f.nome]));
@@ -82,7 +90,7 @@ function dadosAvulsos(mesa) {
         atualizarCartas();
         mesa.abrirFormulario('Rolar dano ou potência', [
             campo('Ficha', ficha), campo('Carta com faixas', carta)
-        ], 'Rolar d10', () => mesa.operar('rolar', { ficha_id: ficha.value, carta_id: carta.value }));
+        ], 'Rolar d10', () => mesa.operar('rolar', { sessao_id, ficha_id: ficha.value, carta_id: carta.value }));
     });
     rolar.disabled = bloqueado;
     dano.disabled = bloqueado || !candidatas.length;
@@ -92,12 +100,13 @@ function dadosAvulsos(mesa) {
     return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, dano), ...(ajuda ? [no('small', ajuda)] : []));
 }
 
-function criarTeste(mesa) {
+export function criarTeste(mesa, { base, preparar = false } = {}) {
     const { jogadores, fichas } = mesa.estado;
-    const titulo = entrada('text', '', { maxLength: 200 });
-    const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]));
-    const nd = entrada('number', 7, { required: true });
-    const meta = entrada('number', 5, { required: true, min: 1 });
+    const sessao_id = mesa.estado.sessao_ativa_id ?? null;
+    const titulo = entrada('text', base?.titulo ?? '', { maxLength: 200, required: preparar });
+    const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]), base?.modo);
+    const nd = entrada('number', base?.nd ?? 7, { required: true, min: -2147483648, max: 2147483647 });
+    const meta = entrada('number', base?.meta ?? 5, { required: true, min: 1, max: 2147483647 });
     const ndCampo = campo('ND', nd);
     const metaCampo = campo('Meta de margem', meta);
     const selecao = no('fieldset');
@@ -105,59 +114,70 @@ function criarTeste(mesa) {
     for (const jogador of jogadores) selecao.append(marcar(jogador.nome, jogador.id, false));
 
     const npcs = fichas.filter(f => f.tipo === 'npc');
+    let defensorInicial = '';
+    if (npcs.some(f => f.id === base?.npc_id)) defensorInicial = 'npc:' + base.npc_id;
+    if (jogadores.some(j => j.id === base?.defensor_id)) defensorInicial = 'jogador:' + base.defensor_id;
     const oponente = seletor([
         ['', 'Escolha quem defende'],
         ...npcs.map(f => ['npc:' + f.id, f.nome + ' · NPC']),
         ...jogadores.map(j => ['jogador:' + j.id, j.nome + ' · Participante'])
-    ], '');
+    ], defensorInicial);
     oponente.required = true;
     const oponenteCampo = campo('Quem defende', oponente);
     const getNpc = () => npcs.find(npc => 'npc:' + npc.id === oponente.value);
-    const bonus = camposBonus(getNpc);
+    const bonus = camposBonus(getNpc, base?.atributo_npc, defensorInicial ? base?.bonus_npc : null);
     const nota = no('small');
 
-    function ajustarModo() {
-        const disputa = ehDisputa(modo.value);
-        ndCampo.hidden = nd.disabled = disputa;
+    function ajustarModo(sugerirBonus) {
+        const disputa = !preparar && ehDisputa(modo.value);
+        ndCampo.hidden = nd.disabled = ehDisputa(modo.value);
         metaCampo.hidden = meta.disabled = !temMeta(modo.value);
         oponenteCampo.hidden = oponente.disabled = !disputa;
         bonus.elemento.hidden = bonus.bonus.disabled = !disputa || !getNpc();
         nota.textContent = modos[modo.value][1];
-        bonus.atualizar(true);
+        bonus.atualizar(sugerirBonus);
     }
-    modo.addEventListener('change', ajustarModo);
-    oponente.addEventListener('change', ajustarModo);
-    ajustarModo();
+    modo.addEventListener('change', () => ajustarModo(true));
+    oponente.addEventListener('change', () => ajustarModo(true));
+    ajustarModo(false);
 
-    mesa.abrirFormulario('Criar teste', [
-        campo('O que está em jogo (opcional)', titulo), campo('Tipo de teste', modo), nota,
-        grupo('rpg9-grade', ndCampo, metaCampo), selecao, oponenteCampo, bonus.elemento
-    ], 'Abrir teste', () => {
+    const campos = [
+        campo(preparar ? 'Nome da tarefa' : 'O que está em jogo (opcional)', titulo),
+        campo('Tipo de teste', modo), nota, grupo('rpg9-grade', ndCampo, metaCampo)
+    ];
+    if (preparar) campos.push(no('small', 'Você escolhe quem participa quando abrir o teste.'));
+    else campos.push(selecao, oponenteCampo, bonus.elemento);
+    mesa.abrirFormulario(preparar ? 'Preparar tarefa' : 'Criar teste', campos,
+        preparar ? 'Salvar tarefa' : 'Abrir teste', async () => {
+        const parametros = {
+            titulo: titulo.value, modo: modo.value, nd: nd.disabled ? null : numero(nd),
+            meta: meta.disabled ? null : numero(meta)
+        };
+        if (preparar) {
+            await mesa.operar('preparar_tarefa', parametros);
+            return;
+        }
         const escolhidos = [...selecao.querySelectorAll('input:checked')].map(input => input.value);
         if (!escolhidos.length) throw new Error('Marque pelo menos um participante para agir.');
         const disputa = ehDisputa(modo.value);
         const npc = disputa ? getNpc() : null;
         const defensor = disputa && oponente.value.startsWith('jogador:') ? oponente.value.slice(8) : null;
-        return mesa.operar('criar_teste', {
-            titulo: titulo.value, modo: modo.value, nd: nd.disabled ? null : numero(nd),
-            meta: meta.disabled ? null : numero(meta), jogadores: escolhidos,
+        await mesa.operar('criar_teste', {
+            ...parametros, sessao_id, jogadores: escolhidos,
             npc_id: npc?.id, defensor_id: defensor, atributo_npc: npc ? bonus.atributo.value : null,
             bonus_npc: npc ? numero(bonus.bonus) : null
         });
+        mesa.abrirJogadas();
     });
 }
 
 function mostrarTeste(mesa, teste) {
     const { mestre, eu, vez } = mesa.estado;
     const aberto = teste.situacao === 'aberto';
-    const tipo = modos[teste.modo][0];
     const cabecalho = grupo('rpg9-linha', no('h4', teste.titulo),
         no('small', aberto ? 'Etapa ' + teste.etapa : nomesDecisao[teste.situacao]));
-    const dados = [];
-    if (teste.nd != null) dados.push('ND ' + teste.nd + (teste.meta != null ? '/' + teste.meta : ''));
-    else if (teste.meta != null) dados.push('Meta +' + teste.meta);
     const secao = no('article', null, 'rpg9-bloco');
-    secao.append(cabecalho, no('p', [tipo, ...dados].join(' · '), 'rpg9-resultado'));
+    secao.append(cabecalho, no('p', resumirTeste(teste), 'rpg9-resultado'));
     const nomes = teste.jogadores.map(id => mesa.nomeJogador(id));
     const defensor = teste.npc ?? (teste.defensor_id ? mesa.nomeJogador(teste.defensor_id) : null);
     secao.append(no('small', 'Iniciativa · ' + nomes.join(', ') + (defensor ? ' | Defesa · ' + defensor : '')));
@@ -226,6 +246,8 @@ function mostrarTeste(mesa, teste) {
         historico.append(lista);
         secao.append(historico);
     }
+    if (mestre) secao.append(grupo('rpg9-acoes',
+        botao('Repetir teste', () => criarTeste(mesa, { base: teste }))));
     return secao;
 }
 

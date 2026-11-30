@@ -91,6 +91,8 @@ body.mesa-com-painel {
 .rpg9-cabecalho { margin-bottom: 14px; }
 .rpg9-turno { color: var(--rpg9-dourado); font-size: .87rem; }
 .rpg9-ir-chat { font-size: .87rem; }
+#rpg9 a { color: var(--rpg9-dourado); }
+#avisoChatRpg9 { color: #ff9999; }
 
 .rpg9-abas {
     display: flex;

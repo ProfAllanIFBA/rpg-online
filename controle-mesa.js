@@ -13,7 +13,7 @@ function permissaoAcao(tipo) {
 }
 
 function atualizarDisponibilidade() {
-    const chat = permissaoAcao('chat');
+    const chat = permissaoAcao('chat') && !chatEmConsulta;
     const dado = permissaoAcao('dado');
     el('mensagem').disabled = !chat;
     el('botaoEnviar').disabled = !chat || enviando;
