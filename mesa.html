@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=2">
+    <link rel="stylesheet" href="rpg9.css?v=3">
 
     <style>
         body {
@@ -661,7 +661,7 @@ lista.appendChild(linha);
                     document.title = 'RPG Online - ' + nome;
                 }
                 if (modoRpg9) {
-                    const { MesaRpg9 } = await import('./rpg9.js?v=3');
+                    const { MesaRpg9 } = await import('./rpg9.js?v=4');
                     mesaRpg9 = new MesaRpg9({ banco, sala, elemento: el('rpg9'), estado: acesso.data, mostrar });
                 }
                 if (modoGurps) {

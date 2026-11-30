@@ -6,6 +6,36 @@ import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9,
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
+const categorias = ['Armas', 'Proteções', 'Magias', 'Armadilhas', 'Itens', 'Técnicas', 'Outras'];
+const categoriasAbertas = new WeakMap();
+
+function agruparCartas(cartas) {
+    return tiposCarta.flatMap((tipo, i) => {
+        const itens = cartas.filter(carta => carta.tipo === tipo);
+        return itens.length ? [[categorias[i], itens]] : [];
+    });
+}
+
+function listarPorCategoria(mesa, contexto, cartas, montarLinha) {
+    if (!categoriasAbertas.has(mesa)) categoriasAbertas.set(mesa, new Set());
+    const abertas = categoriasAbertas.get(mesa);
+    return grupo('rpg9-pilha', ...agruparCartas(cartas).map(([categoria, itens]) => {
+        const chave = contexto + '/' + categoria;
+        const painel = no('details', null, 'rpg9-categoria');
+        painel.open = abertas.has(chave);
+        const resumo = no('summary', categoria);
+        resumo.append(no('small', ' (' + itens.length + ')'));
+        const lista = no('ul', null, 'rpg9-itens-cartas');
+        lista.append(...itens.map(montarLinha));
+        painel.append(resumo, lista);
+        painel.addEventListener('toggle', () => {
+            if (painel.open) abertas.add(chave);
+            else abertas.delete(chave);
+        });
+        return painel;
+    }));
+}
+
 function resumoForcas(ficha) {
     return [...reservas.map(([sigla]) => {
         const { atual, maximo } = ficha.forcas[sigla];
@@ -102,8 +132,7 @@ function abrirFicha(mesa, id) {
 
     const anexadas = cartas.filter(carta => ficha.cartas.includes(carta.id));
     if (!anexadas.length) pagina.append(textoVazio('Nenhuma carta anexada.'));
-    const lista = no('ul', null, 'rpg9-itens-cartas');
-    for (const carta of anexadas) {
+    else pagina.append(listarPorCategoria(mesa, id, anexadas, carta => {
         const linha = no('li');
         linha.append(botao(carta.nome + ' · ' + carta.codigo, b => abrirCarta(mesa, carta.id, b, () => abrirFicha(mesa, id)), 'rpg9-link'));
         if (podeEditar) {
@@ -114,13 +143,18 @@ function abrirFicha(mesa, id) {
             remover.setAttribute('aria-label', 'Desanexar ' + carta.nome);
             linha.append(remover);
         }
-        lista.append(linha);
-    }
-    pagina.append(lista);
+        return linha;
+    }));
 
     const disponiveis = cartas.filter(carta => !ficha.cartas.includes(carta.id));
     if (podeEditar && disponiveis.length) {
-        const escolher = seletor([['', 'Escolha uma carta'], ...disponiveis.map(c => [c.id, c.nome])], '');
+        const escolher = seletor([['', 'Escolha uma carta']], '');
+        for (const [categoria, itens] of agruparCartas(disponiveis)) {
+            const opcoes = no('optgroup');
+            opcoes.label = categoria;
+            opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo, c.id)));
+            escolher.append(opcoes);
+        }
         escolher.required = true;
         const formulario = no('form', null, 'rpg9-grade');
         const anexar = no('button', 'Anexar carta');
@@ -286,16 +320,14 @@ export function mostrarCartas(mesa) {
         painel.append(botao('Ativar administração da plataforma', () => ativarAdministracao(mesa)));
     }
     if (!cartas.length) painel.append(textoVazio('Nenhuma carta disponível por enquanto.'));
-    const lista = no('ul', null, 'rpg9-itens-cartas');
-    for (const carta of cartas) {
+    else painel.append(listarPorCategoria(mesa, 'acervo', cartas, carta => {
         const linha = no('li');
         linha.append(
             botao(carta.nome, b => abrirCarta(mesa, carta.id, b), 'rpg9-link'),
-            no('small', carta.codigo + ' · ' + carta.tipo + (mestre ? (carta.publica ? ' · Para todos' : ' · Restrita') : ''))
+            no('small', carta.codigo + (mestre ? (carta.publica ? ' · Para todos' : ' · Restrita') : ''))
         );
-        lista.append(linha);
-    }
-    painel.append(lista);
+        return linha;
+    }));
     return painel;
 }
 

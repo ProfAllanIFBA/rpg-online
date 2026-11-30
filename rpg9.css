@@ -386,3 +386,22 @@ body.mesa-com-painel {
     border-radius: 4px;
     cursor: pointer;
 }
+
+.rpg9-categoria {
+    border: 1px solid var(--rpg9-borda);
+    border-radius: 8px;
+    background: var(--rpg9-bloco);
+}
+
+.rpg9-categoria > summary {
+    padding: 10px 12px;
+    cursor: pointer;
+    color: var(--rpg9-dourado);
+    font-weight: bold;
+}
+
+.rpg9-categoria .rpg9-itens-cartas {
+    padding: 0 12px 4px;
+}
+
+.rpg9-categoria li:last-child { border-bottom: 0; }
