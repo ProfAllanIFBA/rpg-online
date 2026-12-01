@@ -1,5 +1,5 @@
-import { mostrarCartas, mostrarFichas, editarFicha } from './rpg9-fichas.js?v=10';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=10';
+import { mostrarCartas, mostrarFichas, editarFicha } from './rpg9-fichas.js?v=11';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=11';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
 export const sistema = {
