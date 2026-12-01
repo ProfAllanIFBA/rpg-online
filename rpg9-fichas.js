@@ -1,6 +1,6 @@
 import {
-    atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=2';
+    atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
+} from './rpg9-ui.js?v=3';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=2';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
@@ -42,7 +42,8 @@ function resumoForcas(ficha) {
     return [...reservas.map(([sigla]) => {
         const { atual, maximo } = ficha.forcas[sigla];
         return sigla + ' ' + (atual ?? '—') + '/' + (maximo ?? '—');
-    }), 'PA ' + ficha.pa + '/' + ficha.pa_turno].join(' · ');
+    }), 'PA disponíveis ' + saldoPa(ficha) + '/' + ficha.pa_turno,
+        ...(ficha.pa_reservado > 0 ? [ficha.pa_reservado + ' PA reservados por proteções'] : [])].join(' · ');
 }
 
 function tabela(rotulos, linhas) {
@@ -136,13 +137,15 @@ function abrirFicha(mesa, id) {
         ] : []),
         botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha))))
     ));
-    pagina.append(no('h3', 'Cartas equipadas'));
+    pagina.append(no('h3', 'Cartas equipadas'),
+        no('small', 'O equipamento permanece na ficha até ser desequipado. Proteções reservam seu custo em PA enquanto equipadas.'));
 
     const anexadas = cartas.filter(carta => ficha.cartas.includes(carta.id));
     if (!anexadas.length) pagina.append(textoVazio('Nenhuma carta equipada.'));
     else pagina.append(listarPorCategoria(mesa, id, anexadas, carta => {
         const linha = no('li');
         linha.append(botao(carta.nome + ' · ' + carta.codigo, b => abrirCarta(mesa, carta.id, b, () => abrirFicha(mesa, id)), 'rpg9-link'));
+        if (reservaPa(carta)) linha.append(no('small', reservaPa(carta) + ' PA por turno'));
         if (podeEditar) {
             const remover = botao('Desequipar', b => mesa.executar(b, async () => {
                 await mesa.operar('vinculo', { ficha_id: id, carta_id: carta.id, anexar: false });
@@ -161,7 +164,8 @@ function abrirFicha(mesa, id) {
         for (const [categoria, itens] of agruparCartas(disponiveis)) {
             const opcoes = no('optgroup');
             opcoes.label = categoria;
-            opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo, c.id)));
+            opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo
+                + (reservaPa(c) ? ' · ' + reservaPa(c) + ' PA por turno' : ''), c.id)));
             escolher.append(opcoes);
         }
         escolher.required = true;
@@ -348,7 +352,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada }
 
     mesa.abrirFormulario(ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem'), [
         campo('Nome do personagem', nome),
-        grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa)),
+        grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa, 'Saldo antes de descontar as proteções equipadas.')),
         no('h3', 'Forças'), painelForcas, ajustes,
         no('h3', 'Atributos'),
         no('small', 'Atual em branco acompanha a base. Base em branco indica atributo ausente.'),
@@ -433,7 +437,7 @@ function conteudoCarta(carta) {
         foto.src = carta.imagem;
         pagina.append(foto);
     }
-    pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA')));
+    pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA' + (carta.tipo === 'Proteção' ? ' por turno equipada' : ''))));
     const info = no('div', null, 'rpg9-carta-texto');
     if (carta.faixas) {
         const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
@@ -483,7 +487,7 @@ function editarCarta(mesa, carta) {
     mesa.abrirFormulario(carta ? 'Editar carta' : 'Cadastrar carta', [
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
-        grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa)),
+        grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
         campo('Informações da carta', texto),
         no('h3', 'Faixas no d10'),
         no('small', 'Preencha as três faixas se quiser usar a carta na rolagem de dano ou potência.'),

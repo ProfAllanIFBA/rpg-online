@@ -79,3 +79,11 @@ export function seletorAtributo(valor, opcional = false) {
     if (opcional) opcoes.unshift(['', 'Nenhum']);
     return seletor(opcoes, valor);
 }
+
+export function saldoPa(ficha) {
+    return Math.max(0, ficha.pa - (ficha.pa_reservado ?? 0));
+}
+
+export function reservaPa(carta) {
+    return carta.tipo === 'Proteção' ? carta.pa ?? 0 : 0;
+}
