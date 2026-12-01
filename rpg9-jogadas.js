@@ -179,38 +179,101 @@ function escolherCartas(mesa, fichas) {
     const formulario = no('form', null, 'rpg9-formulario');
     const lembrar = marcar('Lembrar seleção neste navegador', 'sim', false);
     const preferencia = lembrar.querySelector('input');
-    formulario.append(campo('Personagem', personagem), painelBasicas, lista, lembrar, resumo, enviar);
+    const ordemAcoes = no('ol');
+    const sequencia = grupo('rpg9-pilha', no('strong', 'Ordem das ações'), ordemAcoes);
+    formulario.append(campo('Personagem', personagem), painelBasicas, lista, sequencia, lembrar, resumo, enviar);
     let escolhas = [];
+    let ordem = [];
+
+    function calcularAcao(carta, usos, usosCena, usosCategoria) {
+        const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
+        const maxTurno = modo === 'turno' ? 1 : carta.max_usos_turno;
+        const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
+        const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
+            || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
+        const multiplicador = modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
+        const custo = multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0);
+        return { custo, limite, maxTurno, maxCena, multiplicador };
+    }
+
+    function mostrarOrdem(passos) {
+        sequencia.hidden = !passos.length;
+        ordemAcoes.replaceChildren(...passos.map(({ carta, custo, limite, multiplicador }, i) => {
+            const item = no('li');
+            const multiplicado = multiplicador > 1n ? ' (×' + multiplicador + ')' : '';
+            const mover = (delta) => {
+                [ordem[i], ordem[i + delta]] = [ordem[i + delta], ordem[i]];
+                validar();
+            };
+            const subir = botao('↑', () => mover(-1));
+            const descer = botao('↓', () => mover(1));
+            subir.disabled = i === 0;
+            descer.disabled = i === passos.length - 1;
+            subir.setAttribute('aria-label', 'Subir ' + carta.nome + ' da posição ' + (i + 1));
+            descer.setAttribute('aria-label', 'Descer ' + carta.nome + ' da posição ' + (i + 1));
+            const acoes = grupo('rpg9-acoes', subir, descer);
+            if (ordem.lastIndexOf(carta.id) === i) {
+                const repetir = botao('Adicionar outro uso', () => {
+                    ordem.push(carta.id);
+                    validar();
+                });
+                repetir.disabled = passos.length >= 100 || Boolean(limite);
+                repetir.setAttribute('aria-label', 'Adicionar outro uso de ' + carta.nome);
+                acoes.append(repetir);
+            }
+            if (ordem.filter(id => id === carta.id).length > 1) {
+                acoes.append(botao('Remover este uso', () => {
+                    ordem.splice(i, 1);
+                    validar();
+                }));
+            }
+            item.append(no('span', carta.nome + ' · ' + custo + ' PA' + multiplicado
+                + (limite ? ' · Limite atingido ' + limite : '')), acoes);
+            return item;
+        }));
+    }
 
     function validar() {
         const estado = mesa.estado;
         const ficha = estado.fichas.find(f => f.id === personagem.value && fichaAcionavel(estado, f));
         const cartas = new Map(estado.cartas.map(c => [c.id, c]));
-        const selecionadas = escolhas.filter(a => a.selecionada() && a.carta.pa != null);
-        const calculos = new Map(escolhas.map(({ carta, rotulo }) => {
-            const usos = ficha?.usos_cartas_turno?.[carta.id] ?? 0;
-            const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-            const registroCena = ficha?.usos_cartas_cena?.[carta.id];
-            const usosCena = registroCena === true ? Math.max(1, usos) : registroCena ?? 0;
-            const maxTurno = modo === 'turno' ? 1 : carta.max_usos_turno;
-            const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
-            const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
-                || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
-            const custo = modo === 'repetir' && usos > 0
-                ? BigInt(Math.max(1, carta.pa ?? 0)) * (2n ** BigInt(Math.min(usos, 31)))
-                : BigInt(carta.pa ?? 0);
-            const valor = carta.pa == null ? 'PA a definir' : custo + ' PA';
-            const detalhe = limite ? ' · Já usada ' + limite
-                : modo === 'repetir' && usos > 0 ? ' · ' + (usos + 1) + 'º uso' : '';
+        const marcadas = escolhas.filter(a => a.selecionada() && a.carta.pa != null);
+        const porId = new Map(marcadas.map(a => [a.carta.id, a]));
+        ordem = ordem.filter(id => porId.has(id));
+        for (const id of porId.keys()) if (!ordem.includes(id)) ordem.push(id);
+        const selecionadas = ordem.map(id => porId.get(id));
+        const turnos = new Map(Object.entries(ficha?.usos_cartas_turno ?? {}));
+        const cenas = new Map(Object.entries(ficha?.usos_cartas_cena ?? {}));
+        const categorias = new Map(Object.entries(ficha?.usos_categorias_turno ?? {}));
+        const usosNaCena = (id, usos) => cenas.get(id) === true ? Math.max(1, usos) : cenas.get(id) ?? 0;
+
+        for (const { carta, rotulo } of escolhas) {
+            const usos = turnos.get(carta.id) ?? 0;
+            const usosCena = usosNaCena(carta.id, usos);
+            const { custo, limite, maxTurno, maxCena } = calcularAcao(carta, usos, usosCena,
+                categorias.get(carta.categoria_id ?? carta.tipo) ?? 0);
             const contagem = [
                 maxTurno != null && usos + '/' + maxTurno + ' no turno',
                 maxCena != null && usosCena + '/' + maxCena + ' na cena'
             ].filter(Boolean).join(' · ');
-            rotulo.textContent = carta.nome + ' · ' + valor + detalhe + (contagem ? ' · ' + contagem : '');
-            return [carta.id, { custo, limite }];
-        }));
-        const custo = selecionadas.reduce((total, { carta }) => total + calculos.get(carta.id).custo, 0n);
-        const esgotada = selecionadas.find(({ carta }) => calculos.get(carta.id).limite);
+            rotulo.textContent = carta.nome + ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA')
+                + (limite ? ' · Limite atingido ' + limite : '') + (contagem ? ' · ' + contagem : '');
+        }
+
+        const passos = selecionadas.map(({ carta }) => {
+            const categoria = carta.categoria_id ?? carta.tipo;
+            const usos = turnos.get(carta.id) ?? 0;
+            const usosCena = usosNaCena(carta.id, usos);
+            const usosCategoria = categorias.get(categoria) ?? 0;
+            const calculo = calcularAcao(carta, usos, usosCena, usosCategoria);
+            turnos.set(carta.id, usos + 1);
+            cenas.set(carta.id, usosCena + 1);
+            categorias.set(categoria, usosCategoria + 1);
+            return { carta, ...calculo };
+        });
+        mostrarOrdem(passos);
+        const custo = passos.reduce((total, passo) => total + passo.custo, 0n);
+        const esgotada = passos.find(passo => passo.limite);
         const disponivel = ficha ? saldoPa(ficha) : 0;
         const falta = custo - BigInt(disponivel);
         let erro = '';
@@ -223,8 +286,10 @@ function escolherCartas(mesa, fichas) {
         } else if (selecionadas.some(({ carta }) => !(carta.basica ? ficha.acoes_basicas : ficha.cartas)?.includes(carta.id)
             || cartas.get(carta.id)?.revisao !== carta.revisao)) {
             erro = 'Uma carta selecionada mudou. Abra o seletor novamente.';
+        } else if (selecionadas.length > 100) {
+            erro = 'Selecione até 100 ações por envio.';
         } else if (esgotada) {
-            erro = esgotada.carta.nome + ' atingiu o limite de usos ' + calculos.get(esgotada.carta.id).limite + '.';
+            erro = esgotada.carta.nome + ' atingiu o limite de usos ' + esgotada.limite + '.';
         } else if (falta > 0 && selecionadas.length) {
             erro = 'PA insuficiente · faltam ' + falta + ' PA.';
         }
@@ -287,6 +352,7 @@ function escolherCartas(mesa, fichas) {
         const ficha = atuais.find(f => f.id === personagem.value);
         const salvas = lerSelecao(chaveSelecao(mesa, personagem.value));
         preferencia.checked = salvas !== null;
+        ordem = [...(salvas ?? [])];
         basicas.replaceChildren(new Option('Nenhuma', ''));
         detalhesBasicas.replaceChildren();
         lista.replaceChildren(no('legend', 'Cartas equipadas'));

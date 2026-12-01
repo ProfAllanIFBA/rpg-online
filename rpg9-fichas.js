@@ -8,21 +8,24 @@ import { fotoDaFicha } from './rpg9-midia.js?v=2';
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
-const categorias = ['Armas', 'Proteções', 'Magias', 'Armadilhas', 'Itens', 'Técnicas', 'Outras'];
 const categoriasAbertas = new WeakMap();
 
-function agruparCartas(cartas) {
-    return tiposCarta.flatMap((tipo, i) => {
-        const itens = cartas.filter(carta => carta.tipo === tipo);
-        return itens.length ? [[categorias[i], itens]] : [];
-    });
+function agruparCartas(mesa, cartas) {
+    const grupos = new Map();
+    const nomes = new Map((mesa.estado.categorias_cartas ?? []).map(c => [c.id, c.nome]));
+    for (const carta of cartas) {
+        const id = carta.categoria_id ?? carta.tipo;
+        if (!grupos.has(id)) grupos.set(id, [nomes.get(id) ?? carta.tipo, []]);
+        grupos.get(id)[1].push(carta);
+    }
+    return [...grupos].sort((a, b) => a[1][0].localeCompare(b[1][0]));
 }
 
 function listarPorCategoria(mesa, contexto, cartas, montarLinha) {
     if (!categoriasAbertas.has(mesa)) categoriasAbertas.set(mesa, new Set());
     const abertas = categoriasAbertas.get(mesa);
-    return grupo('rpg9-pilha', ...agruparCartas(cartas).map(([categoria, itens]) => {
-        const chave = contexto + '/' + categoria;
+    return grupo('rpg9-pilha', ...agruparCartas(mesa, cartas).map(([id, [categoria, itens]]) => {
+        const chave = contexto + '/' + id;
         const painel = no('details', null, 'rpg9-categoria');
         painel.open = abertas.has(chave);
         const resumo = no('summary', categoria);
@@ -161,7 +164,7 @@ function abrirFicha(mesa, id) {
     const disponiveis = cartas.filter(carta => permitidas.has(carta.id) && !ficha.cartas.includes(carta.id));
     if (podeEditar && disponiveis.length) {
         const escolher = seletor([['', 'Escolha uma carta']], '');
-        for (const [categoria, itens] of agruparCartas(disponiveis)) {
+        for (const [, [categoria, itens]] of agruparCartas(mesa, disponiveis)) {
             const opcoes = no('optgroup');
             opcoes.label = categoria;
             opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo
@@ -377,7 +380,8 @@ export function mostrarCartas(mesa) {
     const cabecalho = grupo('rpg9-linha', no('h3', mestre ? 'Acervo de cartas' : 'Cartas disponíveis'));
     if (mestre) cabecalho.append(grupo('rpg9-acoes',
         botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'),
-        botao('Cadastrar ação básica', () => editarCarta(mesa, null, { basica: true }))));
+        botao('Cadastrar ação básica', () => editarCarta(mesa, null, { basica: true })),
+        botao('Categorias', () => editarCategorias(mesa))));
     if (mestre) cabecalho.append(botao('Banco de cartas', b => mesa.executar(b, () => abrirBanco(mesa))));
     painel.append(cabecalho);
     if (mestre && administrador) {
@@ -398,6 +402,20 @@ export function mostrarCartas(mesa) {
         return linha;
     }));
     return painel;
+}
+
+function editarCategorias(mesa) {
+    const categorias = mesa.estado.categorias_cartas ?? [];
+    const selecao = seletor([['', 'Nova categoria'], ...categorias.map(c => [c.id, c.nome])], '');
+    const nome = entrada('text', '', { required: true, maxLength: 60 });
+    const selecionada = () => categorias.find(c => c.id === selecao.value);
+    selecao.addEventListener('change', () => { nome.value = selecionada()?.nome ?? ''; });
+    mesa.abrirFormulario('Categorias de cartas', [
+        campo('Categoria', selecao),
+        campo('Nome da categoria', nome)
+    ], 'Salvar categoria', () => mesa.operar('categoria', {
+        id: selecao.value || null, nome: nome.value.trim(), nome_anterior: selecionada()?.nome
+    }));
 }
 
 function ativarAdministracao(mesa) {
@@ -439,7 +457,7 @@ function conteudoCarta(carta) {
         foto.src = carta.imagem;
         pagina.append(foto);
     }
-    pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA' + (carta.tipo === 'Proteção' ? ' por turno equipada' : ''))));
+    pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + (carta.categoria_nome ?? carta.tipo)), no('small', carta.pa == null ? '' : carta.pa + ' PA' + (carta.tipo === 'Proteção' ? ' por turno equipada' : ''))));
     const info = no('div', null, 'rpg9-carta-texto');
     const limite = limitesDeUso.find(([valor]) => valor === carta.limite_uso)?.[1];
     if (limite && carta.pa != null && !reservaPa(carta)) {
@@ -474,6 +492,10 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     const nome = entrada('text', carta?.nome, { required: true, maxLength: 80 });
     const tipos = basica ? tiposCarta.filter(t => t !== 'Proteção') : tiposCarta;
     const tipo = seletor(tipos.map(t => [t, t]), carta?.tipo ?? (basica ? 'Técnica' : 'Item'));
+    const categoria = seletor([
+        ['', 'Automática pelo tipo'],
+        ...(mesa.estado.categorias_cartas ?? []).map(c => [c.id, c.nome])
+    ], carta?.categoria_id ?? '');
     const pa = entrada('number', carta?.pa ?? (basica ? 1 : null), { min: 0, required: basica });
     const limite = seletor(limitesDeUso, carta?.limite_uso ?? 'repetir');
     const maxTurno = entrada('number', carta?.max_usos_turno, { min: 1, max: 2147483647 });
@@ -510,7 +532,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
-        campo('Limite de uso', limite, 'Para Repetir, uma ação que começa com 0 ou 1 PA custa 2, 4 e 8 PA nos usos seguintes.'),
+        campo('Categoria de uso', categoria, 'As cartas da mesma categoria compartilham a progressão de PA no turno.'),
+        campo('Limite de uso', limite, 'Livre mantém o custo fixo. Os demais usos seguem o multiplicador da categoria.'),
         grupo('rpg9-grade',
             campo('Máximo de usos por turno', maxTurno, 'Em branco, vale a regra escolhida acima.'),
             campo('Máximo de usos por cena', maxCena, 'Em branco, vale a regra escolhida acima.')),
@@ -531,7 +554,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         const idPublico = normalizarCodigo(codigo.value);
         if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
         const dados = {
-            basica, limite_uso: limite.value,
+            basica, limite_uso: limite.value, categoria_id: categoria.value || null,
             max_usos_turno: numero(maxTurno), max_usos_cena: numero(maxCena),
             ...(basica ? { bloqueios_basicas: acessos.filter(a => a.controle.value === 'bloqueada').map(a => a.ficha) }
                 : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
