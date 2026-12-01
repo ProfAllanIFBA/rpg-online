@@ -72,6 +72,8 @@ export class CenaRpg9 {
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
             this.palco);
+        this.cartasEmJogo = mesa.sistema.cartasEmJogo?.(mesa);
+        if (this.cartasEmJogo) this.painel.append(this.cartasEmJogo.elemento);
         this.atualizarControles();
     }
 
@@ -103,6 +105,7 @@ export class CenaRpg9 {
 
     receber(evento) {
         if (!evento || !Number.isInteger(evento.revisao)) return;
+        if (evento.pinos && this.cartasEmJogo) this.mesa.atualizar();
         this.revisaoRecebida = Math.max(this.revisaoRecebida, evento.revisao);
         if (!this.ativo || evento.revisao <= (this.estado?.revisao ?? -1)) return;
         const pino = this.estado?.pinos.find(item => item.id === evento.id);
@@ -307,6 +310,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        if (this.painel.isConnected) this.cartasEmJogo?.atualizar(this.estado);
         this.controlesMestre.hidden = !this.mesa.estado.mestre;
         const temImagem = Boolean(this.estado?.fundo);
         this.enviarImagem.disabled = !this.estado;

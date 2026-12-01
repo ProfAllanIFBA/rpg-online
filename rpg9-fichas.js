@@ -5,6 +5,7 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=3';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=2';
+import { editorDeAjustes, efeitosNaFicha, resumoDosAjustes, textoComEfeitos } from './rpg9-efeitos.js?v=1';
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
@@ -41,12 +42,17 @@ function listarPorCategoria(mesa, contexto, cartas, montarLinha) {
     }));
 }
 
-function resumoForcas(ficha) {
-    return [...reservas.map(([sigla]) => {
+function resumoForcas(ficha, turnosAtivos) {
+    const forcas = reservas.map(([sigla]) => {
         const { atual, maximo } = ficha.forcas[sigla];
-        return sigla + ' ' + (atual ?? '—') + '/' + (maximo ?? '—');
-    }), 'PA disponíveis ' + saldoPa(ficha) + '/' + ficha.pa_turno,
-        ...(ficha.pa_reservado > 0 ? [ficha.pa_reservado + ' PA reservados por proteções'] : [])].join(' · ');
+        const emJogo = atual == null ? '—' : atual + (ficha.ajustes_ativos?.[sigla]?.delta ?? 0);
+        return sigla + ' ' + emJogo + '/' + (maximo ?? '—');
+    });
+    if (turnosAtivos) {
+        forcas.push('PA disponíveis ' + saldoPa(ficha) + '/' + ficha.pa_turno);
+        if (ficha.pa_reservado > 0) forcas.push(ficha.pa_reservado + ' PA reservados por proteções');
+    }
+    return forcas.join(' · ');
 }
 
 function tabela(rotulos, linhas) {
@@ -70,7 +76,7 @@ function tabela(rotulos, linhas) {
 
 function cardFicha(mesa, ficha) {
     const titulo = no('h4', ficha.nome);
-    const detalhe = no('small', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha));
+    const detalhe = no('small', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha, mesa.estado.turnos_ativos !== false));
     const abrir = botao('Ver ficha', () => abrirFicha(mesa, ficha.id));
     const cartao = grupo('rpg9-bloco', grupo('rpg9-linha', titulo, abrir), detalhe);
     cartao.addEventListener('dblclick', evento => { if (!evento.target.closest('button')) mesa.abrirFicha(ficha.id); });
@@ -135,13 +141,19 @@ function abrirRegrasMao(mesa) {
     const limites = Object.entries(mesa.estado.limites_mao ?? { 1: 4 })
         .map(([nivel, pa]) => nivel + ':' + pa).join('\n');
     const faixas = entrada('textarea', limites, { required: true, rows: 4 });
-    const intervalo = entrada('number', mesa.estado.sorteio_intervalo, { min: 1, max: 999 });
+    const intervalo = entrada('number', mesa.estado.sorteio_intervalo, { min: 1, max: 999, required: true });
+    const modo = seletor([['escolha', 'Escolha do jogador ou mestre'], ['escolha_mestre', 'Escolha só do mestre'],
+        ['mestre', 'Sorteio liberado pelo mestre'],
+        ['intervalo', 'Sorteio por intervalo']], mesa.estado.modo_monte ?? (mesa.estado.sorteio_intervalo ? 'intervalo' : 'escolha'));
+    const campoIntervalo = campo('Intervalo em turnos', intervalo, 'Ative as trocas por turno em Turnos e efeitos para usar o intervalo.');
+    const atualizar = () => { campoIntervalo.hidden = intervalo.disabled = modo.value !== 'intervalo'; };
+    modo.addEventListener('change', atualizar);
+    atualizar();
     mesa.abrirFormulario('Regras da Mão', [
         campo('Limite de PA por nível', faixas,
             'Uma regra por linha. Ex.: 1:4 e 4:5 dão 4 PA nos níveis 1 a 3 e 5 PA a partir do nível 4.'),
-        campo('Sortear do Monte a cada quantos turnos?', intervalo,
-            'Deixe em branco para manter a escolha manual. O sorteio usa a troca do turno que acabou e só puxa cartas que cabem na Mão.'),
-        no('small', 'O mestre pode ativar as trocas por turno em Turnos e efeitos.')
+        campo('Como puxar do Monte', modo), campoIntervalo,
+        no('small', 'O sorteio considera as cartas que cabem na Mão.')
     ], 'Salvar regras', () => {
         const regras = {};
         for (const linha of faixas.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean)) {
@@ -149,7 +161,8 @@ function abrirRegrasMao(mesa) {
             if (!partes || Object.hasOwn(regras, partes[1])) throw new Error('Use nível:PA, com cada nível em uma única linha.');
             regras[partes[1]] = Number(partes[2]);
         }
-        return mesa.operar('regras_mao', { limites_mao: regras, sorteio_intervalo: numero(intervalo) });
+        return mesa.operar('regras_mao', { limites_mao: regras, modo_monte: modo.value,
+            sorteio_intervalo: intervalo.disabled ? null : numero(intervalo) });
     });
 }
 
@@ -185,7 +198,7 @@ function mostrarFormacao(mesa, ficha, podeEditar) {
 }
 
 function abrirFicha(mesa, id) {
-    const { mestre, eu, fichas, cartas } = mesa.estado;
+    const { mestre, eu, fichas } = mesa.estado;
     const ficha = fichas.find(f => f.id === id);
     if (!ficha) return;
     const podeEditar = mestre || ficha.dono_id === eu;
@@ -196,21 +209,37 @@ function abrirFicha(mesa, id) {
         if (!mesa.dialogo.open || pagina.querySelector('[aria-busy="true"]')) return;
         const atual = mesa.estado;
         if (atual.turno !== estadoInicial.turno || atual.vez !== estadoInicial.vez
-            || atual.trocas_por_turno !== estadoInicial.trocas_por_turno
+            || atual.trocas_por_turno !== estadoInicial.trocas_por_turno || atual.turnos_ativos !== estadoInicial.turnos_ativos
+            || atual.modo_monte !== estadoInicial.modo_monte
             || JSON.stringify(atual.fichas.find(f => f.id === id)) !== JSON.stringify(ficha)) abrirFicha(mesa, id);
     });
     const formacao = mostrarFormacao(mesa, ficha, podeEditar);
     if (formacao) pagina.append(formacao);
     if (ficha.tipo !== 'modelo') pagina.append(fotoDaFicha(mesa, ficha, podeEditar));
+    const temAjuste = campos => campos.some(([sigla]) => ficha.ajustes_ativos?.[sigla]);
+    function linha(sigla, nome, base, atual, mostrarEmJogo) {
+        const valores = [sigla + ' · ' + nome, base, atual];
+        if (!mostrarEmJogo) return valores;
+        const ajuste = ficha.ajustes_ativos?.[sigla];
+        if (atual == null || !ajuste) return [...valores, atual];
+        const efetivo = no('span');
+        textoComEfeitos(mesa, efetivo, String(atual + ajuste.delta) + ' (E' + ajuste.numeros.join(',E') + ')');
+        return [...valores, efetivo];
+    }
+    const ajudaEmJogo = (titulo, lista, valores) => {
+        const mostrar = temAjuste(lista);
+        return tabela([titulo, 'Base', 'Atual', ...(mostrar ? ['Em jogo'] : [])],
+            lista.map(([sigla, nome]) => linha(sigla, nome, ...valores(sigla), mostrar)));
+    };
     pagina.append(
-        no('p', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha), 'rpg9-resultado'),
-        tabela(['Atributo', 'Base', 'Atual'], atributos.map(([sigla, nome]) => [
-            sigla + ' · ' + nome, ficha.atributos[sigla], ficha.atuais[sigla] ?? ficha.atributos[sigla]
-        ]))
+        no('p', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha, mesa.estado.turnos_ativos !== false), 'rpg9-resultado'),
+        ajudaEmJogo('Atributo', atributos, sigla => [
+            ficha.atributos[sigla], ficha.atuais[sigla] ?? ficha.atributos[sigla]
+        ]),
+        ajudaEmJogo('Força', reservas, sigla => [ficha.forcas[sigla].maximo, ficha.forcas[sigla].atual])
     );
-    pagina.append(tabela(['Força', 'Base', 'Atual'], reservas.map(([sigla, nome]) => [
-        sigla + ' · ' + nome, ficha.forcas[sigla].maximo, ficha.forcas[sigla].atual
-    ])));
+    const efeitos = efeitosNaFicha(mesa, ficha, () => abrirFicha(mesa, id));
+    if (efeitos) pagina.append(efeitos);
     if (mestre && ficha.tipo !== 'modelo') {
         const ajustes = atributos.flatMap(([sigla, nome]) => {
             const atual = ficha.atuais[sigla];
@@ -235,10 +264,12 @@ function abrirFicha(mesa, id) {
 }
 
 function cartasDaFicha(mesa, ficha, podeEditar) {
-    const { cartas, turno, trocas_por_turno: porTurno, mestre, vez, eu } = mesa.estado;
+    const { cartas, turno, trocas_por_turno: porTurno, mestre, vez, eu, modo_monte: modoMonte = 'escolha' } = mesa.estado;
     const { id, tipo } = ficha;
     const rascunho = tipo === 'jogador' && ficha.formacao_confirmada === false;
     const usaTurnos = porTurno && !rascunho && tipo !== 'modelo';
+    const escolheDoMonte = rascunho || tipo === 'modelo' || modoMonte === 'escolha'
+        || (mestre && modoMonte === 'escolha_mestre');
     const trocou = usaTurnos && ficha.ultima_troca_cartas === turno;
     const podeTrocar = podeEditar && !trocou && (!usaTurnos || mestre || !vez || vez === eu);
     const mao = new Set(ficha.mao ?? ficha.cartas);
@@ -267,7 +298,8 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
         if (podeEditar) {
             if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar));
-            else linha.append(botaoMover(cabe(carta) ? 'Preparar' : 'Sem espaço na Mão', carta, 'preparar', podeTrocar && cabe(carta)));
+            else if (escolheDoMonte) linha.append(botaoMover(cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
+                carta, 'preparar', podeTrocar && cabe(carta)));
             if (rascunho) linha.append(botaoMover('Retirar da formação', carta, 'retirar'));
         }
         return linha;
@@ -279,7 +311,15 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     else if (usaTurnos && !podeTrocar && podeEditar) painel.append(no('small', 'Aguarde a sua vez para trocar cartas.'));
     for (const [posicao, ids, naMao] of [['mao', mao, true], ['monte', monte, false]]) {
         const lista = cartas.filter(carta => ids.has(carta.id));
-        if (!naMao) painel.append(no('h3', 'Monte'), no('small', 'Cartas que você pode consultar e preparar.'));
+        if (!naMao) {
+            const instrucao = escolheDoMonte ? 'Cartas que você pode consultar e preparar.'
+                : {
+                    escolha_mestre: 'O mestre escolhe qual carta vai para a Mão.',
+                    mestre: 'O mestre libera o sorteio para esta ficha.',
+                    intervalo: 'As cartas podem ser sorteadas no avanço dos turnos.'
+                }[modoMonte];
+            painel.append(no('h3', 'Monte'), no('small', instrucao));
+        }
         painel.append(lista.length ? listarPorCategoria(mesa, id + '/' + posicao, lista, carta => peca(carta, naMao))
             : textoVazio(naMao ? 'A Mão está vazia.' : 'O Monte está vazio.'));
     }
@@ -535,7 +575,7 @@ export function mostrarCartas(mesa) {
     painel.append(cabecalho);
     if (mestre && administrador) {
         const modelo = no('a','Baixar molde TXT','rpg9-link');
-        modelo.href = './modelo-cartas-rpg9.txt?v=2';
+        modelo.href = './modelo-cartas-rpg9.txt?v=3';
         modelo.download = 'modelo-cartas-rpg9.txt';
         painel.append(grupo('rpg9-acoes',modelo,botao('Importar cartas por TXT', () => importarCartas(mesa))));
     } else if (mestre) {
@@ -619,6 +659,8 @@ function conteudoCarta(carta) {
     if (carta.rolar_acerto) info.append(no('p', 'Acerto · ' + formulaDeAcerto(carta), 'rpg9-resultado'));
     if (carta.faixas) info.append(no('p', rotuloDoEfeito(carta) + ' · ' + formulaDeEfeito(carta), 'rpg9-resultado'));
     info.append(no('p', carta.texto, 'rpg9-texto'));
+    const equipamento = resumoDosAjustes(carta.efeito_equipado);
+    if (equipamento) info.append(no('p', 'Enquanto equipada · ' + equipamento, 'rpg9-resultado'));
     if (carta.alvo) info.append(no('small', 'Alvo · ' + carta.alvo));
     if (carta.duracao) info.append(no('small', 'Duração · ' + carta.duracao));
     pagina.append(info);
@@ -654,6 +696,8 @@ function visualDaCarta(carta) {
         if (modificadores) rolagens.append(no('strong', modificadores));
         regras.append(rolagens);
     }
+    const equipamento = resumoDosAjustes(carta.efeito_equipado);
+    if (equipamento) regras.append(no('strong', 'Enquanto equipada · ' + equipamento, 'rpg9-carta-visual-faixas'));
     interior.append(regras);
     if (carta.alvo || carta.duracao) {
         interior.append(grupo('rpg9-carta-visual-detalhes',
@@ -664,7 +708,7 @@ function visualDaCarta(carta) {
     return visual;
 }
 
-function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) {
+export function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) {
     return mesa.executar(controle, async () => {
         const carta = await mesa.rpc('rpg9_carta', { p_carta: id });
         if (editar && mesa.estado.mestre) {
@@ -755,7 +799,12 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     const duracao = entrada('text', carta?.duracao, { maxLength: 60 });
     const previa = no('details', null, 'rpg9-categoria');
     previa.append(no('summary', 'Ver carta'));
-    const atualizarPrevia = () => {
+    const passivos = !basica && editorDeAjustes({ equipamento: true, aoMudar: atualizarPrevia });
+    if (passivos && carta?.efeito_equipado) passivos.preencher({ modificador: carta.efeito_equipado });
+    const editarEquipamento = no('details', null, 'rpg9-categoria');
+    if (passivos) editarEquipamento.append(no('summary', 'Efeito enquanto equipada'),
+        no('small', 'Os ajustes valem enquanto a carta está pronta na Mão.'), passivos.painel);
+    function atualizarPrevia() {
         if (!previa.open) return;
         const valores = faixas.map(numero);
         const imagem = foto.files?.[0] ? URL.createObjectURL(foto.files[0])
@@ -764,6 +813,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             codigo: codigo.value, nome: nome.value || 'Carta sem nome', tipo: tipo.value,
             texto: texto.value, pa: numero(pa), subtitulo: subtitulo.value, alvo: alvo.value, duracao: duracao.value,
             ...dadosDeRolagem(valores), imagem,
+            efeito_equipado: passivos ? passivos.ler({ previa: true }).modificador : undefined,
             categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
         });
         previa.querySelector('article')?.remove();
@@ -773,7 +823,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             fotoPrevia.addEventListener('error', () => URL.revokeObjectURL(imagem), { once: true });
         }
         previa.append(visual);
-    };
+    }
     previa.addEventListener('toggle', atualizarPrevia);
     for (const controle of [codigo, nome, tipo, texto, pa, subtitulo, alvo, duracao, ...faixas, atributo, categoria, foto, tirarFoto,
         acertoAtivo, atributoAcerto, bonusAcerto, somaNivelAcerto, bonusEfeito, somaNivelEfeito, resultadoEfeito]) {
@@ -815,6 +865,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         no('small', 'Preencha as três faixas para usar um d10 separado nesta rolagem.'),
         grupo('rpg9-grade', ...faixas.map((f, i) => campo(['1–3', '4–7', '8–10'][i], f))),
         painelEfeito,
+        ...(passivos ? [editarEquipamento] : []),
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
         ...(carta?.imagem ? [tirarFoto] : []),
         ...(basica ? [] : [inicial]), destinos,
@@ -837,7 +888,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
             pa: numero(pa), ...dadosDeRolagem(valores)
         };
-        if (foto.files.length) dados.imagem = await prepararFoto(foto.files[0]);
+        if (passivos) dados.efeito_equipado = passivos.ler().modificador ?? {};
+        if (foto.files.length) Object.assign(dados, await prepararFoto(foto.files[0]));
         else if (tirarFoto.querySelector('input').checked) dados.imagem = null;
         await mesa.operar('carta', dados);
     });
@@ -864,7 +916,13 @@ async function prepararFoto(arquivo) {
         ctx.drawImage(imagem, (canvas.width - largura) / 2, (canvas.height - altura) / 2, largura, altura);
         for (const qualidade of [0.87, 0.73, 0.58, 0.42]) {
             const dados = canvas.toDataURL('image/jpeg', qualidade);
-            if (dados.length <= 240000) return dados;
+            if (dados.length <= 240000) {
+                const miniatura = document.createElement('canvas');
+                miniatura.width = 112;
+                miniatura.height = 80;
+                miniatura.getContext('2d').drawImage(canvas, 0, 0, miniatura.width, miniatura.height);
+                return { imagem: dados, miniatura: miniatura.toDataURL('image/jpeg', 0.65) };
+            }
         }
         throw new Error('A foto ficou grande demais. Escolha uma imagem menor.');
     } finally {

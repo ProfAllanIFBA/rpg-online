@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { CenaRpg9 } from './rpg9-cena.js?v=3';
+import { CenaRpg9 } from './rpg9-cena.js?v=4';
 import { MidiasRpg9 } from './rpg9-midia.js?v=2';
 
 const mostrarCena = mesa => mesa.cena.painel;
@@ -120,7 +120,8 @@ export class MesaCampanha {
         const id = this.sessaoConsultada === undefined ? ativa : this.sessaoConsultada;
         const sessao = sessoes.find(item => item.id === id) ?? sessaoInicial;
         this.mudarChat(sessao, id !== ativa);
-        this.tituloTurno.textContent = 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
+        this.tituloTurno.textContent = this.estado.turnos_ativos === false ? 'Sem contagem de turnos'
+            : 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
         this.botoes.forEach((aba, i) => {
             aba.setAttribute('aria-selected', String(i === this.aba));
             aba.tabIndex = i === this.aba ? 0 : -1;
@@ -282,6 +283,7 @@ function mostrarSessoes(mesa) {
 }
 
 function mostrarTurnos(mesa) {
+    if (mesa.sistema.turnos) return mesa.sistema.turnos(mesa);
     const { turno, vez, mestre, jogadores, efeitos } = mesa.estado;
     const painel = no('section', null, 'rpg9-pilha');
     if (mestre) {
@@ -290,17 +292,6 @@ function mostrarTurnos(mesa) {
         const avancar = botao('Avançar turno', b => mesa.executar(b,
             () => mesa.operar('avancar', { turno, vez: jogador.value || null })), 'rpg9-primario');
         painel.append(grupo('rpg9-turnos-controles', campo('Quem pode agir', jogador), grupo('rpg9-acoes', definir, avancar)));
-        if (mesa.estado.modo === 'rpg9' && mesa.estado.cena_acoes != null) {
-            const cena = mesa.estado.cena_acoes;
-            const trocas = mesa.estado.trocas_por_turno;
-            const modo = botao(trocas ? 'Liberar preparo fora de turno' : 'Ativar trocas por turno', b => mesa.executar(b,
-                () => mesa.operar('modo_preparo', { turno, usar_turnos: !trocas })));
-            const iniciar = botao('Iniciar nova cena', () => mesa.abrirFormulario('Iniciar nova cena', [
-                no('p', 'As ações de uso único por cena voltam a ficar disponíveis. O turno e os PA continuam como estão.')
-            ], 'Confirmar nova cena', () => mesa.operar('nova_cena_acoes', { cena_acoes: cena })));
-            painel.append(grupo('rpg9-linha', no('small', 'Cena ' + cena), iniciar));
-            painel.append(grupo('rpg9-linha', no('small', trocas ? 'Cartas: uma troca por turno' : 'Cartas: preparo imediato'), modo));
-        }
     }
     const cabecalho = grupo('rpg9-linha', no('h3', 'Efeitos por turno'));
     if (mestre) cabecalho.append(botao('Anotar efeito', () => {

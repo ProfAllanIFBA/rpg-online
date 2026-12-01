@@ -1,0 +1,264 @@
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, sinal, textoVazio } from './rpg9-ui.js?v=5';
+
+const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
+const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
+
+const exemplos = {
+    fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
+    cegueira: { titulo: 'Cegueira', ajustes: { modificador: { A: -4, P: -4 } } },
+    veneno: { titulo: 'Veneno', duracao: 3, ajustes: { por_turno: { FV: -2 } } },
+    recuperacao: { titulo: 'Recuperação', ajustes: { imediato: { FM: 2 } } }
+};
+
+export function resumoDosAjustes(ajustes = {}) {
+    return Object.entries(ajustes).map(([sigla, delta]) => sigla + ' ' + sinal(delta)).join(' · ');
+}
+
+export function editorDeAjustes({ equipamento = false, porTurno = true, aoMudar = () => {} } = {}) {
+    const linhas = [];
+    const lista = grupo('rpg9-pilha');
+    const painel = grupo('rpg9-pilha', lista, botao('Adicionar ajuste', () => { adicionar(); aoMudar(); }));
+
+    function adicionar(momento = 'modificador', sigla = 'F', delta = null) {
+        const quando = seletor(porTurno ? momentos : momentos.slice(0, 2), momento);
+        const alvo = seletor(campos, sigla);
+        const valor = entrada('number', delta, { required: true, min: -9999, max: 9999 });
+        const linha = { quando, alvo, valor };
+        const remover = botao('Remover ajuste', () => {
+            linhas.splice(linhas.indexOf(linha), 1);
+            item.remove();
+            aoMudar();
+        });
+        const item = grupo('rpg9-grade rpg9-ajuste',
+            ...(equipamento ? [] : [campo('Aplicação', quando)]),
+            campo('Atributo ou reserva', alvo), campo('Valor do ajuste', valor), remover);
+        for (const controle of [quando, alvo, valor]) controle.addEventListener('change', aoMudar);
+        linhas.push(linha);
+        lista.append(item);
+    }
+
+    function preencher(dados) {
+        lista.replaceChildren();
+        linhas.length = 0;
+        for (const [momento, valores] of Object.entries(dados)) {
+            for (const [sigla, delta] of Object.entries(valores)) adicionar(momento, sigla, delta);
+        }
+    }
+
+    function ler({ previa = false } = {}) {
+        const dados = {};
+        for (const { quando, alvo, valor } of linhas) {
+            const delta = numero(valor);
+            if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 9999) {
+                if (previa) continue;
+                throw new Error('Preencha cada ajuste com um inteiro de −9.999 a +9.999 diferente de zero.');
+            }
+            const momento = equipamento ? 'modificador' : quando.value;
+            const grupo = dados[momento] ??= {};
+            if (Object.hasOwn(grupo, alvo.value) && !previa) {
+                throw new Error('Use um só valor por atributo ou reserva em cada tipo de aplicação.');
+            }
+            grupo[alvo.value] = delta;
+        }
+        return dados;
+    }
+
+    return { painel, preencher, ler };
+}
+
+export function textoComEfeitos(mesa, destino, texto) {
+    let inicio = 0;
+    for (const grupo of texto.matchAll(/\((E[1-9]\d{0,9}(?:,\s*E[1-9]\d{0,9})*)\)/g)) {
+        destino.append(texto.slice(inicio, grupo.index), '(');
+        const referencias = grupo[1].split(/,\s*/);
+        for (const [i, codigo] of referencias.entries()) {
+            if (i) destino.append(',');
+            destino.append(botao(codigo, b => abrirEfeito(mesa, Number(codigo.slice(1)), b), 'rpg9-efeito-ref'));
+        }
+        destino.append(')');
+        inicio = grupo.index + grupo[0].length;
+    }
+    destino.append(texto.slice(inicio));
+}
+
+export function nomeDoEfeito(efeito) {
+    return efeito.titulo || 'Anotação de efeito';
+}
+
+function situacaoDoEfeito(efeito, turnosAtivos) {
+    if (efeito.instantaneo) return 'Aplicado uma vez';
+    if (efeito.carta_id && efeito.ativo) return 'Enquanto a carta estiver equipada';
+    if (efeito.fim_manual) return 'Encerrado';
+    if (!efeito.ativo) return 'Duração cumprida';
+    const restante = efeito.restam;
+    if (restante == null) return 'Até o mestre encerrar';
+    return restante + (restante === 1 ? ' turno restante' : ' turnos restantes')
+        + (turnosAtivos ? '' : ' · Contagem pausada');
+}
+
+function corpoDoEfeito(mesa, efeito) {
+    const painel = grupo('rpg9-pilha', no('small', situacaoDoEfeito(efeito, mesa.estado.turnos_ativos !== false)));
+    if (efeito.alvos?.length) painel.append(no('p', 'Alvos · ' + efeito.alvos.map(alvo => alvo.nome).join(', ')));
+    if (efeito.texto) painel.append(no('p', efeito.texto, 'rpg9-texto'));
+    for (const [momento, rotulo] of momentos) {
+        const ajustes = efeito.ajustes?.[momento];
+        if (ajustes) painel.append(no('p', rotulo + ' · ' + resumoDosAjustes(ajustes)));
+    }
+    return painel;
+}
+
+export async function abrirEfeito(mesa, referencia, controle, voltar) {
+    return mesa.executar(controle, async () => {
+        const efeito = await mesa.rpc('rpg9_consultar_efeito', { p_numero: referencia });
+        mesa.abrirDialogo('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito), corpoDoEfeito(mesa, efeito), { voltar });
+    });
+}
+
+export function efeitosNaFicha(mesa, ficha, voltar) {
+    const numeros = new Set(ficha.efeitos_ativos ?? []);
+    if (!numeros.size) return null;
+    const lista = no('ul', null, 'rpg9-lista-efeitos');
+    for (const efeito of mesa.estado.efeitos.filter(e => numeros.has(e.numero))) {
+        const item = no('li');
+        item.append(botao('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito),
+            b => abrirEfeito(mesa, efeito.numero, b, voltar), 'rpg9-link'));
+        lista.append(item);
+    }
+    return grupo('rpg9-pilha', no('h3', 'Efeitos ativos'), lista);
+}
+
+function selecionarAlvos(mesa) {
+    const painel = no('fieldset', null, 'rpg9-fichas-destino');
+    painel.append(no('legend', 'Alvos'));
+    const fichas = mesa.personagens.map(ficha => {
+        const rotulo = marcar(ficha.nome + (ficha.tipo === 'npc' ? ' · NPC' : ' · ' + mesa.nomeJogador(ficha.dono_id)), ficha.id, false);
+        return { ficha, rotulo, controle: rotulo.querySelector('input') };
+    });
+    const daCena = new Set(mesa.estado.pinos_visiveis ?? (mesa.cena?.estado?.pinos ?? []).map(p => p.id));
+    const escolher = teste => {
+        for (const { ficha, controle } of fichas) controle.checked = teste(ficha);
+    };
+    if (fichas.length) {
+        const selecionarCena = botao('Todos da cena', () => escolher(ficha => daCena.has(ficha.id)));
+        selecionarCena.disabled = !daCena.size;
+        painel.append(grupo('rpg9-acoes', selecionarCena,
+            botao('Todas as fichas', () => escolher(() => true)),
+            botao('Limpar seleção', () => escolher(() => false))),
+        ...fichas.map(({ rotulo }) => rotulo));
+    } else {
+        painel.append(no('small', 'Cadastre fichas para atribuir os efeitos a personagens.'));
+    }
+    return { painel, ler: () => fichas.filter(f => f.controle.checked).map(f => f.ficha.id) };
+}
+
+function criarEfeito(mesa) {
+    const id = crypto.randomUUID();
+    const contaTurnos = mesa.estado.turnos_ativos !== false;
+    const titulo = entrada('text', '', { maxLength: 80, required: true });
+    const texto = entrada('textarea', '', { maxLength: 2000, rows: 3 });
+    const modelo = seletor([['', 'Em branco'], ...Object.entries(exemplos).map(([id, efeito]) => [id, efeito.titulo])], '');
+    const vigencia = seletor([['manual', 'Até o mestre encerrar'], ...(contaTurnos ? [['turnos', 'Por turnos']] : [])], 'manual');
+    const duracao = entrada('number', 3, { min: 1, max: 9999, required: true });
+    const campoDuracao = campo('Quantidade de turnos', duracao);
+    const publico = marcar('Mostrar em Cartas em jogo', 'sim', false);
+    const alvos = selecionarAlvos(mesa);
+    const ajustes = editorDeAjustes({ porTurno: contaTurnos });
+    const atualizar = () => { campoDuracao.hidden = duracao.disabled = vigencia.value !== 'turnos'; };
+    if (!contaTurnos) modelo.querySelector('[value="veneno"]').disabled = true;
+    modelo.addEventListener('change', () => {
+        const dados = exemplos[modelo.value] ?? { ajustes: {} };
+        titulo.value = dados.titulo ?? '';
+        vigencia.value = contaTurnos && dados.duracao ? 'turnos' : 'manual';
+        duracao.value = dados.duracao ?? 3;
+        ajustes.preencher(dados.ajustes);
+        atualizar();
+    });
+    vigencia.addEventListener('change', atualizar);
+    atualizar();
+    mesa.abrirFormulario('Adicionar efeito', [
+        campo('Modelo de efeito', modelo),
+        campo('Nome do efeito', titulo),
+        campo('Descrição livre (opcional)', texto),
+        alvos.painel,
+        grupo('rpg9-grade', campo('Duração', vigencia), campoDuracao),
+        no('h3', 'Ajustes numéricos'),
+        no('small', '“Enquanto ativo” altera o valor em jogo. Os ajustes de uma vez ou por turno alteram o campo Atual.'),
+        ajustes.painel, publico
+    ], 'Aplicar efeito', () => mesa.operar('efeito', {
+        id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(),
+        alvos: alvos.ler(), duracao: duracao.disabled ? null : numero(duracao),
+        publico: publico.querySelector('input').checked
+    }));
+}
+
+function abrirSaque(mesa) {
+    const { fichas, turno, trocas_por_turno: porTurno } = mesa.estado;
+    const elegiveis = fichas.filter(f => (f.tipo === 'npc' || (f.tipo === 'jogador' && f.formacao_confirmada !== false))
+        && f.monte?.length);
+    if (!elegiveis.length) {
+        mesa.abrirDialogo('Liberar saque', textoVazio('Os personagens ainda não têm cartas no Monte.'));
+        return;
+    }
+    const personagem = seletor(elegiveis.map(f => [f.id, f.nome]));
+    mesa.abrirFormulario('Liberar saque', [
+        campo('Personagem', personagem),
+        no('small', porTurno ? 'A carta sorteada entra na Mão e fica pronta no próximo turno.'
+            : 'A carta sorteada fica pronta na Mão imediatamente.')
+    ], 'Sortear do Monte', async () => {
+        const ficha = elegiveis.find(f => f.id === personagem.value);
+        const { id } = await mesa.operar('liberar_saque', { ficha_id: ficha.id, revisao: ficha.revisao, turno });
+        const carta = mesa.estado.cartas.find(c => c.id === id);
+        mesa.informar(carta ? ficha.nome + ' sacou ' + carta.nome + '.' : 'Carta sorteada.');
+    });
+}
+
+export function mostrarTurnosRpg9(mesa) {
+    const { turno, vez, mestre, jogadores, efeitos = [], cena_acoes: cena, trocas_por_turno: trocas } = mesa.estado;
+    const ativo = mesa.estado.turnos_ativos !== false;
+    const painel = grupo('rpg9-pilha');
+    if (mestre) {
+        const status = no('strong', ativo ? 'Contagem de turnos ativa' : 'Contagem de turnos pausada');
+        const alternar = botao(ativo ? 'Pausar contagem' : 'Retomar contagem', b => mesa.executar(b,
+            () => mesa.operar('modo_turnos', { ativo: !ativo, antes: ativo, turno })));
+        painel.append(grupo('rpg9-linha', status, alternar));
+        if (ativo) {
+            const jogador = seletor([['', 'Vez livre'], ...jogadores.map(p => [p.id, p.nome])], vez ?? '');
+            const definir = botao('Liberar vez', b => mesa.executar(b, () => mesa.operar('vez', { vez: jogador.value || null })));
+            const avancar = botao('Avançar turno', b => mesa.executar(b,
+                () => mesa.operar('avancar', { turno, vez: jogador.value || null })), 'rpg9-primario');
+            const preparo = botao(trocas ? 'Liberar preparo fora de turno' : 'Ativar trocas por turno', b => mesa.executar(b,
+                () => mesa.operar('modo_preparo', { turno, usar_turnos: !trocas })));
+            painel.append(grupo('rpg9-turnos-controles', campo('Quem pode agir', jogador), grupo('rpg9-acoes', definir, avancar)),
+                grupo('rpg9-linha', no('small', trocas ? 'Cartas · Uma troca por turno' : 'Cartas · Preparo imediato'), preparo));
+        }
+        const novaCena = botao('Iniciar nova cena', () => mesa.abrirFormulario('Iniciar nova cena', [
+            no('p', 'A nova cena limpa as cartas reveladas e libera novamente os usos limitados por cena.')
+        ], 'Confirmar nova cena', () => mesa.operar('nova_cena_acoes', { cena_acoes: cena })));
+        painel.append(grupo('rpg9-linha', no('small', 'Cena ' + cena), novaCena));
+        if (mesa.estado.modo_monte === 'mestre') painel.append(botao('Liberar saque', () => abrirSaque(mesa)));
+    }
+    if (!ativo) painel.append(no('small', 'Sem contagem · Os efeitos por turno, o gasto de PA e os limites por turno ficam pausados.'));
+    const cabecalho = grupo('rpg9-linha', no('h3', 'Efeitos'));
+    if (mestre) cabecalho.append(botao('Adicionar efeito', () => criarEfeito(mesa), 'rpg9-primario'));
+    painel.append(cabecalho);
+    const manuais = efeitos.filter(efeito => !efeito.carta_id);
+    if (!manuais.length) painel.append(textoVazio('Nenhum efeito registrado.'));
+    for (const efeito of manuais.filter(e => e.ativo)) painel.append(cartaoDeEfeito(mesa, efeito));
+    const encerrados = manuais.filter(e => !e.ativo);
+    if (encerrados.length) {
+        const historico = no('details', null, 'rpg9-categoria');
+        historico.append(no('summary', 'Efeitos encerrados e imediatos'),
+            grupo('rpg9-pilha', ...encerrados.map(e => cartaoDeEfeito(mesa, e))));
+        painel.append(historico);
+    }
+    return painel;
+}
+
+function cartaoDeEfeito(mesa, efeito) {
+    const topo = grupo('rpg9-linha', no('strong', 'E' + efeito.numero + ' · ' + nomeDoEfeito(efeito)));
+    if (mesa.estado.mestre && efeito.ativo) topo.append(grupo('rpg9-acoes',
+        botao(efeito.publico ? 'Ocultar da Cena' : 'Mostrar na Cena', b => mesa.executar(b,
+            () => mesa.operar('visibilidade_efeito', { id: efeito.id, publico: !efeito.publico }))),
+        botao('Encerrar efeito', b => mesa.executar(b, () => mesa.operar('encerrar_efeito', { id: efeito.id })))));
+    return grupo('rpg9-bloco', topo, corpoDoEfeito(mesa, efeito));
+}

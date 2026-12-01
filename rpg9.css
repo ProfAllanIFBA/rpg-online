@@ -691,3 +691,52 @@ body.mesa-com-painel {
 
 .rpg9-carta-visual-detalhes { background: var(--carta-tom); color: var(--carta-cor); }
 .rpg9-carta-visual-rodape { border-top: 1px solid #d1d0c4; color: #46534c; }
+
+.rpg9-ajuste { align-items: end; }
+.rpg9-ajuste > button { justify-self: start; }
+
+.rpg9-lista-efeitos,
+.rpg9-em-jogo-lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+:is(#rpg9, #chat) button.rpg9-efeito-ref {
+    display: inline;
+    min-width: 0;
+    min-height: 0;
+    width: auto;
+    margin: 0;
+    border: 0;
+    padding: 0 .12em;
+    background: transparent;
+    color: var(--rpg9-dourado, #e6bc61);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .12em;
+    vertical-align: baseline;
+}
+
+.rpg9-em-jogo > .rpg9-pilha { margin-top: 10px; }
+.rpg9-em-jogo-lista { display: grid; gap: 4px; }
+.rpg9-em-jogo-linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding-block: 4px;
+    border-top: 1px solid var(--rpg9-borda);
+}
+
+.rpg9-em-jogo-personagem,
+#rpg9 button.rpg9-em-jogo-carta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.rpg9-em-jogo-personagem { min-width: min(100%, 130px); }
+.rpg9-em-jogo-personagem .rpg9-avatar { width: 28px; height: 28px; flex: 0 0 28px; font-size: .76rem; }
+.rpg9-em-jogo-miniatura { width: 44px; height: 32px; flex: 0 0 44px; object-fit: cover; border-radius: 4px; }

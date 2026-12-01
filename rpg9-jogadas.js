@@ -1,4 +1,5 @@
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=5';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=1';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -23,6 +24,22 @@ function valorAtributo(ficha, sigla) {
     return ficha?.atuais[sigla] ?? ficha?.atributos[sigla] ?? null;
 }
 
+function indicarValor(ficha, sigla) {
+    const atual = valorAtributo(ficha, sigla);
+    if (atual == null) return '';
+    const efeito = ficha?.ajustes_ativos?.[sigla];
+    return 'Valor atual na ficha · ' + atual + (efeito ? ' · Em jogo ' + (atual + efeito.delta) : '');
+}
+
+function totalDaJogada(jogada) {
+    return jogada.dado + jogada.bonus + (jogada.ajuste_efeitos ?? 0);
+}
+
+function parcelasDosEfeitos(jogada) {
+    return jogada.efeitos_aplicados?.length
+        ? ' ' + sinal(jogada.ajuste_efeitos) + ' (E' + jogada.efeitos_aplicados.join(',E') + ')' : '';
+}
+
 function camposBonus(obterFicha, atributoInicial, bonusInicial) {
     const atributo = seletorAtributo(atributoInicial ?? 'F');
     const bonus = entrada('number', bonusInicial ?? valorAtributo(obterFicha(), atributo.value) ?? 0, {
@@ -30,9 +47,9 @@ function camposBonus(obterFicha, atributoInicial, bonusInicial) {
     });
     const valorNaFicha = no('small');
     const atualizar = (sugerir) => {
-        const valor = valorAtributo(obterFicha(), atributo.value);
-        valorNaFicha.textContent = valor == null ? '' : 'Valor atual na ficha · ' + valor;
-        if (sugerir) bonus.value = valor ?? 0;
+        const ficha = obterFicha();
+        valorNaFicha.textContent = indicarValor(ficha, atributo.value);
+        if (sugerir) bonus.value = valorAtributo(ficha, atributo.value) ?? 0;
     };
     atributo.addEventListener('change', () => atualizar(true));
     atualizar(false);
@@ -40,7 +57,7 @@ function camposBonus(obterFicha, atributoInicial, bonusInicial) {
     grupoAtributo.append(valorNaFicha);
     return {
         atributo, bonus, atualizar,
-        elemento: grupo('rpg9-grade', grupoAtributo, campo('Bônus total', bonus, 'Inclua o atributo e os ajustes combinados.'))
+        elemento: grupo('rpg9-grade', grupoAtributo, campo('Bônus total', bonus, 'Inclua o atributo Atual e os ajustes manuais. Os efeitos entram quando o dado roda.'))
     };
 }
 
@@ -107,9 +124,8 @@ function abrirD10Avulso(mesa) {
         }
         if (limparIndisponivel && atributo.selectedOptions[0]?.disabled) atributo.value = '';
         atributo.disabled = !ficha;
-        const valor = valorAtributo(ficha, atributo.value);
         valorNaFicha.textContent = atributo.value
-            ? valor == null ? 'Atributo indisponível nesta ficha.' : 'Valor atual na ficha · ' + valor
+            ? indicarValor(ficha, atributo.value) || 'Atributo indisponível nesta ficha.'
             : '';
     }
     personagem?.addEventListener('change', () => atualizarAtributos(true));
@@ -167,6 +183,7 @@ function guardarSelecao(chave, ids) {
 
 function escolherCartas(mesa, fichas) {
     const { turno, sessao_ativa_id: sessao = null, cena_acoes, eu } = mesa.estado;
+    const contaTurnos = mesa.estado.turnos_ativos !== false;
     const personagem = seletor(fichas.map(f => [f.id, f.nome + (f.tipo === 'npc' ? ' · NPC' : '')]),
         fichas.find(f => f.dono_id === eu)?.id);
     const lista = no('fieldset', null, 'rpg9-pilha');
@@ -188,12 +205,14 @@ function escolherCartas(mesa, fichas) {
 
     function calcularAcao(carta, usos, usosCena, usosCategoria) {
         const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-        const maxTurno = modo === 'turno' ? 1 : carta.max_usos_turno;
+        const maxTurno = contaTurnos ? (modo === 'turno' ? 1 : carta.max_usos_turno) : null;
         const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
         const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
             || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
-        const multiplicador = modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
-        const custo = multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0);
+        const multiplicador = contaTurnos && modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
+        const custo = contaTurnos
+            ? (multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0))
+            : 0n;
         return { custo, limite, maxTurno, maxCena, multiplicador };
     }
 
@@ -228,7 +247,7 @@ function escolherCartas(mesa, fichas) {
                     validar();
                 }));
             }
-            item.append(no('span', carta.nome + ' · ' + custo + ' PA' + multiplicado
+            item.append(no('span', carta.nome + (contaTurnos ? ' · ' + custo + ' PA' + multiplicado : '')
                 + (limite ? ' · Limite atingido ' + limite : '')), acoes);
             return item;
         }));
@@ -238,7 +257,7 @@ function escolherCartas(mesa, fichas) {
         const estado = mesa.estado;
         const ficha = estado.fichas.find(f => f.id === personagem.value && fichaAcionavel(estado, f));
         const cartas = new Map(estado.cartas.map(c => [c.id, c]));
-        const marcadas = escolhas.filter(a => a.selecionada() && a.carta.pa != null);
+        const marcadas = escolhas.filter(a => a.selecionada() && (!contaTurnos || a.carta.pa != null));
         const porId = new Map(marcadas.map(a => [a.carta.id, a]));
         ordem = ordem.filter(id => porId.has(id));
         for (const id of porId.keys()) if (!ordem.includes(id)) ordem.push(id);
@@ -257,7 +276,7 @@ function escolherCartas(mesa, fichas) {
                 maxTurno != null && usos + '/' + maxTurno + ' no turno',
                 maxCena != null && usosCena + '/' + maxCena + ' na cena'
             ].filter(Boolean).join(' · ');
-            rotulo.textContent = carta.nome + ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA')
+            rotulo.textContent = carta.nome + (contaTurnos ? ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA') : '')
                 + (limite ? ' · Limite atingido ' + limite : '') + (contagem ? ' · ' + contagem : '');
         }
 
@@ -280,6 +299,8 @@ function escolherCartas(mesa, fichas) {
         let erro = '';
         if (turno !== estado.turno || sessao !== (estado.sessao_ativa_id ?? null)) {
             erro = 'O turno ou a sessão mudou. Abra o seletor novamente.';
+        } else if (contaTurnos !== (estado.turnos_ativos !== false)) {
+            erro = 'A contagem mudou. Abra o seletor novamente.';
         } else if (cena_acoes !== estado.cena_acoes) {
             erro = 'O mestre iniciou outra cena. Abra o seletor novamente.';
         } else if (!ficha || cartasBloqueadas(estado)) {
@@ -291,16 +312,16 @@ function escolherCartas(mesa, fichas) {
             erro = 'Selecione até 100 ações por envio.';
         } else if (esgotada) {
             erro = esgotada.carta.nome + ' atingiu o limite de usos ' + esgotada.limite + '.';
-        } else if (falta > 0 && selecionadas.length) {
+        } else if (contaTurnos && falta > 0 && selecionadas.length) {
             erro = 'PA insuficiente · faltam ' + falta + ' PA.';
         }
-        resumo.value = [ficha && 'Disponíveis: ' + disponivel + '/' + ficha.pa_turno + ' PA',
+        resumo.value = [...(contaTurnos ? [ficha && 'Disponíveis: ' + disponivel + '/' + ficha.pa_turno + ' PA',
             ficha?.pa_reservado > 0 && 'Proteções: ' + ficha.pa_reservado + ' PA reservados',
-            'Selecionados: ' + custo + ' PA', erro].filter(Boolean).join(' · ');
+            'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']), erro].filter(Boolean).join(' · ');
         resumo.dataset.excedido = String(Boolean(erro));
         enviar.disabled = Boolean(erro) || !selecionadas.length || enviar.hasAttribute('aria-busy');
         return erro || !selecionadas.length ? null : {
-            ficha_id: ficha.id, revisao: ficha.revisao, turno, sessao_id: sessao, cena_acoes,
+            ficha_id: ficha.id, revisao: ficha.revisao, turno, turnos_ativos: contaTurnos, sessao_id: sessao, cena_acoes,
             acoes: selecionadas.map(({ carta, rolar, bonus }) => ({
                 id: carta.id, revisao: carta.revisao, rolar: Boolean(rolar?.checked),
                 bonus: rolar?.checked ? numero(bonus) ?? 0 : 0
@@ -313,16 +334,16 @@ function escolherCartas(mesa, fichas) {
         let usar;
         let rotulo = opcao;
         if (!opcao) {
-            const marcarUso = marcar(carta.nome, carta.id, carta.pa != null && Boolean(salvas?.includes(carta.id)));
+            const marcarUso = marcar(carta.nome, carta.id, (!contaTurnos || carta.pa != null) && Boolean(salvas?.includes(carta.id)));
             usar = marcarUso.querySelector('input');
             rotulo = marcarUso.querySelector('span');
-            usar.disabled = carta.pa == null;
+            usar.disabled = contaTurnos && carta.pa == null;
             if (usar.disabled) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
             item.append(marcarUso);
         }
         const selecionada = () => opcao ? basicas.value === carta.id : usar.checked;
         let rolar, bonus, detalhe;
-        if ((carta.rolar_acerto || carta.faixas) && carta.pa != null) {
+        if ((carta.rolar_acerto || carta.faixas) && (!contaTurnos || carta.pa != null)) {
             const rotuloEfeito = rotuloDoEfeito(carta).toLowerCase();
             const rotuloRolagem = carta.rolar_acerto
                 ? (carta.faixas ? 'Rolar acerto e ' + rotuloEfeito : 'Rolar acerto')
@@ -371,7 +392,7 @@ function escolherCartas(mesa, fichas) {
             } else if (!carta.basica && ficha?.cartas.includes(carta.id)) {
                 const reserva = reservaPa(carta);
                 if (reserva) lista.append(grupo('rpg9-bloco', no('strong', carta.nome),
-                    no('small', 'Equipada · ' + reserva + ' PA por turno')));
+                    no('small', contaTurnos ? 'Equipada · ' + reserva + ' PA por turno' : 'Equipada')));
                 else escolhas.push(montarAcao(carta, salvas));
             }
         }
@@ -402,7 +423,7 @@ function escolherCartas(mesa, fichas) {
             mesa.dialogo.close();
         } else validar();
     });
-    mesa.abrirDialogo('Usar carta · Turno ' + turno, formulario);
+    mesa.abrirDialogo(contaTurnos ? 'Usar carta · Turno ' + turno : 'Usar carta', formulario);
     atualizarCartas();
 }
 
@@ -505,10 +526,12 @@ function mostrarTeste(mesa, teste) {
             const dado = jogada.dado;
             const nome = jogada.nome + ' · ' + (jogada.lado === 'passivo' ? 'Defesa' : 'Iniciativa');
             const resultado = dado
-                ? '1d10 → ' + dado + ' ' + sinal(jogada.bonus) + ' = ' + (dado + jogada.bonus)
+                ? '1d10 → ' + dado + ' ' + sinal(jogada.bonus) + parcelasDosEfeitos(jogada) + ' = ' + totalDaJogada(jogada)
                 : (jogada.estado === 'liberada' ? 'Liberada' : 'Aguardando aprovação') +
                     ' · ' + jogada.atributo + ' · ' + sinal(jogada.bonus);
-            const linha = grupo('rpg9-bloco', grupo('rpg9-linha', no('strong', nome), no('small', resultado)));
+            const conta = no('small');
+            textoComEfeitos(mesa, conta, resultado);
+            const linha = grupo('rpg9-bloco', grupo('rpg9-linha', no('strong', nome), conta));
             if (jogada.descricao) linha.append(no('p', jogada.descricao, 'rpg9-texto'));
             if (mestre && jogada.estado === 'proposta') {
                 linha.append(grupo('rpg9-acoes', botao('Revisar e liberar', () => revisar(mesa, teste, jogada))));
@@ -542,10 +565,15 @@ function mostrarTeste(mesa, teste) {
         const lista = no('ol');
         for (const registro of teste.registros) {
             const item = no('li');
-            const totais = registro.totais.map(t => t.nome + ' ' + t.total).join(' · ');
+            const totais = registro.totais.map(t => t.nome + ' ' + t.total +
+                (t.efeitos_aplicados?.length ? ' (E' + t.efeitos_aplicados.join(',E') + ')' : '')).join(' · ');
             item.append(no('strong', 'Etapa ' + registro.etapa + ' · ' + nomesDecisao[registro.decisao] +
                 (registro.margem != null ? ' · +' + registro.margem : '')));
-            if (totais) item.append(no('p', totais));
+            if (totais) {
+                const resumo = no('p');
+                textoComEfeitos(mesa, resumo, totais);
+                item.append(resumo);
+            }
             if (registro.nota) item.append(no('p', registro.nota, 'rpg9-texto'));
             lista.append(item);
         }
@@ -573,7 +601,7 @@ function revisar(mesa, teste, jogada) {
     mesa.abrirFormulario('Liberar jogada de ' + jogada.nome, [
         ...(jogada.descricao ? [no('p', jogada.descricao, 'rpg9-texto')] : []),
         no('small', 'Atributo ' + jogada.atributo + ' · Bônus proposto ' + sinal(jogada.bonus)),
-        campo('Bônus aprovado', bonus)
+        campo('Bônus aprovado', bonus, 'Aplique ajustes manuais aqui. A mesa acrescenta os efeitos quando o dado roda.')
     ], 'Liberar d10', () => mesa.operar('liberar', {
         ...dadosEtapa(teste), id: jogada.id, bonus: numero(bonus), bonus_anterior: jogada.bonus,
         atributo: jogada.atributo, descricao: jogada.descricao
@@ -593,7 +621,7 @@ function rolarNpc(mesa, teste) {
 }
 
 function fecharEtapa(mesa, teste) {
-    const resultados = teste.jogadas.filter(j => j.dado).map(j => j.nome + ' ' + (j.dado + j.bonus));
+    const resultados = teste.jogadas.filter(j => j.dado).map(j => j.nome + ' ' + totalDaJogada(j));
     const opcoes = [['concluido', 'Concluir o teste'], ['encerrado', 'Encerrar tentativa']];
     if (teste.meta != null) opcoes.unshift(['continuar', 'Abrir próxima etapa']);
     const decisao = seletor(opcoes, resultados.length ? opcoes[0][0] : 'encerrado');

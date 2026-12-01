@@ -7,3 +7,4 @@
 # Use rolar_acerto: true para lançar um d10 de acerto. Opcionais: atributo_acerto, bonus_acerto, nivel_acerto (true/false).
 # Para dano ou efeito, informe três faixas para um d10 separado. Opcionais: atributo (atributo de efeito),
 # bonus_efeito, nivel_efeito (true/false) e resultado_efeito ("dano" ou "efeito"). Digite \n dentro do texto para quebrar linha.
+# Para um bônus enquanto a carta estiver pronta na Mão, use efeito_equipado. Exemplo: "efeito_equipado":{"F":1,"P":-1}.
