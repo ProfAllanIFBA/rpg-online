@@ -1,6 +1,6 @@
 import {
-    atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=3';
+    atributos, botao, campo, limitesDeUso, entrada, grupo, marcar, no, numero, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
+} from './rpg9-ui.js?v=4';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=2';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
@@ -208,7 +208,7 @@ function editorDeCartas(mesa, iniciais) {
     const painel = grupo('rpg9-pilha', linhas, adiciona);
     const campos = () => [...linhas.querySelectorAll('input')];
     function verificar() {
-        const cards = new Map(mesa.estado.cartas.map(c => [c.codigo, c]));
+        const cards = new Map(mesa.estado.cartas.filter(c => !c.basica).map(c => [c.codigo, c]));
         const usados = new Set();
         let erro = false;
         for (const input of campos()) {
@@ -375,7 +375,9 @@ export function mostrarCartas(mesa) {
     const { mestre, cartas, administrador } = mesa.estado;
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', mestre ? 'Acervo de cartas' : 'Cartas disponíveis'));
-    if (mestre) cabecalho.append(botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'));
+    if (mestre) cabecalho.append(grupo('rpg9-acoes',
+        botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'),
+        botao('Cadastrar ação básica', () => editarCarta(mesa, null, { basica: true }))));
     if (mestre) cabecalho.append(botao('Banco de cartas', b => mesa.executar(b, () => abrirBanco(mesa))));
     painel.append(cabecalho);
     if (mestre && administrador) {
@@ -391,7 +393,7 @@ export function mostrarCartas(mesa) {
         const linha = no('li');
         linha.append(
             botao(carta.nome, b => abrirCarta(mesa, carta.id, b), 'rpg9-link'),
-            no('small', carta.codigo)
+            no('small', carta.codigo + (carta.basica ? ' · Ação básica' : ''))
         );
         return linha;
     }));
@@ -439,6 +441,10 @@ function conteudoCarta(carta) {
     }
     pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo), no('small', carta.pa == null ? '' : carta.pa + ' PA' + (carta.tipo === 'Proteção' ? ' por turno equipada' : ''))));
     const info = no('div', null, 'rpg9-carta-texto');
+    const limite = limitesDeUso.find(([valor]) => valor === carta.limite_uso)?.[1];
+    if (limite && carta.pa != null && !reservaPa(carta)) {
+        info.append(no('small', (carta.basica ? 'Ação básica · ' : '') + limite));
+    }
     if (carta.faixas) {
         const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
         info.append(no('p', 'Faixas · ' + expressao, 'rpg9-resultado'));
@@ -459,35 +465,46 @@ function abrirCarta(mesa, id, controle, voltar) {
     });
 }
 
-function editarCarta(mesa, carta) {
+function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     const codigo = entrada('text', carta?.codigo, { required:true,maxLength:40,readOnly:Boolean(carta) });
     const nome = entrada('text', carta?.nome, { required: true, maxLength: 80 });
-    const tipo = seletor(tiposCarta.map(t => [t, t]), carta?.tipo ?? 'Item');
-    const pa = entrada('number', carta?.pa, { min: 0 });
+    const tipos = basica ? tiposCarta.filter(t => t !== 'Proteção') : tiposCarta;
+    const tipo = seletor(tipos.map(t => [t, t]), carta?.tipo ?? (basica ? 'Técnica' : 'Item'));
+    const pa = entrada('number', carta?.pa ?? (basica ? 1 : null), { min: 0, required: basica });
+    const limite = seletor(limitesDeUso, carta?.limite_uso ?? 'repetir');
+    let limiteEscolhido = Boolean(carta);
+    limite.addEventListener('change', () => { limiteEscolhido = true; });
+    pa.addEventListener('input', () => {
+        if (!limiteEscolhido) limite.value = numero(pa) === 0 ? 'turno' : 'repetir';
+    });
     const texto = entrada('textarea', carta?.texto, { required: true, maxLength: 4000, rows: 5 });
     const faixas = [0, 1, 2].map(i => entrada('number', carta?.faixas?.[i], { min: 0 }));
     const atributo = seletorAtributo(carta?.atributo ?? '', true);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const destinos = no('fieldset', null, 'rpg9-fichas-destino');
-    destinos.append(no('legend', 'Acesso por ficha'));
+    destinos.append(no('legend', basica ? 'Ação básica por personagem' : 'Acesso por ficha'));
+    const bloqueadas = new Set(carta?.bloqueios_basicas ?? []);
     const permitidas = new Set(carta?.fichas ?? []);
     const equipadas = new Set(carta?.equipadas ?? []);
     const opcoes = [['bloqueada','Bloqueada'], ['disponivel','Disponível para equipar'], ['equipada','Equipada']];
     const acessos = mesa.personagens.map(f => {
         const dono = f.dono_id ? mesa.nomeJogador(f.dono_id) : 'NPC';
-        const estado = equipadas.has(f.id) ? 'equipada' : permitidas.has(f.id) ? 'disponivel' : 'bloqueada';
-        const controle = seletor(opcoes, estado);
+        const estado = basica ? (bloqueadas.has(f.id) ? 'bloqueada' : 'disponivel')
+            : equipadas.has(f.id) ? 'equipada' : permitidas.has(f.id) ? 'disponivel' : 'bloqueada';
+        const controle = seletor(basica ? [['disponivel','Habilitada'], ['bloqueada','Desabilitada']] : opcoes, estado);
         destinos.append(campo(f.nome + ' · ' + dono, controle));
         return { ficha:f.id, estado, controle };
     });
     if (!acessos.length) destinos.append(no('small','Cadastre uma ficha de jogador ou NPC nesta campanha.'));
-    else destinos.append(no('small','Bloquear a carta também a retira do equipamento desta ficha.'));
+    destinos.append(no('small', basica ? 'As novas fichas recebem esta ação por padrão.'
+        : 'Bloquear a carta também a retira do equipamento desta ficha.'));
 
-    mesa.abrirFormulario(carta ? 'Editar carta' : 'Cadastrar carta', [
+    mesa.abrirFormulario(basica ? (carta ? 'Editar ação básica' : 'Cadastrar ação básica') : (carta ? 'Editar carta' : 'Cadastrar carta'), [
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
+        campo('Limite de uso', limite, 'Para Repetir, uma ação que começa com 0 ou 1 PA custa 2, 4 e 8 PA nos usos seguintes.'),
         campo('Informações da carta', texto),
         no('h3', 'Faixas no d10'),
         no('small', 'Preencha as três faixas se quiser usar a carta na rolagem de dano ou potência.'),
@@ -505,8 +522,10 @@ function editarCarta(mesa, carta) {
         const idPublico = normalizarCodigo(codigo.value);
         if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
         const dados = {
-            fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
-                .map(a => ({ ficha:a.ficha, estado:a.controle.value })),
+            basica, limite_uso: limite.value,
+            ...(basica ? { bloqueios_basicas: acessos.filter(a => a.controle.value === 'bloqueada').map(a => a.ficha) }
+                : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
+                    .map(a => ({ ficha:a.ficha, estado:a.controle.value })) }),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
             pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null
         };

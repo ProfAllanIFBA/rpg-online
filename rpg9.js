@@ -289,6 +289,13 @@ function mostrarTurnos(mesa) {
         const avancar = botao('Avançar turno', b => mesa.executar(b,
             () => mesa.operar('avancar', { turno, vez: jogador.value || null })), 'rpg9-primario');
         painel.append(grupo('rpg9-turnos-controles', campo('Quem pode agir', jogador), grupo('rpg9-acoes', definir, avancar)));
+        if (mesa.estado.modo === 'rpg9' && mesa.estado.cena_acoes != null) {
+            const cena = mesa.estado.cena_acoes;
+            const iniciar = botao('Iniciar nova cena', () => mesa.abrirFormulario('Iniciar nova cena', [
+                no('p', 'As ações de uso único por cena voltam a ficar disponíveis. O turno e os PA continuam como estão.')
+            ], 'Confirmar nova cena', () => mesa.operar('nova_cena_acoes', { cena_acoes: cena })));
+            painel.append(grupo('rpg9-linha', no('small', 'Cena ' + cena), iniciar));
+        }
     }
     const cabecalho = grupo('rpg9-linha', no('h3', 'Efeitos por turno'));
     if (mestre) cabecalho.append(botao('Anotar efeito', () => {

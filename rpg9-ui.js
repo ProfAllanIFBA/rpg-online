@@ -87,3 +87,10 @@ export function saldoPa(ficha) {
 export function reservaPa(carta) {
     return carta.tipo === 'Proteção' ? carta.pa ?? 0 : 0;
 }
+
+export const limitesDeUso = [
+    ['repetir', 'Repetir (custo progressivo)'],
+    ['turno', 'Uma vez por turno'],
+    ['cena', 'Uma vez por cena'],
+    ['livre', 'Livre (mesmo custo a cada uso)']
+];
