@@ -15,16 +15,16 @@ function faixa(str, label) {
     r.format.rowHeight=23;
 }
 function editavel(a) { aba.getRange(a).format.fill='#FFF2D8'; }
-for(const [col,largura] of [['A',26],['B',17],['C',19],['D',22],['E',5],['F',33]]) {
+for(const [col,largura] of [['A',26],['B',17],['C',19],['D',22],['E',5],['F',33],['G',18],['H',16],['I',18],['J',18]]) {
     aba.getRange(col+':'+col).format.columnWidth=largura;
 }
-faixa('A1:F1','RPG Online | Ficha RPG 9 | 3');
-aba.getRange('A2:F2').merge();
-valor('A2','Edite os campos amarelos. Em F, informe um ID de carta por linha.');
+faixa('A1:J1','RPG Online | Ficha RPG 9 | 4');
+aba.getRange('A2:J2').merge();
+valor('A2','Informe um ID por linha. Use Mão, Monte ou Descarte. Nos campos opcionais, indique quantidade, turnos de preparo restantes e Sim ou Não para equipada.');
 faixa('A4:D4','Personagem');
-valor('F4','IDs de cartas da sala');
-aba.getRange('F4').format.fill='#574433';
-aba.getRange('F4').format.font={bold:true,color:'#FFFFFF'};
+aba.getRange('F4:J4').values=[['ID da carta','Zona','Quantidade','Preparo restante','Equipada?']];
+aba.getRange('F4:J4').format.fill='#574433';
+aba.getRange('F4:J4').format.font={bold:true,color:'#FFFFFF'};
 aba.getRange('A5:A8').values=[['Nome'],['Nível'],['PA atual'],['PA por turno']];
 valor('B6',1);
 aba.getRange('B8').formulas=[['=IF(D8<>"",D8,2+INT((B6-1)/3))']];
@@ -73,7 +73,7 @@ aba.getRange('A39:D39').merge();
 aba.getRange('A39:D39').format.rowHeight=68;
 aba.getRange('A39:D39').format.wrapText=true;
 editavel('A39:D39');
-editavel('F5:F104');
+editavel('F5:J104');
 aba.getRange('F5:F104').setNumberFormat('@');
 aba.freezePanes.freezeRows(4);
 wb.recalculate();

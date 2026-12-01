@@ -1,5 +1,5 @@
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=5';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=1';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -11,6 +11,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=1';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -32,12 +33,12 @@ function indicarValor(ficha, sigla) {
 }
 
 function totalDaJogada(jogada) {
-    return jogada.dado + jogada.bonus + (jogada.ajuste_efeitos ?? 0);
+    return jogada.dado + jogada.bonus + (jogada.ajuste_efeitos ?? 0) + (jogada.redutor_forcas ?? 0);
 }
 
 function parcelasDosEfeitos(jogada) {
-    return jogada.efeitos_aplicados?.length
-        ? ' ' + sinal(jogada.ajuste_efeitos) + ' (E' + jogada.efeitos_aplicados.join(',E') + ')' : '';
+    return (jogada.efeitos_aplicados?.length
+        ? ' ' + sinal(jogada.ajuste_efeitos) + ' (E' + jogada.efeitos_aplicados.join(',E') + ')' : '') + (jogada.redutor_forcas ? ' ' + sinal(jogada.redutor_forcas) + ' (Forças negativas)' : '');
 }
 
 function camposBonus(obterFicha, atributoInicial, bonusInicial) {
@@ -65,8 +66,8 @@ export function mostrarJogadas(mesa) {
     const { testes, mestre } = mesa.estado;
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', 'Testes da mesa'));
-    if (mestre) cabecalho.append(botao('Criar teste', () => criarTeste(mesa), 'rpg9-primario'));
-    painel.append(cabecalho, dadosAvulsos(mesa));
+    if (mestre && mesa.estado.pode_agir_cena !== false) cabecalho.append(botao('Criar teste', () => criarTeste(mesa), 'rpg9-primario'));
+    painel.append(cabecalho, dadosAvulsos(mesa), painelResolucao(mesa));
     const abertos = testes.filter(t => t.situacao === 'aberto');
     if (!abertos.length) painel.append(textoVazio(mestre ? 'Nenhum teste aberto.' : 'Quando o mestre escolher você para um teste, ele aparece aqui.'));
     for (const teste of abertos) painel.append(mostrarTeste(mesa, teste));
@@ -92,12 +93,13 @@ export function dadosAvulsos(mesa) {
         && [...f.cartas, ...(f.acoes_basicas ?? [])].some(id => cartaPorId.has(id)));
     const rolar = botao('Rolar d10 avulso', () => abrirD10Avulso(mesa));
     const usar = botao('Usar carta', () => escolherCartas(mesa, candidatas));
-    rolar.disabled = bloqueado;
+    const reacao = botaoReacao(mesa);
+    rolar.disabled = bloqueado || (!estado.mestre && fichas.some(f => f.dono_id===estado.eu && f.condicao?.fora));
     usar.disabled = bloqueado || !candidatas.length;
     const ajuda = bloqueado
         ? 'Aguarde o mestre liberar suas ações e o d10 avulso.'
         : candidatas.length ? '' : 'Crie uma ficha ou confira as cartas disponíveis.';
-    return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, usar), ...(ajuda ? [no('small', ajuda)] : []));
+    return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, usar, ...(reacao ? [reacao] : [])), ...(ajuda ? [no('small', ajuda)] : []));
 }
 
 function abrirD10Avulso(mesa) {
@@ -143,19 +145,19 @@ function abrirD10Avulso(mesa) {
         }
         return mesa.operar('rolar', {
             sessao_id, bonus: numero(bonus) ?? 0,
-            ficha_id: personagem?.value || (atributo.value ? ficha.id : undefined),
+            ficha_id: personagem ? personagem.value || undefined : ficha?.id,
             atributo: atributo.value || undefined
         });
     });
     mesa.dialogo.querySelector('form')?.addEventListener('mesa:estado', () => atualizarAtributos());
 }
 
-function cartasBloqueadas({ mestre, dado_livre, vez, eu }) {
-    return !mestre && (!dado_livre || Boolean(vez && vez !== eu));
+function cartasBloqueadas({ mestre, dado_livre, vez, eu, pode_agir_cena }) {
+    return pode_agir_cena === false || !mestre && (!dado_livre || Boolean(vez && vez !== eu));
 }
 
 function fichaAcionavel({ mestre, eu }, ficha) {
-    return ficha.tipo !== 'modelo' && (ficha.tipo !== 'jogador' || ficha.formacao_confirmada !== false)
+    return !ficha.condicao?.fora && ficha.na_cena !== false && ficha.tipo !== 'modelo' && (ficha.tipo !== 'jogador' || ficha.formacao_confirmada !== false)
         && (mestre || ficha.dono_id === eu);
 }
 
@@ -187,9 +189,9 @@ function escolherCartas(mesa, fichas) {
     const personagem = seletor(fichas.map(f => [f.id, f.nome + (f.tipo === 'npc' ? ' · NPC' : '')]),
         fichas.find(f => f.dono_id === eu)?.id);
     const lista = no('fieldset', null, 'rpg9-pilha');
-    const basicas = seletor([]);
     const detalhesBasicas = grupo('rpg9-pilha');
-    const painelBasicas = grupo('rpg9-pilha', campo('Ações básicas', basicas), detalhesBasicas);
+    const painelBasicas=no('details',null,'rpg9-categoria');
+    painelBasicas.append(no('summary','Ações básicas'),detalhesBasicas);
     const resumo = no('output', null, 'rpg9-orcamento');
     resumo.setAttribute('aria-live', 'polite');
     const enviar = no('button', 'Confirmar e enviar ao chat');
@@ -296,6 +298,9 @@ function escolherCartas(mesa, fichas) {
         const esgotada = passos.find(passo => passo.limite);
         const disponivel = ficha ? saldoPa(ficha) : 0;
         const falta = custo - BigInt(disponivel);
+        const custos = {};
+        for (const { carta } of selecionadas) for (const [k,v] of Object.entries(carta.uso?.custo ?? {})) custos[k]=(custos[k] ?? 0)+v;
+        const semSaldo = Object.entries(custos).find(([k,v]) => (ficha?.forcas?.[k]?.atual ?? -1)<v);
         let erro = '';
         if (turno !== estado.turno || sessao !== (estado.sessao_ativa_id ?? null)) {
             erro = 'O turno ou a sessão mudou. Abra o seletor novamente.';
@@ -310,6 +315,8 @@ function escolherCartas(mesa, fichas) {
             erro = 'Uma carta selecionada mudou. Abra o seletor novamente.';
         } else if (selecionadas.length > 100) {
             erro = 'Selecione até 100 ações por envio.';
+        } else if (semSaldo) {
+            erro = semSaldo[0] + ' insuficiente para esta ação.';
         } else if (esgotada) {
             erro = esgotada.carta.nome + ' atingiu o limite de usos ' + esgotada.limite + '.';
         } else if (contaTurnos && falta > 0 && selecionadas.length) {
@@ -317,7 +324,7 @@ function escolherCartas(mesa, fichas) {
         }
         resumo.value = [...(contaTurnos ? [ficha && 'Disponíveis: ' + disponivel + '/' + ficha.pa_turno + ' PA',
             ficha?.pa_reservado > 0 && 'Proteções: ' + ficha.pa_reservado + ' PA reservados',
-            'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']), erro].filter(Boolean).join(' · ');
+            'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']), ...Object.entries(custos).map(([k,v]) => 'Custo ' + v + ' ' + k), erro].filter(Boolean).join(' · ');
         resumo.dataset.excedido = String(Boolean(erro));
         enviar.disabled = Boolean(erro) || !selecionadas.length || enviar.hasAttribute('aria-busy');
         return erro || !selecionadas.length ? null : {
@@ -329,19 +336,14 @@ function escolherCartas(mesa, fichas) {
         };
     }
 
-    function montarAcao(carta, salvas, opcao) {
+    function montarAcao(carta, salvas, destino = lista) {
         const item = grupo('rpg9-bloco');
-        let usar;
-        let rotulo = opcao;
-        if (!opcao) {
-            const marcarUso = marcar(carta.nome, carta.id, (!contaTurnos || carta.pa != null) && Boolean(salvas?.includes(carta.id)));
-            usar = marcarUso.querySelector('input');
-            rotulo = marcarUso.querySelector('span');
-            usar.disabled = contaTurnos && carta.pa == null;
-            if (usar.disabled) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
-            item.append(marcarUso);
-        }
-        const selecionada = () => opcao ? basicas.value === carta.id : usar.checked;
+        const marcarUso = marcar(carta.nome, carta.id, (!contaTurnos || carta.pa != null) && Boolean(salvas?.includes(carta.id)));
+        const usar = marcarUso.querySelector('input'), rotulo = marcarUso.querySelector('span');
+        usar.disabled = contaTurnos && carta.pa == null;
+        if (usar.disabled) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
+        item.append(marcarUso);
+        const selecionada = () => usar.checked;
         let rolar, bonus, detalhe;
         if ((carta.rolar_acerto || carta.faixas) && (!contaTurnos || carta.pa != null)) {
             const rotuloEfeito = rotuloDoEfeito(carta).toLowerCase();
@@ -359,10 +361,8 @@ function escolherCartas(mesa, fichas) {
                 campo(carta.rolar_acerto && !carta.faixas ? 'Ajuste de acerto' : 'Ajuste de ' + rotuloEfeito, bonus));
             item.append(detalhe);
         }
-        if (opcao && !detalhe) item.append(no('small', 'Confirme para registrar o uso da ação.'));
         function atualizarRolagem() {
             const escolhida = selecionada();
-            if (opcao) item.hidden = !escolhida;
             if (detalhe) {
                 detalhe.hidden = !escolhida;
                 rolar.disabled = !escolhida;
@@ -370,7 +370,7 @@ function escolherCartas(mesa, fichas) {
             }
         }
         item.addEventListener('change', atualizarRolagem);
-        (opcao ? detalhesBasicas : lista).append(item);
+        destino.append(item);
         return { carta, selecionada, rolar, bonus, rotulo, atualizarRolagem };
     }
 
@@ -380,24 +380,20 @@ function escolherCartas(mesa, fichas) {
         const salvas = lerSelecao(chaveSelecao(mesa, personagem.value));
         preferencia.checked = salvas !== null;
         ordem = [...(salvas ?? [])];
-        basicas.replaceChildren(new Option('Nenhuma', ''));
         detalhesBasicas.replaceChildren();
         lista.replaceChildren(no('legend', 'Cartas prontas na Mão'));
         escolhas = [];
         for (const carta of cartas) {
             if (carta.basica && ficha?.acoes_basicas?.includes(carta.id)) {
-                const opcao = new Option(carta.nome, carta.id);
-                basicas.add(opcao);
-                escolhas.push(montarAcao(carta, salvas, opcao));
-            } else if (!carta.basica && ficha?.cartas.includes(carta.id)) {
+                escolhas.push(montarAcao(carta, salvas, detalhesBasicas));
+            } else if (!carta.basica && ficha?.cartas.includes(carta.id) && (!carta.uso?.empunhar || ficha.estoque?.[carta.id]?.empunhada) && (ficha.estoque?.[carta.id]?.quantidade ?? 1)>0) {
                 const reserva = reservaPa(carta);
                 if (reserva) lista.append(grupo('rpg9-bloco', no('strong', carta.nome),
                     no('small', contaTurnos ? 'Equipada · ' + reserva + ' PA por turno' : 'Equipada')));
                 else escolhas.push(montarAcao(carta, salvas));
             }
         }
-        basicas.value = escolhas.find(a => a.carta.basica && salvas?.includes(a.carta.id))?.carta.id ?? '';
-        painelBasicas.hidden = basicas.options.length === 1;
+        painelBasicas.hidden = detalhesBasicas.childElementCount === 0;
         lista.hidden = lista.childElementCount === 1;
         escolhas.forEach(a => a.atualizarRolagem());
         validar();
@@ -406,9 +402,6 @@ function escolherCartas(mesa, fichas) {
     personagem.addEventListener('change', atualizarCartas);
     preferencia.addEventListener('change', () => {
         if (!preferencia.checked) guardarSelecao(chaveSelecao(mesa, personagem.value), null);
-    });
-    basicas.addEventListener('change', () => {
-        escolhas.forEach(a => a.atualizarRolagem());
     });
     formulario.addEventListener('change', validar);
     formulario.addEventListener('mesa:estado', validar);
@@ -428,7 +421,7 @@ function escolherCartas(mesa, fichas) {
 }
 
 export function criarTeste(mesa, { base, preparar = false } = {}) {
-    const { jogadores, fichas } = mesa.estado;
+    const jogadores=mesa.estado.jogadores.filter(j => preparar || j.na_cena !== false), fichas=mesa.estado.fichas.filter(f => preparar || f.na_cena !== false);
     const sessao_id = mesa.estado.sessao_ativa_id ?? null;
     const titulo = entrada('text', base?.titulo ?? '', { maxLength: 200, required: preparar });
     const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]), base?.modo);
@@ -468,7 +461,16 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
     oponente.addEventListener('change', () => ajustarModo(true));
     ajustarModo(false);
 
-    const campos = [
+    const regras=base?.regras_grupo ?? {};
+    const todos=marcar('Cada participante precisa passar', 'sim',regras.todos);
+    const somar=marcar('Somar os resultados dos participantes antes de comparar com a dificuldade', 'sim',regras.somar);
+    const automatico=marcar('Calcular a margem cumulativa pelos resultados', 'sim',regras.automatico);
+    const maximo=entrada('number',regras.maximo,{min:1,max:9999}), minimo=entrada('number',regras.minimo,{min:1,max:9999});
+    const insistencia=entrada('number',regras.insistencia,{min:1,max:9999});
+    const grupoTeste=no('details',null,'rpg9-categoria');
+    grupoTeste.append(no('summary','Regras de grupo e insistência'),todos,somar,automatico,campo('Máximo de jogadas do grupo',maximo),
+        campo('Mínimo de jogadas por jogador',minimo),campo('Custo em FM a partir da segunda tentativa individual',insistencia));
+    const campos = [grupoTeste,
         campo(preparar ? 'Nome da tarefa' : 'O que está em jogo (opcional)', titulo),
         campo('Tipo de teste', modo), nota, grupo('rpg9-grade', ndCampo, metaCampo)
     ];
@@ -477,6 +479,8 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
     mesa.abrirFormulario(preparar ? 'Preparar tarefa' : 'Criar teste', campos,
         preparar ? 'Salvar tarefa' : 'Abrir teste', async () => {
         const parametros = {
+            regras_grupo: {...(somar.querySelector('input').checked && {somar:true}),...(todos.querySelector('input').checked && {todos:true}),...(automatico.querySelector('input').checked && {automatico:true}),
+                ...(numero(maximo) && {maximo:numero(maximo)}),...(numero(minimo) && {minimo:numero(minimo)}),...(numero(insistencia) && {insistencia:numero(insistencia)})},
             titulo: titulo.value, modo: modo.value, nd: nd.disabled ? null : numero(nd),
             meta: meta.disabled ? null : numero(meta)
         };
@@ -505,6 +509,11 @@ function mostrarTeste(mesa, teste) {
         no('small', aberto ? 'Etapa ' + teste.etapa : nomesDecisao[teste.situacao]));
     const secao = no('article', null, 'rpg9-bloco');
     secao.append(cabecalho, no('p', resumirTeste(teste), 'rpg9-resultado'));
+    const regras=teste.regras_grupo ?? {};
+    const regrasVisiveis=[regras.somar && 'Somar resultados do grupo',regras.todos && 'Todos devem passar',regras.maximo && 'Até '+regras.maximo+' jogadas do grupo',
+        regras.minimo && 'Pelo menos '+regras.minimo+' por participante',regras.insistencia && 'Nova tentativa custa '+regras.insistencia+' FM',
+        regras.automatico && 'Margem cumulativa calculada'];
+    if (regrasVisiveis.some(Boolean)) secao.append(no('small',regrasVisiveis.filter(Boolean).join(' · ')));
     const nomes = teste.jogadores.map(id => mesa.nomeJogador(id));
     const defensor = teste.npc ?? (teste.defensor_id ? mesa.nomeJogador(teste.defensor_id) : null);
     secao.append(no('small', 'Iniciativa · ' + nomes.join(', ') + (defensor ? ' | Defesa · ' + defensor : '')));
@@ -569,6 +578,7 @@ function mostrarTeste(mesa, teste) {
                 (t.efeitos_aplicados?.length ? ' (E' + t.efeitos_aplicados.join(',E') + ')' : '')).join(' · ');
             item.append(no('strong', 'Etapa ' + registro.etapa + ' · ' + nomesDecisao[registro.decisao] +
                 (registro.margem != null ? ' · +' + registro.margem : '')));
+            if (registro.soma_grupo != null) item.append(no('p','Soma do grupo · ' + registro.soma_grupo));
             if (totais) {
                 const resumo = no('p');
                 textoComEfeitos(mesa, resumo, totais);
@@ -623,7 +633,7 @@ function rolarNpc(mesa, teste) {
 function fecharEtapa(mesa, teste) {
     const resultados = teste.jogadas.filter(j => j.dado).map(j => j.nome + ' ' + totalDaJogada(j));
     const opcoes = [['concluido', 'Concluir o teste'], ['encerrado', 'Encerrar tentativa']];
-    if (teste.meta != null) opcoes.unshift(['continuar', 'Abrir próxima etapa']);
+    if (teste.meta != null || teste.regras_grupo?.todos || teste.regras_grupo?.minimo) opcoes.unshift(['continuar', 'Abrir próxima etapa']);
     const decisao = seletor(opcoes, resultados.length ? opcoes[0][0] : 'encerrado');
     const margem = entrada('number', null, {
         min: teste.modo === 'disputa_acumulada' ? 1 : 0, required: true
@@ -631,7 +641,7 @@ function fecharEtapa(mesa, teste) {
     const margemCampo = campo('Margem a somar', margem, 'Anote a margem determinada pelo mestre.');
     const nota = entrada('textarea', '', { maxLength: 1000, rows: 4 });
     function atualizar() {
-        margemCampo.hidden = margem.disabled = teste.meta == null || decisao.value === 'encerrado';
+        margemCampo.hidden = margem.disabled = teste.meta == null || teste.regras_grupo?.automatico || decisao.value === 'encerrado';
     }
     decisao.addEventListener('change', atualizar);
     atualizar();

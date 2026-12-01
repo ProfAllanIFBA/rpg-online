@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=12">
+    <link rel="stylesheet" href="rpg9.css?v=13">
 
     <style>
         body {
@@ -908,8 +908,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=14'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=13').then(m => m.sistema)
+                    import('./rpg9.js?v=15'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=14').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

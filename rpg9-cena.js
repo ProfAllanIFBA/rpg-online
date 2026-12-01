@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=2';
-import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=2';
+import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
 
 const limite = 10000;
 const ajustar = valor => Math.max(0, Math.min(limite, Math.round(valor)));
@@ -58,7 +58,7 @@ export class CenaRpg9 {
         this.enviarImagem = botao('Enviar imagem', () => this.escolherImagem(), 'rpg9-primario');
         this.apagarImagem = botao('Apagar imagem', controle => {
             if (confirm('Apagar o fundo atual da cena?')) this.mesa.executar(controle, async () => {
-                await this.mesa.midias.salvar(this.mesa.sala, null, null);
+                await this.mesa.midias.salvar(this.mesa.sala, null, null, this.mesa.cenaId);
                 await this.carregar();
             });
         });
@@ -77,6 +77,15 @@ export class CenaRpg9 {
         this.atualizarControles();
     }
 
+    limparContexto() {
+        this.soltarSemMover();
+        this.selecionar(null);
+        this.geracao = (this.geracao ?? 0) + 1;
+        this.carregando = null;
+        this.mostrar({ revisao: -1, fundo: null, pinos: [] });
+        this.revisaoRecebida = -1;
+    }
+
     exibir(ativo) {
         if (this.ativo === ativo) return;
         this.ativo = ativo;
@@ -90,12 +99,13 @@ export class CenaRpg9 {
     async carregar() {
         if (!this.ativo) return;
         if (this.carregando) return this.carregando;
-        const alvo = this.revisaoRecebida;
+        const alvo = this.revisaoRecebida, geracao = this.geracao;
         this.carregando = this.mesa.rpc('rpg9_cena').then(estado => {
-            if (!this.estado || estado.revisao >= this.estado.revisao) this.mostrar(estado);
+            if (geracao === this.geracao && (!this.estado || estado.revisao >= this.estado.revisao)) this.mostrar(estado);
         }).catch(erro => {
             this.avisar('Não foi possível carregar a cena. ' + erro.message, true);
         }).finally(() => {
+            if (geracao !== this.geracao) return;
             this.carregando = null;
             if (this.ativo && this.revisaoRecebida > alvo &&
                 this.revisaoRecebida > (this.estado?.revisao ?? -1)) this.carregar();
@@ -104,7 +114,7 @@ export class CenaRpg9 {
     }
 
     receber(evento) {
-        if (!evento || !Number.isInteger(evento.revisao)) return;
+        if (!evento || !Number.isInteger(evento.revisao) || (evento.cena_id ?? null) !== (this.mesa.cenaId ?? null)) return;
         if (evento.pinos && this.cartasEmJogo) this.mesa.atualizar();
         this.revisaoRecebida = Math.max(this.revisaoRecebida, evento.revisao);
         if (!this.ativo || evento.revisao <= (this.estado?.revisao ?? -1)) return;
@@ -197,10 +207,13 @@ export class CenaRpg9 {
             elemento.dataset.avatar = pino.avatar ?? '';
         }
         elemento.dataset.movel = String(pino.movel);
+        elemento.classList.toggle('rpg9-fora',Boolean(pino.fora));
+        elemento.querySelector('.rpg9-cena-nome').textContent = pino.nome + (pino.fora ? ' · Fora de jogo' : '');
         elemento.dataset.tipo = pino.tipo;
         elemento.setAttribute('aria-disabled', String(!pino.movel));
         elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
-        elemento.tabIndex = pino.movel ? 0 : -1;
+        elemento.tabIndex = pino.movel || this.mesa.estado.mestre ? 0 : -1;
+        if (pino.fora) elemento.setAttribute('aria-label',pino.nome + ' · Fora de jogo');
         elemento.title = pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome;
         if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
     }
@@ -367,13 +380,14 @@ export class CenaRpg9 {
                 ? 'O novo fundo substitui o anterior. Os pinos mantêm suas posições.'
                 : 'Escolha um mapa ou outra imagem em JPG, PNG ou WebP.')
         ], 'Publicar imagem', async () => {
-            await this.mesa.midias.salvar(this.mesa.sala, null, arquivo.files[0]);
+            await this.mesa.midias.salvar(this.mesa.sala, null, arquivo.files[0], this.mesa.cenaId);
             await this.carregar();
         });
     }
 
     escolherPersonagens() {
-        const fichas = this.mesa.personagens;
+        const elenco = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId)?.fichas;
+        const fichas = this.mesa.personagens.filter(f => !elenco || elenco.includes(f.id));
         const visiveis = new Set(this.estado.pinos.map(pino => pino.id));
         const lista = no('fieldset', null, 'rpg9-cena-selecao');
         lista.append(no('legend', 'Quem aparece na cena'));

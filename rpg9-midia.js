@@ -30,9 +30,10 @@ export class MidiasRpg9 {
         this.cache.delete(caminho);
     }
 
-    async salvar(sala, ficha, arquivo) {
+    async salvar(sala, ficha, arquivo, cena = null) {
         const corpo = new FormData();
         corpo.append('sala', sala);
+        if (cena) corpo.append('cena', cena);
         if (ficha) corpo.append('ficha', ficha);
         corpo.append('acao', arquivo ? 'enviar' : 'remover');
         if (arquivo) corpo.append('imagem', await compactarImagem(arquivo, Boolean(ficha)), 'imagem.jpg');

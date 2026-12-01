@@ -2,14 +2,17 @@ import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=5';
 
-import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=3';
+import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=4';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
-import { fotoDaFicha } from './rpg9-midia.js?v=2';
-import { editorDeAjustes, efeitosNaFicha, resumoDosAjustes, textoComEfeitos } from './rpg9-efeitos.js?v=1';
+import { fotoDaFicha } from './rpg9-midia.js?v=3';
+import { editorDeAjustes, efeitosNaFicha, resumoDosAjustes, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
 const categoriasAbertas = new WeakMap();
+
+import { editorUso, resumoUso, situacaoFicha } from './rpg9-aventura.js?v=1';
+import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=1';
 
 function agruparCartas(mesa, cartas) {
     const grupos = new Map();
@@ -79,6 +82,8 @@ function cardFicha(mesa, ficha) {
     const detalhe = no('small', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha, mesa.estado.turnos_ativos !== false));
     const abrir = botao('Ver ficha', () => abrirFicha(mesa, ficha.id));
     const cartao = grupo('rpg9-bloco', grupo('rpg9-linha', titulo, abrir), detalhe);
+    if (situacaoFicha(ficha)) cartao.append(no('strong',situacaoFicha(ficha)));
+    cartao.classList.toggle('rpg9-fora',Boolean(ficha.condicao?.fora));
     cartao.addEventListener('dblclick', evento => { if (!evento.target.closest('button')) mesa.abrirFicha(ficha.id); });
     return cartao;
 }
@@ -145,6 +150,8 @@ function abrirRegrasMao(mesa) {
     const modo = seletor([['escolha', 'Escolha do jogador ou mestre'], ['escolha_mestre', 'Escolha só do mestre'],
         ['mestre', 'Sorteio liberado pelo mestre'],
         ['intervalo', 'Sorteio por intervalo']], mesa.estado.modo_monte ?? (mesa.estado.sorteio_intervalo ? 'intervalo' : 'escolha'));
+    const maxMao=entrada('number',mesa.estado.max_cartas_mao,{min:1,max:100,placeholder:'Livre'});
+    const maxEquipadas=entrada('number',mesa.estado.max_equipadas,{min:1,max:100,placeholder:'Livre'});
     const campoIntervalo = campo('Intervalo em turnos', intervalo, 'Ative as trocas por turno em Turnos e efeitos para usar o intervalo.');
     const atualizar = () => { campoIntervalo.hidden = intervalo.disabled = modo.value !== 'intervalo'; };
     modo.addEventListener('change', atualizar);
@@ -153,6 +160,7 @@ function abrirRegrasMao(mesa) {
         campo('Limite de PA por nível', faixas,
             'Uma regra por linha. Ex.: 1:4 e 4:5 dão 4 PA nos níveis 1 a 3 e 5 PA a partir do nível 4.'),
         campo('Como puxar do Monte', modo), campoIntervalo,
+        campo('Máximo de cartas na Mão (opcional)',maxMao),campo('Máximo de equipamentos em uso (opcional)',maxEquipadas),
         no('small', 'O sorteio considera as cartas que cabem na Mão.')
     ], 'Salvar regras', () => {
         const regras = {};
@@ -161,13 +169,13 @@ function abrirRegrasMao(mesa) {
             if (!partes || Object.hasOwn(regras, partes[1])) throw new Error('Use nível:PA, com cada nível em uma única linha.');
             regras[partes[1]] = Number(partes[2]);
         }
-        return mesa.operar('regras_mao', { limites_mao: regras, modo_monte: modo.value,
+        return mesa.operar('regras_mao', { limites_mao: regras, modo_monte: modo.value,max_cartas_mao:numero(maxMao),max_equipadas:numero(maxEquipadas),
             sorteio_intervalo: intervalo.disabled ? null : numero(intervalo) });
     });
 }
 
 function cartasPossuidas(ficha) {
-    return new Set([...(ficha?.mao ?? ficha?.cartas ?? []), ...(ficha?.monte ?? [])]);
+    return new Set([...(ficha?.mao ?? ficha?.cartas ?? []), ...(ficha?.monte ?? []), ...(ficha?.descarte ?? [])]);
 }
 
 function custoCartasIniciais(mesa, ficha) {
@@ -213,6 +221,7 @@ function abrirFicha(mesa, id) {
             || atual.modo_monte !== estadoInicial.modo_monte
             || JSON.stringify(atual.fichas.find(f => f.id === id)) !== JSON.stringify(ficha)) abrirFicha(mesa, id);
     });
+    if (situacaoFicha(ficha)) pagina.append(no('strong',situacaoFicha(ficha),'rpg9-condicao-ficha'));
     const formacao = mostrarFormacao(mesa, ficha, podeEditar);
     if (formacao) pagina.append(formacao);
     if (ficha.tipo !== 'modelo') pagina.append(fotoDaFicha(mesa, ficha, podeEditar));
@@ -257,7 +266,7 @@ function abrirFicha(mesa, id) {
             botao('Editar ficha', () => editarFicha(mesa, { ficha })),
             botao('Importar para esta ficha', () => importarFicha(mesa,{ficha}))
         ] : []),
-        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha), mesa.estado.pontos_iniciais)))
+        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha), mesa.estado.pontos_iniciais, posicoesDaFicha(mesa,ficha))))
     ));
     pagina.append(cartasDaFicha(mesa, ficha, podeEditar));
     mesa.abrirDialogo(ficha.nome, pagina);
@@ -271,9 +280,10 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     const escolheDoMonte = rascunho || tipo === 'modelo' || modoMonte === 'escolha'
         || (mestre && modoMonte === 'escolha_mestre');
     const trocou = usaTurnos && ficha.ultima_troca_cartas === turno;
-    const podeTrocar = podeEditar && !trocou && (!usaTurnos || mestre || !vez || vez === eu);
+    const podeTrocar = podeEditar && (mestre || (mesa.estado.pode_agir_cena !== false && ficha.na_cena !== false)) && !trocou && (!usaTurnos || mestre || !vez || vez === eu);
     const mao = new Set(ficha.mao ?? ficha.cartas);
     const monte = new Set(ficha.monte ?? []);
+    const descarte = new Set(ficha.descarte ?? []);
     const prontas = new Set(ficha.cartas);
     const permitidas = new Set(ficha.cartas_disponiveis ?? []);
     const painel = grupo('rpg9-pilha');
@@ -290,14 +300,43 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         botaoCarta.setAttribute('aria-label', texto + ' ' + carta.nome);
         return botaoCarta;
     };
-    const peca = (carta, naMao) => {
+    const peca = (carta, naMao, descartada = false) => {
         const linha = no('li');
         linha.append(botao(carta.nome, b => abrirCarta(mesa, carta.id, b, { voltar: () => abrirFicha(mesa, id) }), 'rpg9-link'));
         if (carta.pa != null) linha.append(no('small', carta.pa + ' PA'));
         if (naMao && !prontas.has(carta.id)) linha.append(no('small', 'Pronta no próximo turno'));
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
         if (podeEditar) {
-            if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar));
+            const estoque=ficha.estoque?.[carta.id] ?? {};
+            const limitado=carta.uso?.cargas || carta.uso?.destino === 'consumir';
+            if (carta.uso?.estrutura || carta.uso?.desgaste) {
+                const partes = [];
+                if (carta.uso.estrutura) partes.push('Estrutura '+(estoque.estrutura ?? carta.uso.estrutura)+'/'+carta.uso.estrutura);
+                if (carta.uso.desgaste) partes.push('Desgaste '+(estoque.desgaste ?? 0));
+                linha.append(no('small',partes.join(' · ')));
+                if (mestre) linha.append(botao('Reparar ou ajustar', () => {
+                    const vida=entrada('number',estoque.estrutura ?? carta.uso.estrutura,{min:0,max:carta.uso.estrutura}), uso=entrada('number',estoque.desgaste ?? 0,{min:0,max:9999});
+                    mesa.abrirFormulario(carta.nome,[...(carta.uso.estrutura ? [campo('Estrutura atual',vida)] : []),...(carta.uso.desgaste ? [campo('Desgaste acumulado',uso)] : [])],
+                        'Salvar reparo',()=>mesa.operar('vinculo',{ficha_id:id,carta_id:carta.id,movimento:'reparar',estrutura:numero(vida),desgaste:numero(uso)}));
+                }));
+            }
+            if (mestre && estoque.quantidade!==0 && ficha.tipo!=='modelo' && !rascunho) linha.append(botao('Transferir', () => {
+                const disponiveis=mesa.estado.fichas.filter(f => f.id!==id && f.tipo!=='modelo' && (!f.estoque?.[carta.id] || (f.estoque[carta.id].quantidade===0 && f.descarte?.includes(carta.id))) && (f.tipo!=='jogador' || f.formacao_confirmada));
+                if (!disponiveis.length) {mesa.abrirDialogo('Transferir '+carta.nome,no('p','Nenhuma outra ficha está disponível para receber esta carta.'));return;}
+                const nova=seletor(disponiveis.map(f=>[f.id,f.nome]));
+                mesa.abrirFormulario('Transferir '+carta.nome,[campo('Ficha que recebe no Monte',nova)],'Transferir carta',()=>mesa.operar('vinculo',{ficha_id:id,carta_id:carta.id,movimento:'transferir',destino:nova.value}));
+            }));
+            if (!limitado && estoque.quantidade===0) linha.append(no('small','Sem exemplar nesta ficha'));
+            if (limitado) linha.append(no('small',(estoque.quantidade ?? 1)+' dose(s) ou carga(s)'));
+            if (limitado && mestre) linha.append(botao('Ajustar quantidade', () => {
+                const qt=entrada('number',estoque.quantidade ?? 1,{min:0,max:9999,required:true});
+                mesa.abrirFormulario('Quantidade · '+carta.nome,[campo('Quantidade desta ficha',qt)],'Salvar',() => mesa.operar('vinculo',
+                    {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt)}));
+            }));
+            if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) linha.append(botaoMover(estoque.empunhada?'Desequipar':'Equipar',carta,
+                estoque.empunhada?'desequipar':'empunhar',podeEditar && (mestre || mesa.estado.pode_agir_cena!==false)));
+            if (descartada) linha.append(botaoMover('Recuperar', carta, 'recuperar', podeTrocar && cabe(carta) && estoque.quantidade!==0));
+            else if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar), botaoMover('Descartar',carta,'descartar',podeTrocar));
             else if (escolheDoMonte) linha.append(botaoMover(cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
                 carta, 'preparar', podeTrocar && cabe(carta)));
             if (rascunho) linha.append(botaoMover('Retirar da formação', carta, 'retirar'));
@@ -321,10 +360,17 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
             painel.append(no('h3', 'Monte'), no('small', instrucao));
         }
         painel.append(lista.length ? listarPorCategoria(mesa, id + '/' + posicao, lista, carta => peca(carta, naMao))
-            : textoVazio(naMao ? 'A Mão está vazia.' : 'O Monte está vazio.'));
+            : textoVazio(naMao ? 'A Mão está vazia.' : ficha.monte_quantidade ? 'Monte oculto · ' + ficha.monte_quantidade + ' carta(s).' : 'O Monte está vazio.'));
     }
 
-    const disponiveis = cartas.filter(carta => permitidas.has(carta.id) && !mao.has(carta.id) && !monte.has(carta.id));
+    painel.append(no('h3','Descarte visível'));
+    if (mestre && descarte.size) painel.append(botao('Reembaralhar no Monte', () => {
+        mesa.abrirFormulario('Reembaralhar descarte',[no('p','Devolver ao Monte as cartas disponíveis do descarte de '+ficha.nome+'?')],
+            'Reembaralhar',()=>mesa.operar('reembaralhar',{ficha_id:id,revisao:ficha.revisao}));
+    }));
+    const descartadas=cartas.filter(c => descarte.has(c.id));
+    painel.append(descartadas.length ? listarPorCategoria(mesa,id+'/descarte',descartadas,c=>peca(c,false,true)) : textoVazio('Nenhuma carta descartada.'));
+    const disponiveis = cartas.filter(carta => permitidas.has(carta.id) && !mao.has(carta.id) && !monte.has(carta.id) && !descarte.has(carta.id));
     if (podeEditar && disponiveis.length) {
         const escolher = seletor([['', 'Escolha uma carta']], '');
         for (const [, [categoria, itens]] of agruparCartas(mesa, disponiveis)) {
@@ -351,6 +397,13 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
 function codigosDaFicha(mesa, ficha) {
     const ids = cartasPossuidas(ficha);
     return mesa.estado.cartas.filter(c => ids.has(c.id)).map(c => c.codigo);
+}
+
+function posicoesDaFicha(mesa,ficha) {
+    const mao = new Set(ficha.mao ?? []), descarte = new Set(ficha.descarte ?? []);
+    return Object.fromEntries(mesa.estado.cartas.filter(c => ficha.estoque?.[c.id]).map(c => [c.codigo, {
+        ...ficha.estoque[c.id], zona: mao.has(c.id) ? 'mao' : descarte.has(c.id) ? 'descarte' : 'monte'
+    }]));
 }
 
 function importarFicha(mesa, {ficha, tipo} = {}) {
@@ -453,6 +506,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     const cartas = !jogador || rascunho || importada?.codigos?.length
         ? editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa, ficha))
         : null;
+    const recuperar = mestre && Object.keys(importada?.posicoes ?? {}).length ? marcar('Restaurar as zonas, o preparo e as quantidades do Excel', 'sim', !ficha) : null;
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
     const nivelInicial = nivelTravado ? ficha?.nivel ?? 1 : base?.nivel ?? 1;
     const nivel = entrada('number', nivelInicial, { min: 1, max: 999, required: true, readOnly: nivelTravado });
@@ -533,6 +587,13 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     nivel.addEventListener('input', atualizarForcas);
     atualizarForcas();
 
+    function cartasDoFormulario() {
+        if (!cartas) return {};
+        const codigos = cartas.ler();
+        if (!recuperar?.querySelector('input').checked) return {codigos_cartas:codigos};
+        return {codigos_cartas:codigos, posicoes_cartas:Object.fromEntries(codigos.filter(id => importada.posicoes[id]).map(id => [id,importada.posicoes[id]]))};
+    }
+
     const titulo = evoluir ? 'Distribuir pontos · ' + ficha.nome
         : ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem');
     mesa.abrirFormulario(titulo, [
@@ -552,11 +613,11 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
             no('small', rascunho || !jogador
                 ? 'Consulte as cartas pelo ID. A aba Cartas lista os IDs disponíveis.'
                 : 'Os novos IDs liberados entram no Monte. A Mão e as cartas já recebidas são mantidas.'),
-            cartas.painel] : [])
+            cartas.painel, ...(recuperar ? [recuperar] : [])] : [])
     ], evoluir ? 'Aplicar pontos de evolução' : rascunho ? 'Salvar rascunho' : 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir,
         nivel: numero(nivel), pa: paEditado ? numero(pa) : null, pa_turno: numero(paManual),
-        notas: notas.value, itens_livres: itens.value, ...(cartas ? { codigos_cartas: cartas.ler() } : {}),
+        notas: notas.value, itens_livres: itens.value, ...cartasDoFormulario(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
         atuais: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.atual)])),
         forcas: Object.fromEntries(camposForcas.map(f => [f.sigla, { limite: numero(f.limite), atual: numero(f.atual) }]))
@@ -571,11 +632,12 @@ export function mostrarCartas(mesa) {
         botao('Cadastrar carta', () => editarCarta(mesa), 'rpg9-primario'),
         botao('Cadastrar ação básica', () => editarCarta(mesa, null, { basica: true })),
         botao('Categorias', () => editarCategorias(mesa))));
+    if (cartas.length) cabecalho.append(botao('Imprimir cartas', () => escolherImpressao(mesa,visualDaCarta)));
     if (mestre) cabecalho.append(botao('Banco de cartas', b => mesa.executar(b, () => abrirBanco(mesa))));
     painel.append(cabecalho);
     if (mestre && administrador) {
         const modelo = no('a','Baixar molde TXT','rpg9-link');
-        modelo.href = './modelo-cartas-rpg9.txt?v=3';
+        modelo.href = './modelo-cartas-rpg9.txt?v=4';
         modelo.download = 'modelo-cartas-rpg9.txt';
         painel.append(grupo('rpg9-acoes',modelo,botao('Importar cartas por TXT', () => importarCartas(mesa))));
     } else if (mestre) {
@@ -625,7 +687,7 @@ function importarCartas(mesa) {
         no('small','Use o molde. A importação cadastra cartas novas nesta sala.')
     ],'Cadastrar cartas', async () => {
         const ficheiro = arquivo.files[0];
-        if (!/\.txt$/i.test(ficheiro.name) || ficheiro.size > 131072) throw new Error('Escolha um TXT de até 128 KB.');
+        if (!/\.txt$/i.test(ficheiro.name) || ficheiro.size > 786432) throw new Error('Escolha um TXT de até 768 KB.');
         const conteudo = new TextDecoder('utf-8',{fatal:true}).decode(await ficheiro.arrayBuffer());
         const cartas = conteudo.split(/\r?\n/).flatMap((linha,i) => {
             if (!linha.trim() || linha.trimStart().startsWith('#')) return [];
@@ -663,6 +725,7 @@ function conteudoCarta(carta) {
     if (equipamento) info.append(no('p', 'Enquanto equipada · ' + equipamento, 'rpg9-resultado'));
     if (carta.alvo) info.append(no('small', 'Alvo · ' + carta.alvo));
     if (carta.duracao) info.append(no('small', 'Duração · ' + carta.duracao));
+    for (const linha of resumoUso(carta)) info.append(no('small',linha));
     pagina.append(info);
     return pagina;
 }
@@ -698,6 +761,10 @@ function visualDaCarta(carta) {
     }
     const equipamento = resumoDosAjustes(carta.efeito_equipado);
     if (equipamento) regras.append(no('strong', 'Enquanto equipada · ' + equipamento, 'rpg9-carta-visual-faixas'));
+    for (const linha of resumoUso(carta)) regras.append(no('small',linha));
+    const limites=[carta.limite_uso==='turno' && '1 uso por turno',carta.limite_uso==='cena' && '1 uso por cena',
+        carta.max_usos_turno && carta.max_usos_turno+' por turno',carta.max_usos_cena && carta.max_usos_cena+' por cena'].filter(Boolean);
+    if (limites.length) regras.append(no('small',limites.join(' · ')));
     interior.append(regras);
     if (carta.alvo || carta.duracao) {
         interior.append(grupo('rpg9-carta-visual-detalhes',
@@ -724,7 +791,7 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) 
             dados.hidden = !visual.hidden;
             alternar.textContent = visual.hidden ? 'Ver carta' : 'Ver detalhes';
         });
-        opcoes.append(alternar);
+        opcoes.append(alternar,botao('Imprimir / PDF',b => mesa.executar(b,() => imprimirCartas([carta],visualDaCarta))));
         if (mesa.estado.mestre) opcoes.append(botao('Editar carta e acesso', () => editarCarta(mesa, carta)));
         if (mesa.estado.mestre && carta.autor) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
@@ -791,6 +858,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             resultado_efeito: temFaixas ? resultadoEfeito.value || null : null
         };
     }
+    const uso=editorUso(carta,basica);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const inicial = marcar('Disponível na criação do personagem', 'sim', Boolean(carta?.inicial));
@@ -803,7 +871,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     if (passivos && carta?.efeito_equipado) passivos.preencher({ modificador: carta.efeito_equipado });
     const editarEquipamento = no('details', null, 'rpg9-categoria');
     if (passivos) editarEquipamento.append(no('summary', 'Efeito enquanto equipada'),
-        no('small', 'Os ajustes valem enquanto a carta está pronta na Mão.'), passivos.painel);
+        no('small', 'Os ajustes valem na Mão. Marque “Exigir equipar” para ativá-los apenas enquanto o equipamento está em uso.'), passivos.painel);
     function atualizarPrevia() {
         if (!previa.open) return;
         const valores = faixas.map(numero);
@@ -812,7 +880,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         const visual = visualDaCarta({
             codigo: codigo.value, nome: nome.value || 'Carta sem nome', tipo: tipo.value,
             texto: texto.value, pa: numero(pa), subtitulo: subtitulo.value, alvo: alvo.value, duracao: duracao.value,
-            ...dadosDeRolagem(valores), imagem,
+            ...dadosDeRolagem(valores), uso:uso.ler(true), imagem,
             efeito_equipado: passivos ? passivos.ler({ previa: true }).modificador : undefined,
             categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
         });
@@ -848,7 +916,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         : 'A liberação por ficha vale durante a aventura. Bloquear retira a carta da Mão ou do Monte da ficha.'));
 
     mesa.abrirFormulario(basica ? (carta ? 'Editar ação básica' : 'Cadastrar ação básica') : (carta ? 'Editar carta' : 'Cadastrar carta'), [
-        previa,
+        previa, ...(carta ? [botao('Imprimir carta salva / PDF',b=>mesa.executar(b,()=>imprimirCartas([carta],visualDaCarta)))] : []),
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
@@ -864,7 +932,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         no('h3', 'Dano ou efeito'),
         no('small', 'Preencha as três faixas para usar um d10 separado nesta rolagem.'),
         grupo('rpg9-grade', ...faixas.map((f, i) => campo(['1–3', '4–7', '8–10'][i], f))),
-        painelEfeito,
+        painelEfeito, uso.elemento,
         ...(passivos ? [editarEquipamento] : []),
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
         ...(carta?.imagem ? [tirarFoto] : []),
@@ -886,7 +954,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
                 : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
                     .map(a => ({ ficha:a.ficha, estado:a.controle.value })) }),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
-            pa: numero(pa), ...dadosDeRolagem(valores)
+            pa: numero(pa), uso:uso.ler(), ...dadosDeRolagem(valores)
         };
         if (passivos) dados.efeito_equipado = passivos.ler().modificador ?? {};
         if (foto.files.length) Object.assign(dados, await prepararFoto(foto.files[0]));

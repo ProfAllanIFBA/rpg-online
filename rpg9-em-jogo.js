@@ -1,6 +1,6 @@
 import { botao, campo, grupo, no, seletor, textoVazio } from './rpg9-ui.js?v=5';
-import { mostrarAvatar } from './rpg9-midia.js?v=2';
-import { abrirEfeito, nomeDoEfeito } from './rpg9-efeitos.js?v=1';
+import { mostrarAvatar } from './rpg9-midia.js?v=3';
+import { abrirEfeito, nomeDoEfeito } from './rpg9-efeitos.js?v=2';
 
 const chaveDaFoto = carta => carta.carta_id + ':' + carta.revisao;
 

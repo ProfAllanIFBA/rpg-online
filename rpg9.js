@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { CenaRpg9 } from './rpg9-cena.js?v=4';
-import { MidiasRpg9 } from './rpg9-midia.js?v=2';
+import { CenaRpg9 } from './rpg9-cena.js?v=5';
+import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
@@ -20,6 +20,9 @@ export class MesaCampanha {
         this.mudarCena = mudarCena;
         this.sessaoConsultada = undefined;
         this.aba = 0;
+        this.cenaId = null;
+        this.trocaPendente = false;
+        this.menuCenas = grupo('rpg9-seletor-cenas');
         this.atualizacao = null;
         this.pendente = false;
         this.midias = new MidiasRpg9(banco);
@@ -62,9 +65,43 @@ export class MesaCampanha {
         this.dialogo.addEventListener('cancel', evento => {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
         });
-        this.raiz.replaceChildren(cabecalho, menu, this.aviso, this.conteudo, this.dialogo);
+        this.raiz.replaceChildren(cabecalho, this.menuCenas, menu, this.aviso, this.conteudo, this.dialogo);
         this.raiz.hidden = false;
         this.renderizar();
+        if (sistema.menuCenas) {
+            let id;
+            try { id = sessionStorage.getItem(this.chaveDaCena()); } catch {}
+            const cenas = estado.cenas ?? [];
+            const inicial = cenas.find(c => c.id === id && c.sessao_id === (estado.sessao_ativa_id ?? null))
+                ?? (id === '' ? null : cenas.find(c => c.minha && c.estado === 'aberta' && c.sessao_id === (estado.sessao_ativa_id ?? null)));
+            if (inicial) this.trocarCena(inicial.id);
+        }
+    }
+
+    chaveDaCena() { return 'rpg9-cena:' + this.sala + ':' + this.estado.eu; }
+
+    async trocarCena(id) {
+        if (this.trocaPendente) return;
+        if (this.dialogo.open) this.dialogo.close();
+        const anterior = this.cenaId;
+        this.trocaPendente = true;
+        try {
+            const { data, error } = await this.banco.rpc('rpg9_na_cena', {
+                p_sala: this.sala, p_cena: id, p_pedido: 'estado_da_mesa', p_dados: {}
+            });
+            if (error) throw error;
+            this.cenaId = id;
+            try { sessionStorage.setItem(this.chaveDaCena(),id ?? ''); } catch {}
+            this.estado = data;
+            this.sessaoConsultada = undefined;
+            this.cena.limparContexto();
+            this.renderizar();
+            if (this.cena.ativo) await this.cena.carregar();
+        } catch (e) {
+            this.cenaId = anterior;
+            this.renderizar();
+            this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
+        } finally { this.trocaPendente = false; }
     }
 
     abrirAba(indice) {
@@ -119,7 +156,10 @@ export class MesaCampanha {
         if (this.sessaoConsultada === ativa) this.sessaoConsultada = undefined;
         const id = this.sessaoConsultada === undefined ? ativa : this.sessaoConsultada;
         const sessao = sessoes.find(item => item.id === id) ?? sessaoInicial;
-        this.mudarChat(sessao, id !== ativa);
+        const cena = this.estado.cenas?.find(c => c.id === this.cenaId);
+        const verCena = cena && this.sessaoConsultada === undefined;
+        this.mudarChat(verCena ? {id: cena.id, titulo: cena.nome} : sessao, id !== ativa || this.estado.pode_agir_cena === false);
+        if (this.sistema.menuCenas) this.menuCenas.replaceChildren(this.sistema.menuCenas(this));
         this.tituloTurno.textContent = this.estado.turnos_ativos === false ? 'Sem contagem de turnos'
             : 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
         this.botoes.forEach((aba, i) => {
@@ -141,7 +181,9 @@ export class MesaCampanha {
     }
 
     async rpc(nome, dados = {}) {
-        const { data, error } = await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
+        const contextual = this.estado.modo === 'rpg9' && this.cenaId && ['estado_da_mesa','rpg9_operar','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena'].includes(nome);
+        const { data, error } = contextual ? await this.banco.rpc('rpg9_na_cena', {p_sala:this.sala,p_cena:this.cenaId,p_pedido:nome,p_dados:dados})
+            : await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
         if (error) throw error;
         return data;
     }
@@ -159,7 +201,9 @@ export class MesaCampanha {
             this.pendente = false;
             try {
                 const resumir = this.aba !== 0 && this.estado.modo !== 'rpg9';
+                const cenaPedida = this.cenaId;
                 const estado = await this.rpc(resumir ? 'mesa_resumo' : 'estado_da_mesa');
+                if (this.trocaPendente || cenaPedida !== this.cenaId) continue;
                 if (resumir && this.aba === 0) { this.pendente = true; continue; }
                 if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
                     const mudouMestre = this.estado.mestre !== estado.mestre;
@@ -168,14 +212,21 @@ export class MesaCampanha {
                         if (this.dialogo.open) this.dialogo.close();
                         this.dialogo.replaceChildren();
                     }
+                    if (this.cenaId && (estado.sessao_ativa_id !== this.estado.sessao_ativa_id || !estado.cenas?.some(c => c.id === this.cenaId))) {
+                        await this.trocarCena(null);
+                        continue;
+                    }
                     this.estado = estado;
                     this.renderizar();
+
                     if (mudouMestre) {
                         this.informar(estado.mestre ? 'Você assumiu a mestria desta mesa.' : 'Você agora participa como jogador.');
                     }
                 }
+                if (this.cena.ativo && estado.modo === 'rpg9') this.cena.carregar();
                 if (this.aviso.dataset.erro === 'sincronizacao') this.informar('');
             } catch (erro) {
+                if (this.cenaId && erro.code === 'P0002') { await this.trocarCena(null); continue; }
                 this.informar('Não foi possível atualizar a mesa. ' + erro.message, 'sincronizacao');
             }
         }
@@ -187,6 +238,7 @@ export class MesaCampanha {
     }
 
     async operar(acao, dados) {
+        if (this.trocaPendente) throw new Error('Aguarde a abertura da cena.');
         const resultado = await this.rpc(this.estado.modo === 'rpg9' ? 'rpg9_operar' : 'mesa_operar', { p_acao: acao, p_dados: dados ?? {} });
         if (resultado.evento) {
             this.mostrarEvento(resultado.evento);

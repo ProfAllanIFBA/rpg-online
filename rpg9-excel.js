@@ -1,8 +1,8 @@
 import { atributos, reservas } from './rpg9-ui.js?v=2';
 import { abrirPastaExcel, biblioteca } from './gurps/excel.js?v=4';
 
-export const tituloModelo = 'RPG Online | Ficha RPG 9 | 3';
-export const modeloRpg9 = new URL('./modelo-rpg9.xlsx?v=3', import.meta.url).href;
+export const tituloModelo = 'RPG Online | Ficha RPG 9 | 4';
+export const modeloRpg9 = new URL('./modelo-rpg9.xlsx?v=4', import.meta.url).href;
 export const maxCartas = 100;
 export const normalizarCodigo = valor => valor.trim().toLowerCase();
 export const codigoValido = codigo => /^[a-z0-9][a-z0-9_-]{0,39}$/.test(codigo);
@@ -33,19 +33,34 @@ export async function lerFichaExcel(arquivo) {
     const aba = pasta.getWorksheet('Ficha');
     const versao = aba && valor(aba,'A1');
     const antiga = versao === 'RPG Online | Ficha RPG 9 | 1';
-    if (!antiga && versao !== 'RPG Online | Ficha RPG 9 | 2' && versao !== tituloModelo) throw new Error('Use o modelo Excel do RPG 9.');
+    const versao3 = versao === 'RPG Online | Ficha RPG 9 | 3';
+    if (!antiga && !versao3 && versao !== 'RPG Online | Ficha RPG 9 | 2' && versao !== tituloModelo) throw new Error('Use o modelo Excel do RPG 9.');
     const nome = String(valor(aba,campos.nome) ?? '').trim();
     const notas = String(valor(aba,campos.notas) ?? '');
-    const itens = versao === tituloModelo ? String(valor(aba,'A39') ?? '') : undefined;
+    const itens = versao3 || versao === tituloModelo ? String(valor(aba,'A39') ?? '') : undefined;
     if (nome.length > 80 || notas.length > 4000 || (itens?.length ?? 0) > 4000) throw new Error('Revise o tamanho do nome e das anotações.');
     const lerAtributos = col => Object.fromEntries(atributos.map(([sigla], i) => [sigla, inteiro(aba,col + (11+i))]));
-    const codigos = [];
+    const codigos = [], posicoes = Object.create(null);
     aba.eachRow((linha, i) => {
         if (i < primeiraCarta || linha.getCell(6).value == null) return;
         const codigo = String(valor(aba,'F'+i)).trim();
         if (!codigo) return;
         if (i >= primeiraCarta + maxCartas) throw new Error('Use as 100 linhas reservadas aos IDs.');
-        codigos.push(codigo);
+        const id = normalizarCodigo(codigo);
+        if (!codigoValido(id) || codigos.includes(id)) throw new Error('ID inválido ou repetido em F' + i + '.');
+        codigos.push(id);
+        if (versao === tituloModelo) {
+            const opcao = col => String(valor(aba,col+i) ?? '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+            const zona = opcao('G'), equipada = opcao('J');
+            const quantidade = inteiro(aba,'H'+i), preparo = inteiro(aba,'I'+i);
+            if (!zona && quantidade == null && preparo == null && !equipada) return;
+            if (!['mao','monte','descarte'].includes(zona) || !['','sim','nao'].includes(equipada)
+                || quantidade < 0 || quantidade > 9999 || preparo < 0 || preparo > 999
+                || (zona !== 'mao' && (preparo > 0 || equipada === 'sim')) || (preparo > 0 && equipada === 'sim')) {
+                throw new Error('Confira zona, quantidade, preparo e equipamento da carta na linha ' + i + '.');
+            }
+            posicoes[id] = { zona, ...(quantidade != null && {quantidade}), ...(preparo && {preparo}), equipada: equipada === 'sim' };
+        }
     });
     const nivel = inteiro(aba,campos.nivel,1);
     const manualAntigo = inteiro(aba, antiga ? 'B8' : 'D8');
@@ -58,11 +73,11 @@ export async function lerFichaExcel(arquivo) {
         forcas:Object.fromEntries(reservas.map(([sigla],i) => [sigla,{
             atual:inteiro(aba,(antiga ? 'B' : 'C')+(28+i)), limite:inteiro(aba,(antiga ? 'C' : 'D')+(28+i))
         }])),
-        codigos
+        codigos, posicoes
     };
 }
 
-export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6) {
+export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6, posicoes = {}) {
     const [Excel, resposta] = await Promise.all([biblioteca(),fetch(modeloRpg9)]);
     if (!resposta.ok) throw new Error('Não foi possível carregar o modelo Excel.');
     const pasta = new Excel.Workbook();
@@ -95,7 +110,15 @@ export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6) {
         const celula = aba.getCell(ref);
         celula.value = {formula:celula.formula, result};
     }
-    codigos.forEach((codigo,i) => set('F'+(primeiraCarta+i),codigo));
+    codigos.forEach((codigo,i) => {
+        const linha = primeiraCarta+i, p = posicoes[codigo];
+        set('F'+linha,codigo);
+        if (!p) return;
+        set('G'+linha, {mao:'Mão', monte:'Monte', descarte:'Descarte'}[p.zona]);
+        set('H'+linha,p.quantidade);
+        set('I'+linha,p.preparo ?? 0);
+        set('J'+linha,p.empunhada ? 'Sim' : 'Não');
+    });
     const blob = new Blob([await pasta.xlsx.writeBuffer()],{type:mime});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

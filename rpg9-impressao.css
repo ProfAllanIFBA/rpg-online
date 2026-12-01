@@ -1,0 +1,19 @@
+@page {size:A4 portrait;margin:10mm 7mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#201e1c;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{width:196mm;display:grid;grid-template-columns:repeat(3,64mm);grid-auto-rows:89mm;gap:2mm;align-content:start;break-after:page}
+main:last-child{break-after:auto}
+article{--tinta:#544f48;border:.35mm solid #332f2a;border-radius:2mm;padding:1.4mm;width:64mm;height:89mm;break-inside:avoid}
+[data-tipo="Arma"]{--tinta:#73442e}[data-tipo="Magia"]{--tinta:#504778}[data-tipo="Proteção"]{--tinta:#375a67}
+[data-tipo="Técnica"]{--tinta:#325944}[data-tipo="Item"]{--tinta:#775a27}[data-tipo="Armadilha"]{--tinta:#7c4148}
+.rpg9-carta-visual-interior{height:100%;display:flex;flex-direction:column;gap:.65mm}
+.rpg9-carta-visual-topo,.rpg9-carta-visual-tarja,.rpg9-carta-visual-rodape,.rpg9-carta-visual-detalhes{display:flex;align-items:center;justify-content:space-between;gap:1mm}
+.rpg9-carta-visual-topo{min-height:6mm;color:var(--tinta)} h3{font-size:10pt;margin:0;line-height:1.02;overflow-wrap:anywhere}
+.rpg9-carta-visual-topo>strong{white-space:nowrap;font-size:8pt}.rpg9-carta-visual-imagem{height:29mm;flex:none;background:white;border:.2mm solid #b5aea0}
+.rpg9-carta-visual-imagem img{width:100%;height:100%;object-fit:cover}
+.rpg9-carta-visual-tarja{padding:.7mm 1mm;background:var(--tinta);color:white;font-size:7.4pt}
+.rpg9-carta-visual-regras{flex:1;min-height:0;overflow:hidden;line-height:1.14;overflow-wrap:anywhere;font-size:8pt}
+.rpg9-carta-visual-regras>*{display:block;margin:0 0 .65mm}.rpg9-carta-visual-faixas>*{margin-right:1mm}
+.rpg9-carta-visual-detalhes{font-size:6.5pt;line-height:1.05;overflow-wrap:anywhere}
+.rpg9-carta-visual-rodape{border-top:.2mm solid #aca596;padding-top:.5mm;color:var(--tinta);font-size:6pt}.rpg9-carta-visual-rodape small{font-size:5.5pt}
+aside{font:10pt/1.3 Arial,sans-serif}aside section{margin-bottom:5mm}aside h2{font-size:14pt}aside section>*{display:block}

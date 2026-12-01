@@ -62,14 +62,16 @@ Deno.serve(async (req: Request) => {
     }
     const sala = campos.get('sala');
     const ficha = campos.get('ficha');
+    const cena = campos.get('cena');
     if ((acao !== 'enviar' && acao !== 'remover') || typeof sala !== 'string' || !uuid.test(sala) ||
+        (cena !== null && (typeof cena !== 'string' || !uuid.test(cena) || ficha !== null)) ||
         (ficha !== null && (typeof ficha !== 'string' || !uuid.test(ficha)))) {
         return resposta({ erro: 'Sala ou personagem inválido.' }, 400);
     }
 
     async function editar(p_acao: string, p_id: string | null = null) {
-        const resultado = await admin.rpc('rpg9_editar_midia', {
-            p_usuario: user!.id, p_sala: sala, p_ficha: ficha, p_acao, p_id
+        const resultado = await admin.rpc('rpg9_editar_midia_cena', {
+            p_usuario: user!.id, p_sala: sala, p_ficha: ficha, p_cena: cena, p_acao, p_id
         });
         if (resultado.error) throw new Error(resultado.error.message);
         return resultado.data as { id?: string; caminho: string | null } | null;
