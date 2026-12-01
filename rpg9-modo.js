@@ -1,12 +1,12 @@
 import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=19';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=19';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=20';
 import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
 import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=5';
 
-import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=2';
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=3';
 
 import { mostrarDefesas } from './rpg9-defesas.js?v=1';
 
@@ -36,7 +36,7 @@ function tarefasRpg9(mesa, painel) {
     painel.append(catalogoTestesDirecionados(mesa));
     painel.append(grupo('rpg9-linha', no('h3', 'Tarefas da campanha'),
         grupo('rpg9-acoes', botao('Preparar tarefa', () => criarTeste(mesa, { preparar: true })),
-            botao('Criar teste na hora', () => criarTeste(mesa)))));
+            botao('Criar teste manual', () => criarTeste(mesa)))));
     if (!tarefas.length) painel.append(textoVazio('As tarefas que você preparar podem ser abertas em qualquer sessão.'));
     for (const tarefa of tarefas) {
         painel.append(grupo('rpg9-bloco',

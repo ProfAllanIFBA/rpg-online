@@ -1,3 +1,4 @@
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=3';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=5';
 import { textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
@@ -66,16 +67,21 @@ export function mostrarJogadas(mesa) {
     const { testes, mestre } = mesa.estado;
     const painel = no('section', null, 'rpg9-pilha');
     const cabecalho = grupo('rpg9-linha', no('h3', 'Testes da mesa'));
-    if (mestre && mesa.estado.pode_agir_cena !== false) cabecalho.append(botao('Criar teste', () => criarTeste(mesa), 'rpg9-primario'));
+    if (mestre && mesa.estado.pode_agir_cena !== false) {
+        const enviar = botao('Enviar teste ao chat', () => abrirTesteDirecionado(mesa), 'rpg9-primario');
+        enviar.disabled = Boolean(precisaAbrirCenaDoTeste(mesa));
+        if (enviar.disabled) enviar.title = 'Abra a cena dos participantes.';
+        cabecalho.append(grupo('rpg9-acoes', enviar, botao('Criar teste manual', () => criarTeste(mesa))));
+    }
     painel.append(cabecalho, dadosAvulsos(mesa), painelResolucao(mesa));
     const abertos = testes.filter(t => t.situacao === 'aberto');
-    if (!abertos.length) painel.append(textoVazio(mestre ? 'Nenhum teste aberto.' : 'Quando o mestre escolher você para um teste, ele aparece aqui.'));
+    if (!abertos.length) painel.append(textoVazio(mestre ? 'Nenhum teste aberto.' : 'Nenhuma jogada manual aberta. Os testes direcionados aparecem no chat.'));
     for (const teste of abertos) painel.append(mostrarTeste(mesa, teste));
 
     const encerrados = testes.filter(t => t.situacao !== 'aberto');
     if (encerrados.length) {
         const historico = no('details', null, 'rpg9-teste-historico');
-        historico.open = mesa.historicoAberto ?? !abertos.length;
+        historico.open = mesa.historicoAberto ?? false;
         historico.addEventListener('toggle', () => { mesa.historicoAberto = historico.open; });
         historico.append(no('summary', 'Histórico de testes'),
             grupo('rpg9-pilha', ...encerrados.map(t => mostrarTeste(mesa, t))));
@@ -91,11 +97,13 @@ export function dadosAvulsos(mesa) {
     const candidatas = fichasComAcao(estado);
     const rolar = botao('Rolar d10 avulso', () => abrirD10Avulso(mesa));
     const usar = botao('Usar carta', () => escolherCartas(mesa, candidatas));
-    const reacao = botaoReacao(mesa);
-    rolar.disabled = bloqueado || (!estado.mestre && fichas.some(f => f.dono_id===estado.eu && f.condicao?.fora));
+    const testePendente = testeDirecionadoPendente(estado);
+    const reacao = testePendente ? null : botaoReacao(mesa);
+    rolar.disabled = testePendente || bloqueado || (!estado.mestre && fichas.some(f => f.dono_id===estado.eu && f.condicao?.fora));
     usar.disabled = bloqueado || !candidatas.length;
-    const ajuda = bloqueado
-        ? 'Aguarde o mestre liberar suas ações e o d10 avulso.'
+    const ajuda = testePendente
+        ? 'Realize o teste pendente no chat para liberar outras rolagens.'
+        : bloqueado ? 'Aguarde o mestre liberar suas ações e o d10 avulso.'
         : candidatas.length ? '' : 'Crie uma ficha ou confira as cartas disponíveis.';
     return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, usar, ...(reacao ? [reacao] : [])), ...(ajuda ? [no('small', ajuda)] : []));
 }
@@ -137,6 +145,7 @@ function abrirD10Avulso(mesa) {
         ...(personagem ? [campo('Personagem', personagem)] : []),
         campoAtributo, campo('Bônus ou redutor', bonus)
     ], 'Rolar d10', () => {
+        if (testeDirecionadoPendente(mesa.estado)) throw new Error('Realize o teste pendente no chat.');
         const ficha = obterFicha();
         if (atributo.value && valorAtributo(ficha, atributo.value) == null) {
             throw new Error('O atributo escolhido está indisponível na ficha.');
@@ -325,6 +334,8 @@ function escolherCartas(mesa, fichas, escolhida) {
         } else if (selecionadas.some(({ carta }) => !(carta.basica ? ficha.acoes_basicas : ficha.cartas)?.includes(carta.id)
             || cartas.get(carta.id)?.revisao !== carta.revisao)) {
             erro = 'Uma carta selecionada mudou. Abra o seletor novamente.';
+        } else if (testeDirecionadoPendente(estado) && selecionadas.some(a => a.rolar?.checked)) {
+            erro = 'Desmarque a rolagem das cartas ou realize o teste pendente no chat.';
         } else if (selecionadas.some(a => a.alvo?.value && !a.alvo.disabled && !estado.alvos_ataque?.some(f => f.id === a.alvo.value))) {
             erro = 'O alvo saiu da cena. Escolha outro personagem.';
         } else if (selecionadas.length > 100) {
@@ -534,6 +545,7 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
 function mostrarTeste(mesa, teste) {
     const { mestre, eu, vez } = mesa.estado;
     const aberto = teste.situacao === 'aberto';
+    const testePendente = testeDirecionadoPendente(mesa.estado);
     const cabecalho = grupo('rpg9-linha', no('h4', teste.titulo),
         no('small', aberto ? 'Etapa ' + teste.etapa : nomesDecisao[teste.situacao]));
     const secao = no('article', null, 'rpg9-bloco');
@@ -578,11 +590,11 @@ function mostrarTeste(mesa, teste) {
         }
         secao.append(lista);
         const acoes = no('div', null, 'rpg9-acoes');
-        if (proprioPapel && (!propria || propria.estado === 'proposta')) {
+        if (proprioPapel && !testePendente && (!propria || propria.estado === 'proposta')) {
             acoes.append(botao(propria ? 'Editar proposta' : 'Propor jogada',
                 () => propor(mesa, teste, propria), 'rpg9-primario'));
         }
-        if (propria?.estado === 'liberada') {
+        if (propria?.estado === 'liberada' && !testePendente) {
             const aguardaVez = !mestre && proprioPapel === 'ativo' && Boolean(vez && vez !== eu);
             const rolar = botao(aguardaVez ? 'Aguardando sua vez' : 'Rolar d10', b =>
                 mesa.executar(b, () => mesa.operar('rolar_teste', dadosEtapa(teste))), 'rpg9-primario');

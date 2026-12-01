@@ -10,13 +10,41 @@ function descricao(tarefa) {
     return '1d10 + ' + regra.atributo + (regra.bonus ? ' ' + sinal(regra.bonus) : '') + ' ≥ ' + tarefa.nd;
 }
 
-function editarTeste(mesa, tarefa) {
+export function testeDirecionadoPendente(estado) {
+    return !estado.mestre && estado.testes_pendentes?.some(t => t.pode_rolar);
+}
+
+function selecaoDeAlvos(mesa) {
+    const fichas = mesa.estado.fichas.filter(f => f.na_cena !== false
+        && (f.tipo === 'npc' || (f.tipo === 'jogador' && f.formacao_confirmada && mesa.estado.jogadores.some(j => j.id === f.dono_id))));
+    const lista = no('fieldset', null, 'rpg9-fichas-destino');
+    lista.append(no('legend', 'Quem faz o teste'));
+    if (!fichas.length) lista.append(textoVazio('Adicione NPCs ou personagens com a formação confirmada à cena.'));
+    for (const f of fichas) lista.append(marcar(f.nome + (f.tipo === 'npc' ? ' · NPC' : ''), f.id, false));
+    const todos = botao('Marcar todos', () => lista.querySelectorAll('input').forEach(i => { i.checked = true; }));
+    todos.disabled = !fichas.length;
+    return {
+        campos: [lista, todos],
+        ler() {
+            const ids = [...lista.querySelectorAll('input:checked')].map(i => i.value);
+            if (!ids.length) throw new Error('Selecione pelo menos um personagem ou NPC.');
+            return ids;
+        }
+    };
+}
+
+export function abrirTesteDirecionado(mesa) {
+    editarTeste(mesa, null, selecaoDeAlvos(mesa));
+}
+
+function editarTeste(mesa, tarefa, alvos) {
     const regra = tarefa?.teste_direcionado ?? {};
     const titulo = entrada('text', tarefa?.titulo, { required: true, maxLength: 200 });
     const instrucao = entrada('textarea', regra.instrucao, { maxLength: 1000, rows: 2 });
     const atributo = seletor(atributos, regra.atributo ?? 'F');
     const nd = entrada('number', tarefa?.nd ?? 7, { required: true, min: 1, max: 9999 });
     const bonus = entrada('number', regra.bonus, { min: -9999, max: 9999, placeholder: '0' });
+    const sucesso = entrada('textarea', regra.sucesso, { maxLength: 400, rows: 2 });
     const narrativa = entrada('textarea', regra.narrativa, { maxLength: 400, rows: 2 });
     const duracao = entrada('number', regra.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
     const ajuste = editorDeAjustes();
@@ -26,40 +54,46 @@ function editarTeste(mesa, tarefa) {
     falha.append(no('summary', 'Consequência da falha (opcional)'), campo('O que acontece', narrativa),
         campo('Duração em turnos', duracao, 'Para ajustes enquanto ativos ou a cada avanço de turno.'),
         ajuste.painel);
-    mesa.abrirFormulario(tarefa ? 'Editar teste direcionado' : 'Preparar teste direcionado', [
+    const local = contexto(mesa);
+    const lote = alvos ? crypto.randomUUID() : null;
+    const cabecalho = alvos ? 'Enviar teste ao chat' : tarefa ? 'Editar teste direcionado' : 'Preparar teste direcionado';
+    mesa.abrirFormulario(cabecalho, [
         campo('Nome do teste', titulo), campo('Instrução (opcional)', instrucao),
-        grupo('rpg9-grade', campo('Atributo', atributo), campo('ND', nd), campo('Bônus do teste', bonus)), falha
-    ], 'Salvar teste', () => mesa.operar('salvar_teste_direcionado', {
-        id: tarefa?.id, titulo: titulo.value, instrucao: instrucao.value, atributo: atributo.value, nd: numero(nd),
-        bonus: numero(bonus), narrativa: narrativa.value, duracao: numero(duracao), ajustes: ajuste.ler()
-    }));
+        grupo('rpg9-grade', campo('Atributo', atributo), campo('ND', nd), campo('Bônus do teste', bonus)),
+        ...(alvos?.campos ?? []), campo('Mensagem em caso de sucesso (opcional)', sucesso), falha
+    ], alvos ? 'Enviar ao chat' : 'Salvar teste', () => {
+        const teste = {
+            titulo: titulo.value, instrucao: instrucao.value, atributo: atributo.value, nd: numero(nd),
+            bonus: numero(bonus), sucesso: sucesso.value, narrativa: narrativa.value,
+            duracao: numero(duracao), ajustes: ajuste.ler()
+        };
+        return alvos
+            ? mesa.operar('liberar_teste_direcionado', { ...local, teste, fichas: alvos.ler(), lote })
+            : mesa.operar('salvar_teste_direcionado', { ...teste, id: tarefa?.id });
+    });
 }
 
 function liberarTeste(mesa, tarefa) {
     const local = contexto(mesa);
-    const fichas = mesa.estado.fichas.filter(f => f.na_cena !== false
-        && (f.tipo === 'npc' || (f.tipo === 'jogador' && f.formacao_confirmada && mesa.estado.jogadores.some(j => j.id === f.dono_id))));
-    const lista = no('fieldset', null, 'rpg9-fichas-destino');
-    lista.append(no('legend', 'Quem faz o teste'));
-    if (!fichas.length) lista.append(textoVazio('Adicione NPCs ou personagens com a formação confirmada ao elenco.'));
-    for (const f of fichas) lista.append(marcar(f.nome + (f.tipo === 'npc' ? ' · NPC' : ''), f.id, false));
-    const todos = botao('Marcar todos', () => lista.querySelectorAll('input').forEach(i => { i.checked = true; }));
-    todos.disabled = !fichas.length;
+    const alvos = selecaoDeAlvos(mesa);
     const lote = crypto.randomUUID();
     mesa.abrirFormulario(tarefa.titulo, [no('p', descricao(tarefa)),
         ...[tarefa.teste_direcionado.instrucao].filter(Boolean).map(texto => no('p', texto, 'rpg9-texto')),
-        todos, lista], 'Liberar para a cena', () => {
-        const ids = [...lista.querySelectorAll('input:checked')].map(i => i.value);
-        if (!ids.length) throw new Error('Selecione pelo menos um personagem ou NPC.');
-        return mesa.operar('liberar_teste_direcionado', { ...local, tarefa_id: tarefa.id, fichas: ids, lote });
-    });
+        ...alvos.campos], 'Enviar ao chat', () => mesa.operar('liberar_teste_direcionado', {
+        ...local, tarefa_id: tarefa.id, fichas: alvos.ler(), lote
+    }));
+}
+
+export function precisaAbrirCenaDoTeste(mesa) {
+    return !mesa.cenaId && mesa.estado.cenas?.some(c => c.estado === 'aberta'
+        && c.sessao_id === (mesa.estado.sessao_ativa_id ?? null));
 }
 
 export function catalogoTestesDirecionados(mesa) {
     const tarefas = mesa.estado.tarefas.filter(t => t.teste_direcionado);
     const secao = grupo('rpg9-pilha', grupo('rpg9-linha', no('h3', 'Testes direcionados'),
         botao('Preparar teste direcionado', () => editarTeste(mesa), 'rpg9-primario')));
-    const semCena = !mesa.cenaId && mesa.estado.cenas?.some(c => c.estado === 'aberta' && c.sessao_id === (mesa.estado.sessao_ativa_id ?? null));
+    const semCena = precisaAbrirCenaDoTeste(mesa);
     if (semCena) secao.append(no('p', 'Para liberar um teste, abra a cena dos participantes.'));
     for (const tarefa of tarefas) {
         const liberar = botao('Escolher participantes', () => liberarTeste(mesa, tarefa));
@@ -98,22 +132,24 @@ export function testesNoChat(mesa, destino, consulta) {
         const ficha = mesa.estado.fichas.find(f => f.id === t.ficha_id);
         const acoes = grupo('rpg9-acoes');
         const impedimento = !t.na_cena ? 'Personagem saiu da cena'
-            : ficha?.condicao?.fora ? 'Fora de jogo'
-            : !mesa.estado.mestre && mesa.estado.dados_bloqueados ? 'Dados bloqueados pelo mestre' : '';
+            : ficha?.condicao?.fora ? 'Fora de jogo' : '';
         if (t.pode_rolar) {
-            const rolar = botao('Rolar 1d10', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
+            const rolar = botao('Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);
-            rolar.setAttribute('aria-label', 'Rolar 1d10 · ' + t.titulo + ' · ' + t.personagem);
+            rolar.setAttribute('aria-label', 'Realizar ' + t.titulo + ' · ' + t.personagem + ' · ' + descricao(t));
             acoes.append(rolar, botao('Abrir ficha', () => mesa.abrirFicha(t.ficha_id)));
         }
         if (mesa.estado.mestre) {
-            const cancelar = botao('Cancelar teste', b => agir(b,'cancelar_teste_direcionado', t.id));
+            const cancelar = botao('Cancelar teste', b => agir(b, 'cancelar_teste_direcionado', t.id));
             cancelar.setAttribute('aria-label', 'Cancelar teste · ' + t.titulo + ' · ' + t.personagem);
             acoes.append(cancelar);
         }
-        return grupo('rpg9-bloco', no('strong', t.titulo + ' · ' + t.personagem), no('small', descricao(t)),
+        return grupo('rpg9-bloco', no('strong', t.titulo + ' · ' + t.personagem), no('p', t.atributo + ' contra ND ' + t.nd + (t.bonus ? ' · Bônus ' + sinal(t.bonus) : '')),
             ...(t.instrucao ? [no('p', t.instrucao, 'rpg9-texto')] : []),
             ...(impedimento ? [no('small', impedimento)] : []), acoes);
     });
-    destino.replaceChildren(no('h3', 'Testes pendentes'), aviso, ...cards);
+    const bloqueio = testeDirecionadoPendente(mesa.estado)
+        ? [no('small', 'Realize o teste para liberar as outras rolagens. Você ainda pode preparar cartas.')]
+        : [];
+    destino.replaceChildren(no('h3', 'Testes pendentes'), ...bloqueio, aviso, ...cards);
 }
