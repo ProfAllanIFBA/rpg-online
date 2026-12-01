@@ -166,10 +166,11 @@ export function painelResolucao(mesa) {
     for (const a of [...pendentes,...lista.filter(a => a.situacao !== 'pendente')]) {
         const linha = grupo('rpg9-bloco', no('strong', a.personagem + ' · ' + a.nome),
             no('small', 'Turno ' + a.turno + ' · ' + ({pendente:'Aguardando o mestre',aplicada:'Consequência aplicada',dispensada:'Sem consequência',registrada:'Uso registrado'})[a.situacao]));
-        if (a.situacao === 'pendente' && mesa.estado.mestre && mesa.estado.pode_agir_cena !== false) {
+        if (a.situacao === 'pendente' && a.alvejado_id && !a.defesa) linha.append(no('small', 'Aguardando defesa de ' + a.dados.alvo_direcionado));
+        if (a.situacao === 'pendente' && (!a.dados.alvo_direcionado || (a.alvejado_id && a.defesa?.acertou)) && mesa.estado.mestre && mesa.estado.pode_agir_cena !== false) {
             linha.append(botao('Resolver', () => {
                 const alvos = no('fieldset', null, 'rpg9-fichas-destino');
-                alvos.append(no('legend', 'Alvos atingidos'), ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false).map(f => marcarFicha(f, [])));
+                alvos.append(no('legend', 'Alvos atingidos'), ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!a.alvejado_id || a.alvejado_id===f.id)).map(f => marcarFicha(f, a.alvejado_id ? [a.alvejado_id] : [])));
                 const manual = entrada('number', '', { min:0, max:9999 });
                 const escudo = seletor([['','Aplicar diretamente à FV']]);
                 const campoEscudo = campo('Proteção que interceptou o golpe',escudo);

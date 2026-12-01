@@ -7,7 +7,7 @@ function contexto(mesa) {
 
 function descricao(tarefa) {
     const regra = tarefa.teste_direcionado ?? tarefa;
-    return regra.atributo + ' contra ND ' + tarefa.nd + (regra.bonus ? ' · ' + sinal(regra.bonus) + ' do teste' : '');
+    return '1d10 + ' + regra.atributo + (regra.bonus ? ' ' + sinal(regra.bonus) : '') + ' ≥ ' + tarefa.nd;
 }
 
 function editarTeste(mesa, tarefa) {

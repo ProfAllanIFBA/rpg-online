@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=14">
+    <link rel="stylesheet" href="rpg9.css?v=15">
 
     <style>
         body {
@@ -283,7 +283,7 @@
                     </div>
                     <button type="button" id="chatAnterior" hidden>Carregar mensagens anteriores</button>
                     <p id="avisoChatRpg9" role="status" hidden></p>
-                    <section id="testesChat" aria-label="Testes pendentes" hidden></section>
+                    <section id="testesChat" aria-label="Pendências da cena" hidden></section>
                     <div id="chat" aria-label="Histórico da mesa"></div>
 
                     <input id="mensagem"
@@ -909,8 +909,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=17'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=17').then(m => m.sistema)
+                    import('./rpg9.js?v=18'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=18').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

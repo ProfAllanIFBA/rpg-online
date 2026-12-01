@@ -1,22 +1,32 @@
-import { abrirCarta, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=18';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=18';
+import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=19';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=19';
 import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=4';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=5';
 
-import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=1';
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=2';
+
+import { mostrarDefesas } from './rpg9-defesas.js?v=1';
+
+function pendenciasNoChat(mesa, destino, consulta) {
+    if (!destino.firstElementChild) destino.append(no('section'), no('section'));
+    const [testes, defesas] = destino.children;
+    testesNoChat(mesa,testes,consulta);
+    mostrarDefesas(mesa,defesas,consulta);
+    destino.hidden = testes.hidden && defesas.hidden;
+}
 
 export const sistema = {
-    testesNoChat,
+    testesNoChat: pendenciasNoChat, usarCartaDoNpc,
     editarCena,
     cadastrarNpcNaCena: mesa => editarFicha(mesa, { tipo: 'npc', incluirNaCena: mesa.cenaId }),
     menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes,
     abas: [['Fichas', mostrarFichas], ['Cartas', mostrarCartas]],
     jogadas: mostrarJogadas, dados: dadosAvulsos, tarefas: tarefasRpg9,
     turnos: mostrarTurnosRpg9, cartasEmJogo: painelCartasEmJogo,
-    consultarCarta: abrirCarta, textoNoChat: textoComEfeitos,
+    consultarCarta: abrirCarta, abrirMao: abrirFicha, textoNoChat: textoComEfeitos,
     regrasFormacao: abrirRegrasFormacao,
     editar: (mesa, ficha) => editarFicha(mesa, { ficha })
 };

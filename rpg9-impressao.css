@@ -17,3 +17,7 @@ article{--tinta:#544f48;border:.35mm solid #332f2a;border-radius:2mm;padding:1.4
 .rpg9-carta-visual-detalhes{font-size:6.5pt;line-height:1.05;overflow-wrap:anywhere}
 .rpg9-carta-visual-rodape{border-top:.2mm solid #aca596;padding-top:.5mm;color:var(--tinta);font-size:6pt}.rpg9-carta-visual-rodape small{font-size:5.5pt}
 aside{font:10pt/1.3 Arial,sans-serif}aside section{margin-bottom:5mm}aside h2{font-size:14pt}aside section>*{display:block}
+
+main::after{content:attr(data-legenda);grid-column:1/-1;font:6pt/1.15 Arial,sans-serif;color:#222}
+.rpg9-carta-visual-topo>strong{white-space:normal;text-align:right;max-width:48%;flex:none}
+.rpg9-regra-simbolo [role="img"]{font-family:"DejaVu Sans",Arial,sans-serif}

@@ -1,3 +1,4 @@
+import { legendaImpressa } from './rpg9-simbolos.js?v=1';
 import { botao, marcar, no } from './rpg9-ui.js?v=5';
 
 export function escolherImpressao(mesa, montar) {
@@ -23,7 +24,7 @@ export async function imprimirCartas(cartas,montar) {
         const doc=frame.contentDocument;
         doc.documentElement.lang='pt-BR'; doc.title='Cartas RPG 9';
         const css=doc.createElement('link');
-        css.rel='stylesheet'; css.href=new URL('./rpg9-impressao.css?v=1',import.meta.url).href;
+        css.rel='stylesheet'; css.href=new URL('./rpg9-impressao.css?v=2',import.meta.url).href;
         const carregar = new Promise((resolve,reject) => {
             css.onload=resolve; css.onerror=()=>reject(new Error('Não foi possível carregar o molde de impressão.'));
         });
@@ -34,6 +35,10 @@ export async function imprimirCartas(cartas,montar) {
             const artigo=montar(c);
             folhas.at(-1).append(artigo);
             if (i===0) doc.title=cartas.length===1 ? c.nome+' · RPG 9' : 'Cartas RPG 9';
+        }
+        for (const folha of folhas) {
+            folha.dataset.legenda = legendaImpressa();
+            folha.style.gridTemplateRows = 'repeat('+Math.ceil(folha.children.length/3)+',89mm) auto';
         }
         await carregar;
         await Promise.all([...doc.images].map(img=>img.decode().catch(()=>{})));

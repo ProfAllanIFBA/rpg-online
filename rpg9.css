@@ -761,3 +761,8 @@ body.mesa-com-painel {
 #testesChat .rpg9-aviso:empty { display: none; }
 #testesChat .rpg9-bloco { margin-top: .55rem; }
 #testesChat .rpg9-acoes { margin-top: .35rem; }
+
+.rpg9-npc-selecionado { align-self:center; font-weight:600; }
+.rpg9-carta-visual-topo .rpg9-regra-simbolo { white-space:normal; text-align:right; }
+.rpg9-regra-simbolo [role="img"] { font-family:"DejaVu Sans",system-ui,sans-serif; }
+#testesChat > section:not([hidden]) + section:not([hidden]) { margin-top:.85rem; }

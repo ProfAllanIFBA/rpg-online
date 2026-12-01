@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=2';
+import { botao, campo, entrada, grupo, marcar, no, saldoPa, textoVazio } from './rpg9-ui.js?v=5';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
 
 const limite = 10000;
@@ -64,7 +64,9 @@ export class CenaRpg9 {
         });
         this.abrirFicha = botao('Abrir ficha', () => this.mesa.abrirFicha(this.selecionado));
         this.abrirFicha.hidden = true;
-        navegacao.prepend(this.abrirFicha);
+        this.npcSelecionado = no('output', null, 'rpg9-npc-selecionado');
+        this.usarCartaNpc = botao('Usar carta', () => this.mesa.sistema.usarCartaDoNpc(this.mesa, this.selecionado));
+        navegacao.prepend(this.npcSelecionado, this.usarCartaNpc, this.abrirFicha);
         this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
         this.editarElenco = botao('Editar elenco da cena', () => {
             const cena = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId);
@@ -215,7 +217,7 @@ export class CenaRpg9 {
         elemento.classList.toggle('rpg9-fora',Boolean(pino.fora));
         elemento.querySelector('.rpg9-cena-nome').textContent = pino.nome + (pino.fora ? ' · Fora de jogo' : '');
         elemento.dataset.tipo = pino.tipo;
-        elemento.setAttribute('aria-disabled', String(!pino.movel));
+        elemento.setAttribute('aria-disabled', String(!pino.movel && !this.mesa.estado.mestre));
         elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
         elemento.tabIndex = pino.movel || this.mesa.estado.mestre ? 0 : -1;
         if (pino.fora) elemento.setAttribute('aria-label',pino.nome + ' · Fora de jogo');
@@ -232,15 +234,26 @@ export class CenaRpg9 {
     selecionar(id) {
         const pino = this.estado?.pinos.find(item => item.id === id);
         this.botoes.get(this.selecionado)?.classList.remove('rpg9-pino-selecionado');
-        this.selecionado = pino?.movel ? pino.id : null;
+        this.selecionado = pino && (pino.movel || (pino.tipo==='npc' && this.mesa.estado.mestre && this.mesa.sistema.usarCartaDoNpc)) ? pino.id : null;
         this.abrirFicha.hidden = !this.selecionado;
         this.botoes.get(this.selecionado)?.classList.add('rpg9-pino-selecionado');
+        this.atualizarNpcSelecionado();
+    }
+
+    atualizarNpcSelecionado() {
+        const ficha = this.mesa.estado.fichas.find(f => f.id===this.selecionado && f.tipo==='npc');
+        const mostrar = Boolean(ficha && this.mesa.estado.mestre && this.mesa.sistema.usarCartaDoNpc);
+        this.npcSelecionado.hidden = this.usarCartaNpc.hidden = !mostrar;
+        if (!mostrar) return;
+        this.npcSelecionado.textContent = ficha.nome + (ficha.condicao?.fora ? ' · Fora de jogo'
+            : this.mesa.estado.turnos_ativos===false ? '' : ' · ' + saldoPa(ficha) + '/' + ficha.pa_turno + ' PA');
+        this.usarCartaNpc.disabled = ficha.condicao?.fora || this.mesa.estado.pode_agir_cena===false;
     }
 
     iniciarArraste(id, evento) {
         if (evento.button !== 0 || !evento.isPrimary || this.arraste || this.movendo.has(id)) return;
         const pino = this.estado.pinos.find(item => item.id === id);
-        if (!pino?.movel) return;
+        if (!pino?.movel) { this.selecionar(id); return; }
         const { clientX, clientY, pointerId, currentTarget: elemento } = evento;
         const area = this.quadro.getBoundingClientRect();
         this.arraste = { id, pointerId, clientX, clientY, x: pino.x, y: pino.y, area, destino: null };
@@ -285,7 +298,7 @@ export class CenaRpg9 {
     }
 
     moverParaPonto(evento) {
-        if (!this.selecionado || evento.target.closest('.rpg9-cena-pino')) return;
+        if (!this.estado?.pinos.some(p => p.id===this.selecionado && p.movel) || evento.target.closest('.rpg9-cena-pino')) return;
         const { left, top, width, height } = this.quadro.getBoundingClientRect();
         this.salvarPosicao(this.selecionado, {
             x: ajustar((evento.clientX - left) / width * limite),
@@ -339,6 +352,7 @@ export class CenaRpg9 {
         this.personagens.textContent = cena ? 'Pinos visíveis' : 'Personagens da cena';
         this.editarElenco.hidden = !cena;
         this.novoNpc.hidden = !cena || cena.estado === 'encerrada' || cena.sessao_id !== (this.mesa.estado.sessao_ativa_id ?? null);
+        this.atualizarNpcSelecionado();
         this.diminuir.disabled = this.zoom === 0;
         this.aumentar.disabled = this.zoom === escalas.length - 1;
     }
