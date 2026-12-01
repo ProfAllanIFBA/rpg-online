@@ -192,7 +192,7 @@ export function gestaoAcoes(mesa) {
 
 export function botaoReacao(mesa) {
     const e = mesa.estado;
-    if (e.pode_agir_cena === false || (!e.mestre && !e.dado_livre)) return null;
+    if (e.pode_agir_cena === false || (!e.mestre && e.dados_bloqueados)) return null;
     const fichas = e.fichas.filter(f => f.tipo !== 'modelo' && !f.condicao?.fora && f.na_cena !== false && (e.mestre || f.reacao));
     if (!fichas.length) return null;
     return botao('Reagir / aparar', () => {
