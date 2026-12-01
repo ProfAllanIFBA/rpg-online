@@ -1,10 +1,11 @@
-import { mostrarCartas, mostrarFichas, editarFicha } from './rpg9-fichas.js?v=12';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=12';
+import { mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=13';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=13';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
 export const sistema = {
     abas: [['Fichas', mostrarFichas], ['Cartas', mostrarCartas]],
     jogadas: mostrarJogadas, dados: dadosAvulsos, tarefas: tarefasRpg9,
+    regrasFormacao: abrirRegrasFormacao,
     editar: (mesa, ficha) => editarFicha(mesa, { ficha })
 };
 

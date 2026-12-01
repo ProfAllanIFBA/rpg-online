@@ -1,8 +1,8 @@
 import { atributos, reservas } from './rpg9-ui.js?v=2';
 import { abrirPastaExcel, biblioteca } from './gurps/excel.js?v=4';
 
-export const tituloModelo = 'RPG Online | Ficha RPG 9 | 2';
-export const modeloRpg9 = new URL('./modelo-rpg9.xlsx?v=2', import.meta.url).href;
+export const tituloModelo = 'RPG Online | Ficha RPG 9 | 3';
+export const modeloRpg9 = new URL('./modelo-rpg9.xlsx?v=3', import.meta.url).href;
 export const maxCartas = 100;
 export const normalizarCodigo = valor => valor.trim().toLowerCase();
 export const codigoValido = codigo => /^[a-z0-9][a-z0-9_-]{0,39}$/.test(codigo);
@@ -33,10 +33,11 @@ export async function lerFichaExcel(arquivo) {
     const aba = pasta.getWorksheet('Ficha');
     const versao = aba && valor(aba,'A1');
     const antiga = versao === 'RPG Online | Ficha RPG 9 | 1';
-    if (!antiga && versao !== tituloModelo) throw new Error('Use o modelo Excel do RPG 9.');
+    if (!antiga && versao !== 'RPG Online | Ficha RPG 9 | 2' && versao !== tituloModelo) throw new Error('Use o modelo Excel do RPG 9.');
     const nome = String(valor(aba,campos.nome) ?? '').trim();
     const notas = String(valor(aba,campos.notas) ?? '');
-    if (nome.length > 80 || notas.length > 4000) throw new Error('Revise o tamanho do nome e das anotações.');
+    const itens = versao === tituloModelo ? String(valor(aba,'A39') ?? '') : undefined;
+    if (nome.length > 80 || notas.length > 4000 || (itens?.length ?? 0) > 4000) throw new Error('Revise o tamanho do nome e das anotações.');
     const lerAtributos = col => Object.fromEntries(atributos.map(([sigla], i) => [sigla, inteiro(aba,col + (11+i))]));
     const codigos = [];
     aba.eachRow((linha, i) => {
@@ -47,10 +48,13 @@ export async function lerFichaExcel(arquivo) {
         codigos.push(codigo);
     });
     const nivel = inteiro(aba,campos.nivel,1);
-    const paBase = inteiro(aba,antiga ? 'B8' : 'D8',2 + Math.floor((nivel-1)/2));
+    const manualAntigo = inteiro(aba, antiga ? 'B8' : 'D8');
+    const padraoAntigo = 2 + Math.floor((nivel - 1) / 2);
+    const paManual = antiga && manualAntigo === padraoAntigo ? null : manualAntigo;
+    const paBase = paManual ?? 2 + Math.floor((nivel - 1) / 3);
     return {
         nome, notas, nivel, pa:inteiro(aba,campos.pa,paBase),
-        pa_turno:paBase, atributos:lerAtributos('B'), atuais:lerAtributos('C'),
+        pa_turno:paBase, pa_turno_manual:paManual, itens_livres:itens, atributos:lerAtributos('B'), atuais:lerAtributos('C'),
         forcas:Object.fromEntries(reservas.map(([sigla],i) => [sigla,{
             atual:inteiro(aba,(antiga ? 'B' : 'C')+(28+i)), limite:inteiro(aba,(antiga ? 'C' : 'D')+(28+i))
         }])),
@@ -58,7 +62,7 @@ export async function lerFichaExcel(arquivo) {
     };
 }
 
-export async function exportarFichaExcel(ficha, codigos) {
+export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6) {
     const [Excel, resposta] = await Promise.all([biblioteca(),fetch(modeloRpg9)]);
     if (!resposta.ok) throw new Error('Não foi possível carregar o modelo Excel.');
     const pasta = new Excel.Workbook();
@@ -69,7 +73,9 @@ export async function exportarFichaExcel(ficha, codigos) {
     for (const [chave, endereco] of Object.entries(campos)) {
         if (chave !== 'pa_turno') set(endereco,ficha[chave]);
     }
-    set('D8', ficha.pa_turno === 2 + Math.floor((ficha.nivel-1)/2) ? null : ficha.pa_turno);
+    set('D8', ficha.pa_turno_manual);
+    set('D33', pontosIniciais);
+    set('A39', ficha.itens_livres);
     aba.getCell('B8').value = {formula:aba.getCell('B8').formula,result:ficha.pa_turno};
     atributos.forEach(([sigla],i) => {
         set('B'+(11+i),ficha.atributos[sigla]);
@@ -84,7 +90,8 @@ export async function exportarFichaExcel(ficha, codigos) {
     });
     const valores = Object.values(ficha.atributos).map(v => v ?? 0);
     const gastos = valores.reduce((t,v) => t + Math.max(0,v),0) - Math.min(4, valores.reduce((t,v) => t + Math.max(0,-v),0));
-    for (const [ref, result] of [['B33',5+ficha.nivel],['B34',5+ficha.nivel-gastos]]) {
+    const orcamento = pontosIniciais + ficha.nivel - 1;
+    for (const [ref, result] of [['B33',orcamento],['B34',orcamento-gastos]]) {
         const celula = aba.getCell(ref);
         celula.value = {formula:celula.formula, result};
     }

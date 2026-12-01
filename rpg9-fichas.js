@@ -2,7 +2,7 @@ import {
     atributos, botao, campo, limitesDeUso, entrada, grupo, marcar, no, numero, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=4';
 
-import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=2';
+import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=3';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=2';
 
@@ -91,6 +91,7 @@ export function mostrarFichas(mesa) {
     painel.append(grupo('rpg9-acoes', modeloExcel));
     if (!minha) painel.append(botao('Importar ficha Excel', () => importarFicha(mesa)));
     painel.append(pessoais);
+    if (mestre) painel.append(botao('Regras de formação', () => abrirRegrasFormacao(mesa)));
     if (minha) painel.append(cardFicha(mesa, minha));
     else painel.append(textoVazio('Comece com uma ficha em branco ou use a de Sophia como modelo.'));
 
@@ -116,12 +117,52 @@ export function mostrarFichas(mesa) {
     return painel;
 }
 
+export function abrirRegrasFormacao(mesa) {
+    const pontos = entrada('number', mesa.estado.pontos_iniciais ?? 6, { min: 0, max: 9999, required: true });
+    const cartas = entrada('number', mesa.estado.pa_cartas_iniciais ?? 4, { min: 0, max: 9999, required: true });
+    mesa.abrirFormulario('Regras de formação', [
+        campo('Pontos iniciais de atributos', pontos, 'Adicione 1 ponto a cada nível acima do primeiro.'),
+        campo('Orçamento de PA das cartas iniciais', cartas, 'Some os custos base das cartas escolhidas na formação.'),
+        no('small', 'O padrão por turno é 2 PA no nível 1 e +1 PA nos níveis 4, 7, 10…')
+    ], 'Salvar regras', () => mesa.operar('regras_formacao', {
+        pontos_iniciais: numero(pontos), pa_cartas_iniciais: numero(cartas)
+    }));
+}
+
+function custoCartasIniciais(mesa, ficha) {
+    return mesa.estado.cartas.filter(c => !c.basica && ficha.cartas.includes(c.id))
+        .reduce((total, c) => total + (c.pa ?? 0), 0);
+}
+
+function mostrarFormacao(mesa, ficha, podeEditar) {
+    if (ficha.tipo !== 'jogador') return null;
+    if (ficha.formacao_confirmada !== false) {
+        if (!podeEditar || !ficha.pontos_evolucao) return null;
+        return grupo('rpg9-acoes', no('small', 'Pontos de evolução disponíveis: ' + ficha.pontos_evolucao),
+            botao('Distribuir pontos de evolução', () => editarFicha(mesa, { ficha, evoluir: true })));
+    }
+    const teto = mesa.estado.pa_cartas_iniciais ?? 4;
+    const custo = custoCartasIniciais(mesa, ficha);
+    const bloco = grupo('rpg9-bloco', no('strong', 'Formação em rascunho'),
+        no('p', 'Cartas iniciais: ' + custo + '/' + teto + ' PA.'),
+        no('small', 'Edite os atributos e equipe as cartas liberadas pelo mestre antes de confirmar.'));
+    if (podeEditar) bloco.append(botao('Confirmar formação', () => mesa.abrirFormulario('Confirmar formação', [
+        no('p', 'Os atributos Base serão travados após a confirmação. Você poderá mudar o campo Atual e distribuir novos pontos quando subir de nível.')
+    ], 'Confirmar escolhas', async () => {
+        await mesa.operar('confirmar_formacao', { id: ficha.id, revisao: ficha.revisao });
+        mesa.informar('Formação confirmada. Os atributos Base foram travados.');
+    })));
+    return bloco;
+}
+
 function abrirFicha(mesa, id) {
     const { mestre, eu, fichas, cartas } = mesa.estado;
     const ficha = fichas.find(f => f.id === id);
     if (!ficha) return;
     const podeEditar = mestre || ficha.dono_id === eu;
     const pagina = no('div', null, 'rpg9-pilha');
+    const formacao = mostrarFormacao(mesa, ficha, podeEditar);
+    if (formacao) pagina.append(formacao);
     if (ficha.tipo !== 'modelo') pagina.append(fotoDaFicha(mesa, ficha, podeEditar));
     pagina.append(
         no('p', 'Nível ' + ficha.nivel + ' · ' + resumoForcas(ficha), 'rpg9-resultado'),
@@ -132,13 +173,24 @@ function abrirFicha(mesa, id) {
     pagina.append(tabela(['Força', 'Base', 'Atual'], reservas.map(([sigla, nome]) => [
         sigla + ' · ' + nome, ficha.forcas[sigla].maximo, ficha.forcas[sigla].atual
     ])));
+    if (mestre && ficha.tipo !== 'modelo') {
+        const ajustes = atributos.flatMap(([sigla, nome]) => {
+            const atual = ficha.atuais[sigla];
+            const base = ficha.atributos[sigla];
+            const delta = atual != null && base != null ? atual - base : 0;
+            if (delta) return [nome + ' ' + (delta > 0 ? '+' : '−') + Math.abs(delta)];
+            return atual != null && base == null ? [nome + ' ' + atual + ' (sem Base)'] : [];
+        });
+        if (ajustes.length) pagina.append(no('small', 'Ajustes atuais · ' + ajustes.join(' · ')));
+    }
+    if (ficha.itens_livres) pagina.append(no('h3', 'Itens livres'), no('p', ficha.itens_livres, 'rpg9-texto'));
     if (ficha.notas) pagina.append(no('h3', 'Anotações'), no('p', ficha.notas, 'rpg9-texto'));
     pagina.append(grupo('rpg9-acoes',
         ...(podeEditar ? [
             botao('Editar ficha', () => editarFicha(mesa, { ficha })),
             botao('Importar para esta ficha', () => importarFicha(mesa,{ficha}))
         ] : []),
-        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha))))
+        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha), mesa.estado.pontos_iniciais)))
     ));
     pagina.append(no('h3', 'Cartas equipadas'),
         no('small', 'O equipamento permanece na ficha até ser desequipado. Proteções reservam seu custo em PA enquanto equipadas.'));
@@ -281,34 +333,48 @@ function editorDeCartas(mesa, iniciais) {
     }};
 }
 
-export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada } = {}) {
+export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, evoluir = false } = {}) {
     const base = importada ?? ficha ?? modelo;
+    const { mestre, pontos_iniciais: pontosIniciais = 6 } = mesa.estado;
+    const jogador = (ficha?.tipo ?? tipo) === 'jogador';
+    const rascunho = jogador && (!ficha || ficha.formacao_confirmada === false);
+    const nivelTravado = evoluir || !mestre;
+    const basesTravadas = jogador && !rascunho && !mestre && !evoluir;
+    const sugestao = basesTravadas || evoluir ? ficha : base;
     const cartas = editorDeCartas(mesa, importada?.codigos ?? codigosDaFicha(mesa,ficha));
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
-    const nivel = entrada('number', base?.nivel ?? 1, { min: 1, max: 999, required: true });
-    const nivelInicial = base?.nivel ?? 1;
-    const paPadrao = n => 2 + Math.floor((n - 1) / 2);
-    const paAnterior = base?.pa_turno ?? paPadrao(nivelInicial);
-    const pa = entrada('number', base?.pa === paAnterior ? null : base?.pa);
-    const paManual = entrada('number', paAnterior === paPadrao(nivelInicial) ? null : paAnterior, { min:0 });
+    const nivelInicial = nivelTravado ? ficha?.nivel ?? 1 : base?.nivel ?? 1;
+    const nivel = entrada('number', nivelInicial, { min: 1, max: 999, required: true, readOnly: nivelTravado });
+    const paPadrao = n => 2 + Math.floor((n - 1) / 3);
+    const paAnterior = ficha?.pa_turno ?? base?.pa_turno ?? paPadrao(nivelInicial);
+    const pa = entrada('number', base?.pa === paAnterior && mestre && !evoluir ? null : ficha?.pa ?? base?.pa,
+        { readOnly: !mestre || evoluir });
+    if (importada && mestre && !evoluir) pa.value = importada.pa ?? '';
+    let paEditado = Boolean(importada);
+    pa.addEventListener('input', () => { paEditado = true; });
+    const podeAjustarBase = mestre && !evoluir;
+    const paManual = entrada('number', base?.pa_turno_manual ?? (!ficha && importada && base.pa_turno !== paPadrao(nivelInicial)
+        ? base.pa_turno : null), { min: 0 });
     const paTurno = no('output');
     const pontos = no('output', null, 'rpg9-orcamento');
     pontos.setAttribute('aria-live', 'polite');
-    const jogador = (ficha?.tipo ?? tipo) === 'jogador';
     const notas = entrada('textarea', base?.notas, { maxLength: 4000, rows: 4 });
+    const itens = entrada('textarea', base?.itens_livres ?? ficha?.itens_livres, { maxLength: 4000, rows: 3 });
 
     const camposAtributos = atributos.map(([sigla, rotulo]) => {
-        const original = entrada('number', base ? base.atributos[sigla] : 0, { min: -9999, max: 9999 });
+        const anterior = ficha?.atributos[sigla] ?? 0;
+        const original = entrada('number', sugestao ? sugestao.atributos[sigla] : 0,
+            { min: evoluir ? anterior : -9999, max: 9999, readOnly: basesTravadas });
         const atual = entrada('number', base?.atuais[sigla], { min: -9999, max: 9999 });
         original.setAttribute('aria-label', rotulo + ' base');
         atual.setAttribute('aria-label', rotulo + ' atual');
-        return { sigla, rotulo, original, atual };
+        return { sigla, rotulo, original, atual, anterior };
     });
     const camposForcas = reservas.map(([sigla, , conjunto]) => {
         const forca = base?.forcas[sigla];
         const acompanha = !importada && forca?.atual === forca?.maximo;
         const atual = entrada('number', acompanha ? null : forca?.atual);
-        const limite = entrada('number', forca?.limite, { min: 1 });
+        const limite = entrada('number', podeAjustarBase ? forca?.limite : ficha?.forcas[sigla]?.limite, { min: 1 });
         const maximo = no('output');
         atual.setAttribute('aria-label', sigla + ' atual');
         limite.setAttribute('aria-label', sigla + ' base manual');
@@ -326,14 +392,17 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada }
             forca.atual.placeholder = maximo ?? '—';
         }
         const n = numero(nivel) ?? 1;
-        const basePa = numero(paManual) ?? paPadrao(n);
+        const basePa = (podeAjustarBase ? numero(paManual) : ficha?.pa_turno_manual) ?? paPadrao(n);
         paTurno.value = String(basePa);
         pa.placeholder = String(basePa);
         const valores = camposAtributos.map(a => numero(a.original) ?? 0);
         const gastos = valores.reduce((total, v) => total + Math.max(0,v), 0)
             - Math.min(4, valores.reduce((total, v) => total + Math.max(0,-v), 0));
-        const saldo = 5 + n - gastos;
-        pontos.value = 'Saldo de atributos: ' + saldo + ' · ' + gastos + ' de ' + (5+n) + ' pontos usados';
+        const orcamento = pontosIniciais + n - 1;
+        const ganhos = camposAtributos.reduce((total, a) => total + Math.max(0, (numero(a.original) ?? a.anterior) - a.anterior), 0);
+        const saldo = evoluir ? ficha.pontos_evolucao - ganhos : orcamento - gastos;
+        pontos.value = evoluir ? 'Pontos de evolução restantes: ' + saldo
+            : 'Saldo de atributos: ' + saldo + ' · ' + gastos + ' de ' + orcamento + ' pontos usados';
         pontos.dataset.excedido = String(saldo < 0);
         for (const atributo of camposAtributos) atributo.atual.placeholder = atributo.original.value || '—';
     }
@@ -353,21 +422,27 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada }
     nivel.addEventListener('input', atualizarForcas);
     atualizarForcas();
 
-    mesa.abrirFormulario(ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem'), [
+    const titulo = evoluir ? 'Distribuir pontos · ' + ficha.nome
+        : ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem');
+    mesa.abrirFormulario(titulo, [
         campo('Nome do personagem', nome),
         grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa, 'Saldo antes de descontar as proteções equipadas.')),
-        no('h3', 'Forças'), painelForcas, ajustes,
+        no('h3', 'Forças'), painelForcas, ...(podeAjustarBase ? [ajustes] : []),
         no('h3', 'Atributos'),
         no('small', 'Atual em branco acompanha a base. Base em branco indica atributo ausente.'),
-        ...(jogador ? [pontos, no('small', 'Seis pontos no nível 1, mais um por nível alcançado. As limitações devolvem até quatro pontos.')] : []),
+        ...(rascunho ? [pontos, no('small', pontosIniciais + ' pontos no nível 1. As limitações devolvem até quatro pontos.')] : []),
+        ...(basesTravadas ? [no('small', 'Formação confirmada. Você pode editar os valores atuais.')] : []),
+        ...(evoluir ? [pontos, no('small', 'Aumente os valores Base usando os pontos disponíveis.')] : []),
         painelAtributos,
+        campo('Itens livres', itens, 'Ex.: tocha, corda ou mapa do lago.'),
         campo('Anotações', notas),
         no('h3','Cartas por ID'),
         no('small','Consulte as cartas aqui pelo ID. Para encontrar outros IDs, use a aba Cartas.'),
         cartas.painel
-    ], 'Salvar ficha', () => mesa.operar('ficha', {
-        id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value,
-        nivel: numero(nivel), pa: numero(pa), pa_turno: numero(paManual), notas: notas.value, codigos_cartas:cartas.ler(),
+    ], evoluir ? 'Aplicar pontos de evolução' : rascunho ? 'Salvar rascunho' : 'Salvar ficha', () => mesa.operar('ficha', {
+        id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir,
+        nivel: numero(nivel), pa: paEditado ? numero(pa) : null, pa_turno: numero(paManual),
+        notas: notas.value, itens_livres: itens.value, codigos_cartas:cartas.ler(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
         atuais: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.atual)])),
         forcas: Object.fromEntries(camposForcas.map(f => [f.sigla, { limite: numero(f.limite), atual: numero(f.atual) }]))

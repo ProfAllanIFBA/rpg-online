@@ -87,6 +87,13 @@ function renderizarControle(participantes) {
     titulo.textContent = mestre ? 'Controle da mesa' : 'Estado da mesa';
     titulo.style.fontSize = '18px';
     painel.append(titulo);
+    if (mestre && modoRpg9) {
+        const regras = document.createElement('button');
+        regras.type = 'button';
+        regras.textContent = 'Regras de formação';
+        regras.addEventListener('click', () => campanhaAtual?.sistema.regrasFormacao?.(campanhaAtual));
+        painel.append(regras);
+    }
     const acoes = [['chat', 'Chat'], ['dado', modoRpg9 ? 'D10 avulso e dano' : 'Dados']];
     for (const [tipo, rotulo] of acoes) {
         const modo = eu[tipo + '_modo'];

@@ -85,7 +85,7 @@ export function dadosAvulsos(mesa) {
 
 function abrirD10Avulso(mesa) {
     const { mestre, eu, fichas, sessao_ativa_id: sessao_id = null } = mesa.estado;
-    const minha = fichas.find(f => f.tipo === 'jogador' && f.dono_id === eu);
+    const minha = fichas.find(f => f.tipo === 'jogador' && fichaAcionavel(mesa.estado, f) && f.dono_id === eu);
     const personagem = mestre ? seletor([
         ['', 'Sem ficha'],
         ...fichas.filter(f => fichaAcionavel(mesa.estado, f))
@@ -139,7 +139,8 @@ function cartasBloqueadas({ mestre, dado_livre, vez, eu }) {
 }
 
 function fichaAcionavel({ mestre, eu }, ficha) {
-    return ficha.tipo !== 'modelo' && (mestre || ficha.dono_id === eu);
+    return ficha.tipo !== 'modelo' && (ficha.tipo !== 'jogador' || ficha.formacao_confirmada !== false)
+        && (mestre || ficha.dono_id === eu);
 }
 
 function chaveSelecao(mesa, ficha) {
