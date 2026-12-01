@@ -159,6 +159,7 @@ async function iniciarPresenca(nomeJogador) {
         }
     );
 
+    let jaAssinou = false;
     canalPresenca
         .on(
             'presence',
@@ -177,6 +178,11 @@ async function iniciarPresenca(nomeJogador) {
         )
         .on(
             'broadcast',
+            { event: 'chat_alterado' },
+            ({ payload }) => receberMudancaChat(payload)
+        )
+        .on(
+            'broadcast',
             { event: 'rpg9_cena_alterada' },
             ({ payload }) => campanhaAtual?.cena.receber(payload)
         )
@@ -184,6 +190,8 @@ async function iniciarPresenca(nomeJogador) {
 
             if (estado === 'SUBSCRIBED') {
 
+                if (jaAssinou && conectado && !saindoDaMesa) reiniciarHistorico();
+                jaAssinou = true;
                 await sincronizarParticipantes();
                 campanhaAtual?.cena.carregar();
             

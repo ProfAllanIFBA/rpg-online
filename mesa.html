@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=9">
+    <link rel="stylesheet" href="rpg9.css?v=10">
 
     <style>
         body {
@@ -276,6 +276,11 @@
                     </div>
                     <section id="dadosCena" aria-label="Dados da cena" hidden></section>
                     <button type="button" id="voltarChatAtual" hidden>Voltar ao chat atual</button>
+                    <div class="acoes-historico" role="group" aria-label="Histórico do chat">
+                        <button type="button" id="verArquivoChat" hidden>Ver arquivo</button>
+                        <button type="button" id="arquivarChat" hidden>Arquivar chat</button>
+                        <button type="button" id="apagarChat" hidden>Apagar chat</button>
+                    </div>
                     <button type="button" id="chatAnterior" hidden>Carregar mensagens anteriores</button>
                     <p id="avisoChatRpg9" role="status" hidden></p>
                     <div id="chat" aria-label="Histórico da mesa"></div>
@@ -298,9 +303,9 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=6"></script>
+    <script src="presenca.js?v=7"></script>
     <script src="gerenciamento.js"></script>
-    <script src="controle-mesa.js?v=6"></script>
+    <script src="controle-mesa.js?v=7"></script>
     <script src="dados-privado.js?v=5"></script>
 
     <script>
@@ -328,6 +333,12 @@
         let campanhaAtual = null;
         let sessaoDoChat;
         let chatEmConsulta = false;
+        let sessaoEmConsulta = false;
+        let arquivoChat = false;
+        let marcosChat = {};
+        let carregandoHistorico = false;
+        let gerenciandoChat = false;
+        let nomeSessaoChat = '';
         let versaoDoChat = 0;
         let cursorDoChat = null;
         const rascunhosDoChat = new Map();
@@ -580,11 +591,27 @@
         // EXIBICAO DOS EVENTOS
         // =============================================
 
+        function instanteChat(data) {
+            if (!data) return -Infinity;
+            const fracao = data.match(/\.(\d+)(?=Z|[+-]\d{2})/)?.[1] ?? '';
+            return Date.parse(data) * 1000 + Number(fracao.padEnd(6, '0').slice(3, 6));
+        }
+
+        function pertenceAoHistorico(evento) {
+            const instante = instanteChat(evento.created_at);
+            if (instante <= instanteChat(marcosChat.apagado_ate)) return false;
+            const arquivado = instante <= instanteChat(marcosChat.arquivado_ate);
+            return arquivoChat === arquivado;
+        }
+
         function mostrar(evento) {
             if ((evento.sessao_rpg9_id ?? null) !== sessaoDoChat) return;
-            if (eventos.has(evento.id)) return;
+            if (eventos.has(evento.id) || !pertenceAoHistorico(evento)) return;
             eventos.set(evento.id, evento);
-            renderizarEventos();
+            if (!carregandoHistorico) {
+                renderizarEventos();
+                atualizarControleChat();
+            }
         }
 
         function renderizarEventos({ inicial = false, anterior = false } = {}) {
@@ -594,9 +621,14 @@
             const noFim = chat.clientHeight + posicao >= altura - 24;
 
             const lista = [...eventos.values()].sort(
-                (a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)
+                (a, b) => instanteChat(a.created_at) - instanteChat(b.created_at) || a.id.localeCompare(b.id)
             );
             const linhas = document.createDocumentFragment();
+            if (!lista.length) {
+                const vazio = document.createElement('p');
+                vazio.textContent = arquivoChat ? 'Nenhuma mensagem arquivada.' : 'Nenhuma mensagem neste chat.';
+                linhas.append(vazio);
+            }
 
             for (const item of lista) {
 
@@ -628,65 +660,146 @@
         // HISTORICO
         // =============================================
 
+        function atualizarControleChat() {
+            const mestre = estadoControle.some(p => p.sou_eu && p.papel === 'mestre');
+            const alternar = el('verArquivoChat');
+            alternar.hidden = !marcosChat.arquivado_ate && !arquivoChat;
+            alternar.textContent = arquivoChat ? 'Voltar ao chat da sessão' : 'Ver arquivo';
+            alternar.disabled = !conectado || carregandoHistorico || gerenciandoChat;
+            el('arquivarChat').hidden = !mestre || arquivoChat;
+            el('apagarChat').hidden = !mestre;
+            const ocupado = !conectado || carregandoHistorico || gerenciandoChat;
+            el('arquivarChat').disabled = ocupado || !eventos.size;
+            el('apagarChat').disabled = ocupado || (!eventos.size && !marcosChat.arquivado_ate);
+        }
+
+        function atualizarModoChat() {
+            chatEmConsulta = sessaoEmConsulta || arquivoChat;
+            el('tituloChat').textContent = (arquivoChat ? 'Arquivo · ' : 'Chat · ') + nomeSessaoChat;
+            const mensagem = el('mensagem');
+            mensagem.placeholder = arquivoChat ? 'Arquivo em consulta'
+                : sessaoEmConsulta ? 'Histórico em consulta' : 'Digite sua mensagem...';
+            atualizarDisponibilidade();
+        }
+
         async function carregarHistorico(anterior = false) {
             const versao = versaoDoChat;
             const chatAnterior = el('chatAnterior');
-            let consulta = banco
-                .from('eventos')
-                .select('*')
-                .eq('sala', sala)
-                .order('created_at', { ascending: false });
-
-            consulta = sessaoDoChat === null
-                ? consulta.is('sessao_rpg9_id', null)
-                : consulta.eq('sessao_rpg9_id', sessaoDoChat);
-            consulta = consulta.order('id', { ascending: false });
-            if (anterior && cursorDoChat) {
-                const { created_at: data, id } = cursorDoChat;
-                consulta = consulta.or('created_at.lt.' + data + ',and(created_at.eq.' + data + ',id.lt.' + id + ')');
-            }
-            chatAnterior.disabled = true;
-            const { data, error } = await consulta.limit(101);
+            const cursor = anterior ? cursorDoChat : null;
+            const { data, error } = await banco.rpc('mesa_historico_chat', {
+                p_sala: sala, p_sessao: sessaoDoChat, p_arquivo: arquivoChat,
+                p_antes_data: cursor?.created_at ?? null, p_antes_id: cursor?.id ?? null
+            });
             if (versao !== versaoDoChat) return;
-            chatAnterior.disabled = false;
             if (error) throw error;
-            const pagina = data.slice(0, 100);
+            if (anterior && instanteChat(data.alterado_em) !== instanteChat(marcosChat.alterado_em)) {
+                marcosChat = data;
+                if (!marcosChat.arquivado_ate) arquivoChat = false;
+                atualizarModoChat();
+                return reiniciarHistorico();
+            }
+            marcosChat = data;
+            if (arquivoChat && !marcosChat.arquivado_ate) {
+                arquivoChat = false;
+                atualizarModoChat();
+                return reiniciarHistorico();
+            }
+            for (const [id, item] of eventos) {
+                if (!pertenceAoHistorico(item)) eventos.delete(id);
+            }
+            const pagina = data.eventos.slice(0, 100);
             for (const item of pagina) eventos.set(item.id, item);
-            cursorDoChat = data.length > 100 ? pagina.at(-1) : null;
+            cursorDoChat = data.eventos.length > 100 ? pagina.at(-1) : null;
             chatAnterior.hidden = !cursorDoChat;
             el('avisoChatRpg9').hidden = true;
             renderizarEventos({ inicial: !anterior, anterior });
         }
 
         function carregarChatDaSessao(anterior = false) {
+            if (!conectado || carregandoHistorico) return;
             const versao = versaoDoChat;
+            carregandoHistorico = true;
+            el('chatAnterior').disabled = true;
+            atualizarControleChat();
             return carregarHistorico(anterior).catch(erro => {
                 if (versao !== versaoDoChat) return;
                 const aviso = el('avisoChatRpg9');
                 aviso.textContent = 'Erro no histórico. ' + erro.message;
                 aviso.hidden = false;
+            }).finally(() => {
+                if (versao === versaoDoChat) {
+                    carregandoHistorico = false;
+                    el('chatAnterior').disabled = false;
+                    atualizarControleChat();
+                    renderizarEventos();
+                }
             });
         }
 
-        function mudarChatDaSessao(sessao, consulta) {
-            el('tituloChat').textContent = 'Chat · ' + sessao.titulo;
-            el('voltarChatAtual').hidden = !consulta;
-            const mensagem = el('mensagem');
-            mensagem.placeholder = consulta ? 'Histórico em consulta' : 'Digite sua mensagem...';
-            chatEmConsulta = consulta;
-            atualizarDisponibilidade();
-            if (sessao.id === sessaoDoChat) return;
-
-            rascunhosDoChat.set(sessaoDoChat, mensagem.value);
-            sessaoDoChat = sessao.id;
-            mensagem.value = rascunhosDoChat.get(sessao.id) ?? '';
+        function reiniciarHistorico() {
             versaoDoChat++;
             cursorDoChat = null;
+            carregandoHistorico = false;
             el('chatAnterior').hidden = true;
             el('avisoChatRpg9').hidden = true;
             eventos.clear();
             el('chat').replaceChildren();
-            if (conectado) carregarChatDaSessao();
+            atualizarControleChat();
+            return carregarChatDaSessao();
+        }
+
+        function receberMudancaChat(dados) {
+            if ((dados.sessao_id ?? null) !== sessaoDoChat ||
+                instanteChat(dados.alterado_em) <= instanteChat(marcosChat.alterado_em)) return;
+            marcosChat = dados;
+            if (!marcosChat.arquivado_ate) arquivoChat = false;
+            atualizarModoChat();
+            return reiniciarHistorico();
+        }
+
+        async function gerenciarChat(acao) {
+            if (gerenciandoChat || !conectado) return;
+            if (acao === 'apagar' && !confirm(
+                'Tem certeza que deseja apagar todo o chat de “' + nomeSessaoChat +
+                '”? As mensagens, as rolagens e o arquivo desta sessão serão excluídos. Esta ação é definitiva.'
+            )) return;
+            const sessao = sessaoDoChat;
+            gerenciandoChat = true;
+            atualizarControleChat();
+            try {
+                const { data, error } = await banco.rpc('mesa_gerenciar_chat', {
+                    p_sala: sala, p_sessao: sessao, p_acao: acao
+                });
+                if (error) throw error;
+                await receberMudancaChat(data);
+            } catch (erro) {
+                if (sessao === sessaoDoChat) {
+                    const aviso = el('avisoChatRpg9');
+                    aviso.textContent = 'Erro no chat. ' + erro.message;
+                    aviso.hidden = false;
+                }
+            } finally {
+                gerenciandoChat = false;
+                atualizarControleChat();
+            }
+        }
+
+        function mudarChatDaSessao(sessao, consulta) {
+            nomeSessaoChat = sessao.titulo;
+            sessaoEmConsulta = consulta;
+            el('voltarChatAtual').hidden = !consulta;
+            if (sessao.id === sessaoDoChat) {
+                atualizarModoChat();
+                return;
+            }
+            const mensagem = el('mensagem');
+            rascunhosDoChat.set(sessaoDoChat, mensagem.value);
+            sessaoDoChat = sessao.id;
+            mensagem.value = rascunhosDoChat.get(sessao.id) ?? '';
+            arquivoChat = false;
+            marcosChat = {};
+            atualizarModoChat();
+            reiniciarHistorico();
         }
 
         // =============================================
@@ -840,7 +953,7 @@
 
                             try {
 
-                                await carregarChatDaSessao();
+                                await reiniciarHistorico();
 
                             } catch (erro) {
 
@@ -871,6 +984,13 @@
 
         el('voltarChatAtual').addEventListener('click', () => campanhaAtual?.verSessao());
         el('chatAnterior').addEventListener('click', () => carregarChatDaSessao(true));
+        el('verArquivoChat').addEventListener('click', () => {
+            arquivoChat = !arquivoChat;
+            atualizarModoChat();
+            reiniciarHistorico();
+        });
+        el('arquivarChat').addEventListener('click', () => gerenciarChat('arquivar'));
+        el('apagarChat').addEventListener('click', () => gerenciarChat('apagar'));
 
         el('mensagem').addEventListener(
             'keydown',

@@ -449,6 +449,7 @@ body.mesa-com-painel {
 
 #conversaMesa #chat { padding: 10px 14px; }
 #conversaMesa #chat p { margin: .35em 0; }
+.acoes-historico { display: flex; flex-wrap: wrap; gap: 6px; }
 #dadosCena { margin-bottom: 10px; }
 #dadosCena button {
     padding: 8px 12px;
