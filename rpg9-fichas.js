@@ -443,7 +443,11 @@ function conteudoCarta(carta) {
     const info = no('div', null, 'rpg9-carta-texto');
     const limite = limitesDeUso.find(([valor]) => valor === carta.limite_uso)?.[1];
     if (limite && carta.pa != null && !reservaPa(carta)) {
-        info.append(no('small', (carta.basica ? 'Ação básica · ' : '') + limite));
+        const tetos = [
+            carta.limite_uso !== 'turno' && carta.max_usos_turno != null && 'Máx. ' + carta.max_usos_turno + ' por turno',
+            carta.limite_uso !== 'cena' && carta.max_usos_cena != null && 'Máx. ' + carta.max_usos_cena + ' por cena'
+        ].filter(Boolean);
+        info.append(no('small', [carta.basica && 'Ação básica', limite, ...tetos].filter(Boolean).join(' · ')));
     }
     if (carta.faixas) {
         const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
@@ -472,6 +476,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     const tipo = seletor(tipos.map(t => [t, t]), carta?.tipo ?? (basica ? 'Técnica' : 'Item'));
     const pa = entrada('number', carta?.pa ?? (basica ? 1 : null), { min: 0, required: basica });
     const limite = seletor(limitesDeUso, carta?.limite_uso ?? 'repetir');
+    const maxTurno = entrada('number', carta?.max_usos_turno, { min: 1, max: 2147483647 });
+    const maxCena = entrada('number', carta?.max_usos_cena, { min: 1, max: 2147483647 });
     let limiteEscolhido = Boolean(carta);
     limite.addEventListener('change', () => { limiteEscolhido = true; });
     pa.addEventListener('input', () => {
@@ -505,6 +511,9 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
         campo('Limite de uso', limite, 'Para Repetir, uma ação que começa com 0 ou 1 PA custa 2, 4 e 8 PA nos usos seguintes.'),
+        grupo('rpg9-grade',
+            campo('Máximo de usos por turno', maxTurno, 'Em branco, vale a regra escolhida acima.'),
+            campo('Máximo de usos por cena', maxCena, 'Em branco, vale a regra escolhida acima.')),
         campo('Informações da carta', texto),
         no('h3', 'Faixas no d10'),
         no('small', 'Preencha as três faixas se quiser usar a carta na rolagem de dano ou potência.'),
@@ -523,6 +532,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         if (!codigoValido(idPublico)) throw new Error('Informe um ID de carta válido.');
         const dados = {
             basica, limite_uso: limite.value,
+            max_usos_turno: numero(maxTurno), max_usos_cena: numero(maxCena),
             ...(basica ? { bloqueios_basicas: acessos.filter(a => a.controle.value === 'bloqueada').map(a => a.ficha) }
                 : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
                     .map(a => ({ ficha:a.ficha, estado:a.controle.value })) }),
