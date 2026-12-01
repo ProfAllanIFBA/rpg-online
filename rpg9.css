@@ -747,3 +747,17 @@ body.mesa-com-painel {
 .rpg9-cena-pino.rpg9-fora {cursor:default}
 .rpg9-condicao-ficha {padding:.5rem;border:1px solid currentColor;border-radius:.4rem}
 .rpg9-carta-visual-regras small {display:block}
+
+#testesChat {
+    --rpg9-bloco: #2b2824;
+    --rpg9-texto: #f3ece1;
+    border: 1px solid #7c6640;
+    border-radius: .55rem;
+    padding: .75rem;
+    margin-bottom: .65rem;
+}
+
+#testesChat h3 { color: #ebc471; margin: 0; }
+#testesChat .rpg9-aviso:empty { display: none; }
+#testesChat .rpg9-bloco { margin-top: .55rem; }
+#testesChat .rpg9-acoes { margin-top: .35rem; }

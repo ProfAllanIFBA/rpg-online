@@ -1,12 +1,12 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { CenaRpg9 } from './rpg9-cena.js?v=5';
+import { CenaRpg9 } from './rpg9-cena.js?v=6';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
 export class MesaCampanha {
-    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, sistema }) {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, testesChat, sistema }) {
         this.sistema = sistema;
         this.atualizarAtalhos = atualizarAtalhos;
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
@@ -17,6 +17,7 @@ export class MesaCampanha {
         this.estado = estado;
         this.mostrarEvento = mostrar;
         this.mudarChat = mudarChat;
+        this.testesChat = testesChat;
         this.mudarCena = mudarCena;
         this.sessaoConsultada = undefined;
         this.aba = 0;
@@ -158,7 +159,9 @@ export class MesaCampanha {
         const sessao = sessoes.find(item => item.id === id) ?? sessaoInicial;
         const cena = this.estado.cenas?.find(c => c.id === this.cenaId);
         const verCena = cena && this.sessaoConsultada === undefined;
-        this.mudarChat(verCena ? {id: cena.id, titulo: cena.nome} : sessao, id !== ativa || this.estado.pode_agir_cena === false);
+        const consulta = id !== ativa || this.estado.pode_agir_cena === false;
+        this.mudarChat(verCena ? {id: cena.id, titulo: cena.nome} : sessao, consulta);
+        if (this.testesChat) this.sistema.testesNoChat?.(this, this.testesChat, consulta || (this.cenaId && !verCena));
         if (this.sistema.menuCenas) this.menuCenas.replaceChildren(this.sistema.menuCenas(this));
         this.tituloTurno.textContent = this.estado.turnos_ativos === false ? 'Sem contagem de turnos'
             : 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');

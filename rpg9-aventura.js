@@ -55,17 +55,38 @@ function moverElenco(mesa,cenas) {
     });
 }
 
-function editarCena(mesa, cena) {
+export function editarCena(mesa, cena) {
     const nome = entrada('text', cena?.nome, { required: true, maxLength: 100 });
     const estado = seletor(cena && cena.estado !== 'preparada' ? estados.slice(1) : estados, cena?.estado ?? 'preparada');
     const lista = no('fieldset', null, 'rpg9-fichas-destino');
-    lista.append(no('legend', 'Quem participa'), ...mesa.personagens.map(f => marcarFicha(f, cena?.fichas ?? [])));
+    const sessao = cena ? cena.sessao_id : (mesa.estado.sessao_ativa_id ?? null);
+    const outrasCenas = (mesa.estado.cenas ?? []).filter(c => c.id !== cena?.id && c.estado === 'aberta' && c.sessao_id === sessao);
+    const indisponiveis = new Map();
+    lista.append(no('legend', 'Quem participa'));
+    for (const ficha of mesa.personagens) {
+        const outra = outrasCenas.find(c => c.fichas.includes(ficha.id));
+        const rotulo = marcarFicha(ficha, cena?.fichas ?? []);
+        if (outra) {
+            rotulo.append(no('small', 'Em ' + outra.nome));
+            indisponiveis.set(rotulo.querySelector('input'), outra);
+        }
+        lista.append(rotulo);
+    }
+    function atualizarSelecao() {
+        for (const controle of indisponiveis.keys()) {
+            controle.disabled = estado.value === 'aberta';
+            if (controle.disabled) controle.checked = false;
+        }
+    }
+    estado.addEventListener('change', atualizarSelecao);
+    atualizarSelecao();
     mesa.abrirFormulario(cena ? 'Editar cena' : 'Criar nova cena', [
         campo('Nome da cena', nome), campo('Situação', estado, 'Prepare o mapa e o elenco. Ao liberar, os integrantes podem agir e os demais podem assistir.'), lista
     ], 'Salvar cena', async () => {
         const r = await mesa.operar(cena ? 'editar_cena' : 'criar_cena', { nome: nome.value, estado: estado.value,
             id: cena?.id, revisao: cena?.revisao, fichas: selecionadas(lista) });
-        await mesa.trocarCena(r.id);
+        if (mesa.cenaId !== r.id) await mesa.trocarCena(r.id);
+        else await mesa.cena.carregar();
     });
 }
 

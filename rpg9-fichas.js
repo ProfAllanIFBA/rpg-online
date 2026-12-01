@@ -495,7 +495,7 @@ function editorDeCartas(mesa, iniciais) {
     }};
 }
 
-export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, evoluir = false } = {}) {
+export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, evoluir = false, incluirNaCena } = {}) {
     const base = importada ?? ficha ?? modelo;
     const { mestre, pontos_iniciais: pontosIniciais = 6 } = mesa.estado;
     const jogador = (ficha?.tipo ?? tipo) === 'jogador';
@@ -595,7 +595,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     }
 
     const titulo = evoluir ? 'Distribuir pontos · ' + ficha.nome
-        : ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? 'Cadastrar NPC' : 'Criar personagem');
+        : ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? (incluirNaCena ? 'Cadastrar NPC nesta cena' : 'Cadastrar NPC') : 'Criar personagem');
     mesa.abrirFormulario(titulo, [
         campo('Nome do personagem', nome),
         grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa, 'Saldo antes de descontar as proteções equipadas.')),
@@ -615,7 +615,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
                 : 'Os novos IDs liberados entram no Monte. A Mão e as cartas já recebidas são mantidas.'),
             cartas.painel, ...(recuperar ? [recuperar] : [])] : [])
     ], evoluir ? 'Aplicar pontos de evolução' : rascunho ? 'Salvar rascunho' : 'Salvar ficha', () => mesa.operar('ficha', {
-        id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir,
+        id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir, incluir_na_cena: incluirNaCena,
         nivel: numero(nivel), pa: paEditado ? numero(pa) : null, pa_turno: numero(paManual),
         notas: notas.value, itens_livres: itens.value, ...cartasDoFormulario(),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),

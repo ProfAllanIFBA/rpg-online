@@ -66,7 +66,12 @@ export class CenaRpg9 {
         this.abrirFicha.hidden = true;
         navegacao.prepend(this.abrirFicha);
         this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
-        this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.personagens);
+        this.editarElenco = botao('Editar elenco da cena', () => {
+            const cena = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId);
+            if (cena) this.mesa.sistema.editarCena(this.mesa, cena);
+        });
+        this.novoNpc = botao('Cadastrar NPC nesta cena', () => this.mesa.sistema.cadastrarNpcNaCena(this.mesa));
+        this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.editarElenco, this.novoNpc, this.personagens);
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
@@ -330,6 +335,10 @@ export class CenaRpg9 {
         this.enviarImagem.textContent = temImagem ? 'Trocar imagem' : 'Enviar imagem';
         this.apagarImagem.hidden = !temImagem;
         this.personagens.disabled = !this.estado;
+        const cena = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId);
+        this.personagens.textContent = cena ? 'Pinos visíveis' : 'Personagens da cena';
+        this.editarElenco.hidden = !cena;
+        this.novoNpc.hidden = !cena || cena.estado === 'encerrada' || cena.sessao_id !== (this.mesa.estado.sessao_ativa_id ?? null);
         this.diminuir.disabled = this.zoom === 0;
         this.aumentar.disabled = this.zoom === escalas.length - 1;
     }
@@ -395,7 +404,7 @@ export class CenaRpg9 {
             lista.append(marcar(ficha.nome + (ficha.tipo === 'npc' ? ' · NPC' : ''), ficha.id, visiveis.has(ficha.id)));
         }
         if (!fichas.length) lista.append(textoVazio('Cadastre personagens ou NPCs na aba Fichas.'));
-        this.mesa.abrirFormulario('Personagens da cena', [lista], 'Aplicar seleção', async () => {
+        this.mesa.abrirFormulario(elenco ? 'Pinos visíveis' : 'Personagens da cena', [lista], 'Aplicar seleção', async () => {
             const selecionados = Array.from(lista.querySelectorAll('input:checked'), item => item.value);
             const evento = await this.mesa.rpc('rpg9_alterar_cena', {
                 p_acao: 'pinos', p_dados: { fichas: selecionados }

@@ -1,12 +1,17 @@
-import { abrirCarta, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=17';
+import { abrirCarta, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=18';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos } from './rpg9-jogadas.js?v=18';
 import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
-import { menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=3';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=4';
+
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=1';
 
 export const sistema = {
+    testesNoChat,
+    editarCena,
+    cadastrarNpcNaCena: mesa => editarFicha(mesa, { tipo: 'npc', incluirNaCena: mesa.cenaId }),
     menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes,
     abas: [['Fichas', mostrarFichas], ['Cartas', mostrarCartas]],
     jogadas: mostrarJogadas, dados: dadosAvulsos, tarefas: tarefasRpg9,
@@ -17,7 +22,8 @@ export const sistema = {
 };
 
 function tarefasRpg9(mesa, painel) {
-    const { tarefas = [] } = mesa.estado;
+    const tarefas = (mesa.estado.tarefas ?? []).filter(t => !t.teste_direcionado);
+    painel.append(catalogoTestesDirecionados(mesa));
     painel.append(grupo('rpg9-linha', no('h3', 'Tarefas da campanha'),
         grupo('rpg9-acoes', botao('Preparar tarefa', () => criarTeste(mesa, { preparar: true })),
             botao('Criar teste na hora', () => criarTeste(mesa)))));
