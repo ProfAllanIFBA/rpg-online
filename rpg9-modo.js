@@ -4,7 +4,7 @@ import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
-import { menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=1';
+import { menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=2';
 
 export const sistema = {
     menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes,

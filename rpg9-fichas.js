@@ -11,7 +11,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, resumoUso, situacaoFicha } from './rpg9-aventura.js?v=1';
+import { editorUso, resumoUso, situacaoFicha } from './rpg9-aventura.js?v=2';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=1';
 
 function agruparCartas(mesa, cartas) {

@@ -309,9 +309,11 @@ function mostrarSessoes(mesa) {
     const cabecalho = grupo('rpg9-linha', no('h3', campanha ? 'Campanha · ' + campanha : 'Campanha'));
     if (mestre) cabecalho.append(botao('Nova sessão', () => {
         const titulo = entrada('text', '', { required: true, maxLength: 120 });
+        const primeira=mesa.estado.modo==='rpg9' ? entrada('text','',{maxLength:100,placeholder:'Ex.: Briga da taverna'}) : null;
         mesa.abrirFormulario('Nova sessão', [
-            campo('Nome da sessão', titulo, 'A nova sessão começa com chat próprio e fica ativa para a mesa.')
-        ], 'Criar e ativar', () => mesa.operar('criar_sessao', { titulo: titulo.value }));
+            campo('Nome da sessão', titulo, 'A nova sessão começa com chat próprio e fica ativa para a mesa.'),
+            ...(primeira ? [campo('Preparar a primeira cena (opcional)',primeira)] : [])
+        ], 'Criar e ativar', () => mesa.operar('criar_sessao', { titulo: titulo.value, ...(primeira?.value.trim() && {primeira_cena:primeira.value.trim()}) }));
     }, 'rpg9-primario'));
     painel.append(cabecalho);
 
@@ -327,6 +329,8 @@ function mostrarSessoes(mesa) {
         if (mestre && !atual) acoes.append(botao('Ativar sessão', b => mesa.executar(b,
             () => mesa.operar('ativar_sessao', { sessao_id: sessao.id }))));
         item.append(acoes);
+        const cenas=(mesa.estado.cenas ?? []).filter(c => c.sessao_id===sessao.id);
+        for (const c of cenas) item.append(botao('Ver cena · '+c.nome, () => mesa.trocarCena(c.id),'rpg9-link'));
         painel.append(item);
     }
 

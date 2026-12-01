@@ -26,6 +26,8 @@ export function menuCenas(mesa) {
 
 export function gerenciarCenas(mesa) {
     const painel = grupo('rpg9-pilha', botao('Criar nova cena', () => editarCena(mesa), 'rpg9-primario'));
+    const abertas=(mesa.estado.cenas ?? []).filter(c => c.estado==='aberta' && c.sessao_id===(mesa.estado.sessao_ativa_id ?? null));
+    if (abertas.length>1) painel.append(botao('Mover personagens entre cenas', () => moverElenco(mesa,abertas)));
     const sessoes = mesa.estado.sessoes ?? [];
     for (const c of mesa.estado.cenas ?? []) {
         const sessao = sessoes.find(s => s.id === c.sessao_id)?.titulo ?? 'Sessão inicial';
@@ -34,6 +36,23 @@ export function gerenciarCenas(mesa) {
             grupo('rpg9-acoes', abrir, botao('Editar elenco e liberação', () => editarCena(mesa, c)))));
     }
     mesa.abrirDialogo('Cenas da campanha', painel);
+}
+
+function moverElenco(mesa,cenas) {
+    const opcoes=cenas.map(c => [c.id,c.nome]);
+    const origem=seletor(opcoes,mesa.cenaId ?? cenas[0].id), destino=seletor([]), lista=no('fieldset',null,'rpg9-fichas-destino');
+    function mostrar() {
+        const de=cenas.find(c => c.id===origem.value);
+        destino.replaceChildren(...cenas.filter(c => c.id!==de.id).map(c => new Option(c.nome,c.id)));
+        lista.replaceChildren(no('legend','Personagens que vão mudar'), ...mesa.personagens.filter(f => de.fichas.includes(f.id)).map(f => marcarFicha(f,[])));
+    }
+    origem.addEventListener('change',mostrar); mostrar();
+    mesa.abrirFormulario('Mover personagens entre cenas', [campo('Cena de origem',origem),campo('Cena de destino',destino),lista], 'Mover personagens', async () => {
+        const de=cenas.find(c => c.id===origem.value), para=cenas.find(c => c.id===destino.value), ids=selecionadas(lista);
+        if (!ids.length) throw new Error('Selecione pelo menos um personagem.');
+        await mesa.operar('editar_cena',{id:para.id,revisao:para.revisao,nome:para.nome,estado:para.estado,
+            fichas:[...new Set([...para.fichas,...ids])],mover_de:de.id,revisao_origem:de.revisao,mover_fichas:ids});
+    });
 }
 
 function editarCena(mesa, cena) {
