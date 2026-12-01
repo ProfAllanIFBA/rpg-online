@@ -907,7 +907,7 @@
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
                     import('./rpg9.js?v=13'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=11').then(m => m.sistema)
+                    modoRpg9 ? import('./rpg9-modo.js?v=12').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

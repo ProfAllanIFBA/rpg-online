@@ -1,7 +1,9 @@
 # RPG 9. Uma carta por linha, no formato JSON. Linhas com # são comentários.
 # ID único, com letras sem acento, números, hífens e sublinhados. Use aspas para conservar zeros à esquerda.
 {"codigo":"02x","nome":"Tocha","tipo":"Item","texto":"Ilumina o caminho enquanto estiver acesa.","pa":1,"publica":true}
-{"codigo":"a2","nome":"Espada curta","tipo":"Arma","texto":"Lâmina leve de uma mão.","faixas":[2,3,5],"atributo":"F","publica":false}
+{"codigo":"a2","nome":"Espada curta","tipo":"Arma","texto":"Lâmina leve de uma mão.","pa":2,"rolar_acerto":true,"atributo_acerto":"A","faixas":[2,3,5],"atributo":"F","resultado_efeito":"dano"}
 # Tipos: Arma, Proteção, Magia, Armadilha, Item, Técnica, Outro.
 # Campos obrigatórios: codigo, nome, tipo, texto. Opcionais: pa, faixas, atributo, publica.
-# Preencha as três faixas se usar dano. Digite \n dentro do texto para quebrar linha.
+# Use rolar_acerto: true para lançar um d10 de acerto. Opcionais: atributo_acerto, bonus_acerto, nivel_acerto (true/false).
+# Para dano ou efeito, informe três faixas para um d10 separado. Opcionais: atributo (atributo de efeito),
+# bonus_efeito, nivel_efeito (true/false) e resultado_efeito ("dano" ou "efeito"). Digite \n dentro do texto para quebrar linha.

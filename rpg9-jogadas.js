@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, numero, reservaPa, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=4';
+import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=5';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -322,18 +322,23 @@ function escolherCartas(mesa, fichas) {
         }
         const selecionada = () => opcao ? basicas.value === carta.id : usar.checked;
         let rolar, bonus, detalhe;
-        if (carta.faixas && carta.pa != null) {
-            const marcarRolagem = marcar('Rolar dano ou potência', carta.id, true);
+        if ((carta.rolar_acerto || carta.faixas) && carta.pa != null) {
+            const rotuloEfeito = rotuloDoEfeito(carta).toLowerCase();
+            const rotuloRolagem = carta.rolar_acerto
+                ? (carta.faixas ? 'Rolar acerto e ' + rotuloEfeito : 'Rolar acerto')
+                : 'Rolar ' + rotuloEfeito;
+            const marcarRolagem = marcar(rotuloRolagem, carta.id, true);
             rolar = marcarRolagem.querySelector('input');
             bonus = entrada('number', '', { min: -9999, max: 9999, placeholder: '0' });
-            detalhe = grupo('rpg9-pilha', marcarRolagem, campo('Ajuste da rolagem', bonus));
+            const formulas = [
+                carta.rolar_acerto && 'Acerto · ' + formulaDeAcerto(carta),
+                carta.faixas && rotuloDoEfeito(carta) + ' · ' + formulaDeEfeito(carta)
+            ].filter(Boolean);
+            detalhe = grupo('rpg9-pilha', no('small', formulas.join('  |  ')), marcarRolagem,
+                campo(carta.rolar_acerto && !carta.faixas ? 'Ajuste de acerto' : 'Ajuste de ' + rotuloEfeito, bonus));
             item.append(detalhe);
         }
-        if (opcao) {
-            item.append(no('small', carta.faixas
-                ? 'Faixas · ' + carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '')
-                : 'Confirme para registrar o uso da ação.'));
-        }
+        if (opcao && !detalhe) item.append(no('small', 'Confirme para registrar o uso da ação.'));
         function atualizarRolagem() {
             const escolhida = selecionada();
             if (opcao) item.hidden = !escolhida;

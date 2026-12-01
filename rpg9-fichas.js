@@ -1,6 +1,6 @@
 import {
-    atributos, botao, campo, limitesDeUso, entrada, grupo, marcar, no, numero, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=4';
+    atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
+} from './rpg9-ui.js?v=5';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=3';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
@@ -535,7 +535,7 @@ export function mostrarCartas(mesa) {
     painel.append(cabecalho);
     if (mestre && administrador) {
         const modelo = no('a','Baixar molde TXT','rpg9-link');
-        modelo.href = './modelo-cartas-rpg9.txt';
+        modelo.href = './modelo-cartas-rpg9.txt?v=2';
         modelo.download = 'modelo-cartas-rpg9.txt';
         painel.append(grupo('rpg9-acoes',modelo,botao('Importar cartas por TXT', () => importarCartas(mesa))));
     } else if (mestre) {
@@ -616,10 +616,8 @@ function conteudoCarta(carta) {
         ].filter(Boolean);
         info.append(no('small', [carta.basica && 'Ação básica', limite, ...tetos].filter(Boolean).join(' · ')));
     }
-    if (carta.faixas) {
-        const expressao = carta.faixas.join('/') + (carta.atributo ? ' + ' + carta.atributo : '');
-        info.append(no('p', 'Faixas · ' + expressao, 'rpg9-resultado'));
-    }
+    if (carta.rolar_acerto) info.append(no('p', 'Acerto · ' + formulaDeAcerto(carta), 'rpg9-resultado'));
+    if (carta.faixas) info.append(no('p', rotuloDoEfeito(carta) + ' · ' + formulaDeEfeito(carta), 'rpg9-resultado'));
     info.append(no('p', carta.texto, 'rpg9-texto'));
     if (carta.alvo) info.append(no('small', 'Alvo · ' + carta.alvo));
     if (carta.duracao) info.append(no('small', 'Duração · ' + carta.duracao));
@@ -648,10 +646,12 @@ function visualDaCarta(carta) {
         no('small', carta.subtitulo || (carta.categoria_nome !== carta.tipo ? carta.categoria_nome : ''))));
 
     const regras = grupo('rpg9-carta-visual-regras', no('p', carta.texto, 'rpg9-texto'));
+    if (carta.rolar_acerto) regras.append(no('strong', 'Acerto · ' + formulaDeAcerto(carta), 'rpg9-carta-visual-faixas'));
     if (carta.faixas) {
-        const rolagens = grupo('rpg9-carta-visual-faixas', ...carta.faixas.map((valor, indice) =>
-            no('strong', ['1–3', '4–7', '8–10'][indice] + ' → ' + valor)));
-        if (carta.atributo) rolagens.append(no('strong', '+ ' + carta.atributo + ' atual'));
+        const rolagens = grupo('rpg9-carta-visual-faixas', no('strong', rotuloDoEfeito(carta)),
+            ...carta.faixas.map((valor, indice) => no('strong', ['1–3', '4–7', '8–10'][indice] + ' → ' + valor)));
+        const modificadores = modificadoresDaCarta(carta.atributo, carta.bonus_efeito, carta.nivel_efeito).trim();
+        if (modificadores) rolagens.append(no('strong', modificadores));
         regras.append(rolagens);
     }
     interior.append(regras);
@@ -708,7 +708,45 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     });
     const texto = entrada('textarea', carta?.texto, { required: true, maxLength: 4000, rows: 5 });
     const faixas = [0, 1, 2].map(i => entrada('number', carta?.faixas?.[i], { min: 0 }));
+    const rolarAcerto = marcar('Rolar d10 de acerto', 'sim', Boolean(carta?.rolar_acerto));
+    const acertoAtivo = rolarAcerto.querySelector('input');
+    const atributoAcerto = seletorAtributo(carta?.atributo_acerto ?? '', true);
+    const bonusAcerto = entrada('number', carta?.bonus_acerto || null, { min: -9999, max: 9999, placeholder: '0' });
+    const nivelAcerto = marcar('Somar nível ao acerto', 'sim', Boolean(carta?.nivel_acerto));
+    const somaNivelAcerto = nivelAcerto.querySelector('input');
+    const painelAcerto = grupo('rpg9-grade', campo('Atributo de acerto', atributoAcerto),
+        campo('Bônus fixo de acerto', bonusAcerto), nivelAcerto);
     const atributo = seletorAtributo(carta?.atributo ?? '', true);
+    const bonusEfeito = entrada('number', carta?.bonus_efeito || null, { min: -9999, max: 9999, placeholder: '0' });
+    const nivelEfeito = marcar('Somar nível ao dano ou efeito', 'sim', Boolean(carta?.nivel_efeito));
+    const somaNivelEfeito = nivelEfeito.querySelector('input');
+    const resultadoEfeito = seletor([['', 'Padrão do tipo'], ['dano', 'Dano'], ['efeito', 'Efeito']], carta?.resultado_efeito ?? '');
+    const painelEfeito = grupo('rpg9-grade', campo('Resultado da faixa', resultadoEfeito),
+        campo('Atributo de dano ou efeito', atributo), campo('Bônus fixo de dano ou efeito', bonusEfeito), nivelEfeito);
+    function atualizarCamposDeRolagem() {
+        painelAcerto.hidden = !acertoAtivo.checked;
+        painelEfeito.hidden = faixas.every(f => f.value === '');
+        for (const campo of [atributoAcerto, bonusAcerto, somaNivelAcerto]) campo.disabled = painelAcerto.hidden;
+        for (const campo of [atributo, bonusEfeito, somaNivelEfeito, resultadoEfeito]) campo.disabled = painelEfeito.hidden;
+    }
+    acertoAtivo.addEventListener('change', atualizarCamposDeRolagem);
+    for (const faixa of faixas) faixa.addEventListener('input', atualizarCamposDeRolagem);
+    atualizarCamposDeRolagem();
+
+    function dadosDeRolagem(valores) {
+        const temFaixas = valores.every(valor => valor != null);
+        return {
+            rolar_acerto: acertoAtivo.checked,
+            atributo_acerto: acertoAtivo.checked ? atributoAcerto.value || null : null,
+            bonus_acerto: acertoAtivo.checked ? numero(bonusAcerto) ?? 0 : 0,
+            nivel_acerto: acertoAtivo.checked && somaNivelAcerto.checked,
+            faixas: temFaixas ? valores : null,
+            atributo: temFaixas ? atributo.value || null : null,
+            bonus_efeito: temFaixas ? numero(bonusEfeito) ?? 0 : 0,
+            nivel_efeito: temFaixas && somaNivelEfeito.checked,
+            resultado_efeito: temFaixas ? resultadoEfeito.value || null : null
+        };
+    }
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const inicial = marcar('Disponível na criação do personagem', 'sim', Boolean(carta?.inicial));
@@ -725,7 +763,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         const visual = visualDaCarta({
             codigo: codigo.value, nome: nome.value || 'Carta sem nome', tipo: tipo.value,
             texto: texto.value, pa: numero(pa), subtitulo: subtitulo.value, alvo: alvo.value, duracao: duracao.value,
-            faixas: valores.every(valor => valor != null) ? valores : null, atributo: atributo.value, imagem,
+            ...dadosDeRolagem(valores), imagem,
             categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
         });
         previa.querySelector('article')?.remove();
@@ -737,7 +775,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         previa.append(visual);
     };
     previa.addEventListener('toggle', atualizarPrevia);
-    for (const controle of [codigo, nome, tipo, texto, pa, subtitulo, alvo, duracao, ...faixas, atributo, categoria, foto, tirarFoto]) {
+    for (const controle of [codigo, nome, tipo, texto, pa, subtitulo, alvo, duracao, ...faixas, atributo, categoria, foto, tirarFoto,
+        acertoAtivo, atributoAcerto, bonusAcerto, somaNivelAcerto, bonusEfeito, somaNivelEfeito, resultadoEfeito]) {
         controle.addEventListener('change', atualizarPrevia);
     }
     const destinos = no('fieldset', null, 'rpg9-fichas-destino');
@@ -771,10 +810,11 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         campo('Informações da carta', texto),
         grupo('rpg9-grade', campo('Subtítulo', subtitulo, 'Ex.: corpo a corpo'),
             campo('Alvo', alvo), campo('Duração', duracao)),
-        no('h3', 'Faixas no d10'),
-        no('small', 'Preencha as três faixas se quiser usar a carta na rolagem de dano ou potência.'),
+        no('h3', 'Acerto'), rolarAcerto, painelAcerto,
+        no('h3', 'Dano ou efeito'),
+        no('small', 'Preencha as três faixas para usar um d10 separado nesta rolagem.'),
         grupo('rpg9-grade', ...faixas.map((f, i) => campo(['1–3', '4–7', '8–10'][i], f))),
-        campo('Atributo depois da faixa', atributo),
+        painelEfeito,
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
         ...(carta?.imagem ? [tirarFoto] : []),
         ...(basica ? [] : [inicial]), destinos,
@@ -782,8 +822,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             () => guardarNoBanco(mesa, carta))] : [])
     ], 'Salvar carta', async () => {
         const valores = faixas.map(numero);
-        const temFaixas = valores.some(valor => valor != null);
-        if ((temFaixas && valores.includes(null)) || (!temFaixas && atributo.value)) {
+        if (valores.some(valor => valor != null) && valores.includes(null)) {
             throw new Error('Preencha as três faixas para incluir uma rolagem.');
         }
         const idPublico = normalizarCodigo(codigo.value);
@@ -796,7 +835,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
                 : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
                     .map(a => ({ ficha:a.ficha, estado:a.controle.value })) }),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
-            pa: numero(pa), faixas: temFaixas ? valores : null, atributo: atributo.value || null
+            pa: numero(pa), ...dadosDeRolagem(valores)
         };
         if (foto.files.length) dados.imagem = await prepararFoto(foto.files[0]);
         else if (tirarFoto.querySelector('input').checked) dados.imagem = null;

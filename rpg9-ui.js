@@ -94,3 +94,27 @@ export const limitesDeUso = [
     ['cena', 'Uma vez por cena'],
     ['livre', 'Livre (mesmo custo a cada uso)']
 ];
+
+export function modificadoresDaCarta(atributo, bonus, nivel) {
+    return (atributo ? ' + ' + atributo + ' atual' : '')
+        + (bonus ? ' ' + sinal(bonus) : '')
+        + (nivel ? ' + nível' : '');
+}
+
+export function formulaDeAcerto(carta) {
+    return carta.rolar_acerto
+        ? '1d10' + modificadoresDaCarta(carta.atributo_acerto, carta.bonus_acerto, carta.nivel_acerto)
+        : '';
+}
+
+export function rotuloDoEfeito(carta) {
+    if (carta.resultado_efeito === 'dano') return 'Dano';
+    if (carta.resultado_efeito === 'efeito') return 'Efeito';
+    return carta.tipo === 'Arma' ? 'Dano' : 'Potência';
+}
+
+export function formulaDeEfeito(carta) {
+    return carta.faixas
+        ? carta.faixas.join('/') + modificadoresDaCarta(carta.atributo, carta.bonus_efeito, carta.nivel_efeito)
+        : '';
+}
