@@ -190,15 +190,23 @@ function escolherCartas(mesa, fichas) {
         const calculos = new Map(escolhas.map(({ carta, rotulo }) => {
             const usos = ficha?.usos_cartas_turno?.[carta.id] ?? 0;
             const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-            const limite = modo === 'turno' && usos > 0 ? 'neste turno'
-                : modo === 'cena' && ficha?.usos_cartas_cena?.[carta.id] ? 'nesta cena' : '';
+            const registroCena = ficha?.usos_cartas_cena?.[carta.id];
+            const usosCena = registroCena === true ? Math.max(1, usos) : registroCena ?? 0;
+            const maxTurno = modo === 'turno' ? 1 : carta.max_usos_turno;
+            const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
+            const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
+                || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
             const custo = modo === 'repetir' && usos > 0
                 ? BigInt(Math.max(1, carta.pa ?? 0)) * (2n ** BigInt(Math.min(usos, 31)))
                 : BigInt(carta.pa ?? 0);
             const valor = carta.pa == null ? 'PA a definir' : custo + ' PA';
             const detalhe = limite ? ' · Já usada ' + limite
                 : modo === 'repetir' && usos > 0 ? ' · ' + (usos + 1) + 'º uso' : '';
-            rotulo.textContent = carta.nome + ' · ' + valor + detalhe;
+            const contagem = [
+                maxTurno != null && usos + '/' + maxTurno + ' no turno',
+                maxCena != null && usosCena + '/' + maxCena + ' na cena'
+            ].filter(Boolean).join(' · ');
+            rotulo.textContent = carta.nome + ' · ' + valor + detalhe + (contagem ? ' · ' + contagem : '');
             return [carta.id, { custo, limite }];
         }));
         const custo = selecionadas.reduce((total, { carta }) => total + calculos.get(carta.id).custo, 0n);
@@ -216,7 +224,7 @@ function escolherCartas(mesa, fichas) {
             || cartas.get(carta.id)?.revisao !== carta.revisao)) {
             erro = 'Uma carta selecionada mudou. Abra o seletor novamente.';
         } else if (esgotada) {
-            erro = esgotada.carta.nome + ' já foi usada ' + calculos.get(esgotada.carta.id).limite + '.';
+            erro = esgotada.carta.nome + ' atingiu o limite de usos ' + calculos.get(esgotada.carta.id).limite + '.';
         } else if (falta > 0 && selecionadas.length) {
             erro = 'PA insuficiente · faltam ' + falta + ' PA.';
         }
