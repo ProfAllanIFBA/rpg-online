@@ -136,6 +136,7 @@ export class MesaCampanha {
         this.cena.atualizarControles();
         this.cena.exibir(emCena);
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
+        this.dialogo.querySelector('[data-rpg9-ficha]')?.dispatchEvent(new Event('mesa:estado'));
     }
 
     async rpc(nome, dados = {}) {
@@ -291,10 +292,14 @@ function mostrarTurnos(mesa) {
         painel.append(grupo('rpg9-turnos-controles', campo('Quem pode agir', jogador), grupo('rpg9-acoes', definir, avancar)));
         if (mesa.estado.modo === 'rpg9' && mesa.estado.cena_acoes != null) {
             const cena = mesa.estado.cena_acoes;
+            const trocas = mesa.estado.trocas_por_turno;
+            const modo = botao(trocas ? 'Liberar preparo fora de turno' : 'Ativar trocas por turno', b => mesa.executar(b,
+                () => mesa.operar('modo_preparo', { turno, usar_turnos: !trocas })));
             const iniciar = botao('Iniciar nova cena', () => mesa.abrirFormulario('Iniciar nova cena', [
                 no('p', 'As ações de uso único por cena voltam a ficar disponíveis. O turno e os PA continuam como estão.')
             ], 'Confirmar nova cena', () => mesa.operar('nova_cena_acoes', { cena_acoes: cena })));
             painel.append(grupo('rpg9-linha', no('small', 'Cena ' + cena), iniciar));
+            painel.append(grupo('rpg9-linha', no('small', trocas ? 'Cartas: uma troca por turno' : 'Cartas: preparo imediato'), modo));
         }
     }
     const cabecalho = grupo('rpg9-linha', no('h3', 'Efeitos por turno'));

@@ -590,3 +590,104 @@ body.mesa-com-painel {
 #atalhosNpcs summary { color: #e6bc61; padding-block: 8px; cursor: pointer; }
 #listaNpcs { display: grid; gap: 4px; max-height: 14rem; overflow-y: auto; padding-bottom: 7px; }
 #listaNpcs button { text-align: left; background: #303030; color: #eee; padding: 7px 10px; margin: 0; }
+
+:is(.rpg9-carta, .rpg9-carta-visual)[hidden] { display: none; }
+
+.rpg9-carta-visual {
+    --carta-cor: #47574f;
+    --carta-tom: #edf0eb;
+    color-scheme: light;
+    color: #17231e;
+    background: #f8f6ee;
+    border: 1px solid #a3a492;
+    border-radius: 5px;
+    overflow: hidden;
+    width: min(100%, 358px);
+    box-sizing: border-box;
+    margin-inline: auto;
+    display: grid;
+}
+
+.rpg9-carta-visual::before,
+.rpg9-carta-visual-interior {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+.rpg9-carta-visual::before {
+    content: "";
+    width: 100%;
+    aspect-ratio: 6.4 / 8.9;
+}
+
+.rpg9-carta-visual-interior {
+    display: flex;
+    flex-direction: column;
+}
+
+.rpg9-carta-visual[data-tipo="Arma"] { --carta-cor: #694130; --carta-tom: #f2eae2; }
+.rpg9-carta-visual[data-tipo="Item"] { --carta-cor: #6f531e; --carta-tom: #f4efdc; }
+.rpg9-carta-visual[data-tipo="Magia"] { --carta-cor: #444a74; --carta-tom: #eeedf7; }
+.rpg9-carta-visual[data-tipo="Técnica"] { --carta-cor: #2e5547; --carta-tom: #e9f1e9; }
+.rpg9-carta-visual[data-tipo="Proteção"] { --carta-cor: #3d515b; --carta-tom: #e7eef0; }
+.rpg9-carta-visual[data-tipo="Armadilha"] { --carta-cor: #774750; --carta-tom: #f4e8eb; }
+
+.rpg9-carta-visual-topo,
+.rpg9-carta-visual-tarja,
+.rpg9-carta-visual-detalhes,
+.rpg9-carta-visual-rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 12px;
+    overflow-wrap: anywhere;
+}
+
+#rpg9 .rpg9-carta-visual-topo h3 {
+    font: bold clamp(1.15rem, 4.5vw, 1.55rem) Georgia, serif;
+    overflow-wrap: anywhere;
+}
+
+.rpg9-carta-visual-topo strong { color: var(--carta-cor); font-size: .83rem; white-space: nowrap; }
+
+.rpg9-carta-visual-imagem {
+    margin: 0 12px 2px;
+    aspect-ratio: 2.35;
+    flex-shrink: 0;
+    background: var(--carta-tom);
+    overflow: hidden;
+}
+
+.rpg9-carta-visual-imagem img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rpg9-carta-visual-tarja,
+.rpg9-carta-visual-detalhes,
+.rpg9-carta-visual-rodape,
+.rpg9-carta-visual-faixas { font-size: .78rem; }
+
+.rpg9-carta-visual-tarja { background: var(--carta-cor); color: white; }
+.rpg9-carta-visual-tarja strong,
+.rpg9-carta-visual-rodape strong { text-transform: uppercase; letter-spacing: .1em; }
+
+.rpg9-carta-visual-regras {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    padding: 12px;
+    background: #fff;
+    font-size: .91rem;
+    overflow-wrap: anywhere;
+}
+
+.rpg9-carta-visual-faixas { display: flex; flex-wrap: wrap; gap: 6px 12px; color: var(--carta-cor); }
+
+.rpg9-carta-visual-detalhes { background: var(--carta-tom); color: var(--carta-cor); }
+.rpg9-carta-visual-rodape { border-top: 1px solid #d1d0c4; color: #46534c; }

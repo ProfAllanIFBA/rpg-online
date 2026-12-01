@@ -356,7 +356,7 @@ function escolherCartas(mesa, fichas) {
         ordem = [...(salvas ?? [])];
         basicas.replaceChildren(new Option('Nenhuma', ''));
         detalhesBasicas.replaceChildren();
-        lista.replaceChildren(no('legend', 'Cartas equipadas'));
+        lista.replaceChildren(no('legend', 'Cartas prontas na Mão'));
         escolhas = [];
         for (const carta of cartas) {
             if (carta.basica && ficha?.acoes_basicas?.includes(carta.id)) {
