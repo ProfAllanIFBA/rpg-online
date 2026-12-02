@@ -11,7 +11,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, situacaoFicha } from './rpg9-aventura.js?v=5';
+import { editorUso, situacaoFicha } from './rpg9-aventura.js?v=6';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=1';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=2';
 
@@ -712,6 +712,11 @@ function regrasDaCarta(carta) {
         corpo.push(no('strong',nome+' · '+faixas.join(' | ')+(parcelas?' '+parcelas:''),'rpg9-carta-visual-faixas'));
     } else if (cons.reserva_dano) {
         corpo.push(no('strong','Dano à '+cons.reserva_dano));
+    }
+    if (cons.resistencia) {
+        const r = cons.resistencia;
+        corpo.push(no('strong','Resistência · 1d10 + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
+        corpo.push(no('small','Efeitos abaixo somente se falhar.'));
     }
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
     if (cons.ajustes?.modificador) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.modificador)));
