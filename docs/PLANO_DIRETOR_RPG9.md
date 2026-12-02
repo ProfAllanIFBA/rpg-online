@@ -1,12 +1,22 @@
 # RPG 9 — Plano diretor canônico da Primeira Edição
 
-**Versão:** 1.0 do planejamento · **Data:** 02/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
+**Versão:** 1.1 do planejamento · **Data:** 02/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
 
 Este documento consolida as 50 etapas e 14 fases acordadas na conversa de planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 50. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
 
 ## Revisão da base — dX
 
 Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.
+
+## Revisão 1.1 — Personagens estruturais e jogo sem consultas a manuais
+
+Decisão do proprietário em 02/12/2026: raça e arquétipo (template, como Guerreiro ou Ladrão) são cartas estruturais, expostas ao lado da carta de personagem. Não integram Mão, Monte ou Descarte, não são sorteáveis, transferíveis ou descartáveis como cartas de jogo e podem ter formato físico próprio. Seus efeitos passivos e habilidades ativas ficam descritos integralmente na ficha; habilidades ativas têm custos de PA e demais recursos conforme sua regra, sem precisar ser sorteadas ou equipadas. A disponibilidade permanente não significa uso ilimitado: respeitar PA, condições, requisitos e limites aplicáveis. O mestre autoriza atribuição, alteração ou remoção estrutural. Arquétipos são opcionais, não classes rígidas.
+
+**Autossuficiência das cartas:** cada habilidade, estrutural ou comum, apresenta texto suficiente para jogar: custo, atributo, teste/ND ou disputa, alvo, efeito, consequências, duração, limites, requisitos e exceções quando aplicáveis. A ficha visual reúne todas as habilidades utilizáveis, inclusive as temporariamente bloqueadas com o motivo. Miniaturas e ampliações são complementares: não deixar só o nome nem exigir consulta externa para resolver uma ação. Mestre e jogadores podem consultar o conteúdo das habilidades conhecidas e disponibilizadas à mesa; preservar segredos deliberados do mestre, cartas ocultas no Monte e dados privados. O manual curto ensina a gramática universal do sistema, não é catálogo de habilidades. A ausência de carta não proíbe ação narrativamente possível; mestre define teste, esforço, tempo e consequências ou resolve narrativamente.
+
+**Ordem de execução:** antecipar o núcleo de modelos na Etapa 01-A (primeira entrega jogável), com um arquétipo Guerreiro experimental e teste real de habilidade que cobra PA. A Etapa 01-B preserva integralmente o escopo anterior de maldições. A Etapa 46 amplia a biblioteca; não adiar a primeira implementação de modelos até lá. Aplicar o princípio de autossuficiência a todas as 50 etapas; conservar numeração, 14 fases e funcionalidades previstas. Nenhuma etapa é considerada implementada por esta revisão.
+
+**Base numérica vigente:** dX com X=20; nove atributos; formação padrão 6 PE; ganho padrão por novo nível max(2, piso(nível/2)), configurável por mesa (revisões 00-A/00-B/00-C); custo de aumento Base igual ao valor pretendido, mínimo 1 por passo; acumulação; PA padrão 2 + piso((nível−1)/3); requisitos de nível das cartas não básicas para jogadores, NPCs isentos. Preservar saldos anteriores. Não fixar balanceamento das novas cartas sem aprovação.
 
 ## Visão do produto
 
@@ -20,7 +30,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 | Fase | Etapas | Tema |
 |---|---|---|
-| I | 01–03 | Ampliação das cartas |
+| I | 01–03 | Cartas estruturais, vínculos e ampliação das cartas |
 | II | 04–06 | Condições dos personagens |
 | III | 07–09 | Recursos e tempo |
 | IV | 10–12 | Automação do jogo |
@@ -35,21 +45,37 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 | XIII | 46–47 | Construção de conteúdo |
 | XIV | 48–50 | Preparação da Primeira Edição |
 
-## Fase I — Ampliação das cartas
+## Fase I — Cartas estruturais, vínculos e ampliação das cartas
 
-### Etapa 01 — Maldições e vínculos obrigatórios
+### Etapa 01 — Cartas estruturais, template piloto e vínculos obrigatórios
 
-**Complexidade:** Baixa–média. **Dependências indicativas:** Base atual.
+**Complexidade:** Média–alta (subdividir). **Dependências indicativas:** Base atual.
 
-**Escopo:** Vínculo por personagem/carta, ativado ao receber, equipar, usar ou por ordem do mestre; bloqueio de desequipar, guardar, descartar e transferir; liberação individual pelo mestre; indicador visual.
+**Escopo:** Distinguir cartas estruturais de cartas de jogo. Reutilizar ações, efeitos e vínculos existentes quando compatíveis, sem duplicar o motor. Implementar primeiro 01-A (Guerreiro piloto), depois 01-B (maldições). A estrutura de vínculo deve diferenciar permanentemente uma carta estrutural de uma carta comum que ficou presa por maldição; uma maldição não transforma o item em carta estrutural nem elimina automaticamente seus custos/espaços.
 
-**Critério de conclusão:** Equipar um anel com −1 C e comprovar que o jogador não o remove por nenhuma rota, inclusive RPC; mestre libera apenas o exemplar escolhido; bônus/redutor acompanha equipamento.
+#### 01-A — Raça, arquétipo e Guerreiro piloto
+
+- Mestre cadastra cartas estruturais de raça e arquétipo (opcionais) com título, descrição, características passivas e habilidades ativas completas, reutilizáveis em fichas independentes. Associar ao personagem na formação ou por decisão do mestre, sem impor classe fixa. Não alterar personagens antigos sem ação explícita.
+- Cartas e habilidades associadas ficam na área própria da ficha, sempre visíveis e disponíveis sem sorteio, Mão, Monte, Descarte ou equipamento. Não contam para limite de Mão/equipamento ou orçamento de PA de cartas iniciais; efeitos passivos não cobram PA por permanecer ativos. Ações ativas cobram PA normalmente em modo de turnos e seguem os demais custos, limites, alvos, testes, permissões e consequências da regra. Reaproveitar ações atuais inclusive no modo narrativo. Ações bloqueadas continuam legíveis com motivo; mestre mantém intervenção manual.
+- Apresentar texto integral, custos, teste e efeito na própria ficha, com botão Usar para quem controla a ficha. Não depender da futura ficha visual sofisticada da Etapa 13. Conteúdo conhecido disponível ao mestre e participantes autorizados; não expor segredos nem fichas privadas. Autorizar atribuição/remoção estrutural somente ao mestre; validar servidor, não só interface.
+- Alimentar a plataforma, em sala de teste isolada, com um arquétipo **Guerreiro (piloto)** de nível 1 e uma raça de exemplo (Humano, sem bônus obrigatório). A ficha pode ter F=2, V=2 e demais atributos zero (6 PE de formação, antes de modificadores); PA padrão 2. Proposta de carta estrutural para validar o motor, não balanceamento definitivo: característica passiva **Firmeza**, +1 D efetivo enquanto vinculada, sem custo; habilidade ativa **Golpe treinado**, 1 PA por uso base, acerto 1dX+F contra defesa 1dX+A do alvo, dano 1/2/3 FV nas faixas I/II/III se acertar, mestre confirma a consequência conforme fluxo vigente. Exibir essas regras integralmente, inclusive eventuais limites/multiplicador de repetição da categoria. Usar o fluxo atual de cartas e consequências; se necessário, ajustar o exemplo à capacidade existente sem inventar regra definitiva.
+- Testar um jogador e mestre usando o piloto, incluindo um alvo NPC e cópia independente do modelo. Registrar evidências: habilidade ativa sem equipar/sortear; cobrança exata de PA, efeito e histórico; tentativa sem PA, fora de vez ou sem autorização rejeitada quando regras vigentes exigirem; passivo aplicado uma vez e removido apenas por intervenção autorizada; impedir guardar, sortear, descartar e transferir pela interface e RPC; não consumir espaço na Mão; persistir após reconexão; preservar cartas comuns, GURPS e genérico; verificar exibição legível em celular. Se não houver teste de navegador, não declarar playtest concluído: registrar pendência para o proprietário.
+
+**Critério de conclusão 01-A:** criar ficha a partir do Guerreiro piloto, ver raça/arquétipo e regras integrais, executar Golpe treinado diretamente da ficha e confirmar débito e resolução; testar bloqueio por saldo insuficiente, vínculo protegido e passivo sem duplicação. Dados experimentais identificados e separados da campanha real.
+
+#### 01-B — Maldições e vínculos obrigatórios
+
+**Escopo:** Vínculo por personagem/carta, ativado ao receber, equipar, usar ou por ordem do mestre; bloqueio de desequipar, guardar, descartar e transferir; liberação individual pelo mestre; indicador visual. Preservar as cartas estruturais de 01-A.
+
+**Critério de conclusão 01-B:** Equipar um anel com −1 C e comprovar que o jogador não o remove por nenhuma rota, inclusive RPC; mestre libera apenas o exemplar escolhido; bônus/redutor acompanha equipamento.
+
+**Critério de conclusão da etapa 01:** 01-A e 01-B validadas conforme seus critérios; mestre e jogadores podem jogar com o template piloto e com as cartas comuns; sem regressão das permissões, PA ou vínculos existentes.
 
 ### Etapa 02 — Dano e consequências independentes
 
 **Complexidade:** Média–alta. **Dependências indicativas:** Base atual.
 
-**Escopo:** Múltiplas consequências por uso, dano separado da resistência, efeitos no sucesso e na falha, alvos e durações distintos. Preservar configuração legada.
+**Escopo:** Múltiplas consequências por uso de habilidade estrutural ou carta comum, dano separado da resistência, efeitos no sucesso e na falha, alvos e durações distintos. Exibir consequências completas conhecidas na ficha/carta. Preservar configuração legada.
 
 **Critério de conclusão:** Espada causa dano normal no acerto e abre resistência independente; sucesso evita apenas efeito secundário; falha aplica efeito uma única vez.
 
@@ -57,7 +83,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 01–02.
 
-**Escopo:** Gatilhos ao equipar/desequipar, usar, acertar/errar, defender, receber dano, avançar turno e obter resultado natural no dX. Evitar ciclos de eventos.
+**Escopo:** Gatilhos ao equipar/desequipar, vincular/desvincular estruturalmente, usar, acertar/errar, defender, receber dano, avançar turno e obter resultado natural no dX. Habilidades estruturais e comuns compartilham o motor; evitar ciclos de eventos e duplicação de passivos.
 
 **Critério de conclusão:** Escudo aplica efeito ao atacante após defesa bem-sucedida; evento não dispara duas vezes nem gera recursão infinita.
 
@@ -67,7 +93,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 02–03.
 
-**Escopo:** Restringir cartas, categorias ou ações; modificar PA; bloquear movimento voluntário e recuperação de reservas; mestre pode liberar exceção.
+**Escopo:** Restringir cartas, categorias ou ações (inclusive habilidades estruturais, sem remover seu vínculo); modificar PA; bloquear movimento voluntário e recuperação de reservas; mostrar motivo de indisponibilidade; mestre pode liberar exceção.
 
 **Critério de conclusão:** Silêncio impede categoria definida; paralisia bloqueia movimento e ações configuradas; servidor valida; mestre consegue intervir.
 
@@ -83,7 +109,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 02–04.
 
-**Escopo:** Etiquetas configuráveis para dano e efeitos; imunidade, redução/amplificação de dano, bônus/redutor de resistência e proteção contra condições.
+**Escopo:** Etiquetas configuráveis para dano e efeitos; imunidade, redução/amplificação de dano, bônus/redutor de resistência e proteção contra condições. Raças, arquétipos, criaturas e equipamentos podem expressar as mesmas propriedades; mostrar regra completa quando conhecida.
 
 **Critério de conclusão:** Criatura imune a fogo recebe zero dano de fogo conforme regra; vulnerabilidade ao gelo é calculada; interação com proteção tem ordem definida.
 
@@ -109,9 +135,9 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 01–02, 08.
 
-**Escopo:** Espaços e limites opcionais de equipamento, requisitos de nível/atributo, sorteio, espólios, cartas de recompensa e transferência autorizada.
+**Escopo:** Espaços e limites opcionais de equipamento, requisitos de nível/atributo, sorteio, espólios, cartas de recompensa e transferência autorizada. Excluir cartas estruturais e suas habilidades vinculadas do Monte, Mão, Descarte, sorteio, orçamento inicial de cartas e transferência comum; distinguir vínculo obrigatório por maldição. Preservar aquisição e requisitos vigentes das cartas comuns.
 
-**Critério de conclusão:** Derrotar criatura libera espólios configurados sem duplicação; requisitos e limites validados; mestre pode entregar manualmente.
+**Critério de conclusão:** Derrotar criatura libera espólios configurados sem duplicação; requisitos e limites validados; mestre pode entregar manualmente; cartas estruturais não entram no sorteio nem nos espólios.
 
 ## Fase IV — Automação do jogo
 
@@ -119,7 +145,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Alta. **Dependências indicativas:** 02–06.
 
-**Escopo:** Ações predefinidas, seleção de ataques, escolha aleatória ou condicional, reações defensivas opcionais, sugestões de alvo e condições FV/FM/FE.
+**Escopo:** Ações predefinidas, seleção de ataques, escolha aleatória ou condicional, reações defensivas opcionais, sugestões de alvo e condições FV/FM/FE. Usar também habilidades estruturais, com seus custos de PA e regras; preservar isenção de nível dos NPCs.
 
 **Critério de conclusão:** NPC usa habilidade quando FV cai abaixo do limiar, respeitando PA e permissões; mestre confirma, substitui ou desativa comportamento.
 
@@ -127,7 +153,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Alta. **Dependências indicativas:** 02–05, 09.
 
-**Escopo:** Objetos interativos: portas, baús, armadilhas, testes, requisitos de cartas, recompensas, interação/aproximação.
+**Escopo:** Objetos interativos: portas, baús, armadilhas, testes, requisitos de cartas, recompensas, interação/aproximação. Requisitos de carta podem liberar soluções preparadas, nunca impedir alternativa narrativamente possível julgada pelo mestre (ex.: arrombar porta sem gazuas, com teste e tempo definidos pelo mestre).
 
 **Critério de conclusão:** Abrir baú com chave ou teste de gazuas; sucesso entrega conteúdo, falha tem consequência; estado persiste; alternativa manual permanece.
 
@@ -135,7 +161,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Alta. **Dependências indicativas:** 01–11 (por incrementos).
 
-**Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas.
+**Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas. Mostrar e executar habilidades estruturais e cartas de jogo com regras completas, custos e motivo de bloqueio, sem depender do manual.
 
 **Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem editar ficha; dX avulso e intervenção disponíveis.
 
@@ -145,15 +171,15 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** Base atual, 12 (integração).
 
-**Escopo:** Ficha de consulta distinta da edição simples: retrato, barras FV/FM/FE, PA, atributos efetivos, condições e miniaturas; abrir por clique em personagem ou pino; respeitar visibilidade.
+**Escopo:** Ficha de consulta distinta da edição simples: retrato, barras FV/FM/FE, PA, PE, atributos efetivos, condições e miniaturas; abrir por clique em personagem ou pino; respeitar visibilidade. Área própria sempre exposta de personagem, raça e arquétipo, com habilidades passivas e ativas integralmente descritas e botão Usar quando autorizado. Cartas equipadas e disponíveis exibem regras e custos, sem reduzir habilidades a nomes. Refinar o protótipo de 01-A.
 
-**Critério de conclusão:** Clicar em personagem próprio, aliado e criatura mostra dados autorizados; edição continua simples; responsivo em celular.
+**Critério de conclusão:** Clicar em personagem próprio, aliado e criatura mostra dados e regras autorizados; executar habilidade estrutural da ficha sem procurar em manual nem equipar; jogador vê razão de indisponibilidade; edição continua simples; responsivo em celular.
 
 ### Etapa 14 — Miniaturas e visualização das cartas
 
 **Complexidade:** Baixa–média. **Dependências indicativas:** 13; componente de impressão existente.
 
-**Escopo:** Miniaturas clicáveis em ficha/cena/chat quando autorizadas; ampliar a carta HTML no mesmo molde físico/PDF (6,4 × 8,9 cm como referência), sem gerar PDF a cada clique; cartas usadas públicas por padrão, salvo sigilo escolhido pelo mestre.
+**Escopo:** Miniaturas clicáveis em ficha/cena/chat quando autorizadas; ampliar a carta HTML no mesmo molde físico/PDF (6,4 × 8,9 cm para cartas comuns como referência), sem gerar PDF a cada clique; cartas estruturais/personagem com moldes especiais de dimensões a aprovar, sempre expostas na ficha. Regras completas, símbolos com legenda e texto necessário, sem depender de ampliação para descobrir o funcionamento. Cartas usadas públicas por padrão, salvo sigilo escolhido pelo mestre.
 
 **Critério de conclusão:** Clicar em carta revelada abre representação completa e legível; carta oculta não é acessível indevidamente; impressão permanece funcional.
 
@@ -161,7 +187,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 13–14.
 
-**Escopo:** Mestre define dados revelados: reservas exatas ou estado geral, atributos, cartas utilizadas/reveladas, condições públicas, cartas no Monte e anotações privadas; sigilo excepcional.
+**Escopo:** Mestre define dados revelados: reservas exatas ou estado geral, atributos, cartas utilizadas/reveladas, condições públicas, cartas no Monte e anotações privadas; sigilo excepcional. Raça, arquétipo e habilidades disponíveis/conhecidas ficam expostos com texto completo para participantes autorizados; segredos de NPC, cartas ocultas e notas privadas continuam protegidos. Permissão de consultar não concede permissão de usar.
 
 **Critério de conclusão:** Jogador não recebe dados privados do NPC nem por chamada direta; mestre e proprietário acessam dados permitidos; revelação atualiza a cena.
 
@@ -177,7 +203,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 12–16.
 
-**Escopo:** Barra permanente de habilidades e cartas com miniaturas, PA, doses, recarga e bloqueios; seleção de alvo, encerramento de turno; refinamento visual da integração funcional de 12.
+**Escopo:** Barra permanente de habilidades estruturais e cartas de jogo com regras legíveis, miniaturas, PA, doses, recarga e bloqueios; seleção de alvo, encerramento de turno; refinamento visual da integração funcional de 12. Habilidades da ficha não dependem do Monte.
 
 **Critério de conclusão:** Carta sem PA ou em recarga fica desabilitada com motivo; executar ação e ver resultado sem abrir ficha de edição.
 
@@ -203,7 +229,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 11, 19.
 
-**Escopo:** Opções narrativas, testes associados e consequências; preparar antes ou criar durante a sessão; ação livre sempre disponível.
+**Escopo:** Opções narrativas, testes associados e consequências; preparar antes ou criar durante a sessão; explicar as opções e custos conhecidos no contexto. Ação livre sempre disponível, inclusive sem carta pertinente.
 
 **Critério de conclusão:** NPC oferece negociação com C contra ND; jogador escolhe opção ou propõe alternativa ao mestre; resultado registrado.
 
@@ -219,7 +245,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 13–21.
 
-**Escopo:** Temas claro/escuro/medieval, fontes e cartas ajustáveis, painéis recolhíveis/redimensionáveis, modo compacto e tela cheia, sons/animações opcionais; preferências individuais.
+**Escopo:** Temas claro/escuro/medieval, fontes e cartas ajustáveis, painéis recolhíveis/redimensionáveis, modo compacto e tela cheia, sons/animações opcionais; preferências individuais. Preservar acesso imediato ao texto integral das habilidades e às cartas estruturais, inclusive em modo compacto.
 
 **Critério de conclusão:** Configurar interface em celular e desktop sem afetar outros jogadores; funcionalidades essenciais continuam acessíveis.
 
@@ -305,15 +331,15 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 09.
 
-**Escopo:** Progressão por cartas e pré-requisitos de nível, atributo ou outra carta; classes fixas não obrigatórias; exceção autorizada.
+**Escopo:** Progressão por cartas e pré-requisitos de nível, atributo ou outra carta; classes fixas não obrigatórias; exceção autorizada. Expandir habilidades vinculadas à raça/arquétipo de 01-A, com aquisição ou desbloqueio explícito e custo de uso em PA. Diferenciar habilidades estruturais permanentemente disponíveis de cartas adquiridas para o baralho. Cartas, não apenas atributos, diferenciam personagens.
 
-**Critério de conclusão:** Técnica fica disponível quando pré-requisitos são cumpridos; mestre pode conceder excepcionalmente.
+**Critério de conclusão:** Técnica fica disponível quando pré-requisitos são cumpridos; habilidade estrutural desbloqueada aparece na ficha com regra integral e custo; mestre pode conceder excepcionalmente; personagem pode evoluir fora do arquétipo.
 
 ### Etapa 33 — Experiência e progressão automática
 
 **Complexidade:** Média. **Dependências indicativas:** 21, 32.
 
-**Escopo:** XP por missões, descoberta, solução, interpretação, treinamento e combate; avanço de nível e pontos de progressão conforme regras aprovadas.
+**Escopo:** XP por missões, descoberta, solução, interpretação, treinamento e combate; avanço de nível e pontos de progressão conforme regras aprovadas nas revisões 00-B/00-C; desbloqueios de cartas/ações de formação sem duplicação. Não recalcular saldos confirmados retroativamente.
 
 **Critério de conclusão:** XP concedida libera nível/pontos e cartas elegíveis sem duplicar; não inventar tabela de XP definitiva.
 
@@ -329,7 +355,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 01, 09, 15.
 
-**Escopo:** Cartas desconhecidas, raridade, identificação por teste, revelação parcial, risco de equipar item amaldiçoado.
+**Escopo:** Cartas desconhecidas, raridade, identificação por teste, revelação parcial, risco de equipar item amaldiçoado. Exceções de segredo não eliminam a autossuficiência do texto das regras conhecidas; não ocultar custos e condições necessários à decisão, salvo regra narrativa explícita do mestre.
 
 **Critério de conclusão:** Anel desconhecido não expõe propriedades secretas; identificação revela conforme regra; vínculo pode ativar antes da identificação.
 
@@ -373,7 +399,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 23–26, 38–39.
 
-**Escopo:** Módulos exportáveis/importáveis com mapas, cenas, criaturas, cartas, diálogos, recompensas, testes e eventos; separar modelos e estado das campanhas.
+**Escopo:** Módulos exportáveis/importáveis com mapas, cenas, criaturas, cartas estruturais, arquétipos, cartas de jogo, diálogos, recompensas, testes e eventos; separar modelos e estado das campanhas e preservar vínculos e textos completos.
 
 **Critério de conclusão:** Importar aventura para dois grupos cria instâncias independentes; alterações de uma não afetam outra.
 
@@ -381,7 +407,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 12, 21, 39–40.
 
-**Escopo:** Painel com elenco, estados, testes pendentes, eventos preparados, revelação, recompensa, relógio e navegação rápida.
+**Escopo:** Painel com elenco, estados, testes pendentes, eventos preparados, revelação, recompensa, relógio e navegação rápida; consulta integral das habilidades estruturais e cartas disponíveis de cada personagem/NPC; intervenção autorizada.
 
 **Critério de conclusão:** Mestre acompanha cena e dispara teste/evento com poucos cliques; jogador não acessa comandos administrativos.
 
@@ -399,7 +425,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Baixa–média. **Dependências indicativas:** 13, 41.
 
-**Escopo:** Painel rápido para FV/FM/FE/PA, atributos, condições, cartas, testes e desbloqueios; sem ficha editável extensa.
+**Escopo:** Painel rápido para FV/FM/FE/PA, atributos, condições, cartas, testes e desbloqueios; intervenção autorizada em vínculos estruturais; sem ficha editável extensa.
 
 **Critério de conclusão:** Clicar em NPC, alterar FV, aplicar/remover efeito e solicitar teste; sincronização autorizada e registro.
 
@@ -415,9 +441,9 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 02, 39, 43–44.
 
-**Escopo:** Ação temporária com atributo, ND, PA, alvos e consequências estruturadas de sucesso/falha; salvar para cena ou como carta/evento reutilizável.
+**Escopo:** Ação temporária com atributo, ND, PA, alvos, tempo/esforço e consequências estruturadas de sucesso/falha; salvar para cena ou como carta/evento reutilizável com regra autossuficiente. A ausência de carta jamais proíbe tentativa narrativamente possível; o mestre pode resolver com dX avulso ou narrativa.
 
-**Critério de conclusão:** Derrubar lustre mediante teste; efeito automático de sucesso/falha; converter ação em modelo reutilizável sem perder opção narrativa.
+**Critério de conclusão:** Derrubar lustre mediante teste; efeito automático de sucesso/falha; arrombar porta sem carta de gazuas com tempo/esforço definidos; converter ação em carta reutilizável sem perder opção narrativa.
 
 ## Fase XIII — Construção de conteúdo
 
@@ -425,15 +451,15 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 13–15, 30–31.
 
-**Escopo:** Modelos reutilizáveis de criaturas/NPCs, atributos, reservas, cartas, imunidades, comportamento, recompensas e impressão; instanciar múltiplos exemplares independentes.
+**Escopo:** Expandir o núcleo antecipado em 01-A para biblioteca de cartas estruturais de raças e arquétipos, personagens completos, criaturas/NPCs, atributos, reservas, cartas, imunidades, comportamento, recompensas e impressão; criação livre, combinação opcional de raça/arquétipo, prévia de regras completas, habilidades ativas com PA, instanciar múltiplos exemplares independentes. Mestre configura modelos, sem classes obrigatórias.
 
-**Critério de conclusão:** Inserir cinco goblins de um modelo; dano em um não afeta outros nem modelo; mestre imprime fichas/cartas.
+**Critério de conclusão:** Inserir cinco goblins de um modelo; dano em um não afeta outros nem modelo; criar guerreiro e ladrão com raça/arquétipo opcionais, usar habilidades da ficha e imprimir fichas/cartas estruturais; alterações em uma instância não afetam as demais.
 
 ### Etapa 47 — Conjuntos de cartas e expansões
 
 **Complexidade:** Média. **Dependências indicativas:** 09, 40, 46.
 
-**Escopo:** Conjuntos importáveis/exportáveis, conjunto básico e expansões temáticas (maldições, elementos, tecnologia etc.); seleção por campanha e versionamento.
+**Escopo:** Conjuntos importáveis/exportáveis, conjunto básico e expansões temáticas (maldições, elementos, tecnologia etc.); incluir raças/arquétipos e suas habilidades completas, distinguir de baralhos sorteáveis; seleção por campanha e versionamento. Expansões ampliam cartas sem exigir capítulos adicionais do manual.
 
 **Critério de conclusão:** Importar conjunto sem colisões/duplicação; escolher conteúdo permitido; preservar cartas existentes e direitos de arte.
 
@@ -443,7 +469,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Baixa–média. **Dependências indicativas:** 02, 06, 29, 32–33.
 
-**Escopo:** Ambiente de teste isolado; probabilidade de dX, disputas, dano esperado, consumo PA e simulação de combate; processamento local.
+**Escopo:** Ambiente de teste isolado; probabilidade de dX, disputas, dano esperado, consumo PA, PE e simulação de combate; avaliar especialização e acúmulo de bônus de cartas estruturais/comuns sem transformar exemplos em regras definitivas; processamento local.
 
 **Critério de conclusão:** Verificar probabilidade de 1dX+ATR+B≥ND por enumeração, respeitar exceções aprovadas e testar combinações sem alterar campanha real.
 
@@ -451,7 +477,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 14, 40, 46–48.
 
-**Escopo:** Imprimir conjuntos, fichas e criaturas; exportar estado; registrar dados físicos; código/QR opcional; modo presencial com somente mestre conectado.
+**Escopo:** Imprimir conjuntos, fichas, criaturas, raças e arquétipos com formatos próprios (dimensões a aprovar), habilidades integrais e equivalência digital/física; cartas comuns com verso adequado ao sorteio; exportar estado; registrar dados físicos; código/QR opcional; modo presencial com somente mestre conectado. Cartas estruturais permanecem expostas e fora do baralho.
 
 **Critério de conclusão:** Jogar cenário com dX físico e cartas impressas ou digitalmente com regras equivalentes; importar/exportar campanha com integridade.
 
@@ -459,11 +485,11 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Alta. **Dependências indicativas:** 01–49; escopo aprovado pelo proprietário.
 
-**Escopo:** Revisão integrada, compatibilidade, segurança, desempenho e consumo Supabase, backups/restauração, playtests; Manual do Jogador, Manual do Mestre, Bestiário Básico, Conjunto Básico, fichas, aventura introdutória e plataforma v1.0.
+**Escopo:** Revisão integrada, compatibilidade, segurança, desempenho e consumo Supabase, backups/restauração, playtests; Manual do Jogador e Manual do Mestre concisos, centrados nas regras universais (sem catálogo redundante de habilidades); Bestiário Básico, Conjunto Básico com cartas autossuficientes, raças/arquétipos, fichas, aventura introdutória e plataforma v1.0.
 
-**Critério de conclusão:** Testar campanha completa, inclusive improvisação e modo manual, celular/desktop, permissões, restauração; corrigir bloqueadores; proprietário aprova regras, materiais e lançamento.
+**Critério de conclusão:** Testar campanha completa física e digital, inclusive personagem com carta estrutural e PA, cartas comuns, improvisação sem carta, modo manual, celular/desktop, permissões, restauração; verificar que habilidades conhecidas podem ser usadas apenas com fichas/cartas e regras universais, sem consulta a catálogo externo; corrigir bloqueadores; proprietário aprova regras, materiais e lançamento.
 
 
 ## Execução
 
-Implementar uma etapa ou subetapa por vez, com testes proporcionais ao risco e revisão do proprietário. Não tomar exemplos, NDs, custos, valores de atributos, XP ou dano como regras definitivas sem aprovação. Reavaliar o código real antes de implementar, pois parte de uma etapa pode já existir. As etapas 13–14 e 43 podem ser antecipadas mediante solicitação do proprietário, respeitando dependências reais e sem alterar seus números. Não iniciar automaticamente a etapa seguinte.
+Implementar uma etapa ou subetapa por vez, com testes proporcionais ao risco e revisão do proprietário. Não tomar exemplos, NDs, custos, valores de atributos, XP ou dano como regras definitivas sem aprovação. Reavaliar o código real antes de implementar, pois parte de uma etapa pode já existir. Começar por 01-A, validar o piloto e então 01-B. As etapas 13–14 e 43 podem ser antecipadas mediante solicitação do proprietário, respeitando dependências reais e sem alterar seus números. A implementação de 01-A deve incluir a interface mínima necessária, sem antecipar o refinamento completo de 13–18. Não iniciar automaticamente a etapa seguinte.
