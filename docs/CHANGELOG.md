@@ -2,6 +2,12 @@
 
 Este histórico registra mudanças a partir da Etapa 00; não pretende reconstruir todas as mudanças anteriores.
 
+## 2026-12-02 — Revisão 00-C: ganho variável de PE
+
+- Ganho por novo nível: máximo de 2 e piso(nível/2), por padrão. Configuração por mesa pelo mestre: quantidade fixa ou proporcional com mínimo e divisor. Formação inicial e saltos somam os ganhos de cada nível; saldos confirmados e maior nível alcançado preservados; sem recálculo retroativo.
+- Interface de regras de formação com prévia de ganhos até nível 10; orçamento de formação e exportação Excel ajustados. Cartas, PA, reservas, dX e custo progressivo inalterados.
+- Migração `20261202113034_rpg9_pe_variavel.sql` aplicada. SQL confirmou 27 PE entre níveis 1 e 10, 19 entre 5 e 10, ganho fixo, saltos, ausência de crédito duplicado e rejeição de divisor zero; testes com alterações revertidas. Sintaxe JS verificada; validação prática no navegador pendente.
+
 ## 2026-12-02 — Revisão 00-B: PE e nível das cartas
 
 - +2 PE por novo nível; custo de cada aumento Base igual ao valor pretendido, mínimo 1, inclusive formação nova. Saldo acumulável; redução e recuperação de nível não concedem PE novamente. Fichas confirmadas preservadas; mestre mantém edição manual.

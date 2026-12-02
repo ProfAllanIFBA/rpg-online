@@ -77,7 +77,7 @@ export async function lerFichaExcel(arquivo) {
     };
 }
 
-export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6, posicoes = {}) {
+export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6, posicoes = {}, regra = {modo:'proporcional',minimo:2,divisor:2}) {
     const [Excel, resposta] = await Promise.all([biblioteca(),fetch(modeloRpg9)]);
     if (!resposta.ok) throw new Error('Não foi possível carregar o modelo Excel.');
     const pasta = new Excel.Workbook();
@@ -104,12 +104,11 @@ export async function exportarFichaExcel(ficha, codigos, pontosIniciais = 6, pos
         calculo.value = {formula:calculo.formula,result:forca?.maximo ?? ''};
     });
     const valores = Object.values(ficha.atributos).map(v => v ?? 0);
-    const gastos = valores.reduce((t,v) => t + Math.max(0,v),0) - Math.min(4, valores.reduce((t,v) => t + Math.max(0,-v),0));
-    const orcamento = pontosIniciais + ficha.nivel - 1;
-    for (const [ref, result] of [['B33',orcamento],['B34',orcamento-gastos]]) {
-        const celula = aba.getCell(ref);
-        celula.value = {formula:celula.formula, result};
-    }
+    const gastos = valores.reduce((t,v) => t + Math.max(0,v)*(Math.max(0,v)+1)/2,0) - Math.min(4, valores.reduce((t,v) => t + Math.max(0,-v),0));
+    const orcamento = pontosIniciais + Array.from({length:Math.max(0,ficha.nivel-1)},(_,i)=>regra.modo==='fixo'?regra.minimo:Math.max(regra.minimo,Math.floor((i+2)/regra.divisor))).reduce((a,b)=>a+b,0);
+    // Fichas confirmadas podem ter saldo histórico diferente do orçamento teórico.
+    set('B33', ficha.formacao_confirmada && ficha.tipo==='jogador' ? gastos+(ficha.pontos_evolucao ?? 0) : orcamento);
+    set('B34', ficha.formacao_confirmada && ficha.tipo==='jogador' ? ficha.pontos_evolucao ?? 0 : orcamento-gastos);
     codigos.forEach((codigo,i) => {
         const linha = primeiraCarta+i, p = posicoes[codigo];
         set('F'+linha,codigo);

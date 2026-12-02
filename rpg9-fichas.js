@@ -2,11 +2,14 @@ import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=6';
 
-import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=4';
+import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
+const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
+const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
+const peAteNivel = (n,r) => Array.from({length:Math.max(0,Math.min(999,n)-1)},(_,i)=>ganhoPE(i+2,r)).reduce((a,b)=>a+b,0);
 const custoEvolucao = (de, para) => para <= de ? 0 : Math.max(0,Math.min(para,0)-de) + (Math.max(0,para)*(Math.max(0,para)+1)-Math.max(0,de)*(Math.max(0,de)+1))/2;
 const nivelCarta = c => c?.uso?.nivel_minimo ?? 1;
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
@@ -136,12 +139,26 @@ export function mostrarFichas(mesa) {
 export function abrirRegrasFormacao(mesa) {
     const pontos = entrada('number', mesa.estado.pontos_iniciais ?? 6, { min: 0, max: 9999, required: true });
     const cartas = entrada('number', mesa.estado.pa_cartas_iniciais ?? 4, { min: 0, max: 9999, required: true });
-    mesa.abrirFormulario('Regras de formação', [
-        campo('Pontos iniciais de atributos', pontos, 'Adicione 2 PE a cada nível acima do primeiro. Cada aumento custa o valor pretendido (mínimo 1).'),
+    const regra = regraPE(mesa.estado);
+    const modo = seletor([['proporcional','Proporcional ao nível'],['fixo','Quantidade fixa']],regra.modo);
+    const minimo = entrada('number',regra.minimo,{min:1,max:999,required:true});
+    const divisor = entrada('number',regra.divisor,{min:1,max:999,required:true});
+    const painelDivisor = campo('Divisor do nível',divisor,'Arredonda para baixo.');
+    const resumo = no('small');
+    function atualizarPE() {
+        painelDivisor.hidden = modo.value === 'fixo';
+        const r = {modo:modo.value,minimo:numero(minimo) ?? 2,divisor:Math.max(1,numero(divisor) ?? 2)};
+        resumo.textContent = 'Ganhos do nível 2 ao 10: ' + Array.from({length:9},(_,i)=>ganhoPE(i+2,r)).join(' / ') + ' PE. A alteração vale somente para novos níveis ou formações ainda não confirmadas.';
+    }
+    modo.addEventListener('change',atualizarPE); minimo.addEventListener('input',atualizarPE); divisor.addEventListener('input',atualizarPE); atualizarPE();
+    mesa.abrirFormulario('Regras de formação e evolução', [
+        campo('Pontos iniciais de atributos', pontos, 'Cada aumento custa o valor pretendido (mínimo 1).'),
+        campo('Ganho de PE por nível',modo),
+        campo('Ganho mínimo ou fixo de PE',minimo), painelDivisor, resumo,
         campo('Orçamento de PA das cartas iniciais', cartas, 'Some os custos base das cartas escolhidas na formação.'),
         no('small', 'O padrão por turno é 2 PA no nível 1 e +1 PA nos níveis 4, 7, 10…')
     ], 'Salvar regras', () => mesa.operar('regras_formacao', {
-        pontos_iniciais: numero(pontos), pa_cartas_iniciais: numero(cartas)
+        pontos_iniciais: numero(pontos), pa_cartas_iniciais: numero(cartas), pe_modo:modo.value, pe_minimo:numero(minimo), pe_divisor:numero(divisor)
     }));
 }
 
@@ -270,7 +287,7 @@ export function abrirFicha(mesa, id) {
             botao('Editar ficha', () => editarFicha(mesa, { ficha })),
             botao('Importar para esta ficha', () => importarFicha(mesa,{ficha}))
         ] : []),
-        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha), mesa.estado.pontos_iniciais, posicoesDaFicha(mesa,ficha))))
+        botao('Exportar Excel', b => mesa.executar(b, () => exportarFichaExcel(ficha, codigosDaFicha(mesa,ficha), mesa.estado.pontos_iniciais, posicoesDaFicha(mesa,ficha), regraPE(mesa.estado))))
     ));
     pagina.append(cartasDaFicha(mesa, ficha, podeEditar));
     mesa.abrirDialogo(ficha.nome, pagina);
@@ -570,7 +587,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         const valores = camposAtributos.map(a => numero(a.original) ?? 0);
         const gastos = valores.reduce((total, v) => total + custoEvolucao(0,Math.max(0,v)), 0)
             - Math.min(4, valores.reduce((total, v) => total + Math.max(0,-v), 0));
-        const orcamento = pontosIniciais + 2*(n - 1);
+        const orcamento = pontosIniciais + peAteNivel(n,regraPE(mesa.estado));
         const ganhos = camposAtributos.reduce((total, a) => total + custoEvolucao(a.anterior,numero(a.original) ?? a.anterior), 0);
         const saldo = evoluir ? ficha.pontos_evolucao - ganhos : orcamento - gastos;
         pontos.value = evoluir ? 'Pontos de evolução restantes: ' + saldo
@@ -609,7 +626,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         no('h3', 'Forças'), painelForcas, ...(podeAjustarBase ? [ajustes] : []),
         no('h3', 'Atributos'),
         no('small', 'Atual em branco acompanha a base. Base em branco indica atributo ausente.'),
-        ...(rascunho ? [pontos, no('small', pontosIniciais + ' PE no nível 1; +2 por nível adicional. Aumentar para 1 custa 1, para 2 custa 2 etc. Limitações devolvem até quatro pontos.')] : []),
+        ...(rascunho ? [pontos, no('small', pontosIniciais + ' PE no nível 1; ganhos adicionais conforme a regra da mesa. Aumentar para 1 custa 1, para 2 custa 2 etc. Limitações devolvem até quatro pontos.')] : []),
         ...(basesTravadas ? [no('small', 'Formação confirmada. Você pode editar os valores atuais.')] : []),
         ...(evoluir ? [pontos, no('small', 'Aumente os valores Base: 4 → 5 custa 5 PE; 5 → 6 custa 6 PE. Cada passo custa pelo menos 1. Os pontos restantes ficam guardados.')] : []),
         painelAtributos,
