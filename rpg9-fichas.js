@@ -7,6 +7,8 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
+const custoEvolucao = (de, para) => para <= de ? 0 : Math.max(0,Math.min(para,0)-de) + (Math.max(0,para)*(Math.max(0,para)+1)-Math.max(0,de)*(Math.max(0,de)+1))/2;
+const nivelCarta = c => c?.uso?.nivel_minimo ?? 1;
 const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnica', 'Outro'];
 
 const categoriasAbertas = new WeakMap();
@@ -135,7 +137,7 @@ export function abrirRegrasFormacao(mesa) {
     const pontos = entrada('number', mesa.estado.pontos_iniciais ?? 6, { min: 0, max: 9999, required: true });
     const cartas = entrada('number', mesa.estado.pa_cartas_iniciais ?? 4, { min: 0, max: 9999, required: true });
     mesa.abrirFormulario('Regras de formação', [
-        campo('Pontos iniciais de atributos', pontos, 'Adicione 1 ponto a cada nível acima do primeiro.'),
+        campo('Pontos iniciais de atributos', pontos, 'Adicione 2 PE a cada nível acima do primeiro. Cada aumento custa o valor pretendido (mínimo 1).'),
         campo('Orçamento de PA das cartas iniciais', cartas, 'Some os custos base das cartas escolhidas na formação.'),
         no('small', 'O padrão por turno é 2 PA no nível 1 e +1 PA nos níveis 4, 7, 10…')
     ], 'Salvar regras', () => mesa.operar('regras_formacao', {
@@ -188,9 +190,10 @@ function custoCartasIniciais(mesa, ficha) {
 function mostrarFormacao(mesa, ficha, podeEditar) {
     if (ficha.tipo !== 'jogador') return null;
     if (ficha.formacao_confirmada !== false) {
-        if (!podeEditar || !ficha.pontos_evolucao) return null;
-        return grupo('rpg9-acoes', no('small', 'Pontos de evolução disponíveis: ' + ficha.pontos_evolucao),
-            botao('Distribuir pontos de evolução', () => editarFicha(mesa, { ficha, evoluir: true })));
+        if (!podeEditar) return null;
+        const saldo=ficha.pontos_evolucao ?? 0;
+        return grupo('rpg9-acoes', no('small', 'Pontos de evolução disponíveis: ' + saldo),
+            ...(saldo>0 ? [botao('Distribuir pontos de evolução', () => editarFicha(mesa, { ficha, evoluir: true }))] : []));
     }
     const teto = mesa.estado.pa_cartas_iniciais ?? 4;
     const custo = custoCartasIniciais(mesa, ficha);
@@ -290,7 +293,8 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     const painel = grupo('rpg9-pilha');
     const limite = ficha.limite_mao;
     const custo = ficha.custo_mao ?? 0;
-    const cabe = carta => limite == null || custo + (carta.pa ?? 0) <= limite;
+    const nivelOk = carta => tipo !== 'jogador' || carta.basica || ficha.nivel >= nivelCarta(carta);
+    const cabe = carta => nivelOk(carta) && (limite == null || custo + (carta.pa ?? 0) <= limite);
     const mover = async (b, carta, movimento) => mesa.executar(b, async () => {
         await mesa.operar('vinculo', { ficha_id: id, carta_id: carta, movimento, turno });
         abrirFicha(mesa, id);
@@ -305,6 +309,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         const linha = no('li');
         linha.append(botao(carta.nome, b => abrirCarta(mesa, carta.id, b, { voltar: () => abrirFicha(mesa, id) }), 'rpg9-link'));
         if (carta.pa != null) linha.append(no('small', carta.pa + ' PA'));
+        if (!carta.basica) linha.append(no('small', 'Nv. ' + nivelCarta(carta) + (nivelOk(carta) ? '' : ' · Nível insuficiente')));
         if (naMao && !prontas.has(carta.id)) linha.append(no('small', 'Pronta no próximo turno'));
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
         if (podeEditar) {
@@ -335,10 +340,10 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
                     {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt)}));
             }));
             if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) linha.append(botaoMover(estoque.empunhada?'Desequipar':'Equipar',carta,
-                estoque.empunhada?'desequipar':'empunhar',podeEditar && (mestre || mesa.estado.pode_agir_cena!==false)));
+                estoque.empunhada?'desequipar':'empunhar',podeEditar && (estoque.empunhada || nivelOk(carta)) && (mestre || mesa.estado.pode_agir_cena!==false)));
             if (descartada) linha.append(botaoMover('Recuperar', carta, 'recuperar', podeTrocar && cabe(carta) && estoque.quantidade!==0));
             else if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar), botaoMover('Descartar',carta,'descartar',podeTrocar));
-            else if (escolheDoMonte) linha.append(botaoMover(cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
+            else if (escolheDoMonte) linha.append(botaoMover(!nivelOk(carta) ? 'Nível insuficiente' : cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
                 carta, 'preparar', podeTrocar && cabe(carta)));
             if (rascunho) linha.append(botaoMover('Retirar da formação', carta, 'retirar'));
         }
@@ -377,7 +382,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         for (const [, [categoria, itens]] of agruparCartas(mesa, disponiveis)) {
             const opcoes = no('optgroup');
             opcoes.label = categoria;
-            opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo + ' · ' + (c.pa ?? 0) + ' PA', c.id)));
+            opcoes.append(...itens.map(c => new Option(c.nome + ' · ' + c.codigo + ' · ' + (c.pa ?? 0) + ' PA · Nv. ' + nivelCarta(c), c.id)));
             escolher.append(opcoes);
         }
         escolher.required = true;
@@ -388,6 +393,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         formulario.addEventListener('submit', evento => {
             evento.preventDefault();
             const carta = disponiveis.find(c => c.id === escolher.value);
+            if (carta && rascunho && !nivelOk(carta)) { mesa.informar('Esta carta exige nível ' + nivelCarta(carta) + '.'); return; }
             if (carta) mover(receber, carta.id, rascunho && cabe(carta) ? 'preparar' : 'receber');
         });
         painel.append(formulario);
@@ -562,10 +568,10 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         paTurno.value = String(basePa);
         pa.placeholder = String(basePa);
         const valores = camposAtributos.map(a => numero(a.original) ?? 0);
-        const gastos = valores.reduce((total, v) => total + Math.max(0,v), 0)
+        const gastos = valores.reduce((total, v) => total + custoEvolucao(0,Math.max(0,v)), 0)
             - Math.min(4, valores.reduce((total, v) => total + Math.max(0,-v), 0));
-        const orcamento = pontosIniciais + n - 1;
-        const ganhos = camposAtributos.reduce((total, a) => total + Math.max(0, (numero(a.original) ?? a.anterior) - a.anterior), 0);
+        const orcamento = pontosIniciais + 2*(n - 1);
+        const ganhos = camposAtributos.reduce((total, a) => total + custoEvolucao(a.anterior,numero(a.original) ?? a.anterior), 0);
         const saldo = evoluir ? ficha.pontos_evolucao - ganhos : orcamento - gastos;
         pontos.value = evoluir ? 'Pontos de evolução restantes: ' + saldo
             : 'Saldo de atributos: ' + saldo + ' · ' + gastos + ' de ' + orcamento + ' pontos usados';
@@ -574,7 +580,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     }
 
     const painelAtributos = tabela(['Atributo', 'Base', 'Atual'], camposAtributos.map(a => [
-        a.sigla + ' · ' + a.rotulo, a.original, a.atual
+        a.sigla + ' · ' + a.rotulo + (evoluir ? ' (próximo: ' + Math.max(1,a.anterior+1) + ' PE)' : ''), a.original, a.atual
     ]));
     const painelForcas = tabela(['Força', 'Base', 'Atual'], camposForcas.map(f => [
         f.sigla, f.maximo, f.atual
@@ -603,9 +609,9 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         no('h3', 'Forças'), painelForcas, ...(podeAjustarBase ? [ajustes] : []),
         no('h3', 'Atributos'),
         no('small', 'Atual em branco acompanha a base. Base em branco indica atributo ausente.'),
-        ...(rascunho ? [pontos, no('small', pontosIniciais + ' pontos no nível 1. As limitações devolvem até quatro pontos.')] : []),
+        ...(rascunho ? [pontos, no('small', pontosIniciais + ' PE no nível 1; +2 por nível adicional. Aumentar para 1 custa 1, para 2 custa 2 etc. Limitações devolvem até quatro pontos.')] : []),
         ...(basesTravadas ? [no('small', 'Formação confirmada. Você pode editar os valores atuais.')] : []),
-        ...(evoluir ? [pontos, no('small', 'Aumente os valores Base usando os pontos disponíveis.')] : []),
+        ...(evoluir ? [pontos, no('small', 'Aumente os valores Base: 4 → 5 custa 5 PE; 5 → 6 custa 6 PE. Cada passo custa pelo menos 1. Os pontos restantes ficam guardados.')] : []),
         painelAtributos,
         campo('Itens livres', itens, 'Ex.: tocha, corda ou mapa do lago.'),
         campo('Anotações', notas),
@@ -751,7 +757,7 @@ function conteudoCarta(carta) {
     const custo = custoDaCarta(carta);
     pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo +
         (carta.categoria_nome && carta.categoria_nome!==carta.tipo ? ' · '+carta.categoria_nome : '')),
-        ...(custo ? [linhaComSimbolo('◆',custo)] : [])));
+        ...(custo ? [linhaComSimbolo('◆',custo)] : []), ...(!carta.basica ? [no('strong','Nv. ' + nivelCarta(carta))] : [])));
     pagina.append(grupo('rpg9-carta-texto', ...detalhesComSimbolos(carta), ...regrasDaCarta(carta),
         no('p',carta.texto,'rpg9-texto')));
     return pagina;
@@ -763,7 +769,7 @@ function visualDaCarta(carta) {
     visual.setAttribute('aria-label', 'Carta de ' + carta.nome);
     const interior = grupo('rpg9-carta-visual-interior');
     const custo = custoDaCarta(carta);
-    interior.append(grupo('rpg9-carta-visual-topo', no('h3',carta.nome), ...(custo ? [linhaComSimbolo('◆',custo,'strong')] : [])));
+    interior.append(grupo('rpg9-carta-visual-topo', no('h3',carta.nome), ...(custo ? [linhaComSimbolo('◆',custo,'strong')] : []), ...(!carta.basica ? [no('strong','Nv. ' + nivelCarta(carta))] : [])));
 
     const moldura = grupo('rpg9-carta-visual-imagem');
     if (carta.imagem) {
@@ -820,6 +826,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         ...(mesa.estado.categorias_cartas ?? []).map(c => [c.id, c.nome])
     ], carta?.categoria_id ?? '');
     const pa = entrada('number', carta?.pa ?? (basica ? 1 : null), { min: 0, required: basica });
+    const nivelMinimo = entrada('number',nivelCarta(carta),{min:1,max:999,required:true});
+    const usoComNivel = (u) => ({...u,...(!basica ? {nivel_minimo:numero(nivelMinimo) ?? 1}: {})});
     const limite = seletor(limitesDeUso, carta?.limite_uso ?? 'repetir');
     const maxTurno = entrada('number', carta?.max_usos_turno, { min: 1, max: 2147483647 });
     const maxCena = entrada('number', carta?.max_usos_cena, { min: 1, max: 2147483647 });
@@ -892,7 +900,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             codigo: codigo.value, nome: nome.value || 'Carta sem nome', tipo: tipo.value,
             texto: texto.value, pa: numero(pa), subtitulo: subtitulo.value, alvo: alvo.value, duracao: duracao.value,
             limite_uso: limite.value, max_usos_turno: numero(maxTurno), max_usos_cena: numero(maxCena),
-            ...dadosDeRolagem(valores), uso:uso.ler(true), imagem,
+            ...dadosDeRolagem(valores), uso:usoComNivel(uso.ler(true)), imagem, basica,
             efeito_equipado: passivos ? passivos.ler({ previa: true }).modificador : undefined,
             categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
         });
@@ -907,7 +915,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     previa.addEventListener('toggle', atualizarPrevia);
     uso.elemento.addEventListener('change', atualizarPrevia);
     uso.elemento.addEventListener('click', evento => { if (evento.target.closest('button')) atualizarPrevia(); });
-    for (const controle of [codigo, nome, tipo, texto, pa, subtitulo, alvo, duracao, limite, maxTurno, maxCena, ...faixas, atributo, categoria, foto, tirarFoto,
+    for (const controle of [codigo, nome, tipo, texto, pa, nivelMinimo, subtitulo, alvo, duracao, limite, maxTurno, maxCena, ...faixas, atributo, categoria, foto, tirarFoto,
         acertoAtivo, atributoAcerto, bonusAcerto, somaNivelAcerto, bonusEfeito, somaNivelEfeito, resultadoEfeito]) {
         controle.addEventListener('change', atualizarPrevia);
     }
@@ -934,6 +942,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
+        ...(!basica ? [campo('Nível mínimo',nivelMinimo,'Requisito de jogadores para preparar, equipar e usar; NPCs são isentos. A carta pode ficar no Monte.')] : []),
         campo('Categoria de uso', categoria, 'As cartas da mesma categoria compartilham a progressão de PA no turno.'),
         campo('Limite de uso', limite, 'Livre mantém o custo fixo. Os demais usos seguem o multiplicador da categoria.'),
         grupo('rpg9-grade',
@@ -968,7 +977,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
                 : { fichas_acesso: acessos.filter(a => a.controle.value !== a.estado)
                     .map(a => ({ ficha:a.ficha, estado:a.controle.value })) }),
             codigo:idPublico, id: carta?.id, revisao: carta?.revisao, nome: nome.value, tipo: tipo.value, texto: texto.value,
-            pa: numero(pa), uso:uso.ler(), ...dadosDeRolagem(valores)
+            pa: numero(pa), uso:usoComNivel(uso.ler()), ...dadosDeRolagem(valores)
         };
         if (passivos) dados.efeito_equipado = passivos.ler().modificador ?? {};
         if (foto.files.length) Object.assign(dados, await prepararFoto(foto.files[0]));
