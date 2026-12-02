@@ -4,6 +4,8 @@
 
 Este documento consolida as 50 etapas e 14 fases acordadas na conversa de planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 50. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
 
+**Fonte oficial do planejamento.** Este plano na branch `main` do GitHub prevalece para escopo, prioridades e ordem das etapas. Conversas, páginas de planejamento e cópias locais servem de contexto. Em caso de divergência, siga a versão vigente na `main` e registre no repositório as mudanças de planejamento aprovadas.
+
 ## Revisão da base — dX
 
 Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.
@@ -162,6 +164,8 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 **Complexidade:** Alta. **Dependências indicativas:** 01–11 (por incrementos).
 
 **Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas. Mostrar e executar habilidades estruturais e cartas de jogo com regras completas, custos e motivo de bloqueio, sem depender do manual.
+
+**Atalhos junto ao chat.** Em revisão posterior de interface, após concluir o sistema, exibir **Defender** para quem controla o alvo enquanto houver defesa pendente e **Resolver** para o mestre enquanto houver consequência a confirmar. Manter os botões nos locais atuais e reutilizar os fluxos e permissões existentes. Os atalhos devem desaparecer ao concluir a pendência e permitir agir sem trocar de aba.
 
 **Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem editar ficha; dX avulso e intervenção disponíveis.
 
