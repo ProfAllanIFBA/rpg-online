@@ -6,6 +6,8 @@ Estados permitidos: **Planejada**, **Em desenvolvimento**, **Implementada** (có
 
 Etapa 00: documentação preparada para incorporação à main; nenhuma modificação funcional. Após merge, a documentação é considerada incorporada. Aprovação do proprietário ainda não registrada.
 
+Revisão 00-A (fora das 50 etapas): dX com X=20, por decisão explícita do proprietário. Motor e interface preparados; validação da migração e teste prático pendentes. Não inclui revisão de evolução de atributos, PA ou requisitos de nível.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Maldições e vínculos obrigatórios | Planejada | — |
