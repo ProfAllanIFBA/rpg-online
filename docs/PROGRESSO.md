@@ -8,6 +8,8 @@ Etapa 00: documentação preparada para incorporação à main; nenhuma modifica
 
 Revisão 00-A (fora das 50 etapas): dX com X=20, por decisão explícita do proprietário. Motor e interface em validação; migração aplicada 20261202101007; faixas verificadas por enumeração e 2.000 rolagens verificadas na migração. Teste prático na mesa pendente. Não inclui revisão de evolução de atributos, PA ou requisitos de nível.
 
+Revisão 00-B (fora das 50 etapas): PE progressivos e nível mínimo das cartas não básicas, NPCs isentos. Em validação; migração 20261202101716 aplicada. Testes SQL de custo, crédito, saldo insuficiente, não duplicação após perda/recuperação de nível, bloqueio de jogador e isenção de NPC executados com reversão das alterações de teste. As 20 cartas existentes continuam nível 1. Teste prático pelo navegador pendente; não encerra etapas 09, 32 ou 33.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Maldições e vínculos obrigatórios | Planejada | — |
@@ -18,7 +20,7 @@ Revisão 00-A (fora das 50 etapas): dX com X=20, por decisão explícita do prop
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
 | 07 | Relógio narrativo | Planejada | — |
 | 08 | Fabricação, reparação e consumíveis | Planejada | — |
-| 09 | Inventário, equipamentos e recompensas | Planejada | — |
+| 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B; demais itens pendentes. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
 | 12 | Interface integrada de jogo | Planejada | — |
@@ -42,7 +44,7 @@ Revisão 00-A (fora das 50 etapas): dX com X=20, por decisão explícita do prop
 | 30 | Invocações, familiares e companheiros | Planejada | — |
 | 31 | Chefes com fases de combate | Planejada | — |
 | 32 | Árvores de habilidades | Planejada | — |
-| 33 | Experiência e progressão automática | Planejada | — |
+| 33 | Experiência e progressão automática | Planejada | PE progressivos antecipados na revisão 00-B; XP e demais itens pendentes. |
 | 34 | Comércio e mercadores | Planejada | — |
 | 35 | Identificação e raridade de itens | Planejada | — |
 | 36 | Acampamento e atividades entre aventuras | Planejada | — |
