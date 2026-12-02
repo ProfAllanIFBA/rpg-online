@@ -2,6 +2,12 @@
 
 Este histórico registra mudanças a partir da Etapa 00; não pretende reconstruir todas as mudanças anteriores.
 
+## 2026-12-02 — Revisão 00-A: dado fundamental dX (X=20)
+
+- Novo dado fundamental definido pelo proprietário; `rpg9.dado_faces()` centraliza X=20 e o servidor controla rolagens. Faixas I/II/III preservam 30%/40%/30%; redutor de faixa proporcional. Cartas usam notação dX.
+- Migração `20261202101007_rpg9_dado_dx.sql` aplicada; histórico e testes previamente criados mantêm d10. NDs cadastradas, atributos, PA e pontos de evolução não foram alterados. Novos formulários sugerem ND de referência recalibrada. GURPS e genérico preservados.
+- Validação: SQL enumerou faixas dos dois dados, 2.000 rolagens dentro dos limites; X=20 e ausência de random()*10 no schema RPG 9 confirmados. Verificação sintática das nove unidades JS adaptando imports/import.meta ao parser; teste ponta a ponta no navegador pendente. Desgaste por 1 natural mantém gatilho literal (5% com d20).
+
 ## 2026-12-02 — Etapa 00: constituição do projeto
 
 - Plano diretor canônico com 50 etapas em 14 fases, critérios de conclusão e dependências indicativas.
