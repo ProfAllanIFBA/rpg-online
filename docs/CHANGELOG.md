@@ -2,6 +2,12 @@
 
 Este histórico registra mudanças a partir da Etapa 00; não pretende reconstruir todas as mudanças anteriores.
 
+## 2026-12-02 — Revisão 00-D: plano diretor v1.1
+
+- Antecipação do núcleo de cartas estruturais de raça/arquétipo e do Guerreiro piloto à Etapa 01-A. Habilidades vinculadas visíveis, fora do sorteio, com PA e demais custos de uso; teste prático na primeira entrega. Maldições preservadas em 01-B. 50 etapas, 14 fases e numeração mantidas.
+- Autossuficiência das cartas e ficha com regras completas; manual conciso de regras universais; consulta autorizada de habilidades conhecidas e ação narrativa possível sem carta. Revisados escopos e critérios das etapas relacionadas, incluindo biblioteca, interface, automação, progressão, impressão e lançamento. Exemplo Guerreiro (Firmeza e Golpe treinado) exclusivamente experimental; dimensões e balanceamento definitivos não fixados.
+- Alteração apenas de documentação, sem código, migração ou dados de campanha. Validação estrutural: 50 etapas consecutivas, 14 fases, correspondência com PROGRESSO.md. Próxima entrega: 01-A. Não declarar piloto implementado antes da execução e validação.
+
 ## 2026-12-02 — Revisão 00-C: ganho variável de PE
 
 - Ganho por novo nível: máximo de 2 e piso(nível/2), por padrão. Configuração por mesa pelo mestre: quantidade fixa ou proporcional com mínimo e divisor. Formação inicial e saltos somam os ganhos de cada nível; saldos confirmados e maior nível alcançado preservados; sem recálculo retroativo.

@@ -12,9 +12,11 @@ Revisão 00-B (fora das 50 etapas): PE progressivos e nível mínimo das cartas 
 
 Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre 2 e piso(nível/2), configurável pelo mestre (fixo ou proporcional). Migração 20261202113034 aplicada; saldos históricos preservados. Verificados cálculo acumulado, saltos de nível, não duplicação ao recuperar níveis, ganho fixo e rejeição de divisor zero em testes SQL revertidos. Interface e exportação de fichas ajustadas; teste prático pelo navegador pendente. Não encerra a etapa 33.
 
+Revisão 00-D (documental; plano v1.1, 02/12/2026): antecipadas cartas estruturais (raça e arquétipo), Guerreiro piloto e teste de habilidade com PA para a primeira entrega, 01-A. O escopo original de maldições permanece em 01-B. Autossuficiência das cartas, visibilidade autorizada, liberdade de ação sem carta e manual conciso incorporados aos critérios. Mantidas as 50 etapas, 14 fases e registros anteriores. Nenhuma implementação de 01-A ou 01-B foi executada nesta revisão; próximo passo: 01-A, criação e validação em sala de teste. As revisões 00-A/00-B/00-C continuam em validação.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
-| 01 | Maldições e vínculos obrigatórios | Planejada | — |
+| 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Planejada | 01-A: raça/arquétipo + Guerreiro piloto e teste de PA. 01-B: maldições (escopo original). |
 | 02 | Dano e consequências independentes | Planejada | — |
 | 03 | Gatilhos automáticos | Planejada | — |
 | 04 | Condições restritivas | Planejada | — |
@@ -26,7 +28,7 @@ Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
 | 12 | Interface integrada de jogo | Planejada | — |
-| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | — |
+| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Refinar ficha mínima de 01-A; regras completas e ações estruturais. |
 | 14 | Miniaturas e visualização das cartas | Planejada | — |
 | 15 | Visibilidade dinâmica das informações | Planejada | — |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
@@ -59,7 +61,7 @@ Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre
 | 43 | Modo de intervenção rápida do mestre | Planejada | — |
 | 44 | Histórico de operações, correção e desfazer | Planejada | — |
 | 45 | Ações improvisadas transformadas em regras | Planejada | — |
-| 46 | Bestiário e biblioteca de personagens | Planejada | — |
+| 46 | Bestiário e biblioteca de personagens | Planejada | Expandir o núcleo de modelos entregue em 01-A. |
 | 47 | Conjuntos de cartas e expansões | Planejada | — |
 | 48 | Simulador de regras e balanceamento | Planejada | — |
 | 49 | Integração entre RPG físico e digital | Planejada | — |
