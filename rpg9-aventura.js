@@ -90,7 +90,7 @@ export function editarCena(mesa, cena) {
     });
 }
 
-export function editorUso(carta, basica, faces = 10) {
+export function editorUso(carta, basica, faces = 10, estrutural = false) {
     const uso = carta?.uso ?? {};
     const secao = no('details', null, 'rpg9-categoria');
     const custos = siglas.map(k => [k, entrada('number', uso.custo?.[k], { min: 0, max: 9999, placeholder: '0' })]);
@@ -134,7 +134,7 @@ export function editorUso(carta, basica, faces = 10) {
     alternar();
     secao.append(no('summary', 'Custo, reação, consequência e resistência'), no('h3','Custo ao usar'),
         grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))),
-        ...(!basica ? [empunhar, campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste)] : []), reacao, aparar, painelDefesa,
+        ...(!basica ? [empunhar, campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste)] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano),
         campo('Nome da condição', titulo), campo('Descrição', texto), campo('Duração em turnos', duracao),
         ajustes.painel, campo('Ao reaplicar a condição com esta carta',repetir), publico);

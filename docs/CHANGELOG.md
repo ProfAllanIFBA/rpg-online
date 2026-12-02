@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 02/12/2026 — Etapa 01-A · Raça, arquétipo e Guerreiro piloto
+
+- Cadastro de raça e arquétipo por sala, características passivas e múltiplas habilidades por modelo. Vínculos opcionais na criação ou por alteração autorizada do mestre. Cópia de NPC com ficha e saldos próprios.
+- Área permanente da ficha com regras, custos, condição de disponibilidade, seleção de alvo e uso direto. As habilidades usam o motor existente de PA, reservas, rolagem, defesa, consequência e histórico. O estado da sala entrega cada modelo autorizado uma vez; a consulta da ficha aproveita esse estado.
+- Separação do inventário e validação no servidor, inclusive na importação de IDs, movimentação comum, criação de vínculo e uso de habilidades. As fichas antigas recebem vínculos vazios. As migrações aplicadas foram 20261202134937, 20261202140039 e 20261202140256.
+- Conteúdo experimental cadastrado somente no laboratório 01-A. Evidências do ataque, validações de permissão, regressões e roteiro de uso em [Progresso](PROGRESSO.md). Etapa 01-A em validação pelo proprietário.
+
 Este histórico registra mudanças a partir da Etapa 00; não pretende reconstruir todas as mudanças anteriores.
 
 ## 2026-12-02 — Revisão 00-D: plano diretor v1.1

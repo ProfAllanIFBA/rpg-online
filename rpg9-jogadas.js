@@ -12,7 +12,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=7';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=8';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -203,6 +203,19 @@ export function usarCartaDoNpc(mesa, id) {
     escolherCartas(mesa, [ficha], id);
 }
 
+export function calcularUso(contaTurnos, carta, usos, usosCena, usosCategoria) {
+    const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
+    const maxTurno = contaTurnos ? (modo === 'turno' ? 1 : carta.max_usos_turno) : null;
+    const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
+    const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
+        || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
+    const multiplicador = contaTurnos && modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
+    const custo = contaTurnos
+        ? (multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0))
+        : 0n;
+    return { custo, limite, maxTurno, maxCena, multiplicador };
+}
+
 function escolherCartas(mesa, fichas, escolhida) {
     const { turno, sessao_ativa_id: sessao = null, cena_acoes, eu } = mesa.estado;
     const cena = mesa.cenaId;
@@ -226,18 +239,6 @@ function escolherCartas(mesa, fichas, escolhida) {
     let escolhas = [];
     let ordem = [];
 
-    function calcularAcao(carta, usos, usosCena, usosCategoria) {
-        const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-        const maxTurno = contaTurnos ? (modo === 'turno' ? 1 : carta.max_usos_turno) : null;
-        const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
-        const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
-            || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
-        const multiplicador = contaTurnos && modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
-        const custo = contaTurnos
-            ? (multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0))
-            : 0n;
-        return { custo, limite, maxTurno, maxCena, multiplicador };
-    }
 
     function mostrarOrdem(passos) {
         sequencia.hidden = !passos.length;
@@ -293,7 +294,7 @@ function escolherCartas(mesa, fichas, escolhida) {
         for (const { carta, rotulo } of escolhas) {
             const usos = turnos.get(carta.id) ?? 0;
             const usosCena = usosNaCena(carta.id, usos);
-            const { custo, limite, maxTurno, maxCena } = calcularAcao(carta, usos, usosCena,
+            const { custo, limite, maxTurno, maxCena } = calcularUso(contaTurnos, carta, usos, usosCena,
                 categorias.get(carta.categoria_id ?? carta.tipo) ?? 0);
             const contagem = [
                 maxTurno != null && usos + '/' + maxTurno + ' no turno',
@@ -308,7 +309,7 @@ function escolherCartas(mesa, fichas, escolhida) {
             const usos = turnos.get(carta.id) ?? 0;
             const usosCena = usosNaCena(carta.id, usos);
             const usosCategoria = categorias.get(categoria) ?? 0;
-            const calculo = calcularAcao(carta, usos, usosCena, usosCategoria);
+            const calculo = calcularUso(contaTurnos, carta, usos, usosCena, usosCategoria);
             turnos.set(carta.id, usos + 1);
             cenas.set(carta.id, usosCena + 1);
             categorias.set(categoria, usosCategoria + 1);

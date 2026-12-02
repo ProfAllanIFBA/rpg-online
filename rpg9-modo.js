@@ -1,10 +1,10 @@
-import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=23';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=22';
+import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=24';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=23';
 import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
 import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=2';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=7';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=8';
 
 import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=4';
 
@@ -28,7 +28,7 @@ export const sistema = {
     turnos: mostrarTurnosRpg9, cartasEmJogo: painelCartasEmJogo,
     consultarCarta: abrirCarta, abrirMao: abrirFicha, textoNoChat: textoComEfeitos,
     regrasFormacao: abrirRegrasFormacao,
-    editar: (mesa, ficha) => editarFicha(mesa, { ficha })
+    editar: (mesa, ficha) => abrirFicha(mesa, ficha.id)
 };
 
 function tarefasRpg9(mesa, painel) {
