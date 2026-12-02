@@ -12,7 +12,7 @@ Aprovados como orientação de planejamento em 02/12/2026; regras numéricas esp
 
 ## Progressão aprovada em 02/12/2026
 
-Personagens jogadores recebem 2 PE a cada novo nível; PE não gastos acumulam. O custo de aumentar a Base é o valor pretendido, mínimo 1 por passo; múltiplos passos somam os custos. Formação nova utiliza o orçamento inicial configurável (6 PE por padrão), com o mesmo custo progressivo e até 4 pontos devolvidos por limitações. Fichas confirmadas e saldos anteriores são preservados. Cartas não básicas possuem nível mínimo (1 por padrão) para Mão, equipamento e uso; podem permanecer no Monte antes do requisito. NPCs são isentos. PA e reservas mantêm as regras vigentes.
+Personagens jogadores recebem, por padrão, PE = max(2, piso(nível alcançado/2)) a cada novo nível; PE não gastos acumulam. O mestre pode configurar ganho proporcional (mínimo e divisor) ou fixo por mesa. A regra nova não recalcula saldos de fichas confirmadas, nem concede pontos novamente ao recuperar níveis já alcançados. As cartas são o mecanismo principal de diferenciação e evolução. O custo de aumentar a Base é o valor pretendido, mínimo 1 por passo; múltiplos passos somam os custos. Formação nova utiliza o orçamento inicial configurável (6 PE por padrão), com o mesmo custo progressivo e até 4 pontos devolvidos por limitações. Fichas confirmadas e saldos anteriores são preservados. Cartas não básicas possuem nível mínimo (1 por padrão) para Mão, equipamento e uso; podem permanecer no Monte antes do requisito. NPCs são isentos. PA e reservas mantêm as regras vigentes.
 
 ## Engenharia e segurança
 
