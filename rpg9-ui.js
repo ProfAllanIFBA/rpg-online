@@ -103,7 +103,7 @@ export function modificadoresDaCarta(atributo, bonus, nivel) {
 
 export function formulaDeAcerto(carta) {
     return carta.rolar_acerto
-        ? '1d10' + modificadoresDaCarta(carta.atributo_acerto, carta.bonus_acerto, carta.nivel_acerto)
+        ? '1dX' + modificadoresDaCarta(carta.atributo_acerto, carta.bonus_acerto, carta.nivel_acerto)
         : '';
 }
 
