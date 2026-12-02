@@ -869,7 +869,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             resultado_efeito: temFaixas ? resultadoEfeito.value || null : null
         };
     }
-    const uso=editorUso(carta,basica);
+    const uso=editorUso(carta,basica,mesa.estado.faces_dado ?? 10);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const inicial = marcar('Disponível na criação do personagem', 'sim', Boolean(carta?.inicial));
