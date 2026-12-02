@@ -590,43 +590,7 @@ declare n record; a jsonb:=p->'consequencia'; defesa jsonb:=p->'aparar';
 begin
     if jsonb_typeof(p) is distinct from 'object' or p-array['custo','empunhar','reacao','destino','consequencia','aparar','cargas','estrutura','desgaste','nivel_minimo']<>'{}'
         or octet_length(p::text)>10000 then raise exception 'Configuração de uso inválida.'; end if;
-    if p?'nivel_minimo' and coalesce((p->'nivel_minimo')::text,'') !~ '^[1-9][0-9]{0,2}
-        if jsonb_typeof(p->'custo')<>'object' then raise exception 'Informe o custo em reservas.'; end if;
-        for n in select * from jsonb_each(p->'custo') loop
-            if n.key not in ('FV','FM','FE') or n.value::text !~ '^[1-9][0-9]{0,3}$' then raise exception 'Informe um custo inteiro positivo em FV, FM ou FE.'; end if;
-        end loop;
-    end if;
-    if exists(select from jsonb_each(p) kv where key in ('empunhar','reacao','cargas') and jsonb_typeof(value)<>'boolean')
-        or (p?'destino' and coalesce(p->>'destino','') not in ('mao','monte','descarte','consumir')) then raise exception 'Revise as opções de uso da carta.'; end if;
-    if (p?'estrutura' and coalesce((p->'estrutura')::text,'') !~ '^[1-9][0-9]{0,3}$')
-        or (p?'desgaste' and (coalesce(p->>'desgaste','') not in ('faixas','defesa') or defesa is null)) then
-        raise exception 'Informe estrutura positiva e configure a defesa para usar desgaste.'; end if;
-    if defesa is not null and (jsonb_typeof(defesa)<>'object' or coalesce(defesa->>'atributo','') not in ('F','A','V','I','P','D','E','C','S')
-        or coalesce((defesa->'bonus')::text,'0') !~ '^-?[0-9]{1,4}$' or coalesce((defesa->'pa')::text,'0') !~ '^[0-9]{1,4}$') then raise exception 'Revise o atributo, bônus e PA da defesa.'; end if;
-    if a is not null then
-        if jsonb_typeof(a)<>'object' or a-array['titulo','texto','ajustes','duracao','reserva_dano','publico','reaplicar','resistencia']<>'{}'
-            or coalesce(length(a->>'titulo'),0)>80 or coalesce(length(a->>'texto'),0)>2000
-            or (a?'reserva_dano' and coalesce(a->>'reserva_dano','') not in ('FV','FM','FE'))
-            or (a?'duracao' and coalesce((a->'duracao')::text,'') !~ '^[1-9][0-9]{0,3}$')
-            or (a?'publico' and jsonb_typeof(a->'publico')<>'boolean') or (a?'reaplicar' and coalesce(a->>'reaplicar','') not in ('somar','renovar')) then raise exception 'Revise a consequência da carta.'; end if;
-        perform rpg9.validar_ajustes(coalesce(a->'ajustes','{}'),false);
-        if a ? 'resistencia' then
-            if jsonb_typeof(a->'resistencia') is distinct from 'object'
-                or (a->'resistencia')-array['atributo','nd','bonus','sucesso'] <> '{}'
-                or coalesce(a->'resistencia'->>'atributo','') not in ('F','A','V','I','P','D','E','C','S')
-                or coalesce((a->'resistencia'->'nd')::text,'') !~ '^[1-9][0-9]{0,3}$'
-                or coalesce((a->'resistencia'->'bonus')::text,'0') !~ '^-?[0-9]{1,4}$'
-                or (a->'resistencia' ? 'sucesso' and jsonb_typeof(a->'resistencia'->'sucesso') is distinct from 'string')
-                or coalesce(length(a->'resistencia'->>'sucesso'),0)>400
-                or a ? 'reserva_dano'
-                or (a ? 'duracao' and not coalesce(a->'ajustes','{}') ?| array['modificador','por_turno'])
-            then raise exception 'Revise atributo, ND, bônus e consequência da resistência. Use ajustes fixos, não dano da rolagem.'; end if;
-        end if;
-    end if;
-    return p;
-end;
-$function$
- then raise exception 'Informe nível mínimo inteiro de 1 a 999.'; end if;
+    if p?'nivel_minimo' and coalesce((p->'nivel_minimo')::text,'') !~ '^[1-9][0-9]{0,2}$' then raise exception 'Informe nível mínimo inteiro de 1 a 999.'; end if;
     if p?'custo' then
         if jsonb_typeof(p->'custo')<>'object' then raise exception 'Informe o custo em reservas.'; end if;
         for n in select * from jsonb_each(p->'custo') loop
