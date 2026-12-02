@@ -10,6 +10,8 @@ Revisão 00-A (fora das 50 etapas): dX com X=20, por decisão explícita do prop
 
 Revisão 00-B (fora das 50 etapas): PE progressivos e nível mínimo das cartas não básicas, NPCs isentos. Em validação; migração 20261202101716 aplicada. Testes SQL de custo, crédito, saldo insuficiente, não duplicação após perda/recuperação de nível, bloqueio de jogador e isenção de NPC executados com reversão das alterações de teste. As 20 cartas existentes continuam nível 1. Teste prático pelo navegador pendente; não encerra etapas 09, 32 ou 33.
 
+Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre 2 e piso(nível/2), configurável pelo mestre (fixo ou proporcional). Migração 20261202113034 aplicada; saldos históricos preservados. Verificados cálculo acumulado, saltos de nível, não duplicação ao recuperar níveis, ganho fixo e rejeição de divisor zero em testes SQL revertidos. Interface e exportação de fichas ajustadas; teste prático pelo navegador pendente. Não encerra a etapa 33.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Maldições e vínculos obrigatórios | Planejada | — |
@@ -44,7 +46,7 @@ Revisão 00-B (fora das 50 etapas): PE progressivos e nível mínimo das cartas 
 | 30 | Invocações, familiares e companheiros | Planejada | — |
 | 31 | Chefes com fases de combate | Planejada | — |
 | 32 | Árvores de habilidades | Planejada | — |
-| 33 | Experiência e progressão automática | Planejada | PE progressivos antecipados na revisão 00-B; XP e demais itens pendentes. |
+| 33 | Experiência e progressão automática | Planejada | PE progressivos antecipados nas revisões 00-B/00-C; XP e demais itens pendentes. |
 | 34 | Comércio e mercadores | Planejada | — |
 | 35 | Identificação e raridade de itens | Planejada | — |
 | 36 | Acampamento e atividades entre aventuras | Planejada | — |
