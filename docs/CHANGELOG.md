@@ -2,6 +2,12 @@
 
 Este histórico registra mudanças a partir da Etapa 00; não pretende reconstruir todas as mudanças anteriores.
 
+## 2026-12-02 — Revisão 00-B: PE e nível das cartas
+
+- +2 PE por novo nível; custo de cada aumento Base igual ao valor pretendido, mínimo 1, inclusive formação nova. Saldo acumulável; redução e recuperação de nível não concedem PE novamente. Fichas confirmadas preservadas; mestre mantém edição manual.
+- `uso.nivel_minimo` (1–999; padrão 1) reaproveita o formato de cartas, banco e importação. Jogadores podem possuir cartas no Monte sem nível suficiente; Mão, equipamento, sorteio e uso sujeitos ao requisito; NPCs e ações básicas isentos. Nível na ficha/cartas e no topo da impressão. Todas as 20 cartas existentes mantidas em nível 1 para preservar a campanha.
+- Migração `20261202101716_rpg9_evolucao_nivel.sql` aplicada. Testes SQL verificaram custo 4→5=5, 5→6=6 e 2→5=12, crédito de seis PE por três níveis, compra, saldo insuficiente, não duplicação, restrição na Mão e isenção de NPC; dados de teste revertidos. Sintaxe JS conferida; teste ponta a ponta pendente. Sem alteração de PA ou dX.
+
 ## 2026-12-02 — Revisão 00-A: dado fundamental dX (X=20)
 
 - Novo dado fundamental definido pelo proprietário; `rpg9.dado_faces()` centraliza X=20 e o servidor controla rolagens. Faixas I/II/III preservam 30%/40%/30%; redutor de faixa proporcional. Cartas usam notação dX.
