@@ -165,6 +165,8 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas. Mostrar e executar habilidades estruturais e cartas de jogo com regras completas, custos e motivo de bloqueio, sem depender do manual.
 
+**Resumo das jogadas.** Na mesma revisão de interface, mostrar no chat um resumo com ação, alvo, resultado, consequência pendente ou aplicada e saldo de PA, quando pertinentes. Manter a descrição integral das regras disponível na ficha ou na carta e os detalhes das rolagens acessíveis sob demanda.
+
 **Atalhos junto ao chat.** Em revisão posterior de interface, após concluir o sistema, exibir **Defender** para quem controla o alvo enquanto houver defesa pendente e **Resolver** para o mestre enquanto houver consequência a confirmar. Manter os botões nos locais atuais e reutilizar os fluxos e permissões existentes. Os atalhos devem desaparecer ao concluir a pendência e permitir agir sem trocar de aba.
 
 **Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem editar ficha; dX avulso e intervenção disponíveis.
