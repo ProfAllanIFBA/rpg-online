@@ -13,6 +13,10 @@ O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Autom
 
 RPG 9 utiliza dX com X=20, centralizado em `rpg9.dado_faces()`; use o valor do servidor, não números fixos. Faixas de potência/dano I, II e III: 30%, 40%, 30%. Testes antigos preservam o dado original. Não alterar as NDs cadastradas automaticamente.
 
+## Cartas estruturais e autossuficiência
+
+A partir do plano v1.1, começar por 01-A (raça, arquétipo e Guerreiro piloto com teste de uso e PA), depois 01-B (maldições). Cartas estruturais ficam permanentemente expostas ao lado do personagem; fora da Mão/Monte/Descarte e do sorteio. Não confundí-las com itens amaldiçoados. Habilidades ativas vinculadas cobram PA e demais custos conforme a regra; passivos não exigem PA para permanecer ativos. Reutilizar o motor existente, com autorização do servidor. A ficha deve mostrar o conteúdo completo das habilidades conhecidas, não apenas nomes. Mestre e jogadores autorizados consultam as regras, preservando sigilo deliberado e dados privados. Nenhuma carta é condição obrigatória para tentativa narrativamente possível. O manual explica as regras universais; detalhes específicos ficam nas cartas. As dimensões das cartas estruturais são definidas separadamente na etapa 49. Não fixar balanceamento experimental como definitivo.
+
 ## Fluxo por etapa
 
 1. Leia a etapa solicitada e seus critérios; consulte estado atual do código, histórico, dependências e migrações reais. Identifique o que já existe. Não execute etapas não solicitadas.
