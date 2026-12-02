@@ -33,18 +33,8 @@ begin
             if jsonb_typeof(a->'resistencia') is distinct from 'object'
                 or (a->'resistencia')-array['atributo','nd','bonus','sucesso'] <> '{}'
                 or coalesce(a->'resistencia'->>'atributo','') not in ('F','A','V','I','P','D','E','C','S')
-                or coalesce((a->'resistencia'->'nd')::text,'') !~ '^[1-9][0-9]{0,3}
-    end if;
-    return p;
-end;
-$function$
-
-                or coalesce((a->'resistencia'->'bonus')::text,'0') !~ '^-?[0-9]{1,4}
-    end if;
-    return p;
-end;
-$function$
-
+                or coalesce((a->'resistencia'->'nd')::text,'') !~ '^[1-9][0-9]{0,3}$'
+                or coalesce((a->'resistencia'->'bonus')::text,'0') !~ '^-?[0-9]{1,4}$'
                 or (a->'resistencia' ? 'sucesso' and jsonb_typeof(a->'resistencia'->'sucesso') is distinct from 'string')
                 or coalesce(length(a->'resistencia'->>'sucesso'),0)>400
                 or a ? 'reserva_dano'
@@ -54,7 +44,7 @@ $function$
     end if;
     return p;
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION rpg9.aplicar_consequencia(p_sala uuid, p_dados jsonb)
  RETURNS void
@@ -150,7 +140,7 @@ begin
         (select string_agg(nome,', ' order by nome) from rpg9.fichas where id=any(ids)) else 'Sem consequência para o alvo' end||
         case when protecao.id is not null then format(' · %s absorveu %s. Estrutura %s. Dano à FV %s.',protecao.nome,absorvido,estrutura-absorvido,a.dados->>'excedente') else '' end));
 end;
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION rpg9.aplicar_falha_direcionada(p_sala uuid, p_ficha rpg9.fichas, p_teste rpg9.testes_direcionados)
  RETURNS text
@@ -215,4 +205,4 @@ begin
     select e.numero into numero from rpg9.efeitos e where e.id = efeito;
     return linha || format(E'\nConsequência aplicada à ficha (E%s).', numero);
 end;
-$function$
+$function$;
