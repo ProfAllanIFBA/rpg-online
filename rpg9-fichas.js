@@ -1,6 +1,6 @@
 import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=5';
+} from './rpg9-ui.js?v=6';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=4';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
@@ -11,9 +11,9 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, situacaoFicha } from './rpg9-aventura.js?v=6';
-import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=1';
-import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=2';
+import { editorUso, situacaoFicha } from './rpg9-aventura.js?v=7';
+import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=2';
+import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=3';
 
 function agruparCartas(mesa, cartas) {
     const grupos = new Map();
@@ -707,7 +707,7 @@ function regrasDaCarta(carta) {
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
     if (carta.faixas) {
         const nome = rotuloDoEfeito(carta) + (cons.reserva_dano ? ' à '+cons.reserva_dano : '');
-        const faixas = ['1–3','4–7','8–10'].map((faixa,i) => faixa+': '+carta.faixas[i]);
+        const faixas = ['I','II','III'].map((faixa,i) => faixa+': '+carta.faixas[i]);
         const parcelas = modificadoresDaCarta(carta.atributo,carta.bonus_efeito,carta.nivel_efeito).trim();
         corpo.push(no('strong',nome+' · '+faixas.join(' | ')+(parcelas?' '+parcelas:''),'rpg9-carta-visual-faixas'));
     } else if (cons.reserva_dano) {
@@ -715,7 +715,7 @@ function regrasDaCarta(carta) {
     }
     if (cons.resistencia) {
         const r = cons.resistencia;
-        corpo.push(no('strong','Resistência · 1d10 + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
+        corpo.push(no('strong','Resistência · 1dX + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
         corpo.push(no('small','Efeitos abaixo somente se falhar.'));
     }
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
@@ -830,7 +830,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
     });
     const texto = entrada('textarea', carta?.texto, { required: true, maxLength: 4000, rows: 5 });
     const faixas = [0, 1, 2].map(i => entrada('number', carta?.faixas?.[i], { min: 0 }));
-    const rolarAcerto = marcar('Rolar d10 de acerto', 'sim', Boolean(carta?.rolar_acerto));
+    const rolarAcerto = marcar('Rolar dX de acerto', 'sim', Boolean(carta?.rolar_acerto));
     const acertoAtivo = rolarAcerto.querySelector('input');
     const atributoAcerto = seletorAtributo(carta?.atributo_acerto ?? '', true);
     const bonusAcerto = entrada('number', carta?.bonus_acerto || null, { min: -9999, max: 9999, placeholder: '0' });
@@ -944,8 +944,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica) } = {}) {
             campo('Alvo', alvo), campo('Duração', duracao, 'Ex.: 1T, 1h, 1 dia, 1 cena ou até a cura. Defina os turnos automáticos na consequência.')),
         no('h3', 'Acerto'), rolarAcerto, painelAcerto,
         no('h3', 'Dano ou efeito'),
-        no('small', 'Preencha as três faixas para usar um d10 separado nesta rolagem.'),
-        grupo('rpg9-grade', ...faixas.map((f, i) => campo(['1–3', '4–7', '8–10'][i], f))),
+        no('small', 'Preencha as três faixas para usar um dX separado nesta rolagem.'),
+        grupo('rpg9-grade', ...faixas.map((f, i) => campo(['I (30%)', 'II (40%)', 'III (30%)'][i], f))),
         painelEfeito, uso.elemento,
         ...(passivos ? [editarEquipamento] : []),
         campo('Foto da carta', foto, 'JPG, PNG ou WebP. A foto ocupa o quadro superior da carta.'),
