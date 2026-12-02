@@ -1,4 +1,4 @@
-import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=5';
+import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=6';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
@@ -9,7 +9,7 @@ function abrirDefesa(mesa, pendencia) {
         (ficha.estoque?.[c.id]?.estrutura ?? c.uso.estrutura ?? 1)>0);
     const atributo = pendencia.atributo_defesa;
     const base = atributo ? ficha.atuais?.[atributo] ?? ficha.atributos?.[atributo] : 0;
-    const rolagem = 'Rolar 1d10' + (atributo ? ' + ' + atributo : '');
+    const rolagem = 'Rolar 1d' + (pendencia.faces_dado ?? 10) + (atributo ? ' + ' + atributo : '');
     const opcoes = [...(!ficha.condicao?.fora && (!mesa.estado.dados_bloqueados || mesa.estado.mestre) ? [
         ...(base == null ? [] : [['rolar', rolagem]]),
         ...defesas.map(c => [c.id, c.nome + ' · ' + (c.uso.aparar.pa ?? 0) + ' PA'])
