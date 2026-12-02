@@ -10,6 +10,10 @@ Aprovados como orientação de planejamento em 02/12/2026; regras numéricas esp
 6. **Economia:** GitHub Pages e Supabase como arquitetura atual; evitar polling, timers remotos, sincronização contínua do movimento, animações no servidor e consultas repetidas. Processamento local para apresentação e simulações; transações discretas no servidor para estado autoritativo. Medir consumo real, sem prometer custo zero. Não adotar 3D, física complexa ou IA de NPC como dependência da v1.0.
 7. **Portabilidade:** mesma lógica de cartas no físico e no digital. Um d20 (dX com X=20), fichas e cartas impressas bastam para jogar. Garantir exportação, restauração e reutilização de conteúdo; não depender de armazenamento de navegador para estado compartilhado.
 
+## Progressão aprovada em 02/12/2026
+
+Personagens jogadores recebem 2 PE a cada novo nível; PE não gastos acumulam. O custo de aumentar a Base é o valor pretendido, mínimo 1 por passo; múltiplos passos somam os custos. Formação nova utiliza o orçamento inicial configurável (6 PE por padrão), com o mesmo custo progressivo e até 4 pontos devolvidos por limitações. Fichas confirmadas e saldos anteriores são preservados. Cartas não básicas possuem nível mínimo (1 por padrão) para Mão, equipamento e uso; podem permanecer no Monte antes do requisito. NPCs são isentos. PA e reservas mantêm as regras vigentes.
+
 ## Engenharia e segurança
 
 - Preservar a mesa genérica e GURPS: mudanças do RPG 9 devem ser isoladas, exceto melhorias compartilhadas explicitamente justificadas.
