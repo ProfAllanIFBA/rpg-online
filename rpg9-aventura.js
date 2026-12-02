@@ -1,4 +1,4 @@
-import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=5';
+import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=6';
 import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=2';
 
 const siglas = reservas.map(([k]) => k);
@@ -90,7 +90,7 @@ export function editarCena(mesa, cena) {
     });
 }
 
-export function editorUso(carta, basica) {
+export function editorUso(carta, basica, faces = 10) {
     const uso = carta?.uso ?? {};
     const secao = no('details', null, 'rpg9-categoria');
     const custos = siglas.map(k => [k, entrada('number', uso.custo?.[k], { min: 0, max: 9999, placeholder: '0' })]);
@@ -108,7 +108,7 @@ export function editorUso(carta, basica) {
     const cons = uso.consequencia ?? {};
     const resistencia = marcar('Exigir teste de resistência do alvo', 'sim', Boolean(cons.resistencia));
     const atributoRes = seletor(atributos, cons.resistencia?.atributo ?? 'V');
-    const ndRes = entrada('number', cons.resistencia?.nd ?? 6, { min: 1, max: 9999, required: true });
+    const ndRes = entrada('number', cons.resistencia?.nd ?? Math.round(5 * faces / 10) + 1, { min: 1, max: 9999, required: true });
     const bonusRes = entrada('number', cons.resistencia?.bonus ?? 0, { min: -9999, max: 9999 });
     const sucessoRes = entrada('textarea', cons.resistencia?.sucesso, { maxLength: 400, rows: 2, placeholder: 'Resistiu. Nenhuma consequência.' });
     const painelRes = grupo('rpg9-pilha', grupo('rpg9-grade', campo('Atributo do alvo', atributoRes), campo('ND da resistência', ndRes), campo('Bônus do teste', bonusRes)),
@@ -164,8 +164,8 @@ export function resumoUso(carta) {
     if (u.estrutura) lista.push('Estrutura · ' + u.estrutura);
     if (u.desgaste) lista.push('1 natural ao aparar · reduz ' + (u.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus de defesa em 1'));
     if (u.reacao) lista.push('Reação autorizada');
-    if (u.aparar) lista.push('Aparar · d10 + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA');
-    if (c.resistencia) lista.push('Resistência do alvo · 1d10 + ' + c.resistencia.atributo + (c.resistencia.bonus ? ' ' + sinal(c.resistencia.bonus) : '') + ' ≥ ' + c.resistencia.nd + ' · ajustes somente na falha');
+    if (u.aparar) lista.push('Aparar · dX + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA');
+    if (c.resistencia) lista.push('Resistência do alvo · 1dX + ' + c.resistencia.atributo + (c.resistencia.bonus ? ' ' + sinal(c.resistencia.bonus) : '') + ' ≥ ' + c.resistencia.nd + ' · ajustes somente na falha');
     if (c.reserva_dano) lista.push('Dano à ' + c.reserva_dano);
     if (c.titulo || c.texto) lista.push([c.titulo,c.texto].filter(Boolean).join(' · '));
     for (const [k,n] of [['imediato','Uma vez'],['por_turno','Por turno'],['modificador','Enquanto ativo']]) {

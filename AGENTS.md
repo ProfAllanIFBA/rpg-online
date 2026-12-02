@@ -7,7 +7,11 @@ Este arquivo orienta colaboradores humanos, ChatGPT Work, Codex e outros agentes
 - [Controle de progresso](docs/PROGRESSO.md)
 - [Histórico de mudanças](docs/CHANGELOG.md)
 
-O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Automatize mecânicas repetitivas, mas preserve d10 avulso, controle manual e liberdade narrativa. Não force uma automação para permitir que a sessão prossiga. Mantenha compatibilidade com a versão física e preserve os modos genérico/GURPS.
+O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Automatize mecânicas repetitivas, mas preserve dX avulso (X=20 por padrão), controle manual e liberdade narrativa. Não force uma automação para permitir que a sessão prossiga. Mantenha compatibilidade com a versão física e preserve os modos genérico/GURPS.
+
+## Dado fundamental
+
+RPG 9 utiliza dX com X=20, centralizado em `rpg9.dado_faces()`; use o valor do servidor, não números fixos. Faixas de potência/dano I, II e III: 30%, 40%, 30%. Testes antigos preservam o dado original. Não alterar as NDs cadastradas automaticamente.
 
 ## Fluxo por etapa
 

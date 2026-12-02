@@ -1,5 +1,5 @@
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=3';
-import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=5';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=4';
+import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=6';
 import { textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
 const modos = {
@@ -12,7 +12,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=6';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=7';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -95,7 +95,7 @@ export function dadosAvulsos(mesa) {
     const { fichas } = estado;
     const bloqueado = cartasBloqueadas(estado);
     const candidatas = fichasComAcao(estado);
-    const rolar = botao('Rolar d10 avulso', () => abrirD10Avulso(mesa));
+    const rolar = botao('Rolar d' + (estado.faces_dado ?? 10) + ' avulso', () => abrirDXAvulso(mesa));
     const usar = botao('Usar carta', () => escolherCartas(mesa, candidatas));
     const testePendente = testeDirecionadoPendente(estado);
     const reacao = testePendente ? null : botaoReacao(mesa);
@@ -103,12 +103,12 @@ export function dadosAvulsos(mesa) {
     usar.disabled = bloqueado || !candidatas.length;
     const ajuda = testePendente
         ? 'Realize o teste pendente no chat para liberar outras rolagens.'
-        : bloqueado ? 'Aguarde o mestre liberar suas ações e o d10 avulso.'
+        : bloqueado ? 'Aguarde o mestre liberar suas ações e o dado avulso.'
         : candidatas.length ? '' : 'Crie uma ficha ou confira as cartas disponíveis.';
     return grupo('rpg9-pilha', grupo('rpg9-acoes', rolar, usar, ...(reacao ? [reacao] : [])), ...(ajuda ? [no('small', ajuda)] : []));
 }
 
-function abrirD10Avulso(mesa) {
+function abrirDXAvulso(mesa) {
     const { mestre, eu, fichas, sessao_ativa_id: sessao_id = null } = mesa.estado;
     const minha = fichas.find(f => f.tipo === 'jogador' && fichaAcionavel(mesa.estado, f) && f.dono_id === eu);
     const personagem = mestre ? seletor([
@@ -141,10 +141,10 @@ function abrirD10Avulso(mesa) {
     atualizarAtributos();
     const campoAtributo = campo('Atributo', atributo);
     campoAtributo.append(valorNaFicha);
-    mesa.abrirFormulario('Rolar 1d10', [
+    mesa.abrirFormulario('Rolar 1d' + (mesa.estado.faces_dado ?? 10), [
         ...(personagem ? [campo('Personagem', personagem)] : []),
         campoAtributo, campo('Bônus ou redutor', bonus)
-    ], 'Rolar d10', () => {
+    ], 'Rolar d' + (mesa.estado.faces_dado ?? 10), () => {
         if (testeDirecionadoPendente(mesa.estado)) throw new Error('Realize o teste pendente no chat.');
         const ficha = obterFicha();
         if (atributo.value && valorAtributo(ficha, atributo.value) == null) {
@@ -465,7 +465,7 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
     const sessao_id = mesa.estado.sessao_ativa_id ?? null;
     const titulo = entrada('text', base?.titulo ?? '', { maxLength: 200, required: preparar });
     const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]), base?.modo);
-    const nd = entrada('number', base?.nd ?? 7, { required: true, min: -2147483648, max: 2147483647 });
+    const nd = entrada('number', base?.nd ?? Math.round(6 * (mesa.estado.faces_dado ?? 10) / 10) + 1, { required: true, min: -2147483648, max: 2147483647 });
     const meta = entrada('number', base?.meta ?? 5, { required: true, min: 1, max: 2147483647 });
     const ndCampo = campo('ND', nd);
     const metaCampo = campo('Meta de margem', meta);
@@ -576,7 +576,7 @@ function mostrarTeste(mesa, teste) {
             const dado = jogada.dado;
             const nome = jogada.nome + ' · ' + (jogada.lado === 'passivo' ? 'Defesa' : 'Iniciativa');
             const resultado = dado
-                ? '1d10 → ' + dado + ' ' + sinal(jogada.bonus) + parcelasDosEfeitos(jogada) + ' = ' + totalDaJogada(jogada)
+                ? '1d' + (teste.faces_dado ?? 10) + ' → ' + dado + ' ' + sinal(jogada.bonus) + parcelasDosEfeitos(jogada) + ' = ' + totalDaJogada(jogada)
                 : (jogada.estado === 'liberada' ? 'Liberada' : 'Aguardando aprovação') +
                     ' · ' + jogada.atributo + ' · ' + sinal(jogada.bonus);
             const conta = no('small');
@@ -596,7 +596,7 @@ function mostrarTeste(mesa, teste) {
         }
         if (propria?.estado === 'liberada' && !testePendente) {
             const aguardaVez = !mestre && proprioPapel === 'ativo' && Boolean(vez && vez !== eu);
-            const rolar = botao(aguardaVez ? 'Aguardando sua vez' : 'Rolar d10', b =>
+            const rolar = botao(aguardaVez ? 'Aguardando sua vez' : 'Rolar d' + (teste.faces_dado ?? 10), b =>
                 mesa.executar(b, () => mesa.operar('rolar_teste', dadosEtapa(teste))), 'rpg9-primario');
             rolar.disabled = aguardaVez;
             acoes.append(rolar);
@@ -653,7 +653,7 @@ function revisar(mesa, teste, jogada) {
         ...(jogada.descricao ? [no('p', jogada.descricao, 'rpg9-texto')] : []),
         no('small', 'Atributo ' + jogada.atributo + ' · Bônus proposto ' + sinal(jogada.bonus)),
         campo('Bônus aprovado', bonus, 'Aplique ajustes manuais aqui. A mesa acrescenta os efeitos quando o dado roda.')
-    ], 'Liberar d10', () => mesa.operar('liberar', {
+    ], 'Liberar d' + (teste.faces_dado ?? 10), () => mesa.operar('liberar', {
         ...dadosEtapa(teste), id: jogada.id, bonus: numero(bonus), bonus_anterior: jogada.bonus,
         atributo: jogada.atributo, descricao: jogada.descricao
     }));
@@ -665,7 +665,7 @@ function rolarNpc(mesa, teste) {
     const cartas = mesa.estado.cartas.filter(c => obterFicha()?.cartas.includes(c.id));
     const carta = seletor([['', 'Nenhuma'], ...cartas.map(c => [c.id, c.nome])], '');
     const campos = cartas.length ? [elemento, campo('Carta ou habilidade do NPC', carta)] : [elemento];
-    mesa.abrirFormulario('Defesa de ' + teste.npc, campos, 'Rolar d10',
+    mesa.abrirFormulario('Defesa de ' + teste.npc, campos, 'Rolar d' + (teste.faces_dado ?? 10),
         () => mesa.operar('rolar_npc', {
             ...dadosEtapa(teste), atributo: atributo.value, bonus: numero(bonus), carta_id: carta.value || null
         }));

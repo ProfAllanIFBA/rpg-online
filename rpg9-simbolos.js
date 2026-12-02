@@ -1,4 +1,4 @@
-import { no } from './rpg9-ui.js?v=5';
+import { no } from './rpg9-ui.js?v=6';
 
 const legenda = new Map([
     ['◆','Custo'], ['◎','Alvo ou área'], ['◷','Duração'], ['↻','A cada avanço de turno'],
@@ -69,7 +69,7 @@ export function detalhesComSimbolos(carta) {
 
 export function reacaoDaCarta(carta) {
     const u = carta.uso ?? {}, a = u.aparar;
-    if (a) return linhaComSimbolo('↪', 'Aparar · 1d10 + '+a.atributo+
+    if (a) return linhaComSimbolo('↪', 'Aparar · 1dX + '+a.atributo+
         (a.bonus ? ' '+(a.bonus<0?'−':'+')+' '+Math.abs(a.bonus) : '')+' · ◆ '+(a.pa ?? 0)+' PA');
     if (u.reacao) return linhaComSimbolo('↪','Com autorização do mestre');
     return null;
