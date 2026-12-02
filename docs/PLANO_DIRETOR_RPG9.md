@@ -4,11 +4,15 @@
 
 Este documento consolida as 50 etapas e 14 fases acordadas na conversa de planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 50. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
 
+## Revisão da base — dX
+
+Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.
+
 ## Visão do produto
 
 RPG eletrônico híbrido: o mestre é parte humana do motor de jogo, interpreta situações imprevistas, define regras e controla narrativa; o motor digital calcula, aplica regras, sincroniza estados e apresenta o mundo. Referências conceituais: Baldur's Gate (liberdade e interação), Arcana/SNES (cartas e exploração), Final Fantasy (progressão e invocações), Chrono Trigger (cooperação). Não reproduzir conteúdo protegido desses jogos.
 
-**Regra de ouro:** nenhuma limitação da plataforma limita a aventura. D10 avulso, anotação e intervenção manual devem estar sempre disponíveis ao mestre. As partidas podem ocorrer antes da conclusão de todas as etapas. Automação é assistência, não condição para jogar.
+**Regra de ouro:** nenhuma limitação da plataforma limita a aventura. DX avulso, anotação e intervenção manual devem estar sempre disponíveis ao mestre. As partidas podem ocorrer antes da conclusão de todas as etapas. Automação é assistência, não condição para jogar.
 
 Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIOS_RPG9.md](PRINCIPIOS_RPG9.md) e mudanças em [CHANGELOG.md](CHANGELOG.md). Instruções para agentes na raiz em [AGENTS.md](../AGENTS.md).
 
@@ -53,7 +57,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 01–02.
 
-**Escopo:** Gatilhos ao equipar/desequipar, usar, acertar/errar, defender, receber dano, avançar turno e obter resultado natural no d10. Evitar ciclos de eventos.
+**Escopo:** Gatilhos ao equipar/desequipar, usar, acertar/errar, defender, receber dano, avançar turno e obter resultado natural no dX. Evitar ciclos de eventos.
 
 **Critério de conclusão:** Escudo aplica efeito ao atacante após defesa bem-sucedida; evento não dispara duas vezes nem gera recursão infinita.
 
@@ -133,7 +137,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas.
 
-**Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem editar ficha; d10 avulso e intervenção disponíveis.
+**Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem editar ficha; dX avulso e intervenção disponíveis.
 
 ## Fase V — Interface visual e imersão
 
@@ -249,7 +253,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 07, 23–25.
 
-**Escopo:** Tabelas configuráveis (d10), encontros por região/tempo, NPCs preparados, confirmação pelo mestre.
+**Escopo:** Tabelas configuráveis (dX), encontros por região/tempo, NPCs preparados, confirmação pelo mestre.
 
 **Critério de conclusão:** Sortear encontro, apresentar resultado ao mestre e inserir elenco autorizado sem duplicação; mestre pode ignorar.
 
@@ -387,7 +391,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Resolução manual, híbrida ou máxima por mecanismo, carta ou cena; mestre sempre pode intervir; sem automação obrigatória.
 
-**Critério de conclusão:** Alternar modo sem perder estado; dano, condição, NPC, evento e recompensa respeitam nível de automação escolhido; d10 avulso permanece.
+**Critério de conclusão:** Alternar modo sem perder estado; dano, condição, NPC, evento e recompensa respeitam nível de automação escolhido; dX avulso permanece.
 
 ## Fase XII — Liberdade narrativa e controle
 
@@ -439,9 +443,9 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Baixa–média. **Dependências indicativas:** 02, 06, 29, 32–33.
 
-**Escopo:** Ambiente de teste isolado; probabilidade de d10, disputas, dano esperado, consumo PA e simulação de combate; processamento local.
+**Escopo:** Ambiente de teste isolado; probabilidade de dX, disputas, dano esperado, consumo PA e simulação de combate; processamento local.
 
-**Critério de conclusão:** Verificar probabilidade de 1d10+ATR+B≥ND por enumeração, respeitar exceções aprovadas e testar combinações sem alterar campanha real.
+**Critério de conclusão:** Verificar probabilidade de 1dX+ATR+B≥ND por enumeração, respeitar exceções aprovadas e testar combinações sem alterar campanha real.
 
 ### Etapa 49 — Integração entre RPG físico e digital
 
@@ -449,7 +453,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Imprimir conjuntos, fichas e criaturas; exportar estado; registrar dados físicos; código/QR opcional; modo presencial com somente mestre conectado.
 
-**Critério de conclusão:** Jogar cenário com d10 físico e cartas impressas ou digitalmente com regras equivalentes; importar/exportar campanha com integridade.
+**Critério de conclusão:** Jogar cenário com dX físico e cartas impressas ou digitalmente com regras equivalentes; importar/exportar campanha com integridade.
 
 ### Etapa 50 — Consolidação e lançamento da Primeira Edição
 
