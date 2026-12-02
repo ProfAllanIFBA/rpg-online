@@ -1,4 +1,4 @@
-import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=21';
+import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=22';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=22';
 import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=2';
