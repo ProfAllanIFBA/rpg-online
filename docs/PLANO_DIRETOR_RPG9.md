@@ -187,6 +187,8 @@ Cada uso consome a dose ou carga indicada na carta e cobra os demais custos apli
 
 **Controles durante a partida.** Apresentar cartas e ações de uso frequente em controles clicáveis com custo atual, doses restantes, recarga e motivo de bloqueio. Abrir a regra completa ao consultar a carta. Edição e configuração ficam em suas telas próprias. Manter o dX avulso, a soma manual e a intervenção do mestre disponíveis. A Etapa 17 refina a barra de combate.
 
+**Personagens da cena (mestre).** Na interface de jogo do mestre, substituir o acesso principal **Usar carta** por **Personagens da cena**, abrindo uma lista dos personagens jogadores, NPCs e criaturas presentes na cena ativa, mesmo quando o jogador estiver desconectado. Mostrar nome, tipo e PA disponível/total de cada ficha, inclusive quando o saldo for zero. Selecionar primeiro a ficha e, depois, a carta, habilidade ou intervenção autorizada. Na interface do jogador, preservar **Usar carta** como acesso direto à própria ficha. Reutilizar o estado da cena e os fluxos existentes, sem consultas repetidas. Distinguir quem executa a ação de quem recebe a consequência; selecionar uma ficha de jogador pelo mestre não transfere seu controle. A Etapa 13 unifica a ficha aberta pela lista e pelo avatar; a Etapa 43 amplia as intervenções diretas.
+
 **Resistência Avulsa.** Oferecer esta opção em cada defesa ou resistência pendente quando a resposta automática não servir à situação. Quem controla o alvo escolhe o atributo, pode indicar uma carta disponível e rola o dX. Aplicar automaticamente os bônus cuja condição foi configurada e atendida. Para uma combinação improvisada, deixar o bônus proposto sujeito ao mestre. A carta deve descrever o alcance do bônus, como **+2 contra sopros de fogo**, e os custos de uso quando houver. A Etapa 06 trata da compatibilidade automática por tipo de dano ou efeito.
 
 **Revisão pelo mestre.** O chat mostra a ação de origem, o dado, o atributo, a carta, os ajustes e o total. A resistência fica pendente até o mestre validar. Os controles ficam na própria mensagem, acessível na tela de jogo.
@@ -201,7 +203,7 @@ Aplicar uma única resolução e cobrar os custos cabíveis uma única vez. Corr
 
 **Atalhos junto ao chat.** Em revisão posterior de interface, após concluir o sistema, exibir **Defender** para quem controla o alvo enquanto houver defesa pendente e **Resolver** para o mestre enquanto houver consequência a confirmar. Manter os botões nos locais atuais e reutilizar os fluxos e permissões existentes. Os atalhos devem desaparecer ao concluir a pendência e permitir agir sem trocar de aba.
 
-**Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem abrir a ficha administrativa. Validar uma resistência com ajuste no chat e conferir o efeito pelo total corrigido. Refazer com o atributo correto e aplicar efeitos somente a partir da tentativa validada. Manter o dX avulso e a intervenção manual acessíveis.
+**Critério de conclusão:** Executar ataque, defesa, resistência e consequência pela cena sem abrir a ficha administrativa. Validar uma resistência com ajuste no chat e conferir o efeito pelo total corrigido. Refazer com o atributo correto e aplicar efeitos somente a partir da tentativa validada. Manter o dX avulso e a intervenção manual acessíveis. Verificar que a lista do mestre mostra apenas os presentes na cena, inclusive personagens desconectados e sem PA, com saldo correto; selecionar um NPC e usar sua carta com o débito normal na ficha correta. O jogador conserva seu acesso direto.
 
 ## Fase V — Interface visual e imersão
 
@@ -211,9 +213,9 @@ Aplicar uma única resolução e cobrar os custos cabíveis uma única vez. Corr
 
 **Escopo:** Ficha de consulta distinta da edição simples: retrato, barras FV/FM/FE, PA, PE, atributos efetivos, condições e miniaturas; abrir por clique em personagem ou pino; respeitar visibilidade. Área própria sempre exposta de personagem, raça e arquétipo, com habilidades passivas e ativas integralmente descritas e botão Usar quando autorizado. Cartas equipadas e disponíveis exibem regras e custos, sem reduzir habilidades a nomes. Refinar o protótipo de 01-A.
 
-**Ficha aberta pelo avatar.** Enquanto a cena e o chat permanecem acessíveis, clicar no avatar do mapa abre uma ficha de jogo com as cartas, habilidades, reservas e controles autorizados. Quem controla o personagem pode escolher uma carta, ajustar a ação e o alvo quando necessário e fazer a jogada nessa mesma ficha. A consulta de aliados e criaturas mostra os dados permitidos. A Etapa 17 acrescenta o atalho para repetir uma ação preparada.
+**Ficha aberta pelo avatar.** Enquanto a cena e o chat permanecem acessíveis, clicar no avatar do mapa abre uma ficha de jogo com as cartas, habilidades, reservas e controles autorizados. Quem controla o personagem pode escolher uma carta, ajustar a ação e o alvo quando necessário e fazer a jogada nessa mesma ficha. A consulta de aliados e criaturas mostra os dados permitidos. A Etapa 17 acrescenta o atalho para repetir uma ação preparada. A lista **Personagens da cena** da Etapa 12 e os avatares do mapa abrem a mesma ficha de jogo, sem duplicar interfaces ou regras. Para o mestre, a ficha de qualquer personagem presente oferece consulta e intervenções autorizadas, separadas das ações que consomem recursos; a Etapa 43 amplia esses controles.
 
-**Critério de conclusão:** Clicar em personagem próprio, aliado e criatura mostra dados e regras autorizados. Quem controla a ficha consegue preparar e executar uma ação a partir do avatar. Habilidades estruturais podem ser usadas diretamente, e ações indisponíveis mostram o motivo. Conferir o fluxo em celular e desktop.
+**Critério de conclusão:** Clicar em personagem próprio, aliado e criatura mostra dados e regras autorizados. Quem controla a ficha consegue preparar e executar uma ação a partir do avatar. Habilidades estruturais podem ser usadas diretamente, e ações indisponíveis mostram o motivo. Conferir o fluxo em celular e desktop, incluindo a abertura da mesma ficha pela lista do mestre e pelo avatar.
 
 ### Etapa 14 — Miniaturas e visualização das cartas
 
@@ -256,9 +258,11 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 
 **Escopo:** Barra permanente de habilidades estruturais e cartas de jogo com regras legíveis, miniaturas, PA, doses, recarga e bloqueios; seleção de alvo, encerramento de turno; refinamento visual da integração funcional de 12. Habilidades da ficha não dependem do Monte.
 
+**Disponibilidade por personagem.** Integrar a lista de personagens da cena e a barra de habilidades à ficha selecionada, mostrando PA atual/total e atualizando o saldo após ações e avanço de turno. Trocar de personagem deve atualizar cartas, custos e bloqueios sem misturar fichas. Saldo zero não impede consulta ou intervenção autorizada do mestre; ações de custo zero continuam sujeitas às regras próprias.
+
 **Repetir ação.** Disponibilizar na ficha de jogo ou na barra de habilidades a opção de manter a configuração de uma ação frequente. Ao repetir, iniciar uma nova jogada com essa configuração e deixar o alvo visível e ajustável. Revalidar alvo, permissões, equipamentos, PA e limites no momento da nova jogada. Sortear um novo dado quando houver rolagem.
 
-**Critério de conclusão:** Carta sem PA ou em recarga fica desabilitada com motivo. Executar e repetir uma ação preparada pela ficha ou barra, com o saldo e o alvo atuais, e conferir o resultado na cena.
+**Critério de conclusão:** Carta sem PA ou em recarga fica desabilitada com motivo. Executar e repetir uma ação preparada pela ficha ou barra, com o saldo e o alvo atuais, e conferir o resultado na cena. Alternar entre NPCs na lista do mestre e verificar que disponibilidade, custos e saldo pertencem sempre à ficha selecionada.
 
 ### Etapa 18 — Eventos e feedback visual
 
@@ -480,7 +484,9 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 
 **Escopo:** Painel rápido para FV/FM/FE/PA, atributos, condições, cartas, testes e desbloqueios; intervenção autorizada em vínculos estruturais; sem ficha editável extensa.
 
-**Critério de conclusão:** Clicar em NPC, alterar FV, aplicar/remover efeito e solicitar teste; sincronização autorizada e registro.
+**Aplicar consequência não é usar carta.** A ficha de jogo acessível pelo avatar ou pela lista **Personagens da cena** deve oferecer ao mestre controles distintos para usar cartas/habilidades em nome de um personagem autorizado e aplicar/remover diretamente cartas de condição ou efeitos (ex.: Cegueira), com duração e modificadores definidos pela regra ou arbitragem. A aplicação direta é uma intervenção do mestre, não uma ação do alvo: não debitar PA nem incrementar contador de usos do alvo, inclusive se estiver com zero PA. Ações normais executadas em nome de um personagem conservam custos, limites, permissões e validações. Reutilizar o motor de efeitos, com registro de origem, alvo e intervenção; evitar duplicação de consequências já aplicadas. Respeitar as regras de duração, visibilidade e autoridade do mestre; não criar valores de balanceamento definitivos para Cegueira neste planejamento. Manter dX avulso e ajustes manuais na mesma ficha.
+
+**Critério de conclusão:** Clicar em NPC ou personagem jogador, alterar FV, aplicar/remover efeito e solicitar teste; sincronização autorizada e registro. Aplicar uma condição diretamente a um personagem com zero PA, conferir duração e modificadores sem débito ou incremento de contador, remover a condição e conferir o histórico. Usar uma carta de ação de um NPC e conferir a cobrança normal na ficha executora.
 
 ### Etapa 44 — Histórico de operações, correção e desfazer
 
