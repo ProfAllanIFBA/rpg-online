@@ -7,7 +7,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=1';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=2';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -18,7 +18,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, situacaoFicha } from './rpg9-aventura.js?v=8';
+import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=9';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=2';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=3';
 
@@ -323,7 +323,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     const nivelOk = carta => tipo !== 'jogador' || carta.basica || ficha.nivel >= nivelCarta(carta);
     const cabe = carta => nivelOk(carta) && (limite == null || custo + (carta.pa ?? 0) <= limite);
     const mover = async (b, carta, movimento) => mesa.executar(b, async () => {
-        await mesa.operar('vinculo', { ficha_id: id, carta_id: carta, movimento, turno });
+        await mesa.operar('vinculo', { ficha_id: id, carta_id: carta, movimento, turno, revisao: ficha.revisao });
         abrirFicha(mesa, id);
     });
     const botaoMover = (texto, carta, movimento, habilitado = true) => {
@@ -339,8 +339,15 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         if (!carta.basica) linha.append(no('small', 'Nv. ' + nivelCarta(carta) + (nivelOk(carta) ? '' : ' · Nível insuficiente')));
         if (naMao && !prontas.has(carta.id)) linha.append(no('small', 'Pronta no próximo turno'));
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
+        const estoque = ficha.estoque?.[carta.id] ?? {};
+        const vinculada = Boolean(estoque.vinculo_obrigatorio);
+        if (vinculada) linha.append(no('strong', 'Vínculo obrigatório ativo'),
+            no('small', 'Só o mestre pode liberar. A carta fica com este personagem.'));
         if (podeEditar) {
-            const estoque=ficha.estoque?.[carta.id] ?? {};
+            if (mestre && vinculada) linha.append(botaoMover('Liberar vínculo', carta, 'liberar_vinculo'));
+            else if (mestre && tipo !== 'modelo' && !descartada && estoque.quantidade > 0 && carta.uso?.vinculo_obrigatorio) {
+                linha.append(botaoMover('Vincular por ordem do mestre', carta, 'vincular_obrigatorio'));
+            }
             const limitado=carta.uso?.cargas || carta.uso?.destino === 'consumir';
             if (carta.uso?.estrutura || carta.uso?.desgaste) {
                 const partes = [];
@@ -353,7 +360,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
                         'Salvar reparo',()=>mesa.operar('vinculo',{ficha_id:id,carta_id:carta.id,movimento:'reparar',estrutura:numero(vida),desgaste:numero(uso)}));
                 }));
             }
-            if (mestre && estoque.quantidade!==0 && ficha.tipo!=='modelo' && !rascunho) linha.append(botao('Transferir', () => {
+            if (mestre && !vinculada && estoque.quantidade!==0 && ficha.tipo!=='modelo' && !rascunho) linha.append(botao('Transferir', () => {
                 const disponiveis=mesa.estado.fichas.filter(f => f.id!==id && f.tipo!=='modelo' && (!f.estoque?.[carta.id] || (f.estoque[carta.id].quantidade===0 && f.descarte?.includes(carta.id))) && (f.tipo!=='jogador' || f.formacao_confirmada));
                 if (!disponiveis.length) {mesa.abrirDialogo('Transferir '+carta.nome,no('p','Nenhuma outra ficha está disponível para receber esta carta.'));return;}
                 const nova=seletor(disponiveis.map(f=>[f.id,f.nome]));
@@ -367,12 +374,12 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
                     {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt)}));
             }));
             if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) linha.append(botaoMover(estoque.empunhada?'Desequipar':'Equipar',carta,
-                estoque.empunhada?'desequipar':'empunhar',podeEditar && (estoque.empunhada || nivelOk(carta)) && (mestre || mesa.estado.pode_agir_cena!==false)));
+                estoque.empunhada?'desequipar':'empunhar',podeEditar && (estoque.empunhada ? !vinculada : nivelOk(carta)) && (mestre || mesa.estado.pode_agir_cena!==false)));
             if (descartada) linha.append(botaoMover('Recuperar', carta, 'recuperar', podeTrocar && cabe(carta) && estoque.quantidade!==0));
-            else if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar), botaoMover('Descartar',carta,'descartar',podeTrocar));
+            else if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar && !vinculada), botaoMover('Descartar',carta,'descartar',podeTrocar && !vinculada));
             else if (escolheDoMonte) linha.append(botaoMover(!nivelOk(carta) ? 'Nível insuficiente' : cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
                 carta, 'preparar', podeTrocar && cabe(carta)));
-            if (rascunho) linha.append(botaoMover('Retirar da formação', carta, 'retirar'));
+            if (rascunho) linha.append(botaoMover('Retirar da formação', carta, 'retirar', !vinculada));
         }
         return linha;
     };
@@ -771,6 +778,8 @@ function regrasDaCarta(carta) {
     if (carta.uso?.estrutura) corpo.push(no('small','Estrutura · '+carta.uso.estrutura));
     if (carta.uso?.desgaste) corpo.push(no('small','1 natural ao aparar · reduz '+(carta.uso.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus em 1')));
     if (carta.uso?.destino==='monte' || carta.uso?.destino==='descarte') corpo.push(no('small','Após usar · '+(carta.uso.destino==='monte'?'Monte':'Descarte')));
+    const vinculo = modosVinculoObrigatorio[carta.uso?.vinculo_obrigatorio];
+    if (vinculo) corpo.push(no('small', 'Maldição · ' + vinculo + '. Enquanto vinculada, esta carta não pode ser desequipada, guardada, descartada ou transferida. Só o mestre pode liberar.'));
     if (cons.reaplicar==='renovar') corpo.push(no('small','Renova a condição no mesmo alvo'));
     return corpo;
 }
@@ -960,7 +969,9 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
         const estado = basica ? (bloqueadas.has(f.id) ? 'bloqueada' : 'disponivel')
             : bloqueios.has(f.id) ? 'bloqueada' : permitidas.has(f.id) ? 'disponivel' : 'automatico';
         const controle = seletor(basica ? [['disponivel','Habilitada'], ['bloqueada','Desabilitada']] : opcoes, estado);
-        destinos.append(campo(f.nome + ' · ' + dono, controle));
+        const vinculada = mesa.estado.fichas.find(ficha => ficha.id === f.id)?.estoque?.[carta?.id]?.vinculo_obrigatorio;
+        if (vinculada) [...controle.options].find(o => o.value === 'bloqueada').disabled = true;
+        destinos.append(campo(f.nome + ' · ' + dono, controle, vinculada ? 'Libere o vínculo na ficha antes de bloquear esta carta.' : undefined));
         return { ficha:f.id, estado, controle };
     });
     if (!acessos.length) destinos.append(no('small','Cadastre uma ficha de jogador ou NPC nesta campanha.'));

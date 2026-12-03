@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 02/12/2026 — Etapa 01-B · Maldições e vínculos obrigatórios
+
+- Cartas comuns podem vincular-se a uma ficha ao receber, equipar, usar ou por ordem do mestre. A ficha indica o estado ativo e oferece liberação individual ao mestre. Uma transferência posterior pode ativar o gatilho de recebimento no destino.
+- A migração `20261203022855_rpg9_vinculos_obrigatorios.sql` protege desequipar, guardar, descartar e transferir, inclusive quando a movimentação seria indireta por importação ou bloqueio de acesso. Mantém os custos de uso, espaços e ajustes de equipamento no motor existente. A ficha recebe o sinal no estoque já carregado.
+- Laboratório separado com quatro variantes de espada amaldiçoada, uma espada comum e um anel que aplica −1 C ao equipar. Suítes SQL 01-A e 01-B passaram no Supabase. Interface verificada em Chromium com estados de mestre e jogador. O teste com duas contas autenticadas e a aprovação do proprietário seguem pendentes. [Roteiro e evidências](PROGRESSO.md#01-b--em-validação--02122026).
+
 ## 02/12/2026 — Etapa 01-A · Raça, arquétipo e Guerreiro piloto
 
 - Cadastro de raça e arquétipo por sala, características passivas e múltiplas habilidades por modelo. Vínculos opcionais na criação ou por alteração autorizada do mestre. Cópia de NPC com ficha e saldos próprios.

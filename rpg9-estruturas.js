@@ -2,7 +2,7 @@ import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js
 import { editorDeAjustes } from './rpg9-efeitos.js?v=2';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=2';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=4';
-import { calcularUso } from './rpg9-jogadas.js?v=23';
+import { calcularUso } from './rpg9-jogadas.js?v=24';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 

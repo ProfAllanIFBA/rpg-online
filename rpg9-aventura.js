@@ -90,11 +90,19 @@ export function editarCena(mesa, cena) {
     });
 }
 
+export const modosVinculoObrigatorio = {
+    receber: 'Ao receber',
+    equipar: 'Ao equipar',
+    usar: 'Ao usar',
+    mestre: 'Por ordem do mestre'
+};
+
 export function editorUso(carta, basica, faces = 10, estrutural = false) {
     const uso = carta?.uso ?? {};
     const secao = no('details', null, 'rpg9-categoria');
     const custos = siglas.map(k => [k, entrada('number', uso.custo?.[k], { min: 0, max: 9999, placeholder: '0' })]);
     const empunhar = marcar('Exigir equipar na Mão para usar e receber o bônus', 'sim', uso.empunhar);
+    const vinculo = seletor([['', 'Sem vínculo obrigatório'], ...Object.entries(modosVinculoObrigatorio)], uso.vinculo_obrigatorio ?? '');
     const reacao = marcar('Permitir como reação autorizada', 'sim', uso.reacao);
     const aparar = marcar('Oferecer uma defesa separada com esta carta', 'sim', Boolean(uso.aparar));
     const defesa = seletor(atributos, uso.aparar?.atributo ?? 'F');
@@ -120,7 +128,7 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
     };
     resistencia.addEventListener('change', alternarRes);
     alternarRes();
-    if (cons.resistencia) secao.open = true;
+    if (cons.resistencia || uso.vinculo_obrigatorio) secao.open = true;
     const titulo = entrada('text', cons.titulo, { maxLength: 80 });
     const texto = entrada('textarea', cons.texto, { maxLength: 2000, rows: 2 });
     const dano = seletor([['','Sem dano à reserva'], ...siglas.map(k => [k,k])], cons.reserva_dano ?? '');
@@ -132,9 +140,11 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
     const alternar = () => { painelDefesa.hidden = !checado(aparar); };
     aparar.addEventListener('change', alternar);
     alternar();
-    secao.append(no('summary', 'Custo, reação, consequência e resistência'), no('h3','Custo ao usar'),
+    secao.append(no('summary', basica ? 'Custo, reação, consequência e resistência' : 'Custo, maldição, reação e consequência'), no('h3','Custo ao usar'),
         grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))),
-        ...(!basica ? [empunhar, campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste)] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
+        ...(!basica ? [empunhar,
+            campo('Ativação do vínculo obrigatório', vinculo, 'Enquanto vinculada, a carta fica com o personagem até o mestre liberar este exemplar. Equipar, usar e gastar cargas seguem as regras da carta.'),
+            campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste)] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano),
         campo('Nome da condição', titulo), campo('Descrição', texto), campo('Duração em turnos', duracao),
         ajustes.painel, campo('Ao reaplicar a condição com esta carta',repetir), publico);
@@ -142,6 +152,9 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
         const custo = Object.fromEntries(custos.map(([k,i]) => [k,numero(i)]).filter(([,v]) => v > 0));
         const efeitos = ajustes.ler({ previa });
         const exigeRes = checado(resistencia);
+        if (!previa && !basica && vinculo.value === 'equipar' && !checado(empunhar)) {
+            throw new Error('Marque “Exigir equipar” para ativar a maldição ao equipar.');
+        }
         if (!previa && exigeRes && dano.value) throw new Error('Para exigir resistência, selecione Sem dano à reserva e configure os ajustes fixos.');
         if (!previa && exigeRes && (!Number.isInteger(numero(ndRes)) || numero(ndRes) < 1 || numero(ndRes) > 9999)) throw new Error('Informe a ND da resistência (1 a 9.999).');
         if (!previa && exigeRes && duracao.value && !efeitos.modificador && !efeitos.por_turno) throw new Error('Para usar duração na resistência, adicione um ajuste enquanto ativo ou por avanço.');
@@ -150,6 +163,7 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
             ...(texto.value.trim() && { texto: texto.value.trim() }), ...(duracao.value && { duracao: numero(duracao) }),
             ...(repetir.value==='renovar' && {reaplicar:'renovar'}), ...(Object.keys(efeitos).length && { ajustes: efeitos }), ...(checado(publico) && { publico: true }) };
         return { ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
+            ...(!basica && vinculo.value && { vinculo_obrigatorio: vinculo.value }),
             ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
             ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: { atributo: defesa.value, bonus: numero(bonus) ?? 0, pa: numero(pa) ?? 0 } }),
             ...(Object.keys(consequencia).length && { consequencia }) };

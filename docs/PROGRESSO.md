@@ -24,9 +24,25 @@ Na sala **Laboratório 01-A · Guerreiro piloto**, a conta administradora é mes
 
 **Interface.** Chromium a 390 e 1280 px, com o estado da sala real, exercitou a navegação da ficha, as regras, a seleção de alvo, o botão de uso, o bloqueio de repetição e a edição da habilidade. O pedido gerado pelo botão foi enviado ao Supabase. A criação da segunda sessão pelo navegador de teste falhou ao iniciar o cadastro. O proprietário testou na plataforma o Golpe treinado como mestre, o débito de PA e os resultados de defesa e acerto. Em 02/12/2026, após testar também com uma segunda conta, o proprietário confirmou a conclusão e aprovou a 01-A. [Teste SQL reproduzível](../supabase/tests/rpg9_01a.sql).
 
+### 01-B · Em validação — 02/12/2026
+
+Entrega registrada na [branch rpg9-etapa-01b](https://github.com/ProfAllanIFBA/rpg-online/tree/rpg9-etapa-01b). A migração `20261203022855_rpg9_vinculos_obrigatorios.sql` foi aplicada no Supabase. A configuração acompanha a carta comum e o vínculo ativo pertence a um exemplar na ficha. Ao liberar, o mestre suspende a reativação automática naquele exemplar enquanto ele estiver na ficha. Pode vinculá-lo novamente por ordem direta. Uma transferência posterior volta a avaliar o gatilho de recebimento na ficha de destino. A Mão, os espaços de equipamento, o nível, PA, reservas e cargas seguem as regras da carta. Enquanto o vínculo está ativo, a carta permanece na ficha mesmo se seu uso normalmente a mandaria ao Monte ou ao Descarte. O efeito de equipamento continua a depender de ela estar equipada.
+
+**Como reproduzir na plataforma**
+
+1. Em **Salas**, abra **Laboratório 01-B · Maldições**. Entre em **Fichas → Portador de teste → Ver ficha**. As quatro **Espadas amaldiçoadas**, a **Espada comum de treino** e o **Anel da Desconfiança** estão liberados para essa ficha. Use **Receber no Monte** e **Preparar**. Quando a mesa estiver usando trocas por turno, avance o turno após preparar. Use uma espada por vez para conservar PA e espaço na Mão.
+2. Teste a espada **Ao receber** imediatamente no Monte. Na **Ao equipar**, confira que o aviso aparece ao clicar em **Equipar**. Na **Ao usar**, equipe a espada e use **Usar carta** com o Portador no menu de dados. Confira o débito de 1 PA e o aviso ao voltar à ficha. Na **Ordem do mestre**, clique em **Vincular por ordem do mestre** na linha da carta possuída.
+3. Com o vínculo ativo na Mão, tente **Desequipar**, **Guardar** e **Descartar**. **Transferir** fica indisponível ao mestre. Recarregue a página e abra a ficha novamente. O mestre pode clicar em **Liberar vínculo** e testar os mesmos controles conforme as permissões normais.
+4. Equipe o **Anel da Desconfiança** no Portador. O ajuste de −1 C começa ao equipar e termina ao desequipar após a liberação. A **Reserva de teste** já tem outro anel vinculado para verificar que liberar um exemplar não libera o outro. A **Espada comum de treino** pode ser usada e movida normalmente.
+5. Para repetir com uma segunda conta, entre com o convite do laboratório, crie e confirme sua ficha. Na conta do mestre, abra **Cartas → nome da espada → Acesso por ficha** e libere a carta para essa ficha. Na conta do jogador, receba, prepare e ative a espada. Reabra após recarregar, confira o indicador e os controles indisponíveis e peça ao mestre para liberar aquele exemplar. O jogador deve voltar a desequipar, guardar ou descartar se as regras de turno permitirem. A transferência continua reservada ao mestre.
+
+**Testes executados.** [Suíte 01-B](../supabase/tests/rpg9_01b.sql) no Supabase, com reversão das alterações: quatro ativações, quatro bloqueios por RPC, recusa de liberação e transferência pelo jogador, proteção contra importação e revogação de acesso, liberação individual, transferências normais, custos de PA, FM e carga, custo da Mão, uso da espada comum e efeito de −1 C do anel. A leitura em outra transação confirmou o anel ativo da Reserva. A [suíte 01-A](../supabase/tests/rpg9_01a.sql) passou novamente, incluindo Golpe treinado, Firmeza e isolamento de GURPS e genérico. A interface foi exercitada em Chromium a 390 e 1280 px com estados retornados pelo Supabase, incluindo recarga, diferença entre papéis, controles da carta comum, cadastro e solicitação de liberação. A ficha reaproveita a sincronização existente. O indicador é retornado no estoque já autorizado da ficha, sem consulta adicional.
+
+**Pendente.** Repetir o roteiro com duas sessões autenticadas na plataforma e registrar a aprovação do proprietário. [Cadastro reproduzível do laboratório](../supabase/tests/rpg9_01b_laboratorio.sql).
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
-| 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em desenvolvimento | 01-A aprovada. 01-B planejada. |
+| 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
 | 02 | Dano e consequências independentes | Planejada | — |
 | 03 | Gatilhos automáticos | Planejada | — |
 | 04 | Condições restritivas | Planejada | — |
