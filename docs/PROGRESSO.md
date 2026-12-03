@@ -107,7 +107,7 @@ A ficha explica cada bloqueio. Em **Condições restritivas → Autorizar uma ex
 | 04 | Condições restritivas | Em validação | Piloto no Laboratório de Testes e validação SQL concluída. Aguarda teste manual. |
 | 05 | Recuperação e encerramento de condições | Planejada | — |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
-| 07 | Relógio narrativo | Planejada | Recargas por hora ou dia, inclusive limites por pessoa atendida. |
+| 07 | Relógio narrativo | Planejada | Recargas por hora/dia, inclusive por pessoa atendida; efeitos retardados com latência independente da duração, por turnos ou relógio narrativo, conforme plano diretor. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
