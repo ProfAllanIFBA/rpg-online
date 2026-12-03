@@ -1,15 +1,17 @@
-import { resumoGatilhos } from './rpg9-gatilhos.js?v=1';
-import { resumoIndependentes } from './rpg9-consequencias.js?v=2';
+import { resumoGatilhos } from './rpg9-gatilhos.js?v=2';
+import { resumoIndependentes } from './rpg9-consequencias.js?v=3';
 import {
-    atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=6';
+    atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
+} from './rpg9-ui.js?v=7';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=2';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=3';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=5';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=6';
+
+import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=1';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -20,7 +22,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=12';
+import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=13';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=3';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=4';
 
@@ -62,7 +64,7 @@ function resumoForcas(ficha, turnosAtivos) {
         return sigla + ' ' + emJogo + '/' + (maximo ?? '—');
     });
     if (turnosAtivos) {
-        forcas.push('PA disponíveis ' + saldoPa(ficha) + '/' + ficha.pa_turno);
+        forcas.push('PA disponíveis ' + saldoPa(ficha) + '/' + paPorTurno(ficha));
         if (ficha.pa_reservado > 0) forcas.push(ficha.pa_reservado + ' PA reservados por proteções');
     }
     return forcas.join(' · ');
@@ -276,12 +278,14 @@ export function abrirFicha(mesa, id) {
         ]),
         ajudaEmJogo('Força', reservas, sigla => [ficha.forcas[sigla].maximo, ficha.forcas[sigla].atual])
     );
-    if (ficha.tipo !== 'modelo') pagina.append(estruturasDaFicha(mesa, ficha, regrasDaCarta));
+    if (ficha.tipo !== 'modelo') pagina.append(estruturasDaFicha(mesa, ficha, carta => regrasDaCarta(carta, mesa.estado)));
     if (mestre && ficha.tipo === 'npc' && (ficha.raca_id || ficha.arquetipo_id)) {
         pagina.append(botao('Criar NPC a partir desta ficha', () => editarFicha(mesa, { tipo: 'npc', modelo: ficha })));
     }
     const efeitos = efeitosNaFicha(mesa, ficha, () => abrirFicha(mesa, id));
     if (efeitos) pagina.append(efeitos);
+    const condicoes = condicoesNaFicha(mesa, ficha);
+    if (condicoes) pagina.append(condicoes);
     if (mestre && ficha.tipo !== 'modelo') {
         const ajustes = atributos.flatMap(([sigla, nome]) => {
             const atual = ficha.atuais[sigla];
@@ -340,6 +344,8 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         if (carta.pa != null) linha.append(no('small', carta.pa + ' PA'));
         if (!carta.basica) linha.append(no('small', 'Nv. ' + nivelCarta(carta) + (nivelOk(carta) ? '' : ' · Nível insuficiente')));
         if (naMao && !prontas.has(carta.id)) linha.append(no('small', 'Pronta no próximo turno'));
+        const bloqueio = motivoRestricao(ficha, 'usar', carta);
+        if (naMao && bloqueio) linha.append(no('small', bloqueio));
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
         const estoque = ficha.estoque?.[carta.id] ?? {};
         const vinculada = Boolean(estoque.vinculo_obrigatorio);
@@ -513,7 +519,7 @@ function editorDeCartas(mesa, iniciais) {
             mesa.executar(controle, async () => {
                 const carta = await mesa.rpc('rpg9_carta', { p_carta: id });
                 if (controle.dataset.consultarCarta !== id || !item.isConnected) return;
-                previa.replaceChildren(no('h4', carta.nome), conteudoCarta(carta));
+                previa.replaceChildren(no('h4', carta.nome), conteudoCarta(carta, mesa.estado));
                 previa.hidden = false;
                 controle.setAttribute('aria-expanded', 'true');
             });
@@ -745,7 +751,7 @@ function importarCartas(mesa) {
     });
 }
 
-function regrasDaCarta(carta) {
+function regrasDaCarta(carta, estado) {
     const corpo = [];
     const cons = carta.uso?.consequencia ?? {};
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
@@ -765,7 +771,7 @@ function regrasDaCarta(carta) {
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
     if (cons.ajustes?.modificador) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.modificador)));
     if (cons.ajustes?.por_turno) corpo.push(linhaComSimbolo('↻',ajustesComSinal(cons.ajustes.por_turno)));
-    corpo.push(...[...resumoIndependentes(cons), ...resumoGatilhos(carta.uso)].map(linha => no('small',linha)));
+    corpo.push(...[...resumoIndependentes(cons,estado), ...resumoGatilhos(carta.uso,estado)].map(linha => no('small',linha)));
     const equipamento = ajustesComSinal(carta.efeito_equipado);
     if (equipamento) corpo.push(no('small',equipamento+' enquanto '+(carta.uso?.empunhar ? 'equipado' : 'pronta na Mão')));
     const reacao = reacaoDaCarta(carta);
@@ -787,7 +793,7 @@ function regrasDaCarta(carta) {
     return corpo;
 }
 
-function conteudoCarta(carta) {
+function conteudoCarta(carta, estado) {
     const pagina = no('article', null, 'rpg9-carta');
     if (carta.imagem) {
         const foto = no('img', null, 'rpg9-carta-arte');
@@ -799,12 +805,12 @@ function conteudoCarta(carta) {
     pagina.append(grupo('rpg9-linha', no('strong', carta.codigo + ' · ' + carta.tipo +
         (carta.categoria_nome && carta.categoria_nome!==carta.tipo ? ' · '+carta.categoria_nome : '')),
         ...(custo ? [linhaComSimbolo('◆',custo)] : []), ...(!carta.basica ? [no('strong','Nv. ' + nivelCarta(carta))] : [])));
-    pagina.append(grupo('rpg9-carta-texto', ...detalhesComSimbolos(carta), ...regrasDaCarta(carta),
+    pagina.append(grupo('rpg9-carta-texto', ...detalhesComSimbolos(carta), ...regrasDaCarta(carta, estado),
         no('p',carta.texto,'rpg9-texto')));
     return pagina;
 }
 
-function visualDaCarta(carta) {
+function visualDaCarta(carta, estado) {
     const visual = no('article', null, 'rpg9-carta-visual');
     visual.dataset.tipo = carta.tipo;
     visual.setAttribute('aria-label', 'Carta de ' + carta.nome);
@@ -824,7 +830,7 @@ function visualDaCarta(carta) {
     interior.append(moldura, grupo('rpg9-carta-visual-tarja', no('strong', carta.tipo),
         no('small', carta.subtitulo || (carta.categoria_nome !== carta.tipo ? carta.categoria_nome : ''))));
 
-    const regras = grupo('rpg9-carta-visual-regras', ...regrasDaCarta(carta), no('p',carta.texto,'rpg9-texto'));
+    const regras = grupo('rpg9-carta-visual-regras', ...regrasDaCarta(carta, estado), no('p',carta.texto,'rpg9-texto'));
     interior.append(regras);
     const detalhes = detalhesComSimbolos(carta);
     if (detalhes.length) interior.append(grupo('rpg9-carta-visual-detalhes', ...detalhes));
@@ -840,8 +846,8 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) 
             editarCarta(mesa, carta);
             return;
         }
-        const dados = conteudoCarta(carta);
-        const visual = visualDaCarta(carta);
+        const dados = conteudoCarta(carta, mesa.estado);
+        const visual = visualDaCarta(carta, mesa.estado);
         visual.hidden = true;
         const opcoes = grupo('rpg9-acoes');
         const alternar = botao('Ver carta', () => {
@@ -919,7 +925,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
         };
     }
     const defesa = seletorAtributo(carta?.defesa_estrutural ?? '', true);
-    const uso=editorUso(carta,basica || Boolean(origem),mesa.estado.faces_dado ?? 10,Boolean(origem));
+    const uso=editorUso(carta,basica || Boolean(origem),mesa.estado.faces_dado ?? 10,Boolean(origem),mesa.estado);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const inicial = marcar('Disponível na criação do personagem', 'sim', Boolean(carta?.inicial));
@@ -945,7 +951,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
             ...dadosDeRolagem(valores), uso:usoComNivel(uso.ler(true)), imagem, basica,
             efeito_equipado: passivos ? passivos.ler({ previa: true }).modificador : undefined,
             categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
-        });
+        }, mesa.estado);
         previa.querySelector('article')?.remove();
         const fotoPrevia = visual.querySelector('img');
         if (imagem?.startsWith('blob:')) {

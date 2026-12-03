@@ -1,6 +1,7 @@
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=4';
-import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=6';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=2';
+import { motivoRestricao } from './rpg9-condicoes.js?v=1';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=5';
+import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=7';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=3';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -12,7 +13,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=12';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=13';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -281,7 +282,7 @@ function escolherCartas(mesa, fichas, escolhida) {
         const estado = mesa.estado;
         const ficha = estado.fichas.find(f => f.id === personagem.value && fichaAcionavel(estado, f));
         const cartas = new Map(estado.cartas.map(c => [c.id, c]));
-        const marcadas = escolhas.filter(a => a.selecionada() && (!contaTurnos || a.carta.pa != null));
+        const marcadas = escolhas.filter(a => a.selecionada() && !motivoRestricao(ficha, 'usar', a.carta) && (!contaTurnos || a.carta.pa != null));
         const porId = new Map(marcadas.map(a => [a.carta.id, a]));
         ordem = ordem.filter(id => porId.has(id));
         for (const id of porId.keys()) if (!ordem.includes(id)) ordem.push(id);
@@ -291,7 +292,13 @@ function escolherCartas(mesa, fichas, escolhida) {
         const categorias = new Map(Object.entries(ficha?.usos_categorias_turno ?? {}));
         const usosNaCena = (id, usos) => cenas.get(id) === true ? Math.max(1, usos) : cenas.get(id) ?? 0;
 
-        for (const { carta, rotulo } of escolhas) {
+        for (const { carta, rotulo, usar, atualizarRolagem } of escolhas) {
+            const motivo = motivoRestricao(ficha, 'usar', carta);
+            usar.disabled = Boolean(motivo) || (contaTurnos && carta.pa == null);
+            if (motivo && usar.checked) {
+                usar.checked = false;
+                atualizarRolagem();
+            }
             const usos = turnos.get(carta.id) ?? 0;
             const usosCena = usosNaCena(carta.id, usos);
             const { custo, limite, maxTurno, maxCena } = calcularUso(contaTurnos, carta, usos, usosCena,
@@ -301,7 +308,7 @@ function escolherCartas(mesa, fichas, escolhida) {
                 maxCena != null && usosCena + '/' + maxCena + ' na cena'
             ].filter(Boolean).join(' · ');
             rotulo.textContent = carta.nome + (contaTurnos ? ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA') : '')
-                + (limite ? ' · Limite atingido ' + limite : '') + (contagem ? ' · ' + contagem : '');
+                + (motivo ? ' · ' + motivo : '') + (limite ? ' · Limite atingido ' + limite : '') + (contagem ? ' · ' + contagem : '');
         }
 
         const passos = selecionadas.map(({ carta }) => {
@@ -348,7 +355,7 @@ function escolherCartas(mesa, fichas, escolhida) {
         } else if (contaTurnos && falta > 0 && selecionadas.length) {
             erro = 'PA insuficiente · faltam ' + falta + ' PA.';
         }
-        resumo.value = [...(contaTurnos ? [ficha && 'Disponíveis: ' + disponivel + '/' + ficha.pa_turno + ' PA',
+        resumo.value = [...(contaTurnos ? [ficha && 'Disponíveis: ' + disponivel + '/' + paPorTurno(ficha) + ' PA',
             ficha?.pa_reservado > 0 && 'Proteções: ' + ficha.pa_reservado + ' PA reservados',
             'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']), ...Object.entries(custos).map(([k,v]) => 'Custo ' + v + ' ' + k), erro].filter(Boolean).join(' · ');
         resumo.dataset.excedido = String(Boolean(erro));
@@ -412,7 +419,7 @@ function escolherCartas(mesa, fichas, escolhida) {
         }
         item.addEventListener('change', atualizarRolagem);
         destino.append(item);
-        return { carta, selecionada, rolar, bonus, rotulo, atualizarRolagem, alvo, atributoDefesa };
+        return { carta, selecionada, usar, rolar, bonus, rotulo, atualizarRolagem, alvo, atributoDefesa };
     }
 
     function atualizarCartas() {
@@ -599,8 +606,11 @@ function mostrarTeste(mesa, teste) {
             const aguardaVez = !mestre && proprioPapel === 'ativo' && Boolean(vez && vez !== eu);
             const rolar = botao(aguardaVez ? 'Aguardando sua vez' : 'Rolar d' + (teste.faces_dado ?? 10), b =>
                 mesa.executar(b, () => mesa.operar('rolar_teste', dadosEtapa(teste))), 'rpg9-primario');
-            rolar.disabled = aguardaVez;
+            const ficha = mesa.estado.fichas.find(f => f.dono_id === eu && f.tipo === 'jogador');
+            const motivo = motivoRestricao(ficha, proprioPapel === 'passivo' ? 'defender' : 'teste');
+            rolar.disabled = aguardaVez || Boolean(motivo);
             acoes.append(rolar);
+            if (motivo) acoes.append(no('small', motivo));
         }
         if (mestre && teste.npc_id && !teste.jogadas.some(j => j.lado === 'passivo' && j.dado)) {
             acoes.append(botao('Rolar defesa do NPC', () => rolarNpc(mesa, teste)));
@@ -665,7 +675,11 @@ function rolarNpc(mesa, teste) {
     const { atributo, bonus, elemento } = camposBonus(obterFicha, teste.atributo_npc, teste.bonus_npc);
     const cartas = mesa.estado.cartas.filter(c => obterFicha()?.cartas.includes(c.id));
     const carta = seletor([['', 'Nenhuma'], ...cartas.map(c => [c.id, c.nome])], '');
-    const campos = cartas.length ? [elemento, campo('Carta ou habilidade do NPC', carta)] : [elemento];
+    const aviso = no('output');
+    const indicar = () => { aviso.textContent = motivoRestricao(obterFicha(), 'defender', cartas.find(c => c.id === carta.value)); };
+    carta.addEventListener('change', indicar);
+    indicar();
+    const campos = [elemento, ...(cartas.length ? [campo('Carta ou habilidade do NPC', carta)] : []), aviso];
     mesa.abrirFormulario('Defesa de ' + teste.npc, campos, 'Rolar d' + (teste.faces_dado ?? 10),
         () => mesa.operar('rolar_npc', {
             ...dadosEtapa(teste), atributo: atributo.value, bonus: numero(bonus), carta_id: carta.value || null

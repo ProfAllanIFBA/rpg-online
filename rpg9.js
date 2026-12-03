@@ -1,5 +1,5 @@
-import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=2';
-import { CenaRpg9 } from './rpg9-cena.js?v=7';
+import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
+import { CenaRpg9 } from './rpg9-cena.js?v=8';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;

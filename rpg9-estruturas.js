@@ -1,9 +1,11 @@
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=1';
-import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=6';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=2';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=2';
+import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=7';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=3';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=3';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=4';
-import { calcularUso } from './rpg9-jogadas.js?v=27';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=5';
+import { calcularUso } from './rpg9-jogadas.js?v=28';
+
+import { motivoRestricao } from './rpg9-condicoes.js?v=1';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
@@ -26,7 +28,7 @@ function editarModelo(mesa, modelo) {
     const nome = entrada('text', modelo?.nome, { required: true, maxLength: 80 });
     const texto = entrada('textarea', modelo?.texto, { required: true, maxLength: 4000, rows: 5 });
     const ajustes = editorDeAjustes({ equipamento: true });
-    const gatilhos = editorGatilhos(modelo?.uso?.gatilhos, 'modelo');
+    const gatilhos = editorGatilhos(modelo?.uso?.gatilhos, 'modelo', mesa.estado);
     ajustes.preencher({ modificador: modelo?.efeito_equipado ?? {} });
     mesa.abrirFormulario(modelo ? 'Editar ' + modelo.nome : 'Cadastrar carta estrutural', [
         campo('Tipo de vínculo', tipo), campo('Nome', nome),
@@ -62,6 +64,8 @@ function motivoBloqueio(estado, ficha, h, custo, limite, alvos) {
     if (!estado.mestre && !estado.dado_livre) return 'Ação bloqueada pelo mestre.';
     if (ficha.tipo === 'jogador' && ficha.nivel < (h.uso?.nivel_minimo ?? 1)) return 'Nível insuficiente.';
     if ((h.rolar_acerto || h.faixas) && testeDirecionadoPendente(estado)) return 'Realize o teste pendente no chat.';
+    const motivo = motivoRestricao(ficha, 'usar', h);
+    if (motivo) return motivo;
     if (limite) return 'Limite de usos atingido ' + limite + '.';
     if (custo > saldoPa(ficha)) return 'PA insuficiente.';
     for (const [k, v] of Object.entries(h.uso?.custo ?? {})) {
@@ -120,7 +124,7 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta) {
         const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), no('p', m.texto, 'rpg9-texto'));
         const modificador = ajustesComSinal(m.efeito_equipado);
         if (modificador) bloco.append(no('small', modificador + ' enquanto vinculada · 0 PA'));
-        bloco.append(...resumoGatilhos(m.uso).map(linha => no('small',linha)));
+        bloco.append(...resumoGatilhos(m.uso, mesa.estado).map(linha => no('small',linha)));
         for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta));
         painel.append(bloco);
     }

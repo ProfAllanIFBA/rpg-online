@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 04 · Condições restritivas
+
+- Efeitos podem bloquear uma carta, habilidade estrutural, categoria ou ação, ajustar PA e impedir movimento ou recuperação. A ficha e os controles mostram o motivo, e o servidor aplica a restrição conforme a duração do efeito.
+- O mestre pode autorizar uma execução da ação bloqueada. A autorização vale naquele turno e cena e é consumida na mesma transação da ação. O efeito permanece ativo para as outras ações.
+- Migração `20261203173152_rpg9_condicoes_restritivas.sql` aplicada. Personagem Etapa 04, Centelha de treino e Postura de treino cadastrados no Laboratório de Testes. Suíte 04 e cinco suítes de regressão aprovadas no Supabase. A etapa aguarda teste manual. [Roteiro e evidências](PROGRESSO.md#04--condições-restritivas--em-validação--03122026).
+
 ## 03/12/2026 — Etapa 03 · Gatilhos automáticos
 
 - Cartas comuns e estruturais passam a configurar evento, portador ou oponente e efeito no mesmo motor. O mestre conserva a confirmação das consequências do ataque e pode encerrar condições na mesa.

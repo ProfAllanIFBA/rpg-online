@@ -1,5 +1,7 @@
-import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=6';
-import { custoDeAparo } from './rpg9-aventura.js?v=12';
+import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=7';
+import { custoDeAparo } from './rpg9-aventura.js?v=13';
+
+import { motivoRestricao } from './rpg9-condicoes.js?v=1';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
@@ -12,10 +14,12 @@ function abrirDefesa(mesa, pendencia) {
     const base = atributo ? ficha.atuais?.[atributo] ?? ficha.atributos?.[atributo] : 0;
     const rolagem = 'Rolar 1d' + (pendencia.faces_dado ?? 10) + (atributo ? ' + ' + atributo : '');
     const opcoes = [...(!ficha.condicao?.fora && (!mesa.estado.dados_bloqueados || mesa.estado.mestre) ? [
-        ...(base == null ? [] : [['rolar', rolagem]]),
-        ...defesas.map(c => [c.id, c.nome + ' · ' + custoDeAparo(c.uso.aparar, ficha, mesa.estado.turnos_ativos) + ' PA'])
+        ...(base == null ? [] : [['rolar', rolagem, motivoRestricao(ficha, 'defender')]]),
+        ...defesas.map(c => [c.id, c.nome + ' · ' + custoDeAparo(c.uso.aparar, ficha, mesa.estado.turnos_ativos) + ' PA', motivoRestricao(ficha, 'defender', c, true)])
     ] : []), ['receber','Receber sem defesa']];
-    const defesa = seletor(opcoes);
+    const defesa = seletor(opcoes.map(([id, nome, motivo]) => [id, nome + (motivo ? ' · ' + motivo : '')]));
+    opcoes.forEach(([, , motivo], i) => { defesa.options[i].disabled = Boolean(motivo); });
+    defesa.value = opcoes.find(([, , motivo]) => !motivo)[0];
     const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
     mesa.abrirFormulario('Defesa · ' + pendencia.alvo, [
         no('p', pendencia.atacante + ' · ' + pendencia.carta + ' · Acerto ' + pendencia.acerto),
