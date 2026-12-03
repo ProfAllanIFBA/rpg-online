@@ -82,12 +82,29 @@ O ataque dirigido que a defesa evita produz o erro do atacante e a defesa bem-su
 
 [Implementação](https://github.com/ProfAllanIFBA/rpg-online/tree/rpg9-etapa-03) · [Migração aplicada](../supabase/migrations/20261203151027_rpg9_gatilhos_automaticos.sql) · [Suíte 03](../supabase/tests/rpg9_03.sql) · [Cadastro do piloto](../supabase/tests/rpg9_03_laboratorio.sql)
 
+### 04 · Condições restritivas — Em validação — 03/12/2026
+
+O mestre configura restrições em **Turnos → Adicionar efeito** ou nos efeitos de **Consequências independentes** e **Gatilhos automáticos** ao editar uma carta ou habilidade. Uma condição pode atingir cartas específicas, categorias, uso de carta, reação, defesa, teste, movimento voluntário e recuperação de FV, FM e FE. O ajuste de PA é somado enquanto o efeito estiver ativo e entra no saldo disponível junto dos PA reservados por proteções. A duração e o encerramento seguem o ciclo de vida dos efeitos. Vínculos estruturais permanecem na ficha.
+
+A ficha explica cada bloqueio. Em **Condições restritivas → Autorizar uma exceção**, o mestre libera uma execução da ação ou carta escolhida para o personagem naquele turno e cena. A autorização cobre os efeitos que bloqueavam a ação naquele momento. O servidor consome a autorização junto com a ação e conserva os custos e as demais validações da mesa. Para recuperação, a exceção vale no **Registrar descanso**. O mestre ainda pode arbitrar manualmente pela edição da ficha. O dX avulso continua disponível conforme as permissões da mesa.
+
+**Teste rápido no Laboratório de Testes**
+
+1. Em **Turnos → Adicionar efeito**, escolha **Silêncio**, marque **Personagem Etapa 04** e aplique. Em **Jogadas → Usar carta**, a **Centelha de treino** deve indicar o bloqueio. Na ficha do NPC, **Cartas estruturais → Postura de treino** continua utilizável.
+2. Na ficha, abra **Autorizar uma exceção** e selecione a Centelha. Use-a em **Jogadas**. Confira que o bloqueio retorna após o uso. Encerre o Silêncio e avance o turno para repor PA.
+3. Aplique o modelo **Paralisia** ao mesmo NPC com duração de um turno. O pino do NPC no mapa fica imóvel e a Postura de treino continua visível com o motivo do bloqueio. Avance o turno e confirme que ambos voltam a funcionar.
+4. Para verificar as opções adicionais, configure **Ajuste de PA** ou **Bloquear recuperação de FV, FM e FE** no efeito. **Registrar descanso** informa o motivo da recusa enquanto durar o bloqueio. O NPC começa sem condições ativas.
+
+**Executado.** A suíte 04 passou com reversão no Supabase. Verificou Silêncio seletivo, bloqueio por carta, preservação do vínculo estrutural, movimento, defesa, PA positivo e negativo, dX avulso, recuperação imediata e por turno, dano, expiração, recusa de concessão pelo jogador, uso único da exceção, preservação da autorização quando falta PA e integração com as etapas 02 e 03. As suítes 01-A, 01-B, 02, 03 e PA em combate passaram na validação da migração. Os módulos JavaScript carregaram, e os cálculos, descrições e motivos foram testados no Node. O teste prático no navegador com contas autenticadas e a aprovação do proprietário estão pendentes.
+
+[Migração aplicada](../supabase/migrations/20261203173152_rpg9_condicoes_restritivas.sql) · [Suíte 04](../supabase/tests/rpg9_04.sql) · [Cadastro do piloto](../supabase/tests/rpg9_04_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
 | 02 | Dano e consequências independentes | Aprovada | Piloto testado e aprovado pelo proprietário em 03/12/2026. |
 | 03 | Gatilhos automáticos | Em validação | Escudo de revide cadastrado e verificado no Laboratório de Testes. Aguarda aprovação manual. |
-| 04 | Condições restritivas | Planejada | — |
+| 04 | Condições restritivas | Em validação | Piloto no Laboratório de Testes e validação SQL concluída. Aguarda teste manual. |
 | 05 | Recuperação e encerramento de condições | Planejada | — |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
 | 07 | Relógio narrativo | Planejada | Recargas por hora ou dia, inclusive limites por pessoa atendida. |

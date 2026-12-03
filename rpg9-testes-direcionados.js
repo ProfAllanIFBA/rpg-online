@@ -1,5 +1,6 @@
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=6';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=2';
+import { motivoRestricao } from './rpg9-condicoes.js?v=1';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=3';
 
 function contexto(mesa) {
     return { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
@@ -132,7 +133,7 @@ export function testesNoChat(mesa, destino, consulta) {
         const ficha = mesa.estado.fichas.find(f => f.id === t.ficha_id);
         const acoes = grupo('rpg9-acoes');
         const impedimento = !t.na_cena ? 'Personagem saiu da cena'
-            : ficha?.condicao?.fora ? 'Fora de jogo' : '';
+            : ficha?.condicao?.fora ? 'Fora de jogo' : motivoRestricao(ficha, 'teste');
         if (t.pode_rolar) {
             const rolar = botao('Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);

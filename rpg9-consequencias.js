@@ -1,31 +1,36 @@
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=6';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=2';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=3';
+
+import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=1';
 
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };
 
-export function editorDesfecho(rotulo, efeito = {}) {
+export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
     const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
     const duracao = entrada('number', efeito.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
     const publico = marcar('Mostrar a condição na cena', 'sim', efeito.publico);
     const ajustes = editorDeAjustes();
     ajustes.preencher(efeito.ajustes ?? {});
+    const restricoes = editorRestricoes(estado, efeito.restricoes);
     const painel = no('fieldset');
     painel.append(no('legend',rotulo), campo('Nome do efeito',titulo), campo('Descrição',texto),
-        campo('Duração em turnos',duracao), ajustes.painel, publico);
+        campo('Duração em turnos',duracao), ajustes.painel, restricoes.painel, publico);
     function ler(previa) {
         const valores = ajustes.ler({ previa });
-        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length) return null;
+        const regra = restricoes.ler(previa);
+        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length && !Object.keys(regra).length) return null;
         if (!titulo.value.trim() && !previa) throw new Error('Dê um nome ao efeito de ' + rotulo.toLowerCase() + '.');
         return { titulo: titulo.value.trim(), ...(texto.value.trim() && { texto: texto.value.trim() }),
             ...(duracao.value && { duracao: numero(duracao) }), ...(Object.keys(valores).length && { ajustes: valores }),
+            ...(Object.keys(regra).length && { restricoes: regra }),
             ...(publico.querySelector('input').checked && { publico: true }) };
     }
     return { painel, ler };
 }
 
-export function editorIndependentes(iniciais = [], faces) {
+export function editorIndependentes(iniciais = [], faces, estado) {
     const lista = grupo('rpg9-pilha');
     const regras = new Map();
     function adicionar(item = {}) {
@@ -34,9 +39,9 @@ export function editorIndependentes(iniciais = [], faces) {
         const atributo = seletor(atributos,item.resistencia?.atributo ?? 'V');
         const nd = entrada('number',item.resistencia?.nd ?? Math.round(faces / 2) + 1,{ min: 1, max: 9999, required: true });
         const bonus = entrada('number',item.resistencia?.bonus ?? 0,{ min: -9999, max: 9999 });
-        const direto = editorDesfecho('Efeito direto',item.efeito);
-        const sucesso = editorDesfecho('Se resistir',item.sucesso);
-        const falha = editorDesfecho('Se falhar',item.falha);
+        const direto = editorDesfecho('Efeito direto',item.efeito,estado);
+        const sucesso = editorDesfecho('Se resistir',item.sucesso,estado);
+        const falha = editorDesfecho('Se falhar',item.falha,estado);
         const teste = no('fieldset');
         teste.append(no('legend','Resistência'),grupo('rpg9-grade',campo('Atributo',atributo),campo('ND',nd),campo('Bônus',bonus)),
             no('small','Deixe um desfecho vazio quando ele não causar efeito adicional.'),sucesso.painel,falha.painel);
@@ -70,22 +75,22 @@ export function editorIndependentes(iniciais = [], faces) {
         ler: previa => Array.from(regras.values(),ler => ler(previa)) };
 }
 
-export function resumoIndependentes(consequencia = {}) {
+export function resumoIndependentes(consequencia = {}, estado) {
     const linhas = [];
     for (const item of consequencia.independentes ?? []) {
         const r = item.resistencia;
         linhas.push([alvos[item.alvo], r ? 'Resistência · 1dX + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
         for (const [rotulo,efeito] of r ? [['Se resistir',item.sucesso],['Se falhar',item.falha]] : [['Efeito',item.efeito]]) {
             if (!efeito) { linhas.push(rotulo + ' · Sem efeito adicional'); continue; }
-            linhas.push(...resumoDesfecho(rotulo, efeito));
+            linhas.push(...resumoDesfecho(rotulo, efeito, estado));
         }
     }
     return linhas;
 }
 
-export function resumoDesfecho(rotulo, efeito) {
-    const instantaneo = efeito.ajustes?.imediato && !efeito.ajustes.modificador && !efeito.ajustes.por_turno;
+export function resumoDesfecho(rotulo, efeito, estado) {
+    const instantaneo = efeito.ajustes?.imediato && !efeito.ajustes.modificador && !efeito.ajustes.por_turno && !Object.keys(efeito.restricoes ?? {}).length;
     const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : instantaneo ? 'Instantâneo' : 'Até encerrar';
     return [[rotulo, efeito.titulo, efeito.texto, duracao].filter(Boolean).join(' · '),
-        ...Object.entries(efeito.ajustes ?? {}).map(([k,v]) => momentos[k] + ' · ' + resumoDosAjustes(v))];
+        ...Object.entries(efeito.ajustes ?? {}).map(([k,v]) => momentos[k] + ' · ' + resumoDosAjustes(v)), ...resumoRestricoes(efeito.restricoes, estado)];
 }

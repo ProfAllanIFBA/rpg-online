@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, saldoPa, textoVazio } from './rpg9-ui.js?v=5';
+import { botao, campo, entrada, grupo, marcar, no, saldoPa, paPorTurno, textoVazio } from './rpg9-ui.js?v=7';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
 
 const limite = 10000;
@@ -215,13 +215,14 @@ export class CenaRpg9 {
         }
         elemento.dataset.movel = String(pino.movel);
         elemento.classList.toggle('rpg9-fora',Boolean(pino.fora));
-        elemento.querySelector('.rpg9-cena-nome').textContent = pino.nome + (pino.fora ? ' · Fora de jogo' : '');
+        elemento.querySelector('.rpg9-cena-nome').textContent = pino.nome + (pino.fora ? ' · Fora de jogo' : pino.motivo_movimento ? ' · ' + pino.motivo_movimento : '');
         elemento.dataset.tipo = pino.tipo;
-        elemento.setAttribute('aria-disabled', String(!pino.movel && !this.mesa.estado.mestre));
+        elemento.setAttribute('aria-disabled', String(!pino.movel && !pino.motivo_movimento && !this.mesa.estado.mestre));
         elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
-        elemento.tabIndex = pino.movel || this.mesa.estado.mestre ? 0 : -1;
+        elemento.tabIndex = pino.movel || pino.motivo_movimento || this.mesa.estado.mestre ? 0 : -1;
         if (pino.fora) elemento.setAttribute('aria-label',pino.nome + ' · Fora de jogo');
-        elemento.title = pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome;
+        if (pino.motivo_movimento) elemento.setAttribute('aria-label', pino.nome + ' · ' + pino.motivo_movimento);
+        elemento.title = pino.motivo_movimento || (pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome);
         if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
     }
 
@@ -246,7 +247,7 @@ export class CenaRpg9 {
         this.npcSelecionado.hidden = this.usarCartaNpc.hidden = !mostrar;
         if (!mostrar) return;
         this.npcSelecionado.textContent = ficha.nome + (ficha.condicao?.fora ? ' · Fora de jogo'
-            : this.mesa.estado.turnos_ativos===false ? '' : ' · ' + saldoPa(ficha) + '/' + ficha.pa_turno + ' PA');
+            : this.mesa.estado.turnos_ativos===false ? '' : ' · ' + saldoPa(ficha) + '/' + paPorTurno(ficha) + ' PA');
         this.usarCartaNpc.disabled = ficha.condicao?.fora || this.mesa.estado.pode_agir_cena===false;
     }
 

@@ -81,7 +81,11 @@ export function seletorAtributo(valor, opcional = false) {
 }
 
 export function saldoPa(ficha) {
-    return Math.max(0, ficha.pa - (ficha.pa_reservado ?? 0));
+    return Math.max(0, ficha.pa + (ficha.pa_ajuste ?? 0) - (ficha.pa_reservado ?? 0));
+}
+
+export function paPorTurno(ficha) {
+    return Math.max(0, ficha.pa_turno + (ficha.pa_ajuste ?? 0));
 }
 
 export function reservaPa(carta) {

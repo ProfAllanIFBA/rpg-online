@@ -1,12 +1,16 @@
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, sinal, textoVazio } from './rpg9-ui.js?v=5';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
+
+import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=1';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
     cegueira: { titulo: 'Cegueira', ajustes: { modificador: { A: -4, P: -4 } } },
     veneno: { titulo: 'Veneno', duracao: 3, ajustes: { por_turno: { FV: -2 } } },
+    silencio: { titulo: 'Silêncio', restricoes: { categorias: ['magia'] }, ajustes: {} },
+    paralisia: { titulo: 'Paralisia', restricoes: { movimento: true, acoes: ['usar', 'reagir', 'defender'] }, ajustes: {} },
     recuperacao: { titulo: 'Recuperação', ajustes: { imediato: { FM: 2 } } }
 };
 
@@ -104,6 +108,7 @@ function corpoDoEfeito(mesa, efeito) {
         const ajustes = efeito.ajustes?.[momento];
         if (ajustes) painel.append(no('p', rotulo + ' · ' + resumoDosAjustes(ajustes)));
     }
+    painel.append(...resumoRestricoes(efeito.restricoes, mesa.estado).map(linha => no('p', linha)));
     return painel;
 }
 
@@ -163,6 +168,8 @@ function criarEfeito(mesa) {
     const publico = marcar('Mostrar em Cartas em jogo', 'sim', false);
     const alvos = selecionarAlvos(mesa);
     const ajustes = editorDeAjustes();
+    let restricoes = editorRestricoes(mesa.estado);
+    const painelRestricoes = grupo('rpg9-pilha', restricoes.painel);
     const atualizar = () => { campoDuracao.hidden = duracao.disabled = vigencia.value !== 'turnos'; };
 
     modelo.addEventListener('change', () => {
@@ -171,6 +178,8 @@ function criarEfeito(mesa) {
         vigencia.value = dados.duracao ? 'turnos' : 'manual';
         duracao.value = dados.duracao ?? 3;
         ajustes.preencher(dados.ajustes);
+        restricoes = editorRestricoes(mesa.estado, dados.restricoes);
+        painelRestricoes.replaceChildren(restricoes.painel);
         atualizar();
     });
     vigencia.addEventListener('change', atualizar);
@@ -183,9 +192,9 @@ function criarEfeito(mesa) {
         grupo('rpg9-grade', campo('Duração', vigencia), campoDuracao),
         no('h3', 'Ajustes numéricos'),
         no('small', '“Enquanto ativo” altera o valor em jogo. Os ajustes de uma vez ou por turno alteram o campo Atual.'),
-        ajustes.painel, publico
+        ajustes.painel, painelRestricoes, publico
     ], 'Aplicar efeito', () => mesa.operar('efeito', {
-        id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(),
+        id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(), restricoes: restricoes.ler(),
         alvos: alvos.ler(), duracao: duracao.disabled ? null : numero(duracao),
         publico: publico.querySelector('input').checked
     }));
