@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Seleção de personagens da cena e intervenção do mestre
+
+- Etapa 12: acesso principal **Personagens da cena** para o mestre, listando personagens jogadores, NPCs e criaturas presentes com PA atual/total; jogador mantém **Usar carta**.
+- Etapas 13 e 17: lista e avatar abrem a mesma ficha de jogo; cartas, custos, disponibilidade e PA acompanham o personagem selecionado.
+- Etapa 43: distinguir uso de cartas, com custos normais, de aplicação ou remoção direta de consequências pelo mestre (ex.: Cegueira), sem débito de PA ou contador de usos do alvo, inclusive com saldo zero.
+- Revisão exclusivamente documental, com critérios de aceitação acrescentados. As quatro etapas permanecem planejadas; numeração, código, banco e regras numéricas preservados.
+
 ## 03/12/2026 — Etapa 02 · Dano e consequências independentes
 
 - Cartas comuns e habilidades estruturais aceitam múltiplas consequências por uso. O mestre pode configurar alvos, efeitos diretos e resistências com desfechos e durações próprios. A carta, a ficha e a confirmação mostram essas regras.
