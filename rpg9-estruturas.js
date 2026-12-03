@@ -1,8 +1,9 @@
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=1';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=6';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=2';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=3';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=4';
-import { calcularUso } from './rpg9-jogadas.js?v=26';
+import { calcularUso } from './rpg9-jogadas.js?v=27';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
@@ -25,15 +26,19 @@ function editarModelo(mesa, modelo) {
     const nome = entrada('text', modelo?.nome, { required: true, maxLength: 80 });
     const texto = entrada('textarea', modelo?.texto, { required: true, maxLength: 4000, rows: 5 });
     const ajustes = editorDeAjustes({ equipamento: true });
+    const gatilhos = editorGatilhos(modelo?.uso?.gatilhos, 'modelo');
     ajustes.preencher({ modificador: modelo?.efeito_equipado ?? {} });
     mesa.abrirFormulario(modelo ? 'Editar ' + modelo.nome : 'Cadastrar carta estrutural', [
         campo('Tipo de vínculo', tipo), campo('Nome', nome),
         campo('Descrição e regras passivas', texto, 'Descreva alvo, condição, duração e efeito de cada característica.'),
-        no('strong', 'Modificadores enquanto vinculada'), ajustes.painel
-    ], 'Salvar modelo', () => mesa.operar('estrutura', {
-        id: modelo?.id, revisao: modelo?.revisao, estrutural: tipo.value, nome: nome.value, texto: texto.value,
-        efeito_equipado: ajustes.ler().modificador ?? {}
-    }));
+        no('strong', 'Modificadores enquanto vinculada'), ajustes.painel, gatilhos.painel
+    ], 'Salvar modelo', () => {
+        const regras = gatilhos.ler();
+        return mesa.operar('estrutura', {
+            id: modelo?.id, revisao: modelo?.revisao, estrutural: tipo.value, nome: nome.value, texto: texto.value,
+            uso: regras.length ? { gatilhos: regras } : {}, efeito_equipado: ajustes.ler().modificador ?? {}
+        });
+    });
 }
 
 export function catalogoEstrutural(mesa, editarHabilidade) {
@@ -115,6 +120,7 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta) {
         const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), no('p', m.texto, 'rpg9-texto'));
         const modificador = ajustesComSinal(m.efeito_equipado);
         if (modificador) bloco.append(no('small', modificador + ' enquanto vinculada · 0 PA'));
+        bloco.append(...resumoGatilhos(m.uso).map(linha => no('small',linha)));
         for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta));
         painel.append(bloco);
     }

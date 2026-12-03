@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 03 · Gatilhos automáticos
+
+- Cartas comuns e estruturais passam a configurar evento, portador ou oponente e efeito no mesmo motor. O mestre conserva a confirmação das consequências do ataque e pode encerrar condições na mesa.
+- O **Escudo de revide** está equipado no **Personagem Etapa 03** do **Laboratório de Testes**. Ao aparar com sucesso, o escudo aplica **Desequilibrado** ao atacante e o chat mostra a referência do efeito.
+- A migração `20261203151027_rpg9_gatilhos_automaticos.sql` foi aplicada. Duas respostas concorrentes produziram um único aparo e um único efeito. As cinco suítes SQL e as verificações de interface passaram. A Etapa 03 aguarda validação manual. [Roteiro e evidências](PROGRESSO.md#03--gatilhos-automáticos--em-validação--03122026).
+
 ## 03/12/2026 — Sala padrão para testes manuais
 
 - A sala **Laboratório de Testes**, antes chamada **Laboratório 02 · Espada piloto**, passa a receber os próximos pilotos. Os roteiros usam o nome atual e a suíte da Etapa 02 localiza a sala pela carta piloto, inclusive após renomeação.

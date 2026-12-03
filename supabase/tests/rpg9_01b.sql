@@ -24,6 +24,7 @@ declare
     dados_uso jsonb;
     estado jsonb;
     estoque jsonb;
+    casos integer := 0;
     gatilho text;
     movimento text;
     pa_antes int;
@@ -48,7 +49,11 @@ begin
     perform public.rpg9_operar(sala.id,'confirmar_formacao',
         jsonb_build_object('id',ficha,'revisao',(select f.revisao from rpg9.fichas f where f.id=ficha)));
 
-    for carta in select c.* from rpg9.cartas c where c.sala_id=sala.id and c.codigo like 'rpg9-lab01b-espada-%' order by c.codigo loop
+    -- A sala também contém a Espada do torpor, cujo ataque pertence à suíte 02.
+    for carta in select c.* from rpg9.cartas c where c.sala_id=sala.id and c.codigo in (
+        'rpg9-lab01b-espada-comum','rpg9-lab01b-espada-equipar','rpg9-lab01b-espada-mestre',
+        'rpg9-lab01b-espada-receber','rpg9-lab01b-espada-usar') order by c.codigo loop
+        casos := casos+1;
         gatilho := carta.uso->>'vinculo_obrigatorio';
         item := jsonb_build_object('ficha_id',ficha,'carta_id',carta.id);
         perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
@@ -131,6 +136,8 @@ begin
         assert (select v.no_monte and not v.descartada and v.vinculo_obrigatorio is not distinct from case when gatilho='receber' then 'receber' end
             from rpg9.vinculos v where v.ficha_id=reserva and v.carta_id=carta.id);
     end loop;
+
+    assert casos=5;
 
     -- The canonical ring example retains the equipped stat penalty and protects each exemplar independently.
     select c.* into strict anel from rpg9.cartas c where c.sala_id=sala.id and c.codigo='rpg9-lab01b-anel';
