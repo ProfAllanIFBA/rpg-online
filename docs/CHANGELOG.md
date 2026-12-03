@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Fluxo da ficha e validação de resistência
+
+- Na Etapa 12, **Validar com ajuste** preserva dado e atributo, registra o ajuste e resolve pelo total corrigido. **Refazer** reabre o teste com o atributo correto e uma nova rolagem.
+- As etapas 13 e 17 preveem abrir a ficha de jogo pelo avatar do mapa, jogar a partir das cartas e repetir uma ação preparada com os recursos atuais. Alteração documental do plano.
+
 ## 03/12/2026 — Planejamento da Resistência Avulsa
 
 - A Etapa 12 prevê uma resposta avulsa com escolha de atributo e carta opcional. O mestre pode confirmar ou pedir que se refaça a resistência pelo chat.

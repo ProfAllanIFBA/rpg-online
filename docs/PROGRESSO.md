@@ -61,12 +61,12 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
-| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com revisão pelo mestre no chat. |
-| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Refinar ficha mínima de 01-A; regras completas e ações estruturais. |
+| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. |
+| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |
 | 15 | Visibilidade dinâmica das informações | Planejada | — |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
-| 17 | Interface de combate e barra de habilidades | Planejada | — |
+| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada com revalidação dos recursos e do alvo. |
 | 18 | Eventos e feedback visual | Planejada | — |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
