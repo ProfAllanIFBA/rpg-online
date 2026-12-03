@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 05 · Recuperação e encerramento de condições
+
+- A ficha oferece teste de escape com atributo, ND, custo em PA e limite configuráveis. O Supabase valida a condição e o alvo, registra a tentativa e garante cobrança única em reenvios. O sucesso libera o alvo selecionado sem retirar o efeito dos outros alvos.
+- Ajuda direta e remoção por carta ou habilidade usam o ciclo de vida dos efeitos. O mestre mantém o encerramento manual. O chat registra escape, ajuda, remoção e encerramento.
+- Migração `20261203212511_rpg9_recuperacao_condicoes.sql` aplicada. **Personagem Etapa 05**, **Imobilização** e **Soltar amarras** disponíveis no Laboratório de Testes com a conta e a ficha **Allan1** já existentes. Passaram a suíte 05, o ensaio com duas requisições simultâneas e seis suítes de regressão. Validação manual e aprovação pendentes. [Roteiro e evidências](PROGRESSO.md#05--recuperação-e-encerramento-de-condições--em-validação--03122026).
+
 ## 03/12/2026 — Planejamento da Etapa 07 · Efeitos de ação retardada
 
 - Por solicitação do proprietário, incluir na Etapa 07 a latência de ativação em turnos ou tempo narrativo, independente da duração, compartilhada entre cartas comuns, habilidades estruturais, gatilhos e aplicação pelo mestre.

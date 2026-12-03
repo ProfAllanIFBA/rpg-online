@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=7';
-import { editorDesfecho, resumoDesfecho } from './rpg9-consequencias.js?v=3';
+import { editorDesfecho, resumoDesfecho } from './rpg9-consequencias.js?v=4';
 
 const eventos = {
     usar: 'Ao usar', acertar: 'Ao acertar', errar: 'Ao errar', defender: 'Ao defender com sucesso',
