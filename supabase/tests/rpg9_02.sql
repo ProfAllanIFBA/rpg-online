@@ -21,7 +21,9 @@ declare
     modelo uuid;
     jogador uuid:=gen_random_uuid();
 begin
-    select * into strict sala from public.salas where nome='Laboratório 02 · Espada piloto' and modo='rpg9';
+    select s.* into strict sala
+    from public.salas s join rpg9.cartas c on c.sala_id=s.id
+    where s.modo='rpg9' and c.codigo='rpg9-lab02-espada';
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     select * into strict autor from rpg9.fichas where sala_id=sala.id and nome='Espadachim';
     select * into strict alvo from rpg9.fichas where sala_id=sala.id and nome='Alvo de treino';

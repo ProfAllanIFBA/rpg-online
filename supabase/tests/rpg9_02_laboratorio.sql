@@ -1,4 +1,4 @@
--- Sala independente, com a arma pronta na Mão. Reexecutar preserva a partida.
+-- Laboratório de Testes, com a arma piloto pronta na Mão. Reexecutar preserva a partida.
 do $lab$
 declare
     dono uuid;
@@ -7,11 +7,11 @@ declare
     espada uuid;
     atributos jsonb := '{"F":2,"A":0,"V":2,"I":0,"P":0,"D":0,"E":0,"C":0,"S":0}';
 begin
-    if exists(select from public.salas where nome='Laboratório 02 · Espada piloto' and modo='rpg9') then return; end if;
+    if exists(select from rpg9.cartas where codigo='rpg9-lab02-espada') then return; end if;
     select a.dono into strict dono from rpg9.administracao a where a.dono is not null;
     perform set_config('request.jwt.claim.sub',dono::text,true);
     perform set_config('request.jwt.claims',jsonb_build_object('sub',dono,'role','authenticated','is_anonymous',false)::text,true);
-    sala := (public.mesa_criar_sala('rpg9','Laboratório 02 · Espada piloto','Mestre',null,gen_random_uuid())->>'id')::uuid;
+    sala := (public.mesa_criar_sala('rpg9','Laboratório de Testes','Mestre',null,gen_random_uuid())->>'id')::uuid;
     atacante := (public.rpg9_operar(sala,'ficha',jsonb_build_object('tipo','npc','nome','Espadachim','nivel',1,'atributos',atributos))->>'id')::uuid;
     perform public.rpg9_operar(sala,'ficha',jsonb_build_object('tipo','npc','nome','Alvo de treino','nivel',1,'atributos',atributos,
         'forcas','{"FV":{"atual":30,"limite":30},"FM":{"atual":6,"limite":6},"FE":{"atual":6,"limite":6}}'::jsonb));

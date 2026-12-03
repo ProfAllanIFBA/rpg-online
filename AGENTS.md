@@ -26,6 +26,10 @@ Cartas estruturais ficam permanentemente expostas ao lado do personagem e fora d
 
 [Plataforma RPG Online](https://profallanifba.github.io/rpg-online/).
 
+## Sala padrão para testes manuais
+
+Use a sala existente **Laboratório de Testes** para os pilotos das próximas etapas do RPG 9. Reaproveite a conta de jogador convidada e sua ficha. Organize os cenários por etapa dentro da sala quando for necessário separar elenco e histórico. Crie outra sala apenas quando o teste exigir isolamento entre salas, como para validar convites ou permissões de entrada.
+
 ## Organização das conversas
 
 Use uma conversa central para planejamento e, de preferência, uma conversa ou Work independente por etapa ou subetapa. Nomeie a conversa como **RPG 9 — Etapa XX — Nome da etapa** ou **RPG 9 — Etapa XX-A — Nome da subetapa**. Concentre correções na conversa da etapa correspondente. Evite mudanças simultâneas nos mesmos arquivos ou funções do banco e reconcilie alterações concorrentes antes de publicar.

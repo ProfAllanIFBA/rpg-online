@@ -1,5 +1,9 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Sala padrão para testes manuais
+
+- A sala **Laboratório de Testes**, antes chamada **Laboratório 02 · Espada piloto**, passa a receber os próximos pilotos. Os roteiros usam o nome atual e a suíte da Etapa 02 localiza a sala pela carta piloto, inclusive após renomeação.
+
 ## 03/12/2026 — Seleção de personagens da cena e intervenção do mestre
 
 - Etapa 12: acesso principal **Personagens da cena** para o mestre, listando personagens jogadores, NPCs e criaturas presentes com PA atual/total; jogador mantém **Usar carta**.
