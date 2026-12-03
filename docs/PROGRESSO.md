@@ -50,7 +50,7 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 
 ### Laboratório de Testes
 
-**Laboratório de Testes**, antigo **Laboratório 02 · Espada piloto**, é a sala padrão para os próximos pilotos manuais. Cadastre novos NPCs e cartas nela e reaproveite a conta de teste após o primeiro ingresso.
+**Laboratório de Testes**, antigo **Laboratório 02 · Espada piloto**, é a sala padrão para os próximos pilotos manuais. Reaproveite a conta convidada e sua ficha confirmada. Cadastre NPCs e cartas novos nessa mesma sala.
 
 ### 02 · Dano e consequências independentes · Aprovada — 03/12/2026
 
@@ -89,6 +89,8 @@ O mestre configura restrições em **Turnos → Adicionar efeito** ou nos efeito
 A ficha explica cada bloqueio. Em **Condições restritivas → Autorizar uma exceção**, o mestre libera uma execução da ação ou carta escolhida para o personagem naquele turno e cena. A autorização cobre os efeitos que bloqueavam a ação naquele momento. O servidor consome a autorização junto com a ação e conserva os custos e as demais validações da mesa. Para recuperação, a exceção vale no **Registrar descanso**. O mestre ainda pode arbitrar manualmente pela edição da ficha. O dX avulso continua disponível conforme as permissões da mesa.
 
 **Teste rápido no Laboratório de Testes**
+
+Para testar como jogador, use a conta convidada e a ficha já confirmada no Laboratório de Testes. As ações Centelha de treino e Postura de treino também estão disponíveis nessa ficha. No Supabase, a mesma conta usou as duas ações em um teste revertido.
 
 1. Em **Turnos → Adicionar efeito**, escolha **Silêncio**, marque **Personagem Etapa 04** e aplique. Em **Jogadas → Usar carta**, a **Centelha de treino** deve indicar o bloqueio. Na ficha do NPC, **Cartas estruturais → Postura de treino** continua utilizável.
 2. Na ficha, abra **Autorizar uma exceção** e selecione a Centelha. Use-a em **Jogadas**. Confira que o bloqueio retorna após o uso. Encerre o Silêncio e avance o turno para repor PA.
