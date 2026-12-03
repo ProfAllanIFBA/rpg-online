@@ -77,12 +77,12 @@ A confirmação do mestre resolve o uso da carta e abre uma resistência para ca
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
-| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. |
-| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. |
+| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta. |
+| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |
 | 15 | Visibilidade dinâmica das informações | Planejada | — |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
-| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada com revalidação dos recursos e do alvo. |
+| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada com revalidação dos recursos e do alvo. Disponibilidade e PA atualizados por personagem selecionado. |
 | 18 | Eventos e feedback visual | Planejada | — |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
@@ -108,7 +108,7 @@ A confirmação do mestre resolve o uso da carta e abre uma resistência para ca
 | 40 | Biblioteca de aventuras reutilizáveis | Planejada | — |
 | 41 | Painel de direção do mestre | Planejada | — |
 | 42 | Automação configurável da mesa | Planejada | — |
-| 43 | Modo de intervenção rápida do mestre | Planejada | — |
+| 43 | Modo de intervenção rápida do mestre | Planejada | Aplicação/remoção direta de condições sem débito de PA ou contador do alvo; uso normal de cartas conserva custos. |
 | 44 | Histórico de operações, correção e desfazer | Planejada | — |
 | 45 | Ações improvisadas transformadas em regras | Planejada | — |
 | 46 | Bestiário e biblioteca de personagens | Planejada | Expandir o núcleo de modelos entregue em 01-A. |
