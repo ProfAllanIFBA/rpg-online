@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Planejamento da Etapa 07 · Efeitos de ação retardada
+
+- Por solicitação do proprietário, incluir na Etapa 07 a latência de ativação em turnos ou tempo narrativo, independente da duração, compartilhada entre cartas comuns, habilidades estruturais, gatilhos e aplicação pelo mestre.
+- Efeitos pendentes não produzem consequências antes do marco; ativação única, cancelamento/antecipação autorizados, duração a partir da ativação, compatibilidade com latência zero e critérios de validação registrados no [plano diretor](PLANO_DIRETOR_RPG9.md#etapa-07--relógio-narrativo).
+- Revisão exclusivamente documental. Etapa 07 permanece planejada; não reabrir a Etapa 04 nem modificar código, banco, numeração ou regras numéricas.
+
 ## 03/12/2026 — Etapa 04 · Condições restritivas
 
 - Efeitos podem bloquear uma carta, habilidade estrutural, categoria ou ação, ajustar PA e impedir movimento ou recuperação. A ficha e os controles mostram o motivo, e o servidor aplica a restrição conforme a duração do efeito.
