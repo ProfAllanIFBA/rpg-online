@@ -48,7 +48,7 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 
 **Limites escritos nas cartas.** Para usos especiais, o texto deve dizer qual é a condição de repetição. Exemplos de formulação são `(1*) — uma vez por cena` para uma ação social e `(1*) — uma vez por pessoa atendida por dia` para Primeiros Socorros. O limite por cena já pode ser configurado. O controle por pessoa e dia depende do relógio narrativo da Etapa 07.
 
-### 02 · Dano e consequências independentes · Em validação — 03/12/2026
+### 02 · Dano e consequências independentes · Aprovada — 03/12/2026
 
 A confirmação do mestre resolve o uso da carta e abre uma resistência para cada consequência e cada alvo exposto. O dano usa a potência e a proteção da resolução original. A resistência decide apenas seu próprio desfecho. O custo de PA pertence ao uso da carta. O mestre configura a mesma regra em cartas comuns e habilidades estruturais pelo botão **Adicionar consequência independente**. Pode atingir quem usou a carta, os alvos atingidos ou fichas que ele selecionar ao confirmar. Cada efeito admite ajustes imediatos, por turno ou enquanto ativo, duração e visibilidade. A ficha e a carta impressa exibem as regras. A migração `20261203142610_rpg9_consequencias_independentes.sql` foi aplicada no Supabase. As cartas anteriores continuam usando sua configuração.
 
@@ -62,12 +62,12 @@ A confirmação do mestre resolve o uso da carta e abre uma resistência para ca
 
 **Recarga e concorrência.** Em Chromium a 390 e 1280 px, os componentes de jogo usaram o estado real do laboratório. Os pedidos produzidos pelos botões foram enviados à RPC no contexto de mestre por uma ponte de teste. A página foi recarregada com nova leitura do banco entre uso, defesa, confirmação e resistência. Duas chamadas simultâneas de confirmação e duas de resistência deixaram um uso de 1 PA, um dano de 3 FV e um único teste. Nesse golpe o alvo resistiu. O laboratório ficou no turno 2 com 2 PA para o espadachim. [Cadastro do laboratório](../supabase/tests/rpg9_02_laboratorio.sql).
 
-**Pendente.** Playtest no site com duas contas autenticadas e aprovação do proprietário. A Resistência Avulsa com revisão no chat, a ficha pelo avatar e o atalho de repetir ações continuam nas etapas 12, 13 e 17.
+**Aprovação.** Em 03/12/2026, o proprietário informou que testou a espada piloto na plataforma e aprovou a Etapa 02. Para repetir com a segunda conta já cadastrada, use **Laboratório 01-B · Maldições → Jogadas → Usar carta**, com **Personagem Etapa 02** empunhando a **Espada do torpor**. A Resistência Avulsa com revisão no chat, a ficha pelo avatar e o atalho de repetir ações continuam nas etapas 12, 13 e 17.
 
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
-| 02 | Dano e consequências independentes | Em validação | Espada do torpor pronta no Laboratório 02. Playtest com duas contas e aprovação pendentes. |
+| 02 | Dano e consequências independentes | Aprovada | Piloto testado e aprovado pelo proprietário em 03/12/2026. |
 | 03 | Gatilhos automáticos | Planejada | — |
 | 04 | Condições restritivas | Planejada | — |
 | 05 | Recuperação e encerramento de condições | Planejada | — |
