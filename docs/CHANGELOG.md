@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 02 · Dano e consequências independentes
+
+- Cartas comuns e habilidades estruturais aceitam múltiplas consequências por uso. O mestre pode configurar alvos, efeitos diretos e resistências com desfechos e durações próprios. A carta, a ficha e a confirmação mostram essas regras.
+- Espada do torpor equipada no Laboratório 02. O acerto confirmado aplica dano e libera o teste de V contra ND 12. Somente a falha acrescenta Torpor por dois turnos.
+- Migração `20261203142610_rpg9_consequencias_independentes.sql` aplicada. Suítes SQL e teste de recarga e confirmação simultânea executados. Playtest com duas contas e aprovação pendentes. [Roteiro e evidências](PROGRESSO.md#02--dano-e-consequências-independentes--em-validação--03122026).
+
 ## 03/12/2026 — Fluxo da ficha e validação de resistência
 
 - Na Etapa 12, **Validar com ajuste** preserva dado e atributo, registra o ajuste e resolve pelo total corrigido. **Refazer** reabre o teste com o atributo correto e uma nova rolagem.
