@@ -58,7 +58,7 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
 | 07 | Relógio narrativo | Planejada | Recargas por hora ou dia, inclusive limites por pessoa atendida. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
-| 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Espaços padrão do humano e validação de ocupação registrados no plano v1.2. |
+| 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
 | 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. |

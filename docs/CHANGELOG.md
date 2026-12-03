@@ -4,6 +4,7 @@
 
 - A branch main reúne as instruções do projeto. AGENTS.md incorpora o fluxo por etapa, os modelos recomendados e a organização das conversas do guia operacional.
 - O plano v1.2 registra os espaços de equipamento na Etapa 09, a recarga na 07, o consumo na 08, os controles na 12 e a notação impressa e digital na 14. Limites de equipamento e de uso ficam ligados às cartas. A sessão mantém a alternativa manual e a correção pelo mestre.
+- A Etapa 09 prevê local de uso por item equipável e a opção **Avançado → Anatomia** para modelos de personagem, NPC e criatura. A Etapa 46 reutiliza essa configuração no bestiário.
 - Alteração documental. A implementação dos espaços e da nova notação permanece planejada. O ajuste de PA já publicado fica registrado na entrada abaixo.
 
 ## 03/12/2026 — Ajuste de PA nas cartas de combate existentes
