@@ -8,6 +8,8 @@
 
 ## 03/12/2026 — Etapa 04 · Condições restritivas
 
+- A conta convidada já cadastrada no Laboratório de Testes pode usar a Centelha de treino e a Postura de treino na própria ficha. O cenário foi verificado pelo servidor com a identidade do jogador e as jogadas de teste foram revertidas.
+
 - Efeitos podem bloquear uma carta, habilidade estrutural, categoria ou ação, ajustar PA e impedir movimento ou recuperação. A ficha e os controles mostram o motivo, e o servidor aplica a restrição conforme a duração do efeito.
 - O mestre pode autorizar uma execução da ação bloqueada. A autorização vale naquele turno e cena e é consumida na mesma transação da ação. O efeito permanece ativo para as outras ações.
 - Migração `20261203173152_rpg9_condicoes_restritivas.sql` aplicada. Personagem Etapa 04, Centelha de treino e Postura de treino cadastrados no Laboratório de Testes. Suíte 04 e cinco suítes de regressão aprovadas no Supabase. A etapa aguarda teste manual. [Roteiro e evidências](PROGRESSO.md#04--condições-restritivas--em-validação--03122026).
