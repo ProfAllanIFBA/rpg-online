@@ -1,5 +1,5 @@
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=6';
-import { custoDeAparo } from './rpg9-aventura.js?v=11';
+import { custoDeAparo } from './rpg9-aventura.js?v=12';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);

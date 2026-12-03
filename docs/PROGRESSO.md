@@ -68,11 +68,25 @@ A confirmação do mestre resolve o uso da carta e abre uma resistência para ca
 
 **Aprovação.** Em 03/12/2026, o proprietário informou que testou a espada piloto na plataforma e aprovou a Etapa 02. O teste também pode ser repetido com a conta já cadastrada no laboratório anterior. Use **Laboratório 01-B · Maldições → Jogadas → Usar carta**, com **Personagem Etapa 02** empunhando a **Espada do torpor**. A Resistência Avulsa com revisão no chat, a ficha pelo avatar e o atalho de repetir ações continuam nas etapas 12, 13 e 17.
 
+### 03 · Gatilhos automáticos — Em validação — 03/12/2026
+
+O mestre configura **Gatilhos automáticos** no cadastro da carta comum, da habilidade, da raça ou do arquétipo. O mesmo motor atende equipar e desequipar, vincular e desvincular o modelo, usar, acertar, errar, defender com sucesso, receber dano, avançar turno e obter uma face natural no dX. A regra indica a própria carta ou o portador e aplica o efeito ao portador ou ao oponente quando este existe. Cada dado usa a face original antes de somar ajustes. “Máximo” acompanha o número de faces da rolagem.
+
+O ataque dirigido que a defesa evita produz o erro do atacante e a defesa bem-sucedida do alvo. O acerto produz seu gatilho na confirmação pelo mestre. Dano recebido exige dano positivo depois da proteção. Uma nova ativação da mesma regra renova o efeito contínuo no mesmo alvo. O efeito contínuo de equipar ou vincular termina quando o vínculo correspondente acaba. A mesma ocorrência tem uma identidade estável, e aplicar o efeito termina o processamento. O motor usa as transações e a sincronização da mesa, com consultas às cartas configuradas e uma gravação do efeito apenas quando a regra se aplica. A emissão de gatilhos é interna ao servidor.
+
+**Teste rápido.** Na mesa principal de **Laboratório de Testes**, entre como mestre e abra **Jogadas → Usar carta**. Escolha **Espadachim**, marque **Espada do torpor**, selecione **Personagem Etapa 03** em **Alvo do ataque** e envie ao chat. Em **Defesas pendentes → Defender**, selecione **Escudo de revide** e confirme. Se a defesa empatar ou superar o ataque, o chat mostra **Defendeu · Desequilibrado (E…)** e a ficha do Espadachim recebe −1 A por um turno. Se o golpe passar, o mestre continua com a confirmação da espada. Avance o turno para repor os PA e repetir. A sala estava sem ficha de jogador e sem convidado no cadastro do piloto. Os dois NPCs já estão equipados.
+
+**Executado.** A suíte 03 passou no Supabase com reversão, incluindo os onze eventos, as duas origens de carta, recusa ao observador, confirmação repetida, defesa sem carta, renovação e retirada de passivos, absorção integral, isolamento de cena e ajuste imediato de FV sem recursão. O dX avulso foi exercitado com e sem ficha, e o natural também em teste direcionado e disputa com NPC. Em duas requisições concorrentes para a mesma defesa, o banco registrou um aparo, um uso da categoria, uma mensagem e um efeito no atacante. Os dados temporários desse ensaio foram removidos. O editor, a recarga e a seleção do escudo passaram em Chromium a 390 e 1280 px com estado retornado pelo Supabase. As suítes 01-A, 01-B, 02 e PA em combate passaram. O seletor da suíte 01-B foi delimitado às cinco espadas originais porque o prefixo passou a incluir também a Espada do torpor.
+
+**Pendente.** Teste manual do proprietário na plataforma e aprovação da 03. A validação manual da 01-B continua aberta. A 02 está aprovada.
+
+[Implementação](https://github.com/ProfAllanIFBA/rpg-online/tree/rpg9-etapa-03) · [Migração aplicada](../supabase/migrations/20261203151027_rpg9_gatilhos_automaticos.sql) · [Suíte 03](../supabase/tests/rpg9_03.sql) · [Cadastro do piloto](../supabase/tests/rpg9_03_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
 | 02 | Dano e consequências independentes | Aprovada | Piloto testado e aprovado pelo proprietário em 03/12/2026. |
-| 03 | Gatilhos automáticos | Planejada | — |
+| 03 | Gatilhos automáticos | Em validação | Escudo de revide cadastrado e verificado no Laboratório de Testes. Aguarda aprovação manual. |
 | 04 | Condições restritivas | Planejada | — |
 | 05 | Recuperação e encerramento de condições | Planejada | — |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |

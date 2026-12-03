@@ -4,7 +4,7 @@ import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=2';
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };
 
-function editorDesfecho(rotulo, efeito = {}) {
+export function editorDesfecho(rotulo, efeito = {}) {
     const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
     const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
     const duracao = entrada('number', efeito.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
@@ -77,11 +77,15 @@ export function resumoIndependentes(consequencia = {}) {
         linhas.push([alvos[item.alvo], r ? 'Resistência · 1dX + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
         for (const [rotulo,efeito] of r ? [['Se resistir',item.sucesso],['Se falhar',item.falha]] : [['Efeito',item.efeito]]) {
             if (!efeito) { linhas.push(rotulo + ' · Sem efeito adicional'); continue; }
-            const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : efeito.ajustes?.imediato &&
-                !efeito.ajustes.modificador && !efeito.ajustes.por_turno ? 'Instantâneo' : 'Até encerrar';
-            linhas.push([rotulo,efeito.titulo,efeito.texto,duracao].filter(Boolean).join(' · '));
-            for (const [k,v] of Object.entries(efeito.ajustes ?? {})) linhas.push(momentos[k] + ' · ' + resumoDosAjustes(v));
+            linhas.push(...resumoDesfecho(rotulo, efeito));
         }
     }
     return linhas;
+}
+
+export function resumoDesfecho(rotulo, efeito) {
+    const instantaneo = efeito.ajustes?.imediato && !efeito.ajustes.modificador && !efeito.ajustes.por_turno;
+    const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : instantaneo ? 'Instantâneo' : 'Até encerrar';
+    return [[rotulo, efeito.titulo, efeito.texto, duracao].filter(Boolean).join(' · '),
+        ...Object.entries(efeito.ajustes ?? {}).map(([k,v]) => momentos[k] + ' · ' + resumoDosAjustes(v))];
 }
