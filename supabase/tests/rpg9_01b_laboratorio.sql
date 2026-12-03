@@ -28,8 +28,8 @@ begin
     loop
         carta := (public.rpg9_operar(sala,'carta',jsonb_build_object(
             'codigo',exemplo.codigo,'nome',exemplo.nome,'tipo',exemplo.tipo,'pa',case when exemplo.tipo='Arma' then 1 else 0 end,
-            'limite_uso','livre','texto',case when exemplo.tipo='Arma'
-                then 'Equipar na Mão. Ao usar, gaste 1 PA e role 1dX + F para acerto. O dano é 1, 2 ou 3 FV, respectivamente nas faixas I, II ou III do dX de dano, quando o mestre confirmar o acerto.'
+            'limite_uso',case when exemplo.tipo='Arma' then 'repetir' else 'livre' end,'texto',case when exemplo.tipo='Arma'
+                then 'Equipar na Mão. Role 1dX + F para acerto. Ataques da mesma categoria custam 1, 2, 4… PA no turno. O dano é 1, 2 ou 3 FV, respectivamente nas faixas I, II ou III do dX de dano, quando o mestre confirmar o acerto.'
                 else 'Equipar na Mão aplica −1 C enquanto o anel estiver equipado.' end,
             'rolar_acerto',exemplo.tipo='Arma','atributo_acerto',case when exemplo.tipo='Arma' then 'F' end,
             'faixas',case when exemplo.tipo='Arma' then array[1,2,3] end,

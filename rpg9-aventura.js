@@ -6,6 +6,14 @@ const estados = [['preparada', 'Em preparação'], ['aberta', 'Liberada'], ['enc
 const marcarFicha = (f, escolhidas) => marcar(f.nome + (f.tipo === 'npc' ? ' · NPC' : ''), f.id, escolhidas.includes(f.id));
 const selecionadas = lista => [...lista.querySelectorAll('input:checked')].map(i => i.value);
 const checado = label => label.querySelector('input').checked;
+export function custoDeAparo(aparar, ficha, turnosAtivos) {
+    if (turnosAtivos === false) return 0;
+    const base = aparar.pa ?? 0;
+    const usos = ficha.usos_categorias_turno?.defesa ?? 0;
+    if (!aparar.progressivo || usos === 0) return base;
+    return base === 0 ? 2 ** (Math.min(usos, 31) - 1) : base * 2 ** Math.min(usos, 31);
+}
+
 export const situacaoFicha = f => f.condicao?.fora ? 'Fora de jogo' : f.condicao?.redutor ? 'Forças negativas · ' + sinal(f.condicao.redutor) : '';
 
 export function menuCenas(mesa) {
@@ -108,7 +116,9 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
     const defesa = seletor(atributos, uso.aparar?.atributo ?? 'F');
     const pa = entrada('number', uso.aparar?.pa ?? 0, { min: 0, max: 9999 });
     const bonus = entrada('number', uso.aparar?.bonus ?? 0, { min: -9999, max: 9999 });
-    const painelDefesa = grupo('rpg9-grade', campo('Atributo da defesa', defesa), campo('PA da defesa', pa), campo('Bônus da defesa', bonus));
+    const progressivo = marcar('Aumentar PA ao repetir defesas com carta no turno', 'sim', uso.aparar?.progressivo);
+    const painelDefesa = grupo('rpg9-grade', campo('Atributo da defesa', defesa), campo('PA base da defesa', pa),
+        campo('Bônus da defesa', bonus), progressivo);
     const destino = seletor([['mao','Ficar na Mão'],['monte','Voltar ao Monte'],['descarte','Ir ao Descarte'],['consumir','Consumir uma dose']], uso.destino ?? 'mao');
     const estrutura = entrada('number',uso.estrutura,{min:1,max:9999,placeholder:'Sem estrutura'});
     const desgaste = seletor([['','Sem desgaste'],['faixas','Reduzir as três faixas da arma'],['defesa','Reduzir o bônus de defesa']],uso.desgaste ?? '');
@@ -165,7 +175,10 @@ export function editorUso(carta, basica, faces = 10, estrutural = false) {
         return { ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
             ...(!basica && vinculo.value && { vinculo_obrigatorio: vinculo.value }),
             ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
-            ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: { atributo: defesa.value, bonus: numero(bonus) ?? 0, pa: numero(pa) ?? 0 } }),
+            ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: {
+                atributo: defesa.value, bonus: numero(bonus) ?? 0, pa: numero(pa) ?? 0,
+                ...(checado(progressivo) && { progressivo: true })
+            } }),
             ...(Object.keys(consequencia).length && { consequencia }) };
     } };
 }
@@ -178,7 +191,7 @@ export function resumoUso(carta) {
     if (u.estrutura) lista.push('Estrutura · ' + u.estrutura);
     if (u.desgaste) lista.push('1 natural ao aparar · reduz ' + (u.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus de defesa em 1'));
     if (u.reacao) lista.push('Reação autorizada');
-    if (u.aparar) lista.push('Aparar · dX + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA');
+    if (u.aparar) lista.push('Aparar · dX + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA' + (u.aparar.progressivo ? ' base, progressivo' : ''));
     if (c.resistencia) lista.push('Resistência do alvo · 1dX + ' + c.resistencia.atributo + (c.resistencia.bonus ? ' ' + sinal(c.resistencia.bonus) : '') + ' ≥ ' + c.resistencia.nd + ' · ajustes somente na falha');
     if (c.reserva_dano) lista.push('Dano à ' + c.reserva_dano);
     if (c.titulo || c.texto) lista.push([c.titulo,c.texto].filter(Boolean).join(' · '));
@@ -261,7 +274,13 @@ export function botaoReacao(mesa) {
             const cartas=e.cartas.filter(c => ids.has(c.id) && (c.uso?.reacao || c.uso?.aparar) && (!c.uso?.empunhar || f.estoque?.[c.id]?.empunhada));
             carta.replaceChildren(...cartas.map(c => new Option(c.nome,c.id))); carta.required=true; explicar();
         }
-        function explicar() { const c=atual(); ajuda.textContent=c ? [c.uso.aparar ? 'Aparar' : 'Reagir',(c.uso.aparar?.pa ?? c.pa ?? 0)+' PA',...resumoUso(c)].join(' · ') : 'Nenhuma carta de reação pronta.'; }
+        function explicar() {
+            const c = atual();
+            if (!c) { ajuda.textContent = 'Nenhuma carta de reação pronta.'; return; }
+            const f = fichas.find(f => f.id === ficha.value);
+            const custo = c.uso.aparar ? custoDeAparo(c.uso.aparar, f, e.turnos_ativos) : c.pa ?? 0;
+            ajuda.textContent = [c.uso.aparar ? 'Aparar' : 'Reagir', custo + ' PA', ...resumoUso(c)].join(' · ');
+        }
         ficha.addEventListener('change',listar); carta.addEventListener('change',explicar); listar();
         mesa.abrirFormulario('Reagir ou aparar',[campo('Personagem',ficha),campo('Carta de reação',carta),campo('Ajuste',ajuste),ajuda], 'Confirmar reação', () => {
             const f=fichas.find(f => f.id===ficha.value), c=atual();

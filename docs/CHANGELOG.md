@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Ajuste de PA nas cartas de combate existentes
+
+- Cinco espadas do laboratório 01-B passam a usar o custo progressivo da categoria de ataque. O Escudo de ferro e a Espada de ronda já cadastrados passam a compartilhar a progressão da categoria Defesa ao usar o equipamento. Com base de 0 PA, a sequência no turno é 0, 1, 2, 4 e assim por diante.
+- A defesa pela rolagem avulsa continua disponível sem débito ou incremento do contador. Com A como atributo da defesa, a esquiva é `1dX + A`. A ficha e a impressão mostram a regra das cartas ajustadas. A seleção de defesa e reação mostra o custo atual.
+- Migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` aplicada. Passaram as suítes SQL de PA em combate, 01-A e 01-B. [Evidências e roteiro](PROGRESSO.md#ajuste-de-pa-nas-cartas-de-combate--03122026).
+
 ## 02/12/2026 — Etapa 01-B · Maldições e vínculos obrigatórios
 
 - Cartas comuns podem vincular-se a uma ficha ao receber, equipar, usar ou por ordem do mestre. A ficha indica o estado ativo e oferece liberação individual ao mestre. Uma transferência posterior pode ativar o gatilho de recebimento no destino.

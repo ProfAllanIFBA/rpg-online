@@ -40,6 +40,14 @@ Entrega registrada na [branch rpg9-etapa-01b](https://github.com/ProfAllanIFBA/r
 
 **Pendente.** Repetir o roteiro com duas sessões autenticadas na plataforma e registrar a aprovação do proprietário. [Cadastro reproduzível do laboratório](../supabase/tests/rpg9_01b_laboratorio.sql).
 
+### Ajuste de PA nas cartas de combate — 03/12/2026
+
+A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplicada no Supabase. As cinco espadas do laboratório 01-B antes configuradas com ataque de custo fixo agora seguem a progressão da categoria. As três cópias do Escudo de ferro e as três da Espada de ronda compartilham a progressão de Defesa. Usar essas defesas com base de 0 PA no mesmo turno custa 0, 1, 2, 4… PA, inclusive ao trocar de equipamento. A rolagem de defesa sem carta continua com o atributo definido para o ataque e fica fora dessa contagem. A opção de custo fixo permanece disponível para configurar outras cartas e ações.
+
+**Validação.** [Suíte de PA em combate](../supabase/tests/rpg9_pa_cartas_combate.sql) executada e revertida no Supabase. Confirmou a progressão ao alternar duas espadas no ataque, a combinação de bloqueio e aparo, a recusa da defesa de 8 PA sem saldo, a defesa direta com A sem débito e o reset ao avançar o turno. As suítes 01-A e 01-B também passaram. A prévia de custos foi verificada em JavaScript. Para repetir na plataforma, coloque dois ataques contra o mesmo personagem no mesmo turno. Use Escudo de ferro e Espada de ronda equipados na primeira e na segunda defesa. Compare 0 PA e 1 PA e escolha **Rolar** para verificar a alternativa sem carta. Teste prático com duas contas permanece pendente.
+
+**Limites escritos nas cartas.** Para usos especiais, o texto deve dizer qual é a condição de repetição. Exemplos de formulação são `(1*) — uma vez por cena` para uma ação social e `(1*) — uma vez por pessoa atendida por dia` para Primeiros Socorros. O limite por cena já pode ser configurado. O controle por pessoa e dia depende do relógio narrativo da Etapa 07.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |

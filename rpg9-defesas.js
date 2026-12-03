@@ -1,4 +1,5 @@
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=6';
+import { custoDeAparo } from './rpg9-aventura.js?v=10';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
@@ -12,7 +13,7 @@ function abrirDefesa(mesa, pendencia) {
     const rolagem = 'Rolar 1d' + (pendencia.faces_dado ?? 10) + (atributo ? ' + ' + atributo : '');
     const opcoes = [...(!ficha.condicao?.fora && (!mesa.estado.dados_bloqueados || mesa.estado.mestre) ? [
         ...(base == null ? [] : [['rolar', rolagem]]),
-        ...defesas.map(c => [c.id, c.nome + ' · ' + (c.uso.aparar.pa ?? 0) + ' PA'])
+        ...defesas.map(c => [c.id, c.nome + ' · ' + custoDeAparo(c.uso.aparar, ficha, mesa.estado.turnos_ativos) + ' PA'])
     ] : []), ['receber','Receber sem defesa']];
     const defesa = seletor(opcoes);
     const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };

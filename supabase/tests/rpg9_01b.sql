@@ -53,6 +53,9 @@ begin
         item := jsonb_build_object('ficha_id',ficha,'carta_id',carta.id);
         perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
         if gatilho='usar' then
+            -- Test the use-triggered curse on the first attack of a new turn.
+            perform public.rpg9_operar(sala.id,'avancar',jsonb_build_object('turno',turno));
+            turno := turno+1;
             -- Exercise automatic discard and charge cost together with first-use activation.
             update rpg9.cartas c set uso=c.uso||'{"destino":"consumir","custo":{"FM":1}}' where c.id=carta.id;
         end if;

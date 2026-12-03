@@ -69,8 +69,13 @@ export function detalhesComSimbolos(carta) {
 
 export function reacaoDaCarta(carta) {
     const u = carta.uso ?? {}, a = u.aparar;
-    if (a) return linhaComSimbolo('↪', 'Aparar · 1dX + '+a.atributo+
-        (a.bonus ? ' '+(a.bonus<0?'−':'+')+' '+Math.abs(a.bonus) : '')+' · ◆ '+(a.pa ?? 0)+' PA');
+    if (a) {
+        const base = a.pa ?? 0;
+        const custo = a.progressivo ? (base === 0 ? '0, 1, 2, 4… PA por defesa com carta no turno'
+            : base+' PA base, dobra a cada defesa com carta no turno') : base+' PA';
+        return linhaComSimbolo('↪', 'Aparar · 1dX + '+a.atributo+
+            (a.bonus ? ' '+(a.bonus<0?'−':'+')+' '+Math.abs(a.bonus) : '')+' · ◆ '+custo);
+    }
     if (u.reacao) return linhaComSimbolo('↪','Com autorização do mestre');
     return null;
 }
