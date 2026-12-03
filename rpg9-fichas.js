@@ -1,3 +1,4 @@
+import { resumoIndependentes } from './rpg9-consequencias.js?v=1';
 import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=6';
@@ -7,7 +8,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=2';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=3';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=4';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -18,7 +19,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=10';
+import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=11';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=3';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=4';
 
@@ -763,6 +764,7 @@ function regrasDaCarta(carta) {
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
     if (cons.ajustes?.modificador) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.modificador)));
     if (cons.ajustes?.por_turno) corpo.push(linhaComSimbolo('↻',ajustesComSinal(cons.ajustes.por_turno)));
+    corpo.push(...resumoIndependentes(cons).map(linha => no('small',linha)));
     const equipamento = ajustesComSinal(carta.efeito_equipado);
     if (equipamento) corpo.push(no('small',equipamento+' enquanto '+(carta.uso?.empunhar ? 'equipado' : 'pronta na Mão')));
     const reacao = reacaoDaCarta(carta);

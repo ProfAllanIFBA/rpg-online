@@ -1,0 +1,87 @@
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=6';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=2';
+
+const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
+const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };
+
+function editorDesfecho(rotulo, efeito = {}) {
+    const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
+    const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
+    const duracao = entrada('number', efeito.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
+    const publico = marcar('Mostrar a condição na cena', 'sim', efeito.publico);
+    const ajustes = editorDeAjustes();
+    ajustes.preencher(efeito.ajustes ?? {});
+    const painel = no('fieldset');
+    painel.append(no('legend',rotulo), campo('Nome do efeito',titulo), campo('Descrição',texto),
+        campo('Duração em turnos',duracao), ajustes.painel, publico);
+    function ler(previa) {
+        const valores = ajustes.ler({ previa });
+        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length) return null;
+        if (!titulo.value.trim() && !previa) throw new Error('Dê um nome ao efeito de ' + rotulo.toLowerCase() + '.');
+        return { titulo: titulo.value.trim(), ...(texto.value.trim() && { texto: texto.value.trim() }),
+            ...(duracao.value && { duracao: numero(duracao) }), ...(Object.keys(valores).length && { ajustes: valores }),
+            ...(publico.querySelector('input').checked && { publico: true }) };
+    }
+    return { painel, ler };
+}
+
+export function editorIndependentes(iniciais = [], faces) {
+    const lista = grupo('rpg9-pilha');
+    const regras = new Map();
+    function adicionar(item = {}) {
+        const alvo = seletor(Object.entries(alvos),item.alvo ?? 'atingidos');
+        const modo = seletor([['direto','Aplicar diretamente'],['teste','Testar resistência']],item.resistencia ? 'teste' : 'direto');
+        const atributo = seletor(atributos,item.resistencia?.atributo ?? 'V');
+        const nd = entrada('number',item.resistencia?.nd ?? Math.round(faces / 2) + 1,{ min: 1, max: 9999, required: true });
+        const bonus = entrada('number',item.resistencia?.bonus ?? 0,{ min: -9999, max: 9999 });
+        const direto = editorDesfecho('Efeito direto',item.efeito);
+        const sucesso = editorDesfecho('Se resistir',item.sucesso);
+        const falha = editorDesfecho('Se falhar',item.falha);
+        const teste = no('fieldset');
+        teste.append(no('legend','Resistência'),grupo('rpg9-grade',campo('Atributo',atributo),campo('ND',nd),campo('Bônus',bonus)),
+            no('small','Deixe um desfecho vazio quando ele não causar efeito adicional.'),sucesso.painel,falha.painel);
+        const atualizar = () => {
+            direto.painel.hidden = direto.painel.disabled = modo.value === 'teste';
+            teste.hidden = teste.disabled = modo.value !== 'teste';
+        };
+        modo.addEventListener('change',atualizar);
+        atualizar();
+        const bloco = grupo('rpg9-bloco',campo('Alvo da consequência',alvo),campo('Como resolver',modo),direto.painel,teste,
+            botao('Remover consequência',() => { regras.delete(bloco); bloco.remove(); }));
+        regras.set(bloco,previa => {
+            const regra = { alvo: alvo.value };
+            if (modo.value === 'teste') {
+                regra.resistencia = { atributo: atributo.value, nd: numero(nd), bonus: numero(bonus) ?? 0 };
+                for (const [chave,editor] of [['sucesso',sucesso],['falha',falha]]) {
+                    const efeito = editor.ler(previa);
+                    if (efeito) regra[chave] = efeito;
+                }
+                if (!previa && !regra.sucesso && !regra.falha) throw new Error('Preencha um desfecho da resistência.');
+            } else {
+                regra.efeito = direto.ler(previa);
+                if (!previa && !regra.efeito) throw new Error('Preencha o efeito direto.');
+            }
+            return regra;
+        });
+        lista.append(bloco);
+    }
+    iniciais.forEach(adicionar);
+    return { painel: grupo('rpg9-pilha',lista,botao('Adicionar consequência independente',() => adicionar())),
+        ler: previa => Array.from(regras.values(),ler => ler(previa)) };
+}
+
+export function resumoIndependentes(consequencia = {}) {
+    const linhas = [];
+    for (const item of consequencia.independentes ?? []) {
+        const r = item.resistencia;
+        linhas.push([alvos[item.alvo], r ? 'Resistência · 1dX + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
+        for (const [rotulo,efeito] of r ? [['Se resistir',item.sucesso],['Se falhar',item.falha]] : [['Efeito',item.efeito]]) {
+            if (!efeito) { linhas.push(rotulo + ' · Sem efeito adicional'); continue; }
+            const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : efeito.ajustes?.imediato &&
+                !efeito.ajustes.modificador && !efeito.ajustes.por_turno ? 'Instantâneo' : 'Até encerrar';
+            linhas.push([rotulo,efeito.titulo,efeito.texto,duracao].filter(Boolean).join(' · '));
+            for (const [k,v] of Object.entries(efeito.ajustes ?? {})) linhas.push(momentos[k] + ' · ' + resumoDosAjustes(v));
+        }
+    }
+    return linhas;
+}

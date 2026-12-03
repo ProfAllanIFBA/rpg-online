@@ -48,10 +48,26 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 
 **Limites escritos nas cartas.** Para usos especiais, o texto deve dizer qual é a condição de repetição. Exemplos de formulação são `(1*) — uma vez por cena` para uma ação social e `(1*) — uma vez por pessoa atendida por dia` para Primeiros Socorros. O limite por cena já pode ser configurado. O controle por pessoa e dia depende do relógio narrativo da Etapa 07.
 
+### 02 · Dano e consequências independentes · Em validação — 03/12/2026
+
+A confirmação do mestre resolve o uso da carta e abre uma resistência para cada consequência e cada alvo exposto. O dano usa a potência e a proteção da resolução original. A resistência decide apenas seu próprio desfecho. O custo de PA pertence ao uso da carta. O mestre configura a mesma regra em cartas comuns e habilidades estruturais pelo botão **Adicionar consequência independente**. Pode atingir quem usou a carta, os alvos atingidos ou fichas que ele selecionar ao confirmar. Cada efeito admite ajustes imediatos, por turno ou enquanto ativo, duração e visibilidade. A ficha e a carta impressa exibem as regras. A migração `20261203142610_rpg9_consequencias_independentes.sql` foi aplicada no Supabase. As cartas anteriores continuam usando sua configuração.
+
+**Teste rápido como mestre**
+
+1. Entre em **Salas → Laboratório 02 · Espada piloto → Usar carta**. Escolha **Espadachim**, marque **Espada do torpor** e selecione **Alvo de treino** com defesa **A**. A espada já está equipada. Confirme o envio ao chat.
+2. Em **Defesas pendentes**, escolha **Confirmar acerto sem defesa** para ir direto à resistência. Para jogar a defesa, use **Defender → Rolar → Confirmar defesa**. Uma defesa que iguale ou supere o ataque encerra o golpe.
+3. Em **Resultados das cartas → Resolver**, clique em **Aplicar aos alvos**. Confira o dano de 1, 2 ou 3 FV. No chat, clique em **Realizar teste**. Com `1dX + V ≥ 12`, o alvo conserva apenas o dano. Na falha, recebe também **Torpor**, −1 A por dois turnos. Avance o turno para recuperar PA antes de repetir.
+
+**Executado.** A [suíte 02](../supabase/tests/rpg9_02.sql) exerceu as RPCs do laboratório com reversão dos testes. Cobriu defesa bem-sucedida, acerto seguido de sucesso ou falha na resistência, duração do Torpor, PA, recusa a um observador e repetição do uso, da confirmação e da resistência. Uma habilidade estrutural temporária atingiu o usuário com um efeito direto e abriu uma resistência em outro alvo, com duração e efeito de sucesso diferentes. Um alvo inválido reverteu a confirmação inteira. Passaram também o dX avulso e as suítes 01-A, 01-B e PA em combate.
+
+**Recarga e concorrência.** Em Chromium a 390 e 1280 px, os componentes de jogo usaram o estado real do laboratório. Os pedidos produzidos pelos botões foram enviados à RPC no contexto de mestre por uma ponte de teste. A página foi recarregada com nova leitura do banco entre uso, defesa, confirmação e resistência. Duas chamadas simultâneas de confirmação e duas de resistência deixaram um uso de 1 PA, um dano de 3 FV e um único teste. Nesse golpe o alvo resistiu. O laboratório ficou no turno 2 com 2 PA para o espadachim. [Cadastro do laboratório](../supabase/tests/rpg9_02_laboratorio.sql).
+
+**Pendente.** Playtest no site com duas contas autenticadas e aprovação do proprietário. A Resistência Avulsa com revisão no chat, a ficha pelo avatar e o atalho de repetir ações continuam nas etapas 12, 13 e 17.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
-| 02 | Dano e consequências independentes | Planejada | — |
+| 02 | Dano e consequências independentes | Em validação | Espada do torpor pronta no Laboratório 02. Playtest com duas contas e aprovação pendentes. |
 | 03 | Gatilhos automáticos | Planejada | — |
 | 04 | Condições restritivas | Planejada | — |
 | 05 | Recuperação e encerramento de condições | Planejada | — |
