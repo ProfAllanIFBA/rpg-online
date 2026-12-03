@@ -1,6 +1,6 @@
 # Instruções de trabalho — RPG 9
 
-Este arquivo orienta colaboradores humanos, ChatGPT Work, Codex e outros agentes que atuem neste repositório. Antes de executar uma tarefa, leia:
+Este arquivo orienta colaboradores humanos, ChatGPT Work, Codex e outros agentes que atuem neste repositório. A branch [`main` do repositório oficial](https://github.com/ProfAllanIFBA/rpg-online/tree/main) é a fonte oficial de regras, planejamento, procedimentos e progresso. Consulte este arquivo e os documentos abaixo na versão vigente antes de responder a uma solicitação do projeto. Conversas e cópias locais fornecem contexto complementar.
 
 - [Plano diretor canônico — 50 etapas](docs/PLANO_DIRETOR_RPG9.md)
 - [Princípios permanentes](docs/PRINCIPIOS_RPG9.md)
@@ -11,17 +11,36 @@ O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Autom
 
 ## Dado fundamental
 
-RPG 9 utiliza dX com X=20, centralizado em `rpg9.dado_faces()`; use o valor do servidor, não números fixos. Faixas de potência/dano I, II e III: 30%, 40%, 30%. Testes antigos preservam o dado original. Não alterar as NDs cadastradas automaticamente.
+RPG 9 utiliza dX com X=20, centralizado em `rpg9.dado_faces()`. Use o valor do servidor. Faixas de potência/dano I, II e III: 30%, 40%, 30%. Testes antigos preservam o dado original. Não alterar as NDs cadastradas automaticamente.
 
 ## Cartas estruturais e autossuficiência
 
-A partir do plano v1.1, começar por 01-A (raça, arquétipo e Guerreiro piloto com teste de uso e PA), depois 01-B (maldições). Cartas estruturais ficam permanentemente expostas ao lado do personagem; fora da Mão/Monte/Descarte e do sorteio. Não confundí-las com itens amaldiçoados. Habilidades ativas vinculadas cobram PA e demais custos conforme a regra; passivos não exigem PA para permanecer ativos. Reutilizar o motor existente, com autorização do servidor. A ficha deve mostrar o conteúdo completo das habilidades conhecidas, não apenas nomes. Mestre e jogadores autorizados consultam as regras, preservando sigilo deliberado e dados privados. Nenhuma carta é condição obrigatória para tentativa narrativamente possível. O manual explica as regras universais; detalhes específicos ficam nas cartas. As dimensões das cartas estruturais são definidas separadamente na etapa 49. Não fixar balanceamento experimental como definitivo.
+Cartas estruturais ficam permanentemente expostas ao lado do personagem e fora da Mão, do Monte, do Descarte e do sorteio. Habilidades ativas vinculadas cobram PA e demais custos conforme a regra. Passivos permanecem ativos sem PA. Reutilizar o motor existente, com autorização do servidor. A ficha deve mostrar o conteúdo completo das habilidades conhecidas, não apenas nomes. Mestre e jogadores autorizados consultam as regras, preservando sigilo deliberado e dados privados. Nenhuma carta é condição obrigatória para tentativa narrativamente possível. O manual explica as regras universais; detalhes específicos ficam nas cartas. As dimensões das cartas estruturais são definidas separadamente na etapa 49. Não fixar balanceamento experimental como definitivo.
 
 ## Fluxo por etapa
 
-1. Leia a etapa solicitada e seus critérios; consulte estado atual do código, histórico, dependências e migrações reais. Identifique o que já existe. Não execute etapas não solicitadas.
-2. Trabalhe em incrementos pequenos; reutilize mecanismos existentes e minimize requisições Supabase. Use validação de servidor, isolamento de sala/cena, RLS e transações quando aplicáveis. Não exponha credenciais ou dados privados. Preserve dados e cartas anteriores.
-3. Teste casos positivos, negativos, permissões, repetição/concorrência e regressões proporcionais ao risco. Quando não puder executar teste, informe. Não declare publicação sem verificar. Não declare aprovação sem manifestação do proprietário.
-4. Registre alterações e evidências nos documentos de progresso e histórico; informe o que falta e o caminho na interface. Use os estados oficiais. As subdivisões internas são permitidas sem renumerar o roteiro. Alterações de escopo, princípios ou numeração exigem autorização explícita.
+1. Identifique a etapa solicitada, seus critérios e o estado registrado em PROGRESSO.md. Antes de implementar, examine o código, o histórico e, quando pertinente, o estado real do Supabase para reconhecer o que já existe.
+2. Execute somente a etapa solicitada. Em pedidos de estudo, discussão ou planejamento, preserve o código, os dados e a plataforma. As etapas mantêm a numeração canônica e podem ser subdivididas. Alterações de escopo, princípios ou numeração exigem autorização explícita.
+3. Trabalhe em incrementos pequenos e preserve a compatibilidade. Use validação no servidor, isolamento de sala e cena, RLS e transações quando aplicáveis. Agrupe operações e evite consultas repetidas. Proteja credenciais e dados privados. Serviços pagos e dependências externas relevantes exigem autorização.
+4. Teste casos positivos, negativos, permissões, concorrência e regressões conforme o risco. Registre no GitHub o que mudou, o que foi realmente testado, as limitações e as pendências em PROGRESSO.md e CHANGELOG.md. Indique onde usar a funcionalidade e como reproduzir a validação. Verifique a publicação antes de declará-la e registre aprovação apenas após confirmação explícita do proprietário.
 
-Exemplo de pedido: “Implemente a Etapa 01 do plano diretor canônico do RPG 9, consultando este arquivo, os documentos e o estado atual do repositório. Atualize progresso e histórico e informe testes/pendências.”
+[Plataforma RPG Online](https://profallanifba.github.io/rpg-online/).
+
+## Organização das conversas
+
+Use uma conversa central para planejamento e, de preferência, uma conversa ou Work independente por etapa ou subetapa. Nomeie a conversa como **RPG 9 — Etapa XX — Nome da etapa** ou **RPG 9 — Etapa XX-A — Nome da subetapa**. Concentre correções na conversa da etapa correspondente. Evite mudanças simultâneas nos mesmos arquivos ou funções do banco e reconcilie alterações concorrentes antes de publicar.
+
+Prompt de partida
+
+> Implemente a Etapa XX do plano diretor do RPG 9. Consulte os documentos canônicos na branch main, execute os testes pertinentes e atualize o progresso e o histórico no GitHub. Limite o trabalho à etapa solicitada.
+
+## Modelos recomendados
+
+Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribuição abaixo como orientação e ajuste à complexidade da tarefa, à disponibilidade e à franquia. Se os nomes mudarem, use a configuração equivalente disponível.
+
+| Modelo e esforço no Work | Etapas |
+|---|---|
+| GPT-6.2 Sol Medium | 14, 18, 19 |
+| GPT-6.2 Sol High | 01-B, 04, 05, 06, 07, 08, 09, 13, 16, 17, 20, 21, 22, 23, 25, 26, 31, 32, 33, 34, 35, 36, 37, 41, 43, 45, 46, 47, 48, 49 |
+| GPT-6.2 Astra High | 01-A, 02, 10, 11, 12, 15, 24, 27, 29, 30, 38, 40 |
+| GPT-6.2 Astra Extra High | 03, 28, 39, 42, 44, 50 |

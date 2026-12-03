@@ -1,10 +1,10 @@
 # RPG 9 — Plano diretor canônico da Primeira Edição
 
-**Versão:** 1.1 do planejamento · **Data:** 02/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
+**Versão:** 1.2 do planejamento · **Data:** 03/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
 
 Este documento consolida as 50 etapas e 14 fases acordadas na conversa de planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 50. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
 
-**Fonte oficial do planejamento.** Este plano na branch `main` do GitHub prevalece para escopo, prioridades e ordem das etapas. Conversas, páginas de planejamento e cópias locais servem de contexto. Em caso de divergência, siga a versão vigente na `main` e registre no repositório as mudanças de planejamento aprovadas.
+A branch `main` do GitHub é a fonte oficial. Este plano define escopo, prioridades e ordem das etapas. [AGENTS.md](../AGENTS.md) reúne o procedimento de trabalho e os modelos sugeridos. Conversas, páginas de planejamento e cópias locais fornecem contexto complementar. Registre mudanças aprovadas nos documentos canônicos.
 
 ## Revisão da base — dX
 
@@ -121,9 +121,9 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Complexidade:** Média. **Dependências indicativas:** 03.
 
-**Escopo:** Minutos, horas e dias avançados pelo mestre; prazo de condições e recargas; processamento discreto, sem polling ou relógio real obrigatório.
+**Escopo:** O mestre avança minutos, horas e dias de jogo. Processar vencimentos e recargas automáticas nesse avanço, de forma discreta e sem depender de relógio real. Cartas com frequência por hora ou dia indicam a condição no texto. Quando for por alvo, acompanhar separadamente cada pessoa atendida. Usar o relógio narrativo para automatizar a recarga e preservar a confirmação manual pelo mestre.
 
-**Critério de conclusão:** Avançar uma hora encerra efeito vencido e libera recarga uma única vez; relógio permanece após reconexão.
+**Critério de conclusão:** Avançar uma hora encerra efeito vencido e libera a recarga uma única vez. O relógio permanece após reconexão. Uma carta de Primeiros Socorros com um uso por pessoa por dia permite tratar outra pessoa no mesmo dia e volta a liberar a primeira conforme o calendário narrativo.
 
 ### Etapa 08 — Fabricação, reparação e consumíveis
 
@@ -131,15 +131,33 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Receitas, ingredientes, duração, teste opcional, doses/cargas, reparação de arma/proteção e conclusão automática.
 
-**Critério de conclusão:** Fabricar Veneno do Vau por uma hora; ingredientes consumidos conforme regra; dose disponível ao concluir; reparação restaura estrutura configurada.
+Cada uso consome a dose ou carga indicada na carta e cobra os demais custos aplicáveis. Uma poção com usos finitos pode recuperar até 5 FV por dose, conforme o texto da carta. Um conjunto de tochas pode ter três cargas compartilhadas. Quem acende uma delas paga o PA indicado e consome uma carga do conjunto. O efeito de iluminação pode beneficiar todo o grupo. Ao esgotar um consumível marcado para saída do inventário, aplicar o destino indicado na carta e as regras de vínculo obrigatório da Etapa 01-B.
+
+**Critério de conclusão:** Fabricar Veneno do Vau por uma hora, consumir os ingredientes, disponibilizar a dose ao concluir e restaurar estrutura com reparação. Usar doses ou cargas até o limite do exemplar sem cobrar o mesmo uso duas vezes.
 
 ### Etapa 09 — Inventário, equipamentos e recompensas
 
 **Complexidade:** Média–alta. **Dependências indicativas:** 01–02, 08.
 
-**Escopo:** Espaços e limites opcionais de equipamento, requisitos de nível/atributo, sorteio, espólios, cartas de recompensa e transferência autorizada. Excluir cartas estruturais e suas habilidades vinculadas do Monte, Mão, Descarte, sorteio, orçamento inicial de cartas e transferência comum; distinguir vínculo obrigatório por maldição. Preservar aquisição e requisitos vigentes das cartas comuns.
+**Escopo:** Espaços de equipamento, requisitos de nível e atributo, sorteio, espólios, cartas de recompensa e transferência autorizada. Cartas estruturais e suas habilidades vinculadas ficam fora do Monte, da Mão, do Descarte, do sorteio, do orçamento inicial de cartas e das transferências comuns. Cartas comuns amaldiçoadas seguem os espaços do equipamento e o vínculo obrigatório da Etapa 01-B. Preservar a aquisição e os requisitos vigentes das cartas comuns.
 
-**Critério de conclusão:** Derrotar criatura libera espólios configurados sem duplicação; requisitos e limites validados; mestre pode entregar manualmente; cartas estruturais não entram no sorteio nem nos espólios.
+**Limites padrão do humano**
+
+| Espaço | Capacidade equipada |
+|---|---:|
+| Mãos | 2, uma em cada mão |
+| Anéis | Até 10 |
+| Pescoço (colar) | 1 |
+| Pés | 1 para o conjunto dos pés |
+| Pulsos | 1 no total |
+| Cabeça | 1 |
+| Face | 1 |
+
+Uma arma de uma mão e um escudo podem ocupar as duas mãos. Uma carta que exige duas mãos ocupa ambas. Os anéis usam a capacidade própria de anéis. Os espaços limitam as cartas em uso como equipamento e seus benefícios. Cartas guardadas podem permanecer no inventário segundo as regras usuais. Registre os espaços na configuração da carta e exponha no texto apenas os requisitos que afetam a decisão, como **Duas mãos**. Valide a ocupação ao equipar, trocar ou usar o equipamento. O mestre pode arbitrar exceções narrativas e corrigir manualmente o estado da mesa, respeitando os vínculos ativos.
+
+**PA e ações de combate.** Use a regra indicada por cada carta. Nas cartas progressivas, alternar cartas da mesma categoria no turno mantém o contador. As defesas com Escudo de ferro e Espada de ronda já seguem 0, 1, 2, 4… PA no mesmo turno. A esquiva sem carta usa `1dX + A` e fica fora do contador de defesa com equipamento. As cartas que melhoram a esquiva seguem seus próprios custos e limites. Ações avulsas e resistências passivas conservam sua resolução manual ou seu custo fixo quando previsto. Consulte [os testes do ajuste de PA](PROGRESSO.md#ajuste-de-pa-nas-cartas-de-combate--03122026).
+
+**Critério de conclusão:** Derrotar criatura libera espólios configurados sem duplicação e o mestre pode entregá-los manualmente. Com uma arma de uma mão e um escudo equipados, uma terceira carta que exige mão é recusada até liberar espaço. Verificar os limites da tabela, a ocupação das duas mãos, a proteção do equipamento amaldiçoado e a exclusão de cartas estruturais do sorteio e dos espólios.
 
 ## Fase IV — Automação do jogo
 
@@ -165,6 +183,8 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Integração funcional de ações rápidas, seleção de alvos no mapa, FV/FM/FE/PA, condições, indisponibilidade e recarga; reduzir cliques e abertura de fichas. Mostrar e executar habilidades estruturais e cartas de jogo com regras completas, custos e motivo de bloqueio, sem depender do manual.
 
+**Controles durante a partida.** Apresentar cartas e ações de uso frequente em controles clicáveis com custo atual, doses restantes, recarga e motivo de bloqueio. Abrir a regra completa ao consultar a carta. Edição e configuração ficam em suas telas próprias. Manter o dX avulso, a soma manual e a intervenção do mestre disponíveis. A Etapa 17 refina a barra de combate.
+
 **Resumo das jogadas.** Na mesma revisão de interface, mostrar no chat um resumo com ação, alvo, resultado, consequência pendente ou aplicada e saldo de PA, quando pertinentes. Manter a descrição integral das regras disponível na ficha ou na carta e os detalhes das rolagens acessíveis sob demanda.
 
 **Atalhos junto ao chat.** Em revisão posterior de interface, após concluir o sistema, exibir **Defender** para quem controla o alvo enquanto houver defesa pendente e **Resolver** para o mestre enquanto houver consequência a confirmar. Manter os botões nos locais atuais e reutilizar os fluxos e permissões existentes. Os atalhos devem desaparecer ao concluir a pendência e permitir agir sem trocar de aba.
@@ -187,7 +207,18 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Miniaturas clicáveis em ficha/cena/chat quando autorizadas; ampliar a carta HTML no mesmo molde físico/PDF (6,4 × 8,9 cm para cartas comuns como referência), sem gerar PDF a cada clique; cartas estruturais/personagem com moldes especiais de dimensões a aprovar, sempre expostas na ficha. Regras completas, símbolos com legenda e texto necessário, sem depender de ampliação para descobrir o funcionamento. Cartas usadas públicas por padrão, salvo sigilo escolhido pelo mestre.
 
-**Critério de conclusão:** Clicar em carta revelada abre representação completa e legível; carta oculta não é acessível indevidamente; impressão permanece funcional.
+**Notação compacta planejada.** O número antes dos parênteses indica o PA base. A carta descreve em palavras os limites especiais, o consumo e a condição de recarga.
+
+| Exemplo | Leitura |
+|---|---|
+| `1 PA (2)` | Até dois usos por turno. Com progressão e partindo do primeiro uso da categoria, custam 1 PA e 2 PA. |
+| `2 PA (∞)` | Sem teto próprio de usos. Aplicam-se o saldo disponível e a regra de custo da carta. |
+| `1 PA (3*)` | Até três usos conforme a condição escrita. A carta pode exigir confirmação do mestre, tempo de jogo ou outra condição. |
+| `0 PA (3!)` | Três cargas totais. Depois de gastar a última, aplicar a regra de saída do inventário da carta. |
+
+O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pessoa atendida por dia`. Usar a mesma leitura na carta digital e impressa. A recarga por tempo depende da Etapa 07. Doses e cargas usam a Etapa 08.
+
+**Critério de conclusão:** Clicar em carta revelada abre representação completa e legível. As cartas ocultas mantêm suas permissões. A impressão permanece legível com a legenda e as regras específicas da carta.
 
 ### Etapa 15 — Visibilidade dinâmica das informações
 
@@ -498,4 +529,4 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 ## Execução
 
-Implementar uma etapa ou subetapa por vez, com testes proporcionais ao risco e revisão do proprietário. Não tomar exemplos, NDs, custos, valores de atributos, XP ou dano como regras definitivas sem aprovação. Reavaliar o código real antes de implementar, pois parte de uma etapa pode já existir. Começar por 01-A, validar o piloto e então 01-B. As etapas 13–14 e 43 podem ser antecipadas mediante solicitação do proprietário, respeitando dependências reais e sem alterar seus números. A implementação de 01-A deve incluir a interface mínima necessária, sem antecipar o refinamento completo de 13–18. Não iniciar automaticamente a etapa seguinte.
+Implementar uma etapa ou subetapa por vez, com testes proporcionais ao risco e revisão do proprietário. Não tomar exemplos, NDs, custos, valores de atributos, XP ou dano como regras definitivas sem aprovação. Reavaliar o código real antes de implementar, pois parte de uma etapa pode já existir. Consultar PROGRESSO.md para verificar o estado de cada subetapa. As etapas 13–14 e 43 podem ser antecipadas mediante solicitação do proprietário, respeitando dependências reais e sem alterar seus números. Encerrar a entrega na etapa solicitada. O procedimento e os modelos recomendados estão em [AGENTS.md](../AGENTS.md).

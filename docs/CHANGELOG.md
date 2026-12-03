@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Documentação canônica e planejamento de equipamento
+
+- A branch main reúne as instruções do projeto. AGENTS.md incorpora o fluxo por etapa, os modelos recomendados e a organização das conversas do guia operacional.
+- O plano v1.2 registra os espaços de equipamento na Etapa 09, a recarga na 07, o consumo na 08, os controles na 12 e a notação impressa e digital na 14. Limites de equipamento e de uso ficam ligados às cartas. A sessão mantém a alternativa manual e a correção pelo mestre.
+- Alteração documental. A implementação dos espaços e da nova notação permanece planejada. O ajuste de PA já publicado fica registrado na entrada abaixo.
+
 ## 03/12/2026 — Ajuste de PA nas cartas de combate existentes
 
 - Cinco espadas do laboratório 01-B passam a usar o custo progressivo da categoria de ataque. O Escudo de ferro e a Espada de ronda já cadastrados passam a compartilhar a progressão da categoria Defesa ao usar o equipamento. Com base de 0 PA, a sequência no turno é 0, 1, 2, 4 e assim por diante.
