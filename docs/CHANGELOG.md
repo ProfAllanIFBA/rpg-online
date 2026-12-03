@@ -11,7 +11,7 @@
 
 - Cartas comuns e habilidades estruturais aceitam múltiplas consequências por uso. O mestre pode configurar alvos, efeitos diretos e resistências com desfechos e durações próprios. A carta, a ficha e a confirmação mostram essas regras.
 - Espada do torpor equipada no Laboratório 02. O acerto confirmado aplica dano e libera o teste de V contra ND 12. Somente a falha acrescenta Torpor por dois turnos.
-- Migração `20261203142610_rpg9_consequencias_independentes.sql` aplicada. Suítes SQL e teste de recarga e confirmação simultânea executados. Playtest com duas contas e aprovação pendentes. [Roteiro e evidências](PROGRESSO.md#02--dano-e-consequências-independentes--em-validação--03122026).
+- Migração `20261203142610_rpg9_consequencias_independentes.sql` aplicada. Suítes SQL e teste de recarga e confirmação simultânea executados. O proprietário testou a espada na plataforma e aprovou a Etapa 02 em 03/12/2026. O NPC **Personagem Etapa 02** está disponível no Laboratório 01-B para repetir o teste com a conta já cadastrada. [Roteiro e evidências](PROGRESSO.md#02--dano-e-consequências-independentes--aprovada--03122026).
 
 ## 03/12/2026 — Fluxo da ficha e validação de resistência
 
