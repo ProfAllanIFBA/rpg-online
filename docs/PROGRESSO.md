@@ -101,13 +101,32 @@ Para testar como jogador, use a conta convidada e a ficha já confirmada no Labo
 
 [Migração aplicada](../supabase/migrations/20261203173152_rpg9_condicoes_restritivas.sql) · [Suíte 04](../supabase/tests/rpg9_04.sql) · [Cadastro do piloto](../supabase/tests/rpg9_04_laboratorio.sql)
 
+### 05 · Recuperação e encerramento de condições — Em validação — 03/12/2026
+
+O mestre configura atributo, ND, custo em PA e limite em **Turnos → Adicionar efeito → Restrições da condição → Recuperação da condição**. Também pode ajustar a regra com **Editar condição**. A ficha mostra a fórmula, o custo e as tentativas usadas. O servidor aplica o dX da mesa, o atributo atual, os ajustes efetivos e o redutor de Forças. Cada tentativa aceita cobra PA e conta para aquele alvo enquanto aquela aplicação durar. O sucesso encerra a condição no alvo escolhido e recalcula seus bloqueios. A falha mantém a condição ativa. A contagem pausada suspende o gasto de PA. O limite de tentativas por aplicação continua valendo.
+
+O mestre pode habilitar **Ajudar a encerrar** e definir o custo no ajudante. Jogadores usam a própria ficha para ajudar alvos de uma condição pública visível na cena. Cartas comuns e habilidades estruturais podem configurar **Remover uma condição compatível** em um desfecho. A regra compara o tipo cadastrado e encerra a condição ativa compatível mais antiga em cada alvo resolvido. O custo da carta é cobrado no uso. O mestre pode encerrar todos os alvos de um efeito por **Encerrar efeito**. O histórico no chat registra os resultados.
+
+**Teste no Laboratório de Testes**
+
+1. Abra **Fichas → Personagem Etapa 05 → Ver ficha → Escapar de condições**. A Imobilização piloto já está ativa no NPC e bloqueia o movimento. A regra inicial é **F contra ND 11, 1 PA e duas tentativas**. Em **Turnos**, use **Editar condição** para mudar a ND. A aplicação também está disponível como modelo **Imobilização** em **Adicionar efeito**.
+2. Para reproduzir o sucesso com o NPC nas condições iniciais, defina **ND 1** e clique em **Tentar escapar**. Confira o débito de 1 PA, a saída da condição na ficha, o movimento liberado e o resultado no chat. Para testar como jogador, aplique o modelo à ficha **Allan1** e use a conta convidada existente.
+3. Para reproduzir a falha, aplique uma nova Imobilização com **ND 9.999** e limite de **uma tentativa**. Confira que o movimento segue bloqueado e a ficha mostra o limite atingido. Para testar PA insuficiente no NPC, recupere seus 2 PA ao avançar o turno e aplique uma nova condição com ND 9.999 e limite de **três tentativas**. Após duas falhas, o botão fica indisponível por falta de PA. Uma nova aplicação cria seu próprio contador.
+4. Em **Turnos**, use **Ajudar a encerrar** numa Imobilização pública e escolha quem gasta 1 PA para ajudar. Para testar a carta, use **Soltar amarras** na ficha de **Allan1** ou do NPC, selecione um alvo distinto ou o próprio usuário conforme a jogada e confirme em **Resultados das cartas → Resolver**. Confira a remoção do tipo `imobilizacao` e a manutenção de outras condições. Reaplique o modelo e use **Turnos → Encerrar efeito** para verificar a intervenção do mestre.
+
+**Evidências.** A suíte 05 no Supabase exercitou mestre e convidado, sucesso e falha, escopo por alvo, permissão de ficha, cena divergente, bloqueio de teste por outra condição, limite, PA insuficiente, pedido desatualizado, ajuda permitida e recusada, sigilo, remoção por carta, encerramento manual, contagem pausada e dX avulso. As suítes 01-A, 01-B, 02, 03, 04 e PA em combate também passaram. Um ensaio com duas requisições simultâneas no Laboratório registrou uma tentativa, um débito de 1 PA e uma mensagem. O saldo inicial do NPC foi restaurado, a condição do ensaio foi encerrada e a Imobilização piloto segue disponível. Os demais ensaios SQL foram revertidos. Chromium a 390 e 1280 px verificou os controles de escape, ajuda, edição do modelo e remoção com estado simulado.
+
+**Pendente.** Validação manual na plataforma com as contas do mestre e do convidado e aprovação do proprietário.
+
+[Migração aplicada](../supabase/migrations/20261203212511_rpg9_recuperacao_condicoes.sql) · [Suíte 05](../supabase/tests/rpg9_05.sql) · [Cadastro do piloto](../supabase/tests/rpg9_05_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
 | 02 | Dano e consequências independentes | Aprovada | Piloto testado e aprovado pelo proprietário em 03/12/2026. |
 | 03 | Gatilhos automáticos | Em validação | Escudo de revide cadastrado e verificado no Laboratório de Testes. Aguarda aprovação manual. |
 | 04 | Condições restritivas | Aprovada | Aprovada pelo proprietário após conferir a defesa bloqueada em 03/12/2026. |
-| 05 | Recuperação e encerramento de condições | Planejada | — |
+| 05 | Recuperação e encerramento de condições | Em validação | Imobilização e Soltar amarras no Laboratório de Testes. Aguarda teste manual e aprovação. |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
 | 07 | Relógio narrativo | Planejada | Recargas por hora/dia, inclusive por pessoa atendida; efeitos retardados com latência independente da duração, por turnos ou relógio narrativo, conforme plano diretor. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |

@@ -1,11 +1,11 @@
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=2';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=3';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=3';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=4';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=3';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=5';
-import { calcularUso } from './rpg9-jogadas.js?v=28';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=6';
+import { calcularUso } from './rpg9-jogadas.js?v=29';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=1';
+import { motivoRestricao } from './rpg9-condicoes.js?v=2';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 

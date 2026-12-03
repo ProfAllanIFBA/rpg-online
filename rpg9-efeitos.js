@@ -3,7 +3,7 @@ import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=1';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoRestricoes } from './rpg9-condicoes.js?v=2';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
@@ -11,6 +11,9 @@ const exemplos = {
     veneno: { titulo: 'Veneno', duracao: 3, ajustes: { por_turno: { FV: -2 } } },
     silencio: { titulo: 'Silêncio', restricoes: { categorias: ['magia'] }, ajustes: {} },
     paralisia: { titulo: 'Paralisia', restricoes: { movimento: true, acoes: ['usar', 'reagir', 'defender'] }, ajustes: {} },
+    imobilizacao: { titulo: 'Imobilização', texto: 'A condição bloqueia o movimento voluntário.',
+        restricoes: { movimento: true, tipo_condicao: 'imobilizacao', escape: { atributo: 'F', nd: 11, pa: 1, limite: 2 }, ajuda_pa: 1 },
+        ajustes: {}, publico: true },
     recuperacao: { titulo: 'Recuperação', ajustes: { imediato: { FM: 2 } } }
 };
 
@@ -102,14 +105,45 @@ function situacaoDoEfeito(efeito, turnosAtivos) {
 
 function corpoDoEfeito(mesa, efeito) {
     const painel = grupo('rpg9-pilha', no('small', situacaoDoEfeito(efeito, mesa.estado.turnos_ativos !== false)));
-    if (efeito.alvos?.length) painel.append(no('p', 'Alvos · ' + efeito.alvos.map(alvo => efeito.duracao && efeito.alvos.some(a => a.restam !== alvo.restam) ? alvo.nome + ' (' + alvo.restam + ' turnos)' : alvo.nome).join(', ')));
+    if (efeito.alvos?.length) painel.append(no('p', 'Alvos · ' + efeito.alvos.map(alvo => {
+        if (alvo.encerrado) return alvo.nome + ' (encerrado)';
+        if (efeito.duracao && efeito.alvos.some(a => a.restam !== alvo.restam)) return alvo.nome + ' (' + alvo.restam + ' turnos)';
+        return alvo.nome;
+    }).join(', ')));
     if (efeito.texto) painel.append(no('p', efeito.texto, 'rpg9-texto'));
     for (const [momento, rotulo] of momentos) {
         const ajustes = efeito.ajustes?.[momento];
         if (ajustes) painel.append(no('p', rotulo + ' · ' + resumoDosAjustes(ajustes)));
     }
     painel.append(...resumoRestricoes(efeito.restricoes, mesa.estado).map(linha => no('p', linha)));
+    const ajuda = ajudaNaCondicao(mesa, efeito);
+    if (ajuda) painel.append(ajuda);
     return painel;
+}
+
+function ajudaNaCondicao(mesa, efeito) {
+    const custo = efeito.restricoes?.ajuda_pa;
+    if (custo == null || !efeito.ativo || mesa.estado.pode_agir_cena === false) return null;
+    const { mestre, eu, fichas, turnos_ativos } = mesa.estado;
+    if (!mestre && !efeito.visivel_na_cena) return null;
+    const alvos = efeito.alvos.filter(a => a.ativo);
+    const aliados = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
+        && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, custo) && !motivoRestricao(f, 'usar'));
+    if (!aliados.length) return null;
+    return botao('Ajudar a encerrar', () => {
+        const aliado = seletor(aliados.map(f => [f.id, f.nome]));
+        const alvo = seletor([]);
+        const pedido = pedidoRecuperacao(mesa, null, efeito.id, efeito.revisao_condicao);
+        function listarAlvos() {
+            alvo.replaceChildren(...alvos.filter(a => a.id !== aliado.value).map(a => new Option(a.nome, a.id)));
+        }
+        aliado.addEventListener('change', listarAlvos);
+        listarAlvos();
+        mesa.abrirFormulario('Ajudar · ' + nomeDoEfeito(efeito), [
+            campo('Quem ajuda', aliado), campo('Quem recebe ajuda', alvo),
+            no('p', (turnos_ativos === false ? 0 : custo) + ' PA de quem ajuda · Encerra a condição no alvo escolhido.')
+        ], 'Ajudar', () => mesa.operar('ajudar_condicao', { ...pedido, ficha_id: aliado.value, alvo_id: alvo.value }));
+    });
 }
 
 export async function abrirEfeito(mesa, referencia, controle, voltar) {
@@ -175,6 +209,8 @@ function criarEfeito(mesa) {
     modelo.addEventListener('change', () => {
         const dados = exemplos[modelo.value] ?? { ajustes: {} };
         titulo.value = dados.titulo ?? '';
+        texto.value = dados.texto ?? '';
+        publico.querySelector('input').checked = Boolean(dados.publico);
         vigencia.value = dados.duracao ? 'turnos' : 'manual';
         duracao.value = dados.duracao ?? 3;
         ajustes.preencher(dados.ajustes);
@@ -263,15 +299,17 @@ export function mostrarTurnosRpg9(mesa) {
 function cartaoDeEfeito(mesa, efeito) {
     const topo = grupo('rpg9-linha', no('strong', 'E' + efeito.numero + ' · ' + nomeDoEfeito(efeito)));
     if (mesa.estado.mestre && !efeito.instantaneo && !efeito.fim_manual) {
-        topo.append(botao('Editar alvos e duração', () => {
-            const lista=no('fieldset',null,'rpg9-fichas-destino'), ids=new Set(efeito.alvos.map(a=>a.id));
-            lista.append(no('legend','Alvos'), ...mesa.personagens.map(f=>marcar(f.nome,f.id,ids.has(f.id))));
+        topo.append(botao('Editar condição', () => {
+            const lista=no('fieldset',null,'rpg9-fichas-destino'), ids=new Set(efeito.alvos.filter(a=>!a.encerrado).map(a=>a.id));
+            const encerrados = new Set(efeito.alvos.filter(a => a.encerrado).map(a => a.id));
+            lista.append(no('legend','Alvos'), ...mesa.personagens.filter(f => !encerrados.has(f.id)).map(f=>marcar(f.nome,f.id,ids.has(f.id))));
+            const recuperacao = editorRecuperacao(efeito.restricoes);
             const renovar=marcar('Renovar duração para os alvos marcados','sim',false);
             const duracao=entrada('number',efeito.duracao,{min:1,max:9999,placeholder:'Até encerrar'});
-            mesa.abrirFormulario('Editar · '+nomeDoEfeito(efeito),[lista,renovar,campo('Duração a partir de agora',duracao),
+            mesa.abrirFormulario('Editar · '+nomeDoEfeito(efeito),[lista,renovar,campo('Duração a partir de agora',duracao),recuperacao.painel,
                 no('small','Os ajustes imediatos já registrados são preservados.')],'Salvar condição',()=>mesa.operar('editar_condicao',{
                 id:efeito.id,revisao:efeito.revisao_condicao,alvos:[...lista.querySelectorAll('input:checked')].map(i=>i.value),
-                renovar:renovar.querySelector('input').checked,duracao:numero(duracao)}));
+                renovar:renovar.querySelector('input').checked,duracao:numero(duracao),recuperacao_condicao:recuperacao.ler()}));
         }));
         if (efeito.ativo && efeito.ajustes?.por_turno && mesa.estado.turnos_ativos===false)
             topo.append(botao('Aplicar uma ocorrência', () => {

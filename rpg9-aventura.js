@@ -1,8 +1,8 @@
-import { motivoRestricao } from './rpg9-condicoes.js?v=1';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=2';
-import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=3';
+import { motivoRestricao } from './rpg9-condicoes.js?v=2';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=3';
+import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=4';
 import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=3';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=4';
 
 const siglas = reservas.map(([k]) => k);
 const estados = [['preparada', 'Em preparação'], ['aberta', 'Liberada'], ['encerrada', 'Encerrada']];

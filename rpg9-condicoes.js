@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
+import { botao, campo, entrada, grupo, marcar, no, numero, saldoPa, seletor, seletorAtributo, sinal } from './rpg9-ui.js?v=7';
 
 const categoriasPadrao = { Arma: 'arma', 'Proteção': 'protecao', Magia: 'magia',
     Armadilha: 'armadilha', Item: 'item', 'Técnica': 'tecnica' };
@@ -18,6 +18,89 @@ function catalogos(estado) {
     return { cartas, categorias };
 }
 
+export function editorRecuperacao(iniciais = {}) {
+    const escape = marcar('Permitir teste para escapar', 'sim', Boolean(iniciais.escape));
+    const atributo = seletorAtributo(iniciais.escape?.atributo ?? 'F');
+    const limites = { min: 0, max: 9999, step: 1 };
+    const nd = entrada('number', iniciais.escape?.nd ?? 11, { ...limites, min: 1, required: true });
+    const pa = entrada('number', iniciais.escape?.pa ?? 1, { ...limites, required: true });
+    const tentativas = entrada('number', iniciais.escape?.limite ?? 1, { ...limites, min: 1, required: true });
+    const tipo = entrada('text', iniciais.tipo_condicao, { maxLength: 60, pattern: '[a-z0-9\\-]+' });
+    const ajuda = entrada('number', iniciais.ajuda_pa, { ...limites, placeholder: 'Sem ajuda direta' });
+    const campos = grupo('rpg9-grade', campo('Atributo do escape', atributo), campo('ND', nd),
+        campo('Custo do escape em PA', pa), campo('Tentativas por alvo', tentativas));
+    function atualizar() {
+        campos.hidden = !escape.querySelector('input').checked;
+        for (const controle of [atributo, nd, pa, tentativas]) controle.disabled = campos.hidden;
+    }
+    escape.addEventListener('change', atualizar);
+    atualizar();
+    const painel = no('details', null, 'rpg9-categoria');
+    painel.open = Boolean(iniciais.escape || iniciais.tipo_condicao || iniciais.ajuda_pa != null);
+    painel.append(no('summary', 'Recuperação da condição'), escape, campos,
+        campo('Tipo de condição para cartas de remoção', tipo, 'Use letras minúsculas, números e hífens. Exemplo imobilizacao.'),
+        campo('Custo em PA para um aliado encerrar a condição', ajuda, 'Vazio desativa a ajuda direta.'));
+    return { painel, ler(previa = false) {
+        const dados = {};
+        if (!campos.hidden) {
+            const regra = { atributo: atributo.value, nd: numero(nd), pa: numero(pa), limite: numero(tentativas) };
+            if ([nd, pa, tentativas].every(c => c.validity.valid)) dados.escape = regra;
+            else if (!previa) throw new Error('Confira a ND, o custo e o limite do escape.');
+        }
+        if (tipo.value.trim()) {
+            if (!previa && !tipo.validity.valid) throw new Error('Revise o tipo de condição.');
+            dados.tipo_condicao = tipo.value.trim();
+        }
+        if (ajuda.value !== '') {
+            if (!previa && !ajuda.validity.valid) throw new Error('Revise o custo da ajuda.');
+            dados.ajuda_pa = numero(ajuda);
+        }
+        return dados;
+    }};
+}
+
+function resumoEscape(regra) {
+    return '1dX + ' + regra.atributo + ' ≥ ' + regra.nd + ' · ' + regra.pa + ' PA · ' + regra.limite
+        + (regra.limite === 1 ? ' tentativa' : ' tentativas por alvo');
+}
+
+export function motivoAcaoRecuperacao(estado, ficha, custo) {
+    if (estado.pode_agir_cena === false || ficha.na_cena === false) return 'Disponível na cena aberta.';
+    if (ficha.formacao_confirmada === false && ficha.tipo === 'jogador') return 'Confirme a formação da ficha.';
+    if (!estado.mestre && (!estado.dado_livre || estado.vez && estado.vez !== estado.eu)) return 'Aguarde o mestre liberar a sua vez.';
+    if (estado.turnos_ativos !== false && custo > saldoPa(ficha)) return 'PA insuficiente.';
+    return '';
+}
+
+export function pedidoRecuperacao(mesa, fichaId, efeitoId, revisao) {
+    return { pedido: crypto.randomUUID(), ficha_id: fichaId, efeito_id: efeitoId, revisao,
+        cena_id: mesa.cenaId ?? null, sessao_id: mesa.estado.sessao_ativa_id ?? null,
+        turno: mesa.estado.turno, turnos_ativos: mesa.estado.turnos_ativos !== false };
+}
+
+function painelEscapes(mesa, ficha, voltar) {
+    const painel = grupo('rpg9-pilha', no('h3', 'Escapar de condições'));
+    const estado = mesa.estado;
+    for (const item of ficha.escapes_ativos ?? []) {
+        const { regra, titulo, tentativas } = item;
+        const motivo = tentativas >= regra.limite ? 'Limite de tentativas atingido.'
+            : motivoAcaoRecuperacao(estado, ficha, regra.pa)
+                || (!estado.mestre && estado.testes_pendentes?.some(t => t.pode_rolar) ? 'Realize o teste pendente no chat.' : '')
+                || motivoRestricao(ficha, 'teste', null, false, item.id);
+        const pedido = { ...pedidoRecuperacao(mesa, ficha.id, item.id, item.revisao), tentativas };
+        const tentar = botao('Tentar escapar', b => mesa.executar(b, async () => {
+            await mesa.operar('escapar_condicao', pedido);
+            voltar();
+        }));
+        tentar.disabled = Boolean(motivo);
+        painel.append(grupo('rpg9-bloco', no('strong', titulo),
+            no('p', resumoEscape(regra) + ' · Usadas ' + tentativas + '/' + regra.limite),
+            ...(estado.turnos_ativos === false ? [no('small', 'Contagem pausada · 0 PA')] : []),
+            tentar, ...(motivo ? [no('small', motivo)] : [])));
+    }
+    return painel;
+}
+
 export function editorRestricoes(estado, iniciais = {}) {
     const painel = no('details', null, 'rpg9-categoria');
     painel.open = Boolean(Object.keys(iniciais).length);
@@ -26,6 +109,7 @@ export function editorRestricoes(estado, iniciais = {}) {
     const movimento = marcar('Bloquear movimento voluntário', 'sim', iniciais.movimento);
     const recuperacao = marcar('Bloquear recuperação de FV, FM e FE', 'sim', iniciais.recuperacao);
     const listas = {};
+    const recuperacaoCondicao = editorRecuperacao(iniciais);
     function opcoes(chave, rotulo, itens) {
         const caixa = no('details', null, 'rpg9-categoria');
         const marcadas = new Set(iniciais[chave] ?? []);
@@ -42,7 +126,8 @@ export function editorRestricoes(estado, iniciais = {}) {
         movimento, recuperacao,
         opcoes('acoes', 'Ações bloqueadas', Object.entries(acoes).slice(0, 4)),
         opcoes('categorias', 'Categorias bloqueadas', categorias),
-        opcoes('cartas', 'Cartas e habilidades bloqueadas', cartas.map(c => [c.id, c.nome])));
+        opcoes('cartas', 'Cartas e habilidades bloqueadas', cartas.map(c => [c.id, c.nome])),
+        recuperacaoCondicao.painel);
     return { painel, ler(previa = false) {
         const valor = numero(pa);
         if (!previa && valor !== null && (!Number.isInteger(valor) || Math.abs(valor) > 9999))
@@ -57,7 +142,7 @@ export function editorRestricoes(estado, iniciais = {}) {
             if (!previa && ids.length > 30) throw new Error('Selecione até 30 opções em cada grupo.');
             if (ids.length) regra[chave] = ids;
         }
-        return regra;
+        return { ...regra, ...recuperacaoCondicao.ler(previa) };
     }};
 }
 
@@ -69,25 +154,34 @@ export function resumoRestricoes(regra = {}, estado = {}) {
     if (regra.pa) lista.push(sinal(regra.pa) + ' PA enquanto ativa');
     if (regra.acoes?.length) lista.push('Ações bloqueadas · ' + regra.acoes.map(a => acoes[a]).join(', '));
     if (regra.categorias?.length) lista.push('Categorias bloqueadas · ' + regra.categorias.map(id => categorias.get(id) ?? 'Categoria específica').join(', '));
+    if (regra.escape) lista.push('Escapar · ' + resumoEscape(regra.escape));
+    if (regra.tipo_condicao) lista.push('Tipo compatível · ' + regra.tipo_condicao);
+    if (regra.ajuda_pa != null) lista.push('Ajuda direta · ' + regra.ajuda_pa + ' PA do aliado');
     if (regra.cartas?.length) lista.push('Cartas bloqueadas · ' + regra.cartas.map(id => cartas.find(c => c.id === id)?.nome ?? 'Carta ou habilidade específica').join(', '));
     return lista;
 }
 
-export function motivoRestricao(ficha, acao, carta, aparo = false) {
+export function motivoRestricao(ficha, acao, carta, aparo = false, ignorar = null) {
     const excecao = ficha?.excecoes_condicao?.find(x => x.acao === acao && x.carta_id === (carta?.id ?? null));
     const motivos = (ficha?.restricoes_ativas ?? []).filter(({ id, regra }) =>
-        !excecao?.efeitos.includes(id) && (regra[acao] === true || regra.acoes?.includes(acao) ||
+        id !== ignorar && !excecao?.efeitos.includes(id) && (regra[acao] === true || regra.acoes?.includes(acao) ||
             carta && (regra.cartas?.includes(carta.id) || regra.categorias?.includes(carta.categoria_id ?? categoriasPadrao[carta.tipo] ?? 'outro') ||
                 (aparo && regra.categorias?.includes('defesa')))));
     return motivos.length ? 'Bloqueado por ' + [...new Set(motivos.map(e => e.titulo ?? 'Condição ativa'))].join(', ') + '.' : '';
 }
 
-export function condicoesNaFicha(mesa, ficha) {
-    if (!ficha.restricoes_ativas?.length) return null;
+export function condicoesNaFicha(mesa, ficha, voltar) {
+    if (!ficha.restricoes_ativas?.length && !ficha.escapes_ativos?.length) return null;
     const estado = mesa.estado;
-    const painel = grupo('rpg9-pilha', no('h3', 'Condições restritivas'));
-    for (const { titulo, regra } of ficha.restricoes_ativas)
-        painel.append(no('p', titulo + ' · ' + resumoRestricoes(regra, estado).join(' · ')));
+    const painel = grupo('rpg9-pilha');
+    if (ficha.escapes_ativos?.length) painel.append(painelEscapes(mesa, ficha, voltar));
+    if (!ficha.restricoes_ativas?.length) return painel;
+    painel.append(no('h3', 'Condições restritivas'));
+    for (const { titulo, regra } of ficha.restricoes_ativas) {
+        const { escape, ...outrasRegras } = regra;
+        const resumo = resumoRestricoes(outrasRegras, estado);
+        if (resumo.length) painel.append(no('p', titulo + ' · ' + resumo.join(' · ')));
+    }
     const { cartas } = catalogos(estado);
     for (const x of ficha.excecoes_condicao ?? []) {
         const nome = cartas.find(c => c.id === x.carta_id)?.nome;
