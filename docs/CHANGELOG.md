@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Planejamento da Resistência Avulsa
+
+- A Etapa 12 prevê uma resposta avulsa com escolha de atributo e carta opcional. O mestre pode confirmar ou pedir que se refaça a resistência pelo chat.
+- A Etapa 06 trata dos bônus aplicáveis por tipo de dano ou efeito. A Etapa 44 cobre correções após a consequência aplicada. Registro documental de funcionalidades planejadas.
+
 ## 03/12/2026 — Documentação canônica e planejamento de equipamento
 
 - A branch main reúne as instruções do projeto. AGENTS.md incorpora o fluxo por etapa, os modelos recomendados e a organização das conversas do guia operacional.
