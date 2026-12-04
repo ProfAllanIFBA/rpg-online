@@ -1,6 +1,6 @@
-import { motivoRestricao } from './rpg9-condicoes.js?v=3';
+import { motivoRestricao } from './rpg9-condicoes.js?v=4';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=5';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=6';
 
 function contexto(mesa) {
     return { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };

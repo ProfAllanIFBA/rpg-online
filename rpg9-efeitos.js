@@ -3,7 +3,7 @@ import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=3';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=4';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
@@ -137,17 +137,25 @@ function ajudaNaCondicao(mesa, efeito) {
         && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, custo)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
     if (!aliados.length) return null;
-    return botao('Ajudar a encerrar', () => {
+    const destinos = alvos.filter(a => aliados.some(f => f.id !== a.id));
+    return botao(destinos.length === 1 ? 'Ajudar ' + destinos[0].nome : 'Ajudar outro personagem', () => {
         const aliado = seletor(aliados.map(f => [f.id, f.nome]));
         const alvo = seletor([]);
+        const acao = no('p');
         const pedido = pedidoRecuperacao(mesa, null, efeito.id, efeito.revisao_condicao);
+        function descreverAjuda() {
+            acao.textContent = aliado.selectedOptions[0].text + (regra.ajuda_teste ? ' fará o teste para ajudar ' : ' vai ajudar ')
+                + alvo.selectedOptions[0].text + '.';
+        }
         function listarAlvos() {
-            alvo.replaceChildren(...alvos.filter(a => a.id !== aliado.value).map(a => new Option(a.nome, a.id)));
+            alvo.replaceChildren(...destinos.filter(a => a.id !== aliado.value).map(a => new Option(a.nome, a.id)));
+            descreverAjuda();
         }
         aliado.addEventListener('change', listarAlvos);
+        alvo.addEventListener('change', descreverAjuda);
         listarAlvos();
-        mesa.abrirFormulario('Ajudar · ' + nomeDoEfeito(efeito), [
-            campo('Quem ajuda', aliado), campo('Quem recebe ajuda', alvo),
+        mesa.abrirFormulario('Ajuda de aliado · ' + nomeDoEfeito(efeito), [
+            campo('Quem ajuda', aliado), campo('Quem recebe ajuda', alvo), acao,
             no('p', (turnos_ativos === false ? 0 : custo) + ' PA de quem ajuda · ' + resumoAjuda(regra))
         ], regra.ajuda_teste ? 'Rolar ajuda' : 'Ajudar', () =>
             mesa.operar('ajudar_condicao', { ...pedido, ficha_id: aliado.value, alvo_id: alvo.value }));
@@ -207,7 +215,7 @@ function criarEfeito(mesa) {
     const vigencia = seletor([['manual', 'Até o mestre encerrar'], ['turnos', 'Por turnos']], 'manual');
     const duracao = entrada('number', 3, { min: 1, max: 9999, required: true });
     const campoDuracao = campo('Quantidade de turnos', duracao);
-    const publico = marcar('Mostrar em Cartas em jogo', 'sim', false);
+    const publico = marcar('Mostrar em Cartas e condições em jogo', 'sim', false);
     const alvos = selecionarAlvos(mesa);
     const ajustes = editorDeAjustes();
     let restricoes = editorRestricoes(mesa.estado);

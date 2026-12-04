@@ -1,5 +1,5 @@
 import { resumoGatilhos } from './rpg9-gatilhos.js?v=3';
-import { resumoIndependentes } from './rpg9-consequencias.js?v=5';
+import { resumoIndependentes } from './rpg9-consequencias.js?v=6';
 import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=7';
@@ -7,11 +7,11 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=5';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=6';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=8';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=9';
 
-import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=3';
+import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=4';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -22,7 +22,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=15';
+import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=16';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=3';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=4';
 
