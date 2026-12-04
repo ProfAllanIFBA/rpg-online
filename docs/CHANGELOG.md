@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 04/12/2026 — Etapa 08 · Fabricação, reparação e consumíveis
+
+- **Oficina** cadastra receitas de fabricação e reparação com ingredientes, duração, teste opcional e resultado. O relógio entrega a produção no marco previsto e aplica o reparo até o máximo de Estrutura. O estado persiste na ficha e na Oficina.
+- **Usar carta** desconta as doses ou cargas configuradas junto com os demais custos. O exemplar vazio segue o destino configurado e o vínculo obrigatório. A confirmação da ação e os ajustes manuais continuam disponíveis.
+- Migrações `20261204040519` e `20261204052650` aplicadas no Supabase. Passaram a suíte 08, oito suítes de regressão e as submissões concorrentes de fabricação, reparação, avanço e última tocha. O chat do Laboratório tem o resumo e a cena **Etapa 08 · Oficina** tem o histórico da reparação e das tochas. Ensaio de ponta a ponta no navegador e aprovação do proprietário pendentes. [Roteiro e evidências](PROGRESSO.md#08--fabricação-reparação-e-consumíveis--em-validação--04122026).
+
 ## 03/12/2026 — Etapa 07 · Relógio narrativo
 
 - **Turnos e efeitos** mostra o calendário e permite ao mestre avançar minutos, horas e dias. O servidor processa vencimentos e recargas em ordem de tempo. Um avanço reenviado com a referência antiga é recusado.
