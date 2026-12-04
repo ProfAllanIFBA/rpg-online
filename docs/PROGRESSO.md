@@ -174,6 +174,26 @@ Em **Adicionar efeito** e nos editores das cartas, **Ativar após** e **Duraçã
 
 [Migração aplicada](../supabase/migrations/20261204032126_rpg9_relogio_narrativo.sql) · [Suíte 07](../supabase/tests/rpg9_07.sql) · [Cadastro do piloto](../supabase/tests/rpg9_07_laboratorio.sql)
 
+### 08 · Fabricação, reparação e consumíveis — Em validação — 04/12/2026
+
+Em **Oficina**, o mestre cadastra receitas de fabricação ou reparação. Define as quantidades dos ingredientes, a duração narrativa, a carta produzida ou os pontos de Estrutura e, opcionalmente, o atributo e a ND. O servidor consome os ingredientes ao iniciar. Quando há teste, o dX é rolado com os ajustes da ficha no início e o resultado é revelado no prazo. A falha encerra o trabalho sem devolver os ingredientes. O mestre escolhe quais receitas os jogadores podem iniciar com suas próprias fichas.
+
+O relógio conclui cada trabalho no seu marco, inclusive quando um avanço cruza vários prazos. A fabricação entrega ao inventário. Quando o saldo máximo ou um bloqueio impede a entrega, o resultado fica na Oficina para recolher depois. A reparação soma os pontos autorizados até a Estrutura máxima da arma ou proteção. O ajuste manual na ficha continua disponível ao mestre.
+
+Em **Cartas**, o editor de uso permite definir quantas doses ou cargas a ação gasta e o destino ao esgotar. Em **Usar carta**, a quantidade sai do mesmo exemplar em que o mestre consulta o saldo. PA, reservas e confirmação seguem o fluxo da jogada. Um vínculo obrigatório ativo mantém o exemplar na ficha, mesmo vazio.
+
+**Roteiro no Laboratório de Testes**
+
+1. Abra o chat principal para ver Allan1 consumir 2 Folhas do Vau e 1 Seiva de Névoa e receber 1 dose de **Veneno do Vau** no Monte após uma hora. A dose permanece na ficha convidada. Em **Oficina → Veneno do Vau → Fabricar**, a receita pode ser repetida com ingredientes disponíveis. Avance o relógio em **Turnos e efeitos**.
+2. Em **Cena → Etapa 08 · Oficina**, o histórico mostra **Reparo de oficina** gastar 1 Placa de reparo e recuperar o escudo do **Personagem Etapa 08** de 2 para 4/5 de Estrutura. Para repetir, escolha uma arma ou proteção danificada em **Oficina → Reparo de oficina → Reparar** e avance 10 minutos de jogo.
+3. O mesmo histórico registra as três tochas, cada uma por 1 PA, e o Descarte do conjunto vazio. A ficha Allan1 tem outro conjunto de três no Monte para repetir por **Preparar → Usar carta**. Avance o turno se precisar repor PA.
+
+**Evidências.** A suíte reversível passou no Supabase com falta de ingredientes, teste opcional com sucesso e falha, avanço além do prazo, arma e proteção, teto de Estrutura, permissão de mestre e convidado, nova leitura de estado, última carga, duas unidades por uso, custos em PA/FM, vínculo obrigatório e confirmação reenviada. Passaram também as oito suítes de regressão das etapas anteriores e do PA. Na demonstração persistida, requisições em conexões concorrentes reutilizaram um único trabalho de fabricação e um único reparo. Um avanço repetido foi recusado. Na última tocha, houve um único débito de 1 PA e uma única baixa de estoque. Uma nova consulta com a identidade de Allan1 retornou a fabricação concluída e exatamente uma dose. As migrações aplicadas são `20261204040519` e `20261204052650`.
+
+**Pendente.** Ensaio de ponta a ponta com login e recarga no navegador e aprovação explícita do proprietário.
+
+[Migração da Oficina](../supabase/migrations/20261204040519_rpg9_fabricacao.sql) · [Suíte 08](../supabase/tests/rpg9_08.sql) · [Cadastro do piloto](../supabase/tests/rpg9_08_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -183,7 +203,7 @@ Em **Adicionar efeito** e nos editores das cartas, **Ativar após** e **Duraçã
 | 05 | Recuperação e encerramento de condições | Aprovada | Aprovada pelo proprietário em 03/12/2026. Imobilização e Soltar amarras seguem no Laboratório de Testes. |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Em validação | Piloto cadastrado no Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 07 | Relógio narrativo | Em validação | Pilotos e resultados no chat do Laboratório de Testes. Aguarda validação prática do proprietário. |
-| 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
+| 08 | Fabricação, reparação e consumíveis | Em validação | Oficina, receitas, reparação e consumíveis. Pilotos e testes no Laboratório. |
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |

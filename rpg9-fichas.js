@@ -11,7 +11,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=9';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=12';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=13';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=4';
 
@@ -24,7 +24,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=19';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=20';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=4';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=5';
 
@@ -364,7 +364,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
             else if (mestre && tipo !== 'modelo' && !descartada && estoque.quantidade > 0 && carta.uso?.vinculo_obrigatorio) {
                 linha.append(botaoMover('Vincular por ordem do mestre', carta, 'vincular_obrigatorio'));
             }
-            const limitado=carta.uso?.cargas || carta.uso?.destino === 'consumir';
+            const limitado=carta.uso?.consumo || carta.uso?.cargas || carta.uso?.destino === 'consumir';
             if (carta.uso?.estrutura || carta.uso?.desgaste) {
                 const partes = [];
                 if (carta.uso.estrutura) partes.push('Estrutura '+(estoque.estrutura ?? carta.uso.estrutura)+'/'+carta.uso.estrutura);
@@ -373,7 +373,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
                 if (mestre) linha.append(botao('Reparar ou ajustar', () => {
                     const vida=entrada('number',estoque.estrutura ?? carta.uso.estrutura,{min:0,max:carta.uso.estrutura}), uso=entrada('number',estoque.desgaste ?? 0,{min:0,max:9999});
                     mesa.abrirFormulario(carta.nome,[...(carta.uso.estrutura ? [campo('Estrutura atual',vida)] : []),...(carta.uso.desgaste ? [campo('Desgaste acumulado',uso)] : [])],
-                        'Salvar reparo',()=>mesa.operar('vinculo',{ficha_id:id,carta_id:carta.id,movimento:'reparar',estrutura:numero(vida),desgaste:numero(uso)}));
+                        'Salvar reparo',()=>mesa.operar('vinculo',{ficha_id:id,carta_id:carta.id,movimento:'reparar',estrutura:numero(vida),desgaste:numero(uso),revisao_estoque:ficha.revisao}));
                 }));
             }
             if (mestre && !vinculada && estoque.quantidade!==0 && ficha.tipo!=='modelo' && !rascunho) linha.append(botao('Transferir', () => {
@@ -384,10 +384,11 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
             }));
             if (!limitado && estoque.quantidade===0) linha.append(no('small','Sem exemplar nesta ficha'));
             if (limitado) linha.append(no('small',(estoque.quantidade ?? 1)+' dose(s) ou carga(s)'));
-            if (limitado && mestre) linha.append(botao('Ajustar quantidade', () => {
+            if (!limitado && estoque.quantidade > 1) linha.append(no('small', 'Quantidade · ' + estoque.quantidade));
+            if (mestre && estoque.quantidade != null) linha.append(botao('Ajustar quantidade', () => {
                 const qt=entrada('number',estoque.quantidade ?? 1,{min:0,max:9999,required:true});
                 mesa.abrirFormulario('Quantidade · '+carta.nome,[campo('Quantidade desta ficha',qt)],'Salvar',() => mesa.operar('vinculo',
-                    {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt)}));
+                    {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt),revisao_estoque:ficha.revisao}));
             }));
             if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) linha.append(botaoMover(estoque.empunhada?'Desequipar':'Equipar',carta,
                 estoque.empunhada?'desequipar':'empunhar',podeEditar && (estoque.empunhada ? !vinculada : nivelOk(carta)) && (mestre || mesa.estado.pode_agir_cena!==false)));
@@ -801,6 +802,7 @@ function regrasDaCarta(carta, estado) {
     if (cons.texto && !carta.texto?.includes(cons.texto)) corpo.push(no('p',cons.texto,'rpg9-texto'));
     if (carta.uso?.estrutura) corpo.push(no('small','Estrutura · '+carta.uso.estrutura));
     if (carta.uso?.desgaste) corpo.push(no('small','1 natural ao aparar · reduz '+(carta.uso.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus em 1')));
+    corpo.push(...resumoConsumo(carta.uso).map(texto => no('small', texto)));
     if (carta.uso?.destino==='monte' || carta.uso?.destino==='descarte') corpo.push(no('small','Após usar · '+(carta.uso.destino==='monte'?'Monte':'Descarte')));
     const vinculo = modosVinculoObrigatorio[carta.uso?.vinculo_obrigatorio];
     if (vinculo) corpo.push(no('small', 'Maldição · ' + vinculo + '. Enquanto vinculada, esta carta não pode ser desequipada, guardada, descartada ou transferida. Só o mestre pode liberar.'));

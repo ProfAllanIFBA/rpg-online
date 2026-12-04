@@ -128,6 +128,14 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
     const estrutura = entrada('number',uso.estrutura,{min:1,max:9999,placeholder:'Sem estrutura'});
     const desgaste = seletor([['','Sem desgaste'],['faixas','Reduzir as três faixas da arma'],['defesa','Reduzir o bônus de defesa']],uso.desgaste ?? '');
     const cargas = marcar('Gastar uma carga por uso', 'sim', uso.cargas);
+    const consumo = entrada('number', uso.consumo, { min: 1, max: 9999, placeholder: 'Conforme a opção acima' });
+    const esgotamento = seletor([['','Padrão da carta'],['mao','Ficar na Mão'],['monte','Voltar ao Monte'],['descarte','Ir ao Descarte']],
+        uso.destino_esgotado ?? '');
+    const atualizarEsgotamento = () => { esgotamento.disabled = !consumo.value && !checado(cargas) && destino.value !== 'consumir'; };
+    consumo.addEventListener('input', atualizarEsgotamento);
+    cargas.addEventListener('change', atualizarEsgotamento);
+    destino.addEventListener('change', atualizarEsgotamento);
+    atualizarEsgotamento();
     const cons = uso.consequencia ?? {};
     const recarga = seletor([['', 'Sem recarga pelo relógio'], ...Object.entries(frequenciasNarrativas)], uso.recarga ?? '');
     const tempo = editorTempo(cons);
@@ -170,7 +178,7 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
         grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))), campo('Frequência pelo relógio narrativo', recarga),
         ...(!basica ? [empunhar,
             campo('Ativação do vínculo obrigatório', vinculo, 'Enquanto vinculada, a carta fica com o personagem até o mestre liberar este exemplar. Equipar, usar e gastar cargas seguem as regras da carta.'),
-            campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
+            campo('Após o uso', destino), cargas, campo('Doses ou cargas por uso', consumo), campo('Ao esgotar', esgotamento), campo('Estrutura máxima',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano), tiposDano.painel, tiposEfeito.painel,
         campo('Nome da condição', titulo), campo('Descrição', texto), tempo.ativacao, tempo.vigencia,
         ajustes.painel, campo('Ao reaplicar a condição com esta carta',repetir), publico, extras.painel, gatilhos.painel);
@@ -207,7 +215,9 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
         }
         return { ...(recarga.value && { recarga: recarga.value }), ...(regras.length && { gatilhos: regras }), ...(Object.keys(regrasAfinidade).length && { afinidades: regrasAfinidade }), ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
             ...(!basica && vinculo.value && { vinculo_obrigatorio: vinculo.value }),
-            ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
+            ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }),
+            ...(!basica && !estrutural && consumo.value && { consumo: numero(consumo) }),
+            ...(!basica && !estrutural && !esgotamento.disabled && esgotamento.value && { destino_esgotado: esgotamento.value }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
             ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: {
                 atributo: defesa.value, bonus: numero(bonus) ?? 0, pa: numero(pa) ?? 0,
                 ...(checado(progressivo) && { progressivo: true })
@@ -236,9 +246,19 @@ export function resumoUso(carta, estado) {
     if (u.recarga) lista.push(frequenciasNarrativas[u.recarga]);
     lista.push(...resumoTipos(c), ...resumoAfinidades(u.afinidades));
     lista.push(...resumoIndependentes(c, estado), ...resumoGatilhos(carta.uso, estado));
-    if (u.destino === 'consumir' || u.cargas) lista.push('Gasta uma dose ou carga');
+    lista.push(...resumoConsumo(u));
     if (['monte','descarte'].includes(u.destino)) lista.push('Após o uso · ' + (u.destino === 'monte' ? 'Monte' : 'Descarte'));
     return lista;
+}
+
+export function resumoConsumo(uso = {}) {
+    const consumo = uso.consumo ?? (uso.cargas || uso.destino === 'consumir' ? 1 : 0);
+    const destino = uso.destino_esgotado ?? (uso.destino === 'consumir' ? 'descarte' : null);
+    const zonas = { mao: 'Mão', monte: 'Monte', descarte: 'Descarte' };
+    return [
+        ...(consumo ? ['Doses ou cargas por uso · ' + consumo] : []),
+        ...(destino ? ['Ao esgotar · ' + zonas[destino]] : [])
+    ];
 }
 
 export function painelResolucao(mesa) {
