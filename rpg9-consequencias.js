@@ -1,5 +1,5 @@
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=6';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=7';
 
 import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=4';
 

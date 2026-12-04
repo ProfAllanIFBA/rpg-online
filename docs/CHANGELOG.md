@@ -1,5 +1,9 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 05 · Aviso de PA insuficientes na ajuda
+
+- A ajuda de aliado fica visível e desativada quando os possíveis ajudantes estão sem PA suficientes. O aviso mostra o custo e o saldo disponível. O Chromium a 390 e 1280 px verificou a ajuda com saldo baixo, PA reservados, ajuda gratuita e a seleção de ajudantes pelo mestre.
+
 ## 03/12/2026 — Etapa 05 · Texto de escape e de ajuda
 
 - Ficha, diálogo e histórico identificam quem tenta escapar por conta própria ou quem ajuda outro personagem. A cena lista as condições ao lado das cartas e o editor marca o tipo para remoção por carta como opcional.

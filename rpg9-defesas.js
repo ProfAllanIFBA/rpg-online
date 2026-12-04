@@ -1,5 +1,5 @@
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=7';
-import { custoDeAparo } from './rpg9-aventura.js?v=16';
+import { custoDeAparo } from './rpg9-aventura.js?v=17';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=4';
 
