@@ -1,4 +1,4 @@
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, saldoPa, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
@@ -133,12 +133,14 @@ function ajudaNaCondicao(mesa, efeito) {
         return no('small', 'Realize o teste pendente no chat para poder rolar a ajuda.');
     }
     const alvos = efeito.alvos.filter(a => a.ativo && !a.recuperacao_agendada);
-    const aliados = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
-        && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, custo)
+    const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
+        && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, 0)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
-    if (!aliados.length) return null;
-    const destinos = alvos.filter(a => aliados.some(f => f.id !== a.id));
-    return botao(destinos.length === 1 ? 'Ajudar ' + destinos[0].nome : 'Ajudar outro personagem', () => {
+    if (!candidatos.length) return null;
+    const custoAtual = turnos_ativos === false ? 0 : custo;
+    const aliados = candidatos.filter(f => saldoPa(f) >= custoAtual);
+    const destinos = alvos.filter(a => (aliados.length ? aliados : candidatos).some(f => f.id !== a.id));
+    const ajudar = botao(destinos.length === 1 ? 'Ajudar ' + destinos[0].nome : 'Ajudar outro personagem', () => {
         const aliado = seletor(aliados.map(f => [f.id, f.nome]));
         const alvo = seletor([]);
         const acao = no('p');
@@ -156,10 +158,16 @@ function ajudaNaCondicao(mesa, efeito) {
         listarAlvos();
         mesa.abrirFormulario('Ajuda de aliado · ' + nomeDoEfeito(efeito), [
             campo('Quem ajuda', aliado), campo('Quem recebe ajuda', alvo), acao,
-            no('p', (turnos_ativos === false ? 0 : custo) + ' PA de quem ajuda · ' + resumoAjuda(regra))
+            no('p', custoAtual + ' PA de quem ajuda · ' + resumoAjuda(regra))
         ], regra.ajuda_teste ? 'Rolar ajuda' : 'Ajudar', () =>
             mesa.operar('ajudar_condicao', { ...pedido, ficha_id: aliado.value, alvo_id: alvo.value }));
     });
+    if (aliados.length) return ajudar;
+    ajudar.disabled = true;
+    const saldo = candidatos.length === 1
+        ? `${candidatos[0].nome} tem ${saldoPa(candidatos[0])} PA disponíveis.`
+        : `O maior saldo entre os ajudantes é ${Math.max(...candidatos.map(saldoPa))} PA.`;
+    return grupo('rpg9-pilha', ajudar, no('small', `PA insuficientes. A ajuda custa ${custoAtual} PA. ${saldo}`));
 }
 
 export async function abrirEfeito(mesa, referencia, controle, voltar) {
