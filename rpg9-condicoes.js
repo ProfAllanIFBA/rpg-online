@@ -54,7 +54,7 @@ export function editorRecuperacao(iniciais = {}) {
     const painel = no('details', null, 'rpg9-categoria');
     painel.open = Boolean(iniciais.escape || iniciais.tipo_condicao || iniciais.ajuda_pa != null);
     painel.append(no('summary', 'Recuperação da condição'), escape, campos,
-        campo('Tipo de condição para cartas de remoção', tipo, 'Use letras minúsculas, números e hífens. Exemplo imobilizacao.'),
+        campo('Tipo para cartas de remoção (opcional)', tipo, 'Preencha para permitir remoção por uma carta compatível. Use letras minúsculas, números e hífens.'),
         campo('Custo em PA para um aliado encerrar a condição', ajuda, 'Em branco, desativa a ajuda externa. Use 0 se for gratuita.'),
         opcoesAjuda);
     return { painel, ler(previa = false) {
@@ -117,7 +117,7 @@ function painelEscapes(mesa, ficha, voltar) {
                 || (!estado.mestre && estado.testes_pendentes?.some(t => t.pode_rolar) ? 'Realize o teste pendente no chat.' : '')
                 || motivoRestricao(ficha, 'teste', null, false, item.id);
         const pedido = { ...pedidoRecuperacao(mesa, ficha.id, item.id, item.revisao), tentativas };
-        const tentar = botao('Tentar escapar', b => mesa.executar(b, async () => {
+        const tentar = botao('Tentar escapar por conta própria', b => mesa.executar(b, async () => {
             await mesa.operar('escapar_condicao', pedido);
             voltar();
         }));

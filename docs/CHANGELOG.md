@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 05 · Texto de escape e de ajuda
+
+- Ficha, diálogo e histórico identificam quem tenta escapar por conta própria ou quem ajuda outro personagem. A cena lista as condições ao lado das cartas e o editor marca o tipo para remoção por carta como opcional.
+- Migração `20261204010510_rpg9_textos_escape_e_ajuda.sql` aplicada. Os textos foram verificados na suíte SQL 05 e em Chromium a 390 e 1280 px.
+
 ## 03/12/2026 — Etapa 05 · Ajuda com teste e recuperação por turnos
 
 - A ajuda externa por condição passou a oferecer modo automático ou teste com atributo do ajudante e ND própria ou herdada. O chat registra o teste e seu desfecho. Condições antigas com custo de ajuda continuam em modo automático.

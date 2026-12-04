@@ -94,7 +94,7 @@ begin
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     perform public.rpg9_operar(sala.id,'encerrar_efeito',jsonb_build_object('id',outro_bloqueio));
     resultado:=public.rpg9_operar(sala.id,'escapar_condicao',pedido);
-    assert resultado#>>'{evento,conteudo}' like '%Sucesso, condição encerrada%';
+    assert resultado#>>'{evento,conteudo}' like '%Escape próprio%Sucesso, condição encerrada%';
     assert (select pa=1 from rpg9.fichas where id=npc);
     assert not exists(select from rpg9.bloqueios_condicao(sala.id,npc,'movimento') e where e.id=sucesso);
     assert exists(select from rpg9.bloqueios_condicao(sala.id,ficha,'movimento') e where e.id=sucesso);
@@ -139,7 +139,7 @@ begin
     assert (select pa=0 from rpg9.fichas where id=ficha);
     update rpg9.fichas set pa=2 where id=ficha;
     resultado:=public.rpg9_operar(sala.id,'ajudar_condicao',pedido);
-    assert resultado#>>'{evento,conteudo}' like '%Ajuda%encerrou Imobilização SQL ajuda%';
+    assert resultado#>>'{evento,conteudo}' like '%Ajuda de aliado%Allan1 encerrou Imobilização SQL ajuda%';
     assert not (public.rpg9_operar(sala.id,'ajudar_condicao',pedido) ? 'evento');
     assert (select pa=1 from rpg9.fichas where id=ficha);
     assert not exists(select from rpg9.efeitos_ativos_da_ficha(sala.id,npc) e where e.id=ajuda);
@@ -225,7 +225,7 @@ begin
     perform set_config('request.jwt.claim.sub',ajudante.dono_id::text,true);
     pedido:=pg_temp.pedido_recuperacao(sala.id,ajudante.id,efeito)||jsonb_build_object('alvo_id',alvo);
     resultado:=public.rpg9_operar(sala.id,'ajudar_condicao',pedido);
-    assert resultado#>>'{evento,conteudo}' like '%d20%C atual%ND 9999%Falha, condição mantida%';
+    assert resultado#>>'{evento,conteudo}' like '%Ajuda de aliado · Allan1 tentou ajudar Personagem Etapa 05%d20%C atual%ND 9999%Falha, condição mantida%';
     assert (select pa=3 from rpg9.fichas where id=ajudante.id);
     assert not (public.rpg9_operar(sala.id,'ajudar_condicao',pedido) ? 'evento');
     assert (select not recuperacao_agendada from rpg9.efeitos_alvos where efeito_id=efeito and ficha_id=alvo);

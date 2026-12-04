@@ -1,7 +1,7 @@
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=5';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=6';
 
-import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=3';
+import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=4';
 
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };

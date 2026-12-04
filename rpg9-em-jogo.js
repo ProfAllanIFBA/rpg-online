@@ -1,13 +1,13 @@
 import { botao, campo, grupo, no, seletor, textoVazio } from './rpg9-ui.js?v=7';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { abrirEfeito, nomeDoEfeito } from './rpg9-efeitos.js?v=5';
+import { abrirEfeito, nomeDoEfeito } from './rpg9-efeitos.js?v=6';
 
 const chaveDaFoto = carta => carta.carta_id + ':' + carta.revisao;
 
 export function painelCartasEmJogo(mesa) {
     const conteudo = grupo('rpg9-pilha');
     const elemento = no('details', null, 'rpg9-categoria rpg9-em-jogo');
-    const titulo = no('summary', 'Cartas em jogo');
+    const titulo = no('summary', 'Cartas e condições em jogo');
     const cache = new Map();
     const pendentes = new Set();
     let pinos = [];
@@ -25,7 +25,7 @@ export function painelCartasEmJogo(mesa) {
         const estado = mesa.estado;
         const cartas = estado.cartas_em_jogo ?? [];
         const efeitos = (estado.efeitos ?? []).filter(e => e.ativo && e.visivel_na_cena);
-        titulo.textContent = 'Cartas em jogo' + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
+        titulo.textContent = 'Cartas e condições em jogo' + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
         const atual = JSON.stringify([estado.mestre, estado.cena_acoes, estado.sessao_ativa_id, cartas, efeitos,
             pinos.map(({ id, nome, avatar }) => [id, nome, avatar])]);
         if (assinatura === atual) return;
