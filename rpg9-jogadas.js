@@ -14,7 +14,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=19';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=20';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -380,9 +380,14 @@ function escolherCartas(mesa, fichas, escolhida) {
         const item = grupo('rpg9-bloco');
         const marcarUso = marcar(carta.nome, carta.id, (!contaTurnos || carta.pa != null) && Boolean(salvas?.includes(carta.id)));
         const usar = marcarUso.querySelector('input'), rotulo = marcarUso.querySelector('span');
-        usar.disabled = contaTurnos && carta.pa == null;
-        if (usar.disabled) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
+        const consumo = carta.uso?.consumo ?? (carta.uso?.cargas || carta.uso?.destino === 'consumir' ? 1 : 0);
+        const ficha = mesa.estado.fichas.find(f => f.id === personagem.value);
+        const estoque = ficha?.estoque?.[carta.id]?.quantidade ?? 0;
+        usar.disabled = (contaTurnos && carta.pa == null) || consumo > estoque;
+        if (usar.disabled) usar.checked = false;
+        if (contaTurnos && carta.pa == null) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
         item.append(marcarUso);
+        if (consumo) item.append(no('small', estoque + ' disponível(is) · ' + consumo + ' por uso'));
         const selecionada = () => usar.checked;
         const recarga = carta.uso?.recarga;
         if (recarga) item.append(no('small', frequenciasNarrativas[recarga]));
