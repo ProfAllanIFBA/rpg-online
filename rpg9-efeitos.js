@@ -1,3 +1,4 @@
+import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, saldoPa, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
@@ -116,6 +117,7 @@ function corpoDoEfeito(mesa, efeito) {
         const ajustes = efeito.ajustes?.[momento];
         if (ajustes) painel.append(no('p', rotulo + ' · ' + resumoDosAjustes(ajustes)));
     }
+    if (efeito.etiquetas?.length) painel.append(no('p', textoEtiquetas('Tipos do efeito', efeito.etiquetas)));
     painel.append(...resumoRestricoes(efeito.restricoes, mesa.estado).map(linha => no('p', linha)));
     const ajuda = ajudaNaCondicao(mesa, efeito);
     if (ajuda) painel.append(ajuda);
@@ -226,6 +228,10 @@ function criarEfeito(mesa) {
     const publico = marcar('Mostrar em Cartas e condições em jogo', 'sim', false);
     const alvos = selecionarAlvos(mesa);
     const ajustes = editorDeAjustes();
+    const tipos = editorEtiquetas('Etiquetas do efeito');
+    const ignorar = marcar('Aplicar mesmo com proteção contra estas etiquetas', 'sim', false);
+    ignorar.hidden = true;
+    tipos.controle.addEventListener('input', () => { ignorar.hidden = !tipos.ler(true).length; });
     let restricoes = editorRestricoes(mesa.estado);
     const painelRestricoes = grupo('rpg9-pilha', restricoes.painel);
     const atualizar = () => { campoDuracao.hidden = duracao.disabled = vigencia.value !== 'turnos'; };
@@ -252,12 +258,16 @@ function criarEfeito(mesa) {
         grupo('rpg9-grade', campo('Duração', vigencia), campoDuracao),
         no('h3', 'Ajustes numéricos'),
         no('small', '“Enquanto ativo” altera o valor em jogo. Os ajustes de uma vez ou por turno alteram o campo Atual.'),
-        ajustes.painel, painelRestricoes, publico
-    ], 'Aplicar efeito', () => mesa.operar('efeito', {
-        id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(), restricoes: restricoes.ler(),
-        alvos: alvos.ler(), duracao: duracao.disabled ? null : numero(duracao),
-        publico: publico.querySelector('input').checked
-    }));
+        ajustes.painel, painelRestricoes, tipos.painel, ignorar, publico
+    ], 'Aplicar efeito', () => {
+        const etiquetas = tipos.ler();
+        return mesa.operar('efeito', {
+            id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(), restricoes: restricoes.ler(),
+            alvos: alvos.ler(), duracao: duracao.disabled ? null : numero(duracao),
+            publico: publico.querySelector('input').checked,
+            ...(etiquetas.length && { etiquetas, ignorar_protecao_condicao: ignorar.querySelector('input').checked })
+        });
+    });
 }
 
 function abrirSaque(mesa) {

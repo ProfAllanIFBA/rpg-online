@@ -129,6 +129,33 @@ O mestre pode habilitar a ajuda de um aliado e definir o custo no ajudante. Joga
 
 [Migração aplicada](../supabase/migrations/20261203212511_rpg9_recuperacao_condicoes.sql) · [Suíte 05](../supabase/tests/rpg9_05.sql) · [Cadastro do piloto](../supabase/tests/rpg9_05_laboratorio.sql)
 
+### 06 · Tipos de dano, imunidades e vulnerabilidades — Em validação — 03/12/2026
+
+Etiquetas configuráveis identificam o dano, cada teste de resistência e cada efeito. A carta comum e a habilidade estrutural usam as mesmas regras. Em **Cartas estruturais**, o mestre edita as afinidades de raças e arquétipos vinculados. Em **Fichas → Editar ficha**, configura afinidades próprias de NPCs e criaturas. Em **Cartas → Editar carta e acesso**, configura as afinidades de equipamentos e suas etiquetas de uso. As afinidades do equipamento valem enquanto estiver equipado e pronto. As consultas usam as permissões da ficha, da carta e da condição. O histórico informa o resultado, sem identificar a fonte de afinidades privadas.
+
+**Ordem de cálculo.** No momento da confirmação, cada alvo que recebe dano é calculado em separado.
+
+1. Determine o dano bruto pela rolagem ou pelo valor informado pelo mestre. Dano bruto zero fica em zero.
+2. Se houver imunidade a alguma etiqueta do dano, o dano fica em zero e a proteção não gasta Estrutura.
+3. Some as reduções das etiquetas correspondentes e subtraia do dano até o mínimo de zero. Some então as amplificações em pontos. Uma amplificação pode voltar a elevar o valor depois da redução.
+4. Se houver um só alvo, dano à FV e uma proteção selecionada, a Estrutura disponível absorve o dano restante até se esgotar. A reserva recebe apenas o excedente. A redução passiva do equipamento vale mesmo quando o mestre não usa sua Estrutura.
+
+Cada etiqueta entra uma vez por fonte. As fontes válidas acumulam valores, e uma única imunidade ou proteção correspondente basta para impedir o dano ou o efeito respectivo. No instante em que a resistência é rolada, some os ajustes de tipo, positivos ou negativos, ao dX, atributo e demais termos do teste. Cada desfecho usa suas próprias etiquetas. Um acerto que resulte em zero dano ainda pode liberar resistência ou aplicar um efeito independente. Se o efeito for impedido, o dano e os outros desfechos continuam sendo resolvidos. A etiqueta usada aqui e o tipo opcional para **remover** condições são campos separados. O mestre mantém a opção de ignorar a proteção ao adicionar manualmente um efeito.
+
+**Teste no Laboratório de Testes**
+
+1. Entre com a conta convidada **Allan1**. Abra **Fichas → Allan1 → Ver ficha** e receba e prepare uma carta piloto por vez. Se a Mão estiver cheia, guarde uma carta. Quando houver preparo por turno, aguarde o mestre avançar. No menu de dados, use **Usar carta**. Em **Resultados das cartas → Resolver**, o mestre escolhe os alvos. O uso custa 1 PA em turnos.
+2. Use **Chama de prova** no **Personagem Etapa 06**. Com a **Placa de prova** selecionada, confira que os 4 de fogo viram 0 e que a Estrutura fica em 2. A **Marca de fuligem** aparece por um turno. Compare com o **Alvo de treino**, que recebe os 4 de fogo.
+3. Use **Estilhaço de gelo** no **Personagem Etapa 06**. O dano passa de 4 para 6, com −1 da Placa e +3 da vulnerabilidade. Selecione a Placa para absorver 2 e aplicar 4 FV. No chat do mestre, role a resistência do NPC e confira **+3 de resistência por tipo**. Uma falha acrescenta **Geada**, com −1 A por um turno. Se repetir o ensaio, o mestre pode repor a Estrutura e a FV pelos controles da ficha.
+4. Use **Névoa imobilizante de prova**. Marque o **Personagem Etapa 06** e o **Alvo de treino** na mesma confirmação. Apenas o Alvo de treino recebe a condição. Em **Turnos → Adicionar efeito**, o mestre também pode marcar **Aplicar mesmo com proteção contra estas etiquetas** para arbitrar uma exceção manual.
+5. Confira as afinidades próprias na ficha do NPC, as da Placa na ficha e na carta e as etiquetas nos detalhes das três magias. Antes de um equipamento ser revelado, confira que o jogador não consulta as afinidades privadas do NPC. A mesma confirmação reenviada deve manter o resultado único.
+
+**Evidências.** A suíte SQL 06 exercitou mestre e convidado, acesso às fichas e cartas, recusa de autoatribuição de imunidade e de confirmação pelo jogador, imunidade, amplificação, redução, Estrutura, PA, resolução por alvo, bônus e redutor de resistência, proteção contra condições, aplicação manual, habilidade estrutural, dX avulso e repetição de confirmação e de teste. As suítes 01-A, 01-B, PA em combate, 02, 03, 04 e 05 também passaram, incluindo carta sem etiquetas, defesa e isolamento entre RPG 9, genérico e GURPS. As suítes SQL reverteram as jogadas. Duas confirmações simultâneas no Laboratório produziram 4 FV de dano, consumiram 2 de Estrutura e geraram uma única mensagem. FV e Estrutura do piloto foram restauradas. O Chromium a 390 e 1280 px verificou os editores, detalhes e visual de impressão das cartas e a seleção de proteção no diálogo, com dados simulados.
+
+**Pendente.** Validação pelo proprietário no Laboratório com as sessões autenticadas de mestre e convidado.
+
+[Migração aplicada](../supabase/migrations/20261204021205_rpg9_afinidades_dano_efeitos.sql) · [Suíte 06](../supabase/tests/rpg9_06.sql) · [Cadastro do piloto](../supabase/tests/rpg9_06_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -136,7 +163,7 @@ O mestre pode habilitar a ajuda de um aliado e definir o custo no ajudante. Joga
 | 03 | Gatilhos automáticos | Em validação | Escudo de revide cadastrado e verificado no Laboratório de Testes. Aguarda aprovação manual. |
 | 04 | Condições restritivas | Aprovada | Aprovada pelo proprietário após conferir a defesa bloqueada em 03/12/2026. |
 | 05 | Recuperação e encerramento de condições | Aprovada | Aprovada pelo proprietário em 03/12/2026. Imobilização e Soltar amarras seguem no Laboratório de Testes. |
-| 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
+| 06 | Tipos de dano, imunidades e vulnerabilidades | Em validação | Piloto cadastrado no Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 07 | Relógio narrativo | Planejada | Recargas por hora/dia, inclusive por pessoa atendida; efeitos retardados com latência independente da duração, por turnos ou relógio narrativo, conforme plano diretor. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
