@@ -189,5 +189,82 @@ begin
     end loop;
 end $teste$;
 
+-- Ensaios reversíveis na sala padrão com os personagens já cadastrados.
+do $teste$
+declare
+    sala public.salas;
+    ajudante rpg9.fichas;
+    alvo uuid;
+    outro uuid;
+    efeito uuid;
+    pedido jsonb;
+    resultado jsonb;
+    pinos uuid[];
+    turno integer;
+begin
+    select * into strict sala from public.salas where nome='Laboratório de Testes' and modo='rpg9';
+    select * into strict ajudante from rpg9.fichas where sala_id=sala.id and nome='Allan1';
+    select id into strict alvo from rpg9.fichas where sala_id=sala.id and nome='Personagem Etapa 05';
+    select id into strict outro from rpg9.fichas where sala_id=sala.id and nome='Personagem Etapa 04';
+    perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
+    update public.salas set dado_modo='livre' where id=sala.id;
+    update rpg9.mesas set turnos_ativos=true where sala_id=sala.id;
+    perform public.rpg9_operar(sala.id,'vez','{"vez":null}');
+    update rpg9.efeitos set fim_manual=true where sala_id=sala.id and carta_id is null;
+    update rpg9.fichas set pa=4,pa_turno=4,atuais=atuais||'{"C":1,"I":40}'::jsonb,
+        forcas='{"FV":{"atual":3,"maximo":3},"FM":{"atual":3,"maximo":3},"FE":{"atual":3,"maximo":3}}'
+        where id=ajudante.id;
+    pinos:=array(select p.ficha_id from rpg9.pinos p where p.sala_id=sala.id and p.visivel
+        union select unnest(array[ajudante.id,alvo,outro]));
+    perform public.rpg9_alterar_cena(sala.id,'pinos',jsonb_build_object('fichas',pinos));
+
+    efeito:=gen_random_uuid();
+    perform public.rpg9_operar(sala.id,'efeito',jsonb_build_object('id',efeito,'titulo','Paralisia SQL',
+        'alvos',jsonb_build_array(alvo,outro),'publico',true,'restricoes',
+        '{"movimento":true,"escape":{"atributo":"V","nd":1,"pa":0,"limite":1},"ajuda_pa":1,"ajuda_teste":{"atributo":"C","nd":9999},"ajuda_turnos":2}'::jsonb));
+    perform set_config('request.jwt.claim.sub',ajudante.dono_id::text,true);
+    pedido:=pg_temp.pedido_recuperacao(sala.id,ajudante.id,efeito)||jsonb_build_object('alvo_id',alvo);
+    resultado:=public.rpg9_operar(sala.id,'ajudar_condicao',pedido);
+    assert resultado#>>'{evento,conteudo}' like '%d20%C atual%ND 9999%Falha, condição mantida%';
+    assert (select pa=3 from rpg9.fichas where id=ajudante.id);
+    assert not (public.rpg9_operar(sala.id,'ajudar_condicao',pedido) ? 'evento');
+    assert (select not recuperacao_agendada from rpg9.efeitos_alvos where efeito_id=efeito and ficha_id=alvo);
+    assert rpg9.tentativas_de_escape(efeito,alvo)=0;
+
+    perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
+    perform pg_temp.recusar(sala.id,'editar_condicao',jsonb_build_object('id',efeito,'revisao',1,
+        'alvos',jsonb_build_array(alvo,outro),'recuperacao_condicao','{"ajuda_pa":1,"ajuda_teste":{"atributo":"I"}}'::jsonb),
+        'Configure o atributo e a ND');
+    perform public.rpg9_operar(sala.id,'editar_condicao',jsonb_build_object('id',efeito,'revisao',1,
+        'alvos',jsonb_build_array(alvo,outro),'recuperacao_condicao',
+        '{"escape":{"atributo":"V","nd":1,"pa":0,"limite":1},"ajuda_pa":1,"ajuda_teste":{"atributo":"I"},"ajuda_turnos":2}'::jsonb));
+    perform set_config('request.jwt.claim.sub',ajudante.dono_id::text,true);
+    pedido:=pg_temp.pedido_recuperacao(sala.id,ajudante.id,efeito)||jsonb_build_object('alvo_id',alvo);
+    resultado:=public.rpg9_operar(sala.id,'ajudar_condicao',pedido);
+    assert resultado#>>'{evento,conteudo}' like '%d20%I atual%ND 1 · Sucesso, recuperação em 2 turno(s)%';
+    assert not (public.rpg9_operar(sala.id,'ajudar_condicao',pedido) ? 'evento');
+    perform pg_temp.recusar(sala.id,'ajudar_condicao',pedido||jsonb_build_object('pedido',gen_random_uuid()),'já está agendada');
+    assert (select pa=2 from rpg9.fichas where id=ajudante.id);
+    assert (select recuperacao_agendada from rpg9.efeitos_alvos where efeito_id=efeito and ficha_id=alvo);
+    assert (select expira_passo is null from rpg9.efeitos_alvos where efeito_id=efeito and ficha_id=outro);
+    assert exists(select from rpg9.bloqueios_condicao(sala.id,alvo,'movimento') e where e.id=efeito);
+
+    perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
+    turno:=(rpg9.mesa_da_cena(sala.id)).turno;
+    perform public.rpg9_operar(sala.id,'avancar',jsonb_build_object('turno',turno));
+    assert exists(select from rpg9.bloqueios_condicao(sala.id,alvo,'movimento') e where e.id=efeito);
+    perform public.rpg9_operar(sala.id,'avancar',jsonb_build_object('turno',turno+1));
+    assert not exists(select from rpg9.bloqueios_condicao(sala.id,alvo,'movimento') e where e.id=efeito);
+    assert exists(select from rpg9.bloqueios_condicao(sala.id,outro,'movimento') e where e.id=efeito);
+
+    -- Paralisia com duração própria funciona mesmo quando a ajuda está desativada.
+    efeito:=gen_random_uuid();
+    perform public.rpg9_operar(sala.id,'efeito',jsonb_build_object('id',efeito,'titulo','Paralisia breve SQL',
+        'alvos',jsonb_build_array(alvo),'duracao',1,'restricoes','{"movimento":true}'::jsonb));
+    assert exists(select from rpg9.bloqueios_condicao(sala.id,alvo,'movimento') e where e.id=efeito);
+    perform public.rpg9_operar(sala.id,'avancar',jsonb_build_object('turno',turno+2));
+    assert not exists(select from rpg9.bloqueios_condicao(sala.id,alvo,'movimento') e where e.id=efeito);
+end $teste$;
+
 select 'Etapa 05 validada' resultado;
 rollback;

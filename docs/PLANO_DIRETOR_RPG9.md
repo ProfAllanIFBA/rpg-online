@@ -105,6 +105,8 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 
 **Escopo:** Teste para escapar, custo em PA, limite de tentativas, sucesso encerra condição; carta ou aliado pode remover efeito compatível.
 
+**Ajuda externa.** Por condição, o mestre pode deixar a ajuda desativada, liberar a ajuda automática ou exigir um teste de quem ajuda. O teste tem atributo próprio e pode usar a ND do escape ou uma ND informada pelo mestre. O custo em PA recai sobre quem ajuda. Uma ajuda bem-sucedida pode liberar o alvo imediatamente ou programar a liberação após um número de turnos, respeitando o vencimento já previsto. O dX avulso e a arbitragem cobrem soluções improvisadas.
+
 **Critério de conclusão:** Imobilização pode terminar após F contra ND e custo de 1 PA; falha respeita limite; mestre encerra manualmente.
 
 ### Etapa 06 — Tipos de dano, imunidades e vulnerabilidades

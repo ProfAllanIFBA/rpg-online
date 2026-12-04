@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 05 · Ajuda com teste e recuperação por turnos
+
+- A ajuda externa por condição passou a oferecer modo automático ou teste com atributo do ajudante e ND própria ou herdada. O chat registra o teste e seu desfecho. Condições antigas com custo de ajuda continuam em modo automático.
+- A ajuda bem-sucedida pode liberar o alvo na hora ou programar a recuperação em turnos, respeitando vencimentos mais próximos. O alvo em recuperação agendada fica indisponível para outra ajuda. A duração natural da condição e a arbitragem do mestre continuam disponíveis.
+- Migrações `20261204004928_rpg9_ajuda_com_teste_e_recuperacao.sql` e `20261204004954_rpg9_ajuda_validar_teste_pendente.sql` aplicadas. Suíte 05 no Supabase e ensaio Chromium a 390 e 1280 px aprovados. [Roteiro no Laboratório](PROGRESSO.md#complemento-da-etapa-05--ajuda-externa-e-recuperação-por-turnos).
+
 ## 03/12/2026 — Etapa 05 · Recuperação e encerramento de condições
 
 - A ficha oferece teste de escape com atributo, ND, custo em PA e limite configuráveis. O Supabase valida a condição e o alvo, registra a tentativa e garante cobrança única em reenvios. O sucesso libera o alvo selecionado sem retirar o efeito dos outros alvos.

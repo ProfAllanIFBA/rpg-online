@@ -27,19 +27,36 @@ export function editorRecuperacao(iniciais = {}) {
     const tentativas = entrada('number', iniciais.escape?.limite ?? 1, { ...limites, min: 1, required: true });
     const tipo = entrada('text', iniciais.tipo_condicao, { maxLength: 60, pattern: '[a-z0-9\\-]+' });
     const ajuda = entrada('number', iniciais.ajuda_pa, { ...limites, placeholder: 'Sem ajuda direta' });
+    const automatica = marcar('Ajuda automática, sem teste', 'sim', !iniciais.ajuda_teste);
+    const atributoAjuda = seletorAtributo(iniciais.ajuda_teste?.atributo ?? iniciais.escape?.atributo ?? 'F');
+    const ndAjuda = entrada('number', iniciais.ajuda_teste?.nd, { ...limites, min: 1 });
+    const atraso = entrada('number', iniciais.ajuda_turnos ?? 0, limites);
+    const testeAjuda = grupo('rpg9-grade', campo('Atributo de quem ajuda', atributoAjuda),
+        campo('ND da ajuda externa', ndAjuda, 'Em branco, usa a ND do escape.'));
+    const opcoesAjuda = grupo('rpg9-pilha', automatica, testeAjuda,
+        campo('Turnos até encerrar a condição após a ajuda', atraso, 'Use 0 para liberar o alvo na hora.'));
     const campos = grupo('rpg9-grade', campo('Atributo do escape', atributo), campo('ND', nd),
         campo('Custo do escape em PA', pa), campo('Tentativas por alvo', tentativas));
     function atualizar() {
         campos.hidden = !escape.querySelector('input').checked;
         for (const controle of [atributo, nd, pa, tentativas]) controle.disabled = campos.hidden;
+        opcoesAjuda.hidden = ajuda.value === '';
+        testeAjuda.hidden = opcoesAjuda.hidden || automatica.querySelector('input').checked;
+        ndAjuda.required = !testeAjuda.hidden && campos.hidden;
+        atributoAjuda.disabled = ndAjuda.disabled = testeAjuda.hidden;
+        atraso.disabled = opcoesAjuda.hidden;
+        automatica.querySelector('input').disabled = opcoesAjuda.hidden;
     }
     escape.addEventListener('change', atualizar);
+    ajuda.addEventListener('input', atualizar);
+    automatica.addEventListener('change', atualizar);
     atualizar();
     const painel = no('details', null, 'rpg9-categoria');
     painel.open = Boolean(iniciais.escape || iniciais.tipo_condicao || iniciais.ajuda_pa != null);
     painel.append(no('summary', 'Recuperação da condição'), escape, campos,
         campo('Tipo de condição para cartas de remoção', tipo, 'Use letras minúsculas, números e hífens. Exemplo imobilizacao.'),
-        campo('Custo em PA para um aliado encerrar a condição', ajuda, 'Vazio desativa a ajuda direta.'));
+        campo('Custo em PA para um aliado encerrar a condição', ajuda, 'Em branco, desativa a ajuda externa. Use 0 se for gratuita.'),
+        opcoesAjuda);
     return { painel, ler(previa = false) {
         const dados = {};
         if (!campos.hidden) {
@@ -54,6 +71,12 @@ export function editorRecuperacao(iniciais = {}) {
         if (ajuda.value !== '') {
             if (!previa && !ajuda.validity.valid) throw new Error('Revise o custo da ajuda.');
             dados.ajuda_pa = numero(ajuda);
+            if (!testeAjuda.hidden) {
+                if (!previa && !ndAjuda.validity.valid) throw new Error('Informe a ND da ajuda externa ou configure a ND do escape.');
+                dados.ajuda_teste = { atributo: atributoAjuda.value, ...(ndAjuda.value !== '' && { nd: numero(ndAjuda) }) };
+            }
+            if (!previa && !atraso.validity.valid) throw new Error('Revise o número de turnos até a liberação.');
+            if (numero(atraso) > 0) dados.ajuda_turnos = numero(atraso);
         }
         return dados;
     }};
@@ -62,6 +85,12 @@ export function editorRecuperacao(iniciais = {}) {
 function resumoEscape(regra) {
     return '1dX + ' + regra.atributo + ' ≥ ' + regra.nd + ' · ' + regra.pa + ' PA · ' + regra.limite
         + (regra.limite === 1 ? ' tentativa' : ' tentativas por alvo');
+}
+
+export function resumoAjuda(regra) {
+    const teste = regra.ajuda_teste;
+    return (teste ? '1dX + ' + teste.atributo + ' ≥ ' + (teste.nd ?? regra.escape?.nd) : 'Sem teste')
+        + (regra.ajuda_turnos ? ' · Liberação em até ' + regra.ajuda_turnos + ' turno(s) após a ajuda bem-sucedida' : ' · Liberação imediata se a ajuda der certo');
 }
 
 export function motivoAcaoRecuperacao(estado, ficha, custo) {
@@ -156,7 +185,7 @@ export function resumoRestricoes(regra = {}, estado = {}) {
     if (regra.categorias?.length) lista.push('Categorias bloqueadas · ' + regra.categorias.map(id => categorias.get(id) ?? 'Categoria específica').join(', '));
     if (regra.escape) lista.push('Escapar · ' + resumoEscape(regra.escape));
     if (regra.tipo_condicao) lista.push('Tipo compatível · ' + regra.tipo_condicao);
-    if (regra.ajuda_pa != null) lista.push('Ajuda direta · ' + regra.ajuda_pa + ' PA do aliado');
+    if (regra.ajuda_pa != null) lista.push('Ajuda externa · ' + regra.ajuda_pa + ' PA de quem ajuda · ' + resumoAjuda(regra));
     if (regra.cartas?.length) lista.push('Cartas bloqueadas · ' + regra.cartas.map(id => cartas.find(c => c.id === id)?.nome ?? 'Carta ou habilidade específica').join(', '));
     return lista;
 }
