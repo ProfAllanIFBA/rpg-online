@@ -1,3 +1,4 @@
+import { editorTempo, horarioNarrativo, intervalo } from './rpg9-tempo.js?v=1';
 import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, saldoPa, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
 
@@ -94,10 +95,20 @@ export function nomeDoEfeito(efeito) {
 }
 
 function situacaoDoEfeito(efeito, turnosAtivos) {
+    if (efeito.pendente) {
+        const restante = efeito.ativar_em_turnos ?? efeito.ativar_em_minutos;
+        const unidade = efeito.ativar_em_turnos != null ? 'turnos' : 'minutos';
+        const duracao = efeito.instantaneo ? ' · Aplicação única'
+            : efeito.duracao ? ' · Duração de ' + intervalo(efeito.duracao, efeito.duracao_unidade ?? 'turnos') : ' · Até encerrar';
+        return 'Pendente · Ativa em ' + intervalo(restante, unidade) + duracao
+            + (unidade === 'turnos' && !turnosAtivos ? ' · Contagem pausada' : '');
+    }
+    if (efeito.fim_manual && efeito.ativado === false) return 'Encerrado antes da ativação';
     if (efeito.instantaneo) return 'Aplicado uma vez';
     if (efeito.carta_id && efeito.ativo) return 'Enquanto a carta estiver equipada';
     if (efeito.fim_manual) return 'Encerrado';
     if (!efeito.ativo) return 'Duração cumprida';
+    if (efeito.restam_minutos != null) return 'Restam ' + intervalo(efeito.restam_minutos, 'minutos') + ' de jogo';
     const restante = efeito.restam;
     if (restante == null) return 'Até o mestre encerrar';
     return restante + (restante === 1 ? ' turno restante' : ' turnos restantes')
@@ -127,14 +138,14 @@ function corpoDoEfeito(mesa, efeito) {
 function ajudaNaCondicao(mesa, efeito) {
     const regra = efeito.restricoes ?? {};
     const custo = regra.ajuda_pa;
-    if (custo == null || !efeito.ativo || mesa.estado.pode_agir_cena === false) return null;
+    if (custo == null || (!efeito.ativo && !efeito.pendente) || mesa.estado.pode_agir_cena === false) return null;
     const { mestre, eu, fichas, turnos_ativos, testes_pendentes } = mesa.estado;
     if (!mestre && !efeito.visivel_na_cena) return null;
     if (regra.ajuda_turnos && turnos_ativos === false) return no('small', 'Retome a contagem de turnos para usar esta ajuda.');
     if (regra.ajuda_teste && !mestre && testes_pendentes?.some(t => t.pode_rolar)) {
         return no('small', 'Realize o teste pendente no chat para poder rolar a ajuda.');
     }
-    const alvos = efeito.alvos.filter(a => a.ativo && !a.recuperacao_agendada);
+    const alvos = efeito.alvos.filter(a => (a.ativo || (efeito.pendente && !a.encerrado)) && !a.recuperacao_agendada);
     const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
         && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, 0)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
@@ -181,15 +192,17 @@ export async function abrirEfeito(mesa, referencia, controle, voltar) {
 
 export function efeitosNaFicha(mesa, ficha, voltar) {
     const numeros = new Set(ficha.efeitos_ativos ?? []);
-    if (!numeros.size) return null;
+    const efeitos = mesa.estado.efeitos.filter(e => numeros.has(e.numero)
+        || (e.pendente && e.alvos.some(a => a.id === ficha.id && !a.encerrado)));
+    if (!efeitos.length) return null;
     const lista = no('ul', null, 'rpg9-lista-efeitos');
-    for (const efeito of mesa.estado.efeitos.filter(e => numeros.has(e.numero))) {
+    for (const efeito of efeitos) {
         const item = no('li');
-        item.append(botao('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito),
+        item.append(botao('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito) + (efeito.pendente ? ' · Pendente' : ''),
             b => abrirEfeito(mesa, efeito.numero, b, voltar), 'rpg9-link'));
         lista.append(item);
     }
-    return grupo('rpg9-pilha', no('h3', 'Efeitos ativos'), lista);
+    return grupo('rpg9-pilha', no('h3', 'Efeitos da ficha'), lista);
 }
 
 function selecionarAlvos(mesa) {
@@ -218,13 +231,10 @@ function selecionarAlvos(mesa) {
 
 function criarEfeito(mesa) {
     const id = crypto.randomUUID();
-    const contaTurnos = mesa.estado.turnos_ativos !== false;
     const titulo = entrada('text', '', { maxLength: 80, required: true });
     const texto = entrada('textarea', '', { maxLength: 2000, rows: 3 });
     const modelo = seletor([['', 'Em branco'], ...Object.entries(exemplos).map(([id, efeito]) => [id, efeito.titulo])], '');
-    const vigencia = seletor([['manual', 'Até o mestre encerrar'], ['turnos', 'Por turnos']], 'manual');
-    const duracao = entrada('number', 3, { min: 1, max: 9999, required: true });
-    const campoDuracao = campo('Quantidade de turnos', duracao);
+    const tempo = editorTempo();
     const publico = marcar('Mostrar em Cartas e condições em jogo', 'sim', false);
     const alvos = selecionarAlvos(mesa);
     const ajustes = editorDeAjustes();
@@ -234,28 +244,23 @@ function criarEfeito(mesa) {
     tipos.controle.addEventListener('input', () => { ignorar.hidden = !tipos.ler(true).length; });
     let restricoes = editorRestricoes(mesa.estado);
     const painelRestricoes = grupo('rpg9-pilha', restricoes.painel);
-    const atualizar = () => { campoDuracao.hidden = duracao.disabled = vigencia.value !== 'turnos'; };
 
     modelo.addEventListener('change', () => {
         const dados = exemplos[modelo.value] ?? { ajustes: {} };
         titulo.value = dados.titulo ?? '';
         texto.value = dados.texto ?? '';
         publico.querySelector('input').checked = Boolean(dados.publico);
-        vigencia.value = dados.duracao ? 'turnos' : 'manual';
-        duracao.value = dados.duracao ?? 3;
+        tempo.preencher(dados);
         ajustes.preencher(dados.ajustes);
         restricoes = editorRestricoes(mesa.estado, dados.restricoes);
         painelRestricoes.replaceChildren(restricoes.painel);
-        atualizar();
     });
-    vigencia.addEventListener('change', atualizar);
-    atualizar();
     mesa.abrirFormulario('Adicionar efeito', [
         campo('Modelo de efeito', modelo),
         campo('Nome do efeito', titulo),
         campo('Descrição livre (opcional)', texto),
         alvos.painel,
-        grupo('rpg9-grade', campo('Duração', vigencia), campoDuracao),
+        tempo.ativacao, tempo.vigencia,
         no('h3', 'Ajustes numéricos'),
         no('small', '“Enquanto ativo” altera o valor em jogo. Os ajustes de uma vez ou por turno alteram o campo Atual.'),
         ajustes.painel, painelRestricoes, tipos.painel, ignorar, publico
@@ -263,7 +268,7 @@ function criarEfeito(mesa) {
         const etiquetas = tipos.ler();
         return mesa.operar('efeito', {
             id, titulo: titulo.value, texto: texto.value, ajustes: ajustes.ler(), restricoes: restricoes.ler(),
-            alvos: alvos.ler(), duracao: duracao.disabled ? null : numero(duracao),
+            alvos: alvos.ler(), ...tempo.ler(),
             publico: publico.querySelector('input').checked,
             ...(etiquetas.length && { etiquetas, ignorar_protecao_condicao: ignorar.querySelector('input').checked })
         });
@@ -291,10 +296,43 @@ function abrirSaque(mesa) {
     });
 }
 
+function dadosDaCena(mesa) {
+    return { cena_id: mesa.cenaId ?? null, sessao_id: mesa.estado.sessao_ativa_id ?? null };
+}
+
+function abrirAvancoNarrativo(mesa) {
+    const minuto = mesa.estado.minuto_narrativo;
+    const cena = dadosDaCena(mesa);
+    const quantidade = entrada('number', 1, { min: 1, max: 9999, required: true });
+    const unidade = seletor([['minutos', 'Minutos'], ['horas', 'Horas'], ['dias', 'Dias']], 'horas');
+    const destino = no('output');
+    function prever() {
+        const valor = numero(quantidade);
+        const escala = { minutos: 1, horas: 60, dias: 1440 }[unidade.value];
+        destino.textContent = Number.isInteger(valor) && valor > 0 ? horarioNarrativo(minuto + valor * escala) : '';
+    }
+    quantidade.addEventListener('input', prever);
+    unidade.addEventListener('change', prever);
+    prever();
+    mesa.abrirFormulario('Avançar relógio narrativo', [
+        no('p', 'Agora · ' + horarioNarrativo(minuto)),
+        grupo('rpg9-grade', campo('Quantidade', quantidade), campo('Unidade', unidade)), destino
+    ], 'Avançar tempo', () => mesa.operar('avancar_relogio', {
+        ...cena, minuto, quantidade: numero(quantidade), unidade: unidade.value
+    }));
+}
+
 export function mostrarTurnosRpg9(mesa) {
     const { turno, vez, mestre, jogadores, efeitos = [], cena_acoes: cena, trocas_por_turno: trocas } = mesa.estado;
     const ativo = mesa.estado.turnos_ativos !== false;
     const painel = grupo('rpg9-pilha');
+    if (Number.isInteger(mesa.estado.minuto_narrativo)) {
+        const relogio = grupo('rpg9-linha', no('strong', 'Relógio narrativo · ' + horarioNarrativo(mesa.estado.minuto_narrativo)));
+        if (mestre && mesa.estado.pode_agir_cena !== false) {
+            relogio.append(botao('Avançar tempo', () => abrirAvancoNarrativo(mesa)));
+        }
+        painel.append(relogio);
+    }
     if (mestre && mesa.estado.pode_agir_cena !== false) {
         const status = no('strong', ativo ? 'Contagem de turnos ativa' : 'Contagem de turnos pausada');
         const alternar = botao(ativo ? 'Pausar contagem' : 'Retomar contagem', b => mesa.executar(b,
@@ -319,8 +357,10 @@ export function mostrarTurnosRpg9(mesa) {
     painel.append(cabecalho);
     const manuais = efeitos.filter(efeito => !efeito.carta_id);
     if (!manuais.length) painel.append(textoVazio('Nenhum efeito registrado.'));
+    const pendentes = manuais.filter(e => e.pendente);
+    if (pendentes.length) painel.append(no('h4', 'Aguardando ativação'), ...pendentes.map(e => cartaoDeEfeito(mesa, e)));
     for (const efeito of manuais.filter(e => e.ativo)) painel.append(cartaoDeEfeito(mesa, efeito));
-    const encerrados = manuais.filter(e => !e.ativo);
+    const encerrados = manuais.filter(e => !e.ativo && !e.pendente);
     if (encerrados.length) {
         const historico = no('details', null, 'rpg9-categoria');
         historico.append(no('summary', 'Efeitos encerrados e imediatos'),
@@ -332,7 +372,12 @@ export function mostrarTurnosRpg9(mesa) {
 
 function cartaoDeEfeito(mesa, efeito) {
     const topo = grupo('rpg9-linha', no('strong', 'E' + efeito.numero + ' · ' + nomeDoEfeito(efeito)));
-    if (mesa.estado.mestre && !efeito.instantaneo && !efeito.fim_manual) {
+    if (mesa.estado.mestre && mesa.estado.pode_agir_cena !== false && efeito.pendente) {
+        for (const [acao, texto] of [['antecipar_pendente', 'Ativar agora'], ['cancelar_pendente', 'Cancelar efeito']]) {
+            topo.append(botao(texto, b => mesa.executar(b, () => mesa.operar(acao, { id: efeito.id, ...dadosDaCena(mesa) }))));
+        }
+    }
+    if (mesa.estado.mestre && efeito.ativo && !efeito.instantaneo && !efeito.fim_manual) {
         topo.append(botao('Editar condição', () => {
             const lista=no('fieldset',null,'rpg9-fichas-destino'), ids=new Set(efeito.alvos.filter(a=>!a.encerrado).map(a=>a.id));
             const encerrados = new Set(efeito.alvos.filter(a => a.encerrado).map(a => a.id));
@@ -340,7 +385,7 @@ function cartaoDeEfeito(mesa, efeito) {
             const recuperacao = editorRecuperacao(efeito.restricoes);
             const renovar=marcar('Renovar duração para os alvos marcados','sim',false);
             const duracao=entrada('number',efeito.duracao,{min:1,max:9999,placeholder:'Até encerrar'});
-            mesa.abrirFormulario('Editar · '+nomeDoEfeito(efeito),[lista,renovar,campo('Duração a partir de agora',duracao),recuperacao.painel,
+            mesa.abrirFormulario('Editar · '+nomeDoEfeito(efeito),[lista,renovar,campo('Duração a partir de agora · ' + (efeito.duracao_unidade ?? 'turnos'),duracao),recuperacao.painel,
                 no('small','Os ajustes imediatos já registrados são preservados.')],'Salvar condição',()=>mesa.operar('editar_condicao',{
                 id:efeito.id,revisao:efeito.revisao_condicao,alvos:[...lista.querySelectorAll('input:checked')].map(i=>i.value),
                 renovar:renovar.querySelector('input').checked,duracao:numero(duracao),recuperacao_condicao:recuperacao.ler()}));

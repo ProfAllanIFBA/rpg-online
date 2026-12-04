@@ -49,6 +49,10 @@ export function limitesDaCarta(carta) {
 export function duracaoDaCarta(carta) {
     const c = carta.uso?.consequencia;
     const rotulo = carta.duracao?.trim();
+    if (c?.duracao_unidade && c.duracao) {
+        const siglas = { minutos: 'min', horas: 'h', dias: 'd', turnos: 'T' };
+        return c.duracao + siglas[c.duracao_unidade];
+    }
     if (rotulo) {
         return rotulo.replace(/^(\d+)\s*(?:t|turnos?)$/i,'$1T')
             .replace(/^(\d+)\s*(?:minutos?|min)$/i,'$1min')
