@@ -1,9 +1,10 @@
+import { editorTempo, frequenciasNarrativas, resumoTempo, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, editorEtiquetas, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=4';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=4';
-import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=8';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=5';
+import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=9';
 import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=8';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=9';
 
 const siglas = reservas.map(([k]) => k);
 const estados = [['preparada', 'Em preparação'], ['aberta', 'Liberada'], ['encerrada', 'Encerrada']];
@@ -128,6 +129,8 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
     const desgaste = seletor([['','Sem desgaste'],['faixas','Reduzir as três faixas da arma'],['defesa','Reduzir o bônus de defesa']],uso.desgaste ?? '');
     const cargas = marcar('Gastar uma carga por uso', 'sim', uso.cargas);
     const cons = uso.consequencia ?? {};
+    const recarga = seletor([['', 'Sem recarga pelo relógio'], ...Object.entries(frequenciasNarrativas)], uso.recarga ?? '');
+    const tempo = editorTempo(cons);
     const gatilhos = editorGatilhos(uso.gatilhos, estrutural ? 'habilidade' : basica ? 'basica' : 'comum', estado);
     const afinidades = !basica && !estrutural ? editorAfinidades(uso.afinidades, 'A carta concede estas regras enquanto equipada.') : null;
     const tiposDano = editorEtiquetas('Etiquetas do dano', cons.etiquetas_dano);
@@ -148,12 +151,11 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
     };
     resistencia.addEventListener('change', alternarRes);
     alternarRes();
-    if (cons.resistencia || cons.independentes?.length || uso.vinculo_obrigatorio || uso.gatilhos?.length
+    if (cons.resistencia || cons.latencia || cons.duracao_unidade || uso.recarga || cons.independentes?.length || uso.vinculo_obrigatorio || uso.gatilhos?.length
         || cons.etiquetas?.length || cons.etiquetas_dano?.length || Object.keys(uso.afinidades ?? {}).length) secao.open = true;
     const titulo = entrada('text', cons.titulo, { maxLength: 80 });
     const texto = entrada('textarea', cons.texto, { maxLength: 2000, rows: 2 });
     const dano = seletor([['','Sem dano à reserva'], ...siglas.map(k => [k,k])], cons.reserva_dano ?? '');
-    const duracao = entrada('number', cons.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
     const alternarTiposDano = () => { tiposDano.painel.hidden = tiposDano.controle.disabled = !dano.value; };
     dano.addEventListener('change', alternarTiposDano);
     alternarTiposDano();
@@ -165,23 +167,24 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
     aparar.addEventListener('change', alternar);
     alternar();
     secao.append(no('summary', basica ? 'Custo, reação, consequência e resistência' : 'Custo, maldição, reação e consequência'), no('h3','Custo ao usar'),
-        grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))),
+        grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))), campo('Frequência pelo relógio narrativo', recarga),
         ...(!basica ? [empunhar,
             campo('Ativação do vínculo obrigatório', vinculo, 'Enquanto vinculada, a carta fica com o personagem até o mestre liberar este exemplar. Equipar, usar e gastar cargas seguem as regras da carta.'),
             campo('Após o uso', destino), cargas, campo('Estrutura máxima para absorver dano',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano), tiposDano.painel, tiposEfeito.painel,
-        campo('Nome da condição', titulo), campo('Descrição', texto), campo('Duração em turnos', duracao),
+        campo('Nome da condição', titulo), campo('Descrição', texto), tempo.ativacao, tempo.vigencia,
         ajustes.painel, campo('Ao reaplicar a condição com esta carta',repetir), publico, extras.painel, gatilhos.painel);
     return { elemento: secao, ler(previa = false) {
         const custo = Object.fromEntries(custos.map(([k,i]) => [k,numero(i)]).filter(([,v]) => v > 0));
         const efeitos = ajustes.ler({ previa });
         const exigeRes = checado(resistencia);
+        const tempos = tempo.ler();
         if (!previa && !basica && vinculo.value === 'equipar' && !checado(empunhar)) {
             throw new Error('Marque “Exigir equipar” para ativar a maldição ao equipar.');
         }
         if (!previa && exigeRes && dano.value) throw new Error('Para exigir resistência, selecione Sem dano à reserva e configure os ajustes fixos.');
         if (!previa && exigeRes && (!Number.isInteger(numero(ndRes)) || numero(ndRes) < 1 || numero(ndRes) > 9999)) throw new Error('Informe a ND da resistência (1 a 9.999).');
-        if (!previa && exigeRes && duracao.value && !efeitos.modificador && !efeitos.por_turno) throw new Error('Para usar duração na resistência, adicione um ajuste enquanto ativo ou por avanço.');
+        if (!previa && exigeRes && tempos.duracao && !efeitos.modificador && !efeitos.por_turno) throw new Error('Para usar duração na resistência, adicione um ajuste enquanto ativo ou por avanço.');
         const regraRes = exigeRes ? { atributo: atributoRes.value, nd: numero(ndRes), bonus: numero(bonusRes) ?? 0, sucesso: sucessoRes.value.trim() } : null;
         const etiquetasRes = exigeRes ? tiposResistencia.ler(previa) : [];
         if (etiquetasRes.length) regraRes.etiquetas = etiquetasRes;
@@ -192,14 +195,17 @@ export function editorUso(carta, basica, faces = 10, estrutural = false, estado)
             throw new Error('Marque Exigir equipar para conceder as afinidades deste equipamento.');
         }
         const consequencia = { ...(regraRes && { resistencia: regraRes }), ...(dano.value && { reserva_dano: dano.value }), ...(titulo.value.trim() && { titulo: titulo.value.trim() }),
-            ...(texto.value.trim() && { texto: texto.value.trim() }), ...(duracao.value && { duracao: numero(duracao) }),
+            ...(texto.value.trim() && { texto: texto.value.trim() }), ...tempos,
             ...(repetir.value==='renovar' && {reaplicar:'renovar'}), ...(Object.keys(efeitos).length && { ajustes: efeitos }), ...(checado(publico) && { publico: true }) };
         if (etiquetasDano.length) consequencia.etiquetas_dano = etiquetasDano;
         if (etiquetasEfeito.length) consequencia.etiquetas = etiquetasEfeito;
         const independentes = extras.ler(previa);
         if (independentes.length) consequencia.independentes = independentes;
         const regras = gatilhos.ler(previa);
-        return { ...(regras.length && { gatilhos: regras }), ...(Object.keys(regrasAfinidade).length && { afinidades: regrasAfinidade }), ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
+        if (!previa && recarga.value === 'pessoa_dia' && (checado(aparar) || !Object.keys(consequencia).length)) {
+            throw new Error('Uso por pessoa precisa de uma consequência e deve ser configurado sem aparo.');
+        }
+        return { ...(recarga.value && { recarga: recarga.value }), ...(regras.length && { gatilhos: regras }), ...(Object.keys(regrasAfinidade).length && { afinidades: regrasAfinidade }), ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
             ...(!basica && vinculo.value && { vinculo_obrigatorio: vinculo.value }),
             ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
             ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: {
@@ -226,7 +232,8 @@ export function resumoUso(carta, estado) {
         if (c.ajustes?.[k]) lista.push(n + ' · ' + resumoDosAjustes(c.ajustes[k]));
     }
     if (c.reaplicar==='renovar') lista.push('Renova a condição no mesmo alvo');
-    if (c.duracao) lista.push('Duração · ' + c.duracao + ' turno(s)');
+    lista.push(...resumoTempo(c));
+    if (u.recarga) lista.push(frequenciasNarrativas[u.recarga]);
     lista.push(...resumoTipos(c), ...resumoAfinidades(u.afinidades));
     lista.push(...resumoIndependentes(c, estado), ...resumoGatilhos(carta.uso, estado));
     if (u.destino === 'consumir' || u.cargas) lista.push('Gasta uma dose ou carga');
@@ -242,14 +249,19 @@ export function painelResolucao(mesa) {
     if (!lista.length) painel.append(textoVazio('As cartas confirmadas nesta cena aparecerão aqui.'));
     for (const a of [...pendentes,...lista.filter(a => a.situacao !== 'pendente')]) {
         const linha = grupo('rpg9-bloco', no('strong', a.personagem + ' · ' + a.nome),
-            no('small', 'Turno ' + a.turno + ' · ' + ({pendente:'Aguardando o mestre',aplicada:a.dados?.resistencia_liberada ? 'Teste de resistência liberado' : 'Consequência aplicada',dispensada:'Sem consequência',registrada:'Uso registrado'})[a.situacao]));
+            no('small', 'Turno ' + a.turno + ' · ' + ({pendente:'Aguardando o mestre',aplicada:a.dados?.resistencia_liberada ? 'Teste de resistência liberado' : 'Consequência confirmada',dispensada:'Sem consequência',registrada:'Uso registrado'})[a.situacao]));
         if (a.situacao === 'pendente' && a.alvejado_id && !a.defesa) linha.append(no('small', 'Aguardando defesa de ' + a.dados.alvo_direcionado));
         if (a.situacao === 'pendente' && (!a.dados.alvo_direcionado || (a.alvejado_id && a.defesa?.acertou)) && mesa.estado.mestre && mesa.estado.pode_agir_cena !== false) {
             linha.append(botao('Resolver', () => {
                 const alvos = no('fieldset', null, 'rpg9-fichas-destino');
-                alvos.append(no('legend', a.consequencia.resistencia ? 'Alvos expostos' : 'Alvos atingidos'), ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!a.alvejado_id || a.alvejado_id===f.id)).map(f => marcarFicha(f, a.alvejado_id ? [a.alvejado_id] : [])));
+                const alvoFixo = a.alvejado_id ?? a.dados.pessoa_recarga;
+                alvos.append(no('legend', a.dados.pessoa_recarga ? 'Pessoa atendida' : a.consequencia.resistencia ? 'Alvos expostos' : 'Alvos atingidos'),
+                    ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!alvoFixo || alvoFixo === f.id))
+                        .map(f => marcarFicha(f, alvoFixo ? [alvoFixo] : [])));
+                const alvoSelecionado = alvos.querySelector('input');
+                if (alvoFixo && alvoSelecionado) alvoSelecionado.disabled = true;
                 const independentes = a.consequencia.independentes ?? [];
-                alvos.hidden = !a.alvejado_id && Object.keys(a.consequencia).every(k => k === 'independentes')
+                alvos.hidden = !alvoFixo && Object.keys(a.consequencia).every(k => k === 'independentes')
                     && independentes.length > 0 && independentes.every(item => item.alvo !== 'atingidos');
                 const manual = entrada('number', '', { min:0, max:9999 });
                 const escudo = seletor([['','Aplicar diretamente à FV']]);
@@ -281,7 +293,7 @@ export function painelResolucao(mesa) {
                     ...resumoUso({uso:{consequencia:a.consequencia}}, mesa.estado).map(s => no('small',s)), alvos, campoEscudo, ...escolhas.values(),
                     ...(precisa ? [campo('Dano informado pelo mestre',manual)] : []),
                     botao(a.consequencia.resistencia ? 'Cancelar exposição' : 'Errou ou resistiu', b => mesa.executar(b, async () => { await mesa.operar('resolver_acao',{id:a.id,decisao:'dispensar'});mesa.dialogo.close(); }))
-                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao',{id:a.id,decisao:'aplicar',alvos:selecionadas(alvos),alvos_independentes:Object.fromEntries([...escolhas].map(([i,c]) => [i,selecionadas(c)])),valor_manual:numero(manual),protecao:escudo.value || null}));
+                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao',{id:a.id,decisao:'aplicar',alvos:alvoFixo ? [alvoFixo] : selecionadas(alvos),alvos_independentes:Object.fromEntries([...escolhas].map(([i,c]) => [i,selecionadas(c)])),valor_manual:numero(manual),protecao:escudo.value || null}));
             }));
         }
         painel.append(linha);
@@ -317,6 +329,8 @@ export function botaoReacao(mesa) {
     if (!fichas.length) return null;
     return botao('Reagir / aparar', () => {
         const ficha = seletor(fichas.map(f => [f.id,f.nome])), carta = seletor([]), ajuda = no('output'), ajuste = entrada('number',0,{min:-9999,max:9999});
+        const pessoa = seletorPessoaAtendida(e);
+        const campoPessoa = campo('Pessoa atendida', pessoa);
         const atual = () => e.cartas.find(c => c.id === carta.value);
         function listar() {
             const f=fichas.find(f => f.id === ficha.value);
@@ -326,6 +340,8 @@ export function botaoReacao(mesa) {
         }
         function explicar() {
             const c = atual();
+            campoPessoa.hidden = pessoa.disabled = c?.uso?.recarga !== 'pessoa_dia';
+            pessoa.required = !pessoa.disabled;
             if (!c) { ajuda.textContent = 'Nenhuma carta de reação pronta.'; return; }
             const f = fichas.find(f => f.id === ficha.value);
             const custo = c.uso.aparar ? custoDeAparo(c.uso.aparar, f, e.turnos_ativos) : c.pa ?? 0;
@@ -333,10 +349,10 @@ export function botaoReacao(mesa) {
                 [c.uso.aparar ? 'Aparar' : 'Reagir', custo + ' PA', ...resumoUso(c, e)].join(' · ');
         }
         ficha.addEventListener('change',listar); carta.addEventListener('change',explicar); listar();
-        mesa.abrirFormulario('Reagir ou aparar',[campo('Personagem',ficha),campo('Carta de reação',carta),campo('Ajuste',ajuste),ajuda], 'Confirmar reação', () => {
+        mesa.abrirFormulario('Reagir ou aparar',[campo('Personagem',ficha),campo('Carta de reação',carta),campo('Ajuste',ajuste),campoPessoa,ajuda], 'Confirmar reação', () => {
             const f=fichas.find(f => f.id===ficha.value), c=atual();
             return mesa.operar('usar_cartas',{ficha_id:f.id,revisao:f.revisao,turno:e.turno,turnos_ativos:e.turnos_ativos,sessao_id:e.sessao_ativa_id,cena_acoes:e.cena_acoes,
-                reagir:true,acoes:[{id:c.id,revisao:c.revisao,rolar:Boolean(c.uso.aparar || c.rolar_acerto || c.faixas),bonus:numero(ajuste) ?? 0}]});
+                reagir:true,acoes:[{id:c.id,revisao:c.revisao,...(!pessoa.disabled && { pessoa_recarga: pessoa.value }),rolar:Boolean(c.uso.aparar || c.rolar_acerto || c.faixas),bonus:numero(ajuste) ?? 0}]});
         });
     });
 }

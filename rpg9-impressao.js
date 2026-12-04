@@ -1,4 +1,4 @@
-import { legendaImpressa } from './rpg9-simbolos.js?v=3';
+import { legendaImpressa } from './rpg9-simbolos.js?v=4';
 import { botao, marcar, no } from './rpg9-ui.js?v=6';
 
 export function escolherImpressao(mesa, montar) {

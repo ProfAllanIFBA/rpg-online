@@ -46,7 +46,7 @@ A migração `20261203131049_rpg9_cartas_de_combate_progressivas.sql` foi aplica
 
 **Validação.** [Suíte de PA em combate](../supabase/tests/rpg9_pa_cartas_combate.sql) executada e revertida no Supabase. Confirmou a progressão ao alternar duas espadas no ataque, a combinação de bloqueio e aparo, a recusa da defesa de 8 PA sem saldo, a defesa direta com A sem débito e o reset ao avançar o turno. As suítes 01-A e 01-B também passaram. A prévia de custos foi verificada em JavaScript. Para repetir na plataforma, coloque dois ataques contra o mesmo personagem no mesmo turno. Use Escudo de ferro e Espada de ronda equipados na primeira e na segunda defesa. Compare 0 PA e 1 PA e escolha **Rolar** para verificar a alternativa sem carta. Teste prático com duas contas permanece pendente.
 
-**Limites escritos nas cartas.** Para usos especiais, o texto deve dizer qual é a condição de repetição. Exemplos de formulação são `(1*) — uma vez por cena` para uma ação social e `(1*) — uma vez por pessoa atendida por dia` para Primeiros Socorros. O limite por cena já pode ser configurado. O controle por pessoa e dia depende do relógio narrativo da Etapa 07.
+**Limites escritos nas cartas.** Para usos especiais, o texto deve dizer qual é a condição de repetição. Exemplos de formulação são `(1*) — uma vez por cena` para uma ação social e `(1*) — uma vez por pessoa atendida por dia` para Primeiros Socorros. O limite por cena já pode ser configurado. A Etapa 07 valida o limite por pessoa e dia no relógio narrativo.
 
 ### Laboratório de Testes
 
@@ -121,7 +121,7 @@ O mestre pode habilitar a ajuda de um aliado e definir o custo no ajudante. Joga
 #### Complemento da Etapa 05 · Ajuda externa e recuperação por turnos
 
 - Como mestre, abra **Turnos e efeitos → Editar condição → Recuperação da condição**. Em **Custo em PA para um aliado encerrar a condição**, use 0 para ajuda gratuita ou deixe vazio para desativar toda a ajuda. Desmarque **Ajuda automática, sem teste** para configurar o atributo de quem ajuda e a ND externa. Em branco, a ND externa usa a ND do escape. Sem teste de escape, informe uma ND externa.
-- Configure **Turnos até encerrar a condição após a ajuda**. Use 0 para liberação imediata. Com contagem ativa e valor maior que zero, uma ajuda bem-sucedida agenda o vencimento do alvo, antecipando-o se a condição durar mais. A duração própria do efeito continua configurável em **Adicionar efeito → Duração → Por turnos**. Para manter o ajudante parado durante uma ação demorada, o mestre pode aplicar a ele um efeito temporário de movimento. A latência de ativação do motor de efeitos segue na Etapa 07.
+- Configure **Turnos até encerrar a condição após a ajuda**. Use 0 para liberação imediata. Com contagem ativa e valor maior que zero, uma ajuda bem-sucedida agenda o vencimento do alvo, antecipando-o se a condição durar mais. A duração própria do efeito continua configurável em **Adicionar efeito → Duração a partir da ativação → Unidade da duração: Turnos**. Para manter o ajudante parado durante uma ação demorada, o mestre pode aplicar a ele um efeito temporário de movimento. A latência de ativação do motor de efeitos segue na Etapa 07.
 - No Laboratório, aplique uma Imobilização pública ao NPC da Etapa 05 e use **Cena → Cartas e condições em jogo → Imobilização → Ajudar Personagem Etapa 05** na conta de Allan1. O diálogo informa quem ajuda e quem recebe a ajuda. Para a tentativa da própria ficha, use **Tentar escapar por conta própria**. Deixe **Tipo para cartas de remoção (opcional)** em branco se o efeito não precisar de remoção por carta.
 - Com a ajuda custando 1 PA e Allan1 sem PA disponíveis, abra a Imobilização. **Ajudar [nome]** aparece desativado e informa o custo e o saldo. Ao recuperar 1 PA disponível, reabra o efeito e confira a habilitação do botão. O Chromium a 390 e 1280 px verificou esse comportamento, incluindo PA reservado, ajuda gratuita e fichas com saldos diferentes para o mestre.
 - Compare ajuda automática com ajuda por teste em atributo diferente do escape. Para ensaios determinísticos, use ND 9.999 para falhar e ND 1 com atributo efetivo não negativo para passar. Com atraso de 2 turnos, confira o bloqueio após o primeiro avanço e a liberação no segundo. Se houver dois alvos, só a recuperação do escolhido deve ser agendada.
@@ -156,6 +156,24 @@ Cada etiqueta entra uma vez por fonte. As fontes válidas acumulam valores, e um
 
 [Migração aplicada](../supabase/migrations/20261204021205_rpg9_afinidades_dano_efeitos.sql) · [Suíte 06](../supabase/tests/rpg9_06.sql) · [Cadastro do piloto](../supabase/tests/rpg9_06_laboratorio.sql)
 
+### 07 · Relógio narrativo — Em validação — 03/12/2026
+
+Em **Turnos e efeitos**, o mestre pode avançar minutos, horas e dias de jogo. O relógio começa no Dia 1 às 00:00 e é compartilhado pelas cenas da sala. Os turnos conservam o contador de cada cena. No mesmo marco narrativo, os efeitos vencem e as cartas recarregam antes das novas ativações. A recarga horária usa 60 minutos desde o uso. A recarga diária libera na virada do dia. Em Primeiros Socorros, a pessoa é escolhida ao usar a carta e continua sendo o alvo na confirmação. O limite é compartilhado por quem usa a carta naquela pessoa. Os custos são lançados ao usar a carta, como nas demais ações.
+
+Em **Adicionar efeito** e nos editores das cartas, **Ativar após** e **Duração a partir da ativação** têm unidades próprias. Um efeito pendente só produz ajustes, restrições ou dano ao ativar. O Veneno de treino permite ver a ordem em turnos: no segundo avanço começam a valer o modificador e a restrição. Os ajustes periódicos ocorrem nos três avanços seguintes, com o último ajuste na transição que encerra o efeito. **Ativar agora** inicia a duração no marco atual e **Cancelar efeito** encerra o agendamento. A agenda fica no contexto em que foi criada e os efeitos pendentes são encerrados com a cena. O dano calculado na confirmação usa as proteções da ação original, e as proteções contra condições pendentes são verificadas na ativação.
+
+**Teste no Laboratório de Testes**
+
+1. O chat principal traz o resumo. Em **Cena**, consulte o histórico de **Etapa 07 · Relógio narrativo** para ver os avanços do **Veneno de treino** e de **Pulso retardado**, a habilidade do **Observador do tempo**. Ambos ativaram no segundo avanço e encerraram no quinto. Veneno de treino aplicou três ajustes de −1 FV. O **Foco da ampola** encerrou ao avançar uma hora e liberou uma única recarga para a **Ampola de foco**.
+2. Para repetir, escolha o **Personagem Etapa 07** em **Jogadas → Usar carta**. Use **Veneno de treino** ou, na ficha do personagem, use **Pulso retardado** em **Cartas estruturais**. Confirme em **Resultados das cartas**, com o alvo escolhido. Acompanhe o estado e avance em **Turnos e efeitos**. Para repetir o caso de uma hora, use e confirme **Ampola de foco** e avance uma hora em **Avançar tempo**.
+3. Em **Fichas → Allan1 → Ver ficha**, receba e prepare **Primeiros Socorros** com a conta convidada já cadastrada. Em **Usar carta**, escolha o **Personagem Etapa 07** e confirme no painel do mestre. Confira a recusa de repetir no mesmo alvo e a permissão de tratar outra pessoa visível. Ao chegar ao próximo dia narrativo, a primeira pessoa fica disponível novamente.
+
+**Evidências.** No Supabase, passaram a suíte 07 e as regressões 01-A, 01-B, PA em combate, 02, 03, 04, 05 e 06. A suíte 07 reverteu suas jogadas e cobriu cobrança de PA e FM, proteção e resistência, gatilho, cancelamento, antecipação, remoção por carta, visibilidade, avanço longo, isolamento entre cenas e o limite diário com a identidade de Allan1. Na demonstração persistida, dois pedidos simultâneos com a mesma referência avançaram o relógio de 00:00 para 01:00 uma única vez, com um vencimento e uma recarga no chat. A cena foi encerrada após o ensaio. O relógio do Laboratório ficou no Dia 1 às 01:00. O Chromium a 390 e 1280 px verificou os controles de mestre e jogador, os editores, o calendário e a escolha da pessoa atendida, com dados simulados.
+
+**Pendente.** Validação de ponta a ponta pelo proprietário, com login no navegador nas sessões de mestre e convidado, seguida de aprovação.
+
+[Migração aplicada](../supabase/migrations/20261204032126_rpg9_relogio_narrativo.sql) · [Suíte 07](../supabase/tests/rpg9_07.sql) · [Cadastro do piloto](../supabase/tests/rpg9_07_laboratorio.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -164,7 +182,7 @@ Cada etiqueta entra uma vez por fonte. As fontes válidas acumulam valores, e um
 | 04 | Condições restritivas | Aprovada | Aprovada pelo proprietário após conferir a defesa bloqueada em 03/12/2026. |
 | 05 | Recuperação e encerramento de condições | Aprovada | Aprovada pelo proprietário em 03/12/2026. Imobilização e Soltar amarras seguem no Laboratório de Testes. |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Em validação | Piloto cadastrado no Laboratório de Testes. Aguarda validação prática do proprietário. |
-| 07 | Relógio narrativo | Planejada | Recargas por hora/dia, inclusive por pessoa atendida; efeitos retardados com latência independente da duração, por turnos ou relógio narrativo, conforme plano diretor. |
+| 07 | Relógio narrativo | Em validação | Pilotos e resultados no chat do Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |

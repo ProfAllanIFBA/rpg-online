@@ -1,6 +1,7 @@
+import { editorTempo, resumoTempo } from './rpg9-tempo.js?v=1';
 import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=8';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=9';
 
 import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=4';
 
@@ -10,7 +11,7 @@ const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 
 export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
     const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
-    const duracao = entrada('number', efeito.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
+    const tempo = editorTempo(efeito);
     const tipos = editorEtiquetas('Etiquetas do efeito', efeito.etiquetas);
     const publico = marcar('Mostrar a condição na cena', 'sim', efeito.publico);
     const ajustes = editorDeAjustes();
@@ -18,12 +19,12 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const restricoes = editorRestricoes(estado, efeito.restricoes);
     const remocao = marcar('Remover uma condição compatível', 'sim', Boolean(efeito.remover_condicao));
     const tipo = entrada('text', efeito.remover_condicao, { maxLength: 60, required: true, pattern: '[a-z0-9\\-]+' });
-    const campoTipo = campo('Tipo de condição a remover', tipo, 'Encerra a condição compatível mais antiga de cada alvo.');
+    const campoTipo = campo('Tipo de condição a remover', tipo, 'Encerra a condição compatível mais antiga de cada alvo, inclusive se estiver pendente.');
     const aplicacao = no('fieldset');
-    aplicacao.append(campo('Duração em turnos',duracao), ajustes.painel, restricoes.painel, tipos.painel, publico);
+    aplicacao.append(tempo.vigencia, ajustes.painel, restricoes.painel, tipos.painel, publico);
     const painel = no('fieldset');
     painel.append(no('legend',rotulo), campo('Nome do efeito',titulo), campo('Descrição',texto),
-        remocao, campoTipo, aplicacao);
+        remocao, campoTipo, tempo.ativacao, aplicacao);
     function atualizar() {
         aplicacao.hidden = aplicacao.disabled = remocao.querySelector('input').checked;
         campoTipo.hidden = tipo.disabled = !aplicacao.disabled;
@@ -31,18 +32,19 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     remocao.addEventListener('change', atualizar);
     atualizar();
     function ler(previa) {
+        const tempos = tempo.ler();
         if (aplicacao.disabled) {
             if (!previa && (!titulo.value.trim() || !tipo.validity.valid)) throw new Error('Informe o nome e o tipo de condição a remover.');
-            return { titulo: titulo.value.trim(), remover_condicao: tipo.value.trim(),
+            return { titulo: titulo.value.trim(), remover_condicao: tipo.value.trim(), ...(tempos.latencia && { latencia: tempos.latencia }),
                 ...(texto.value.trim() && { texto: texto.value.trim() }) };
         }
         const valores = ajustes.ler({ previa });
         const regra = restricoes.ler(previa);
         const etiquetas = tipos.ler(previa);
-        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length && !Object.keys(regra).length && !etiquetas.length) return null;
+        if (!titulo.value.trim() && !texto.value.trim() && !Object.keys(tempos).length && !Object.keys(valores).length && !Object.keys(regra).length && !etiquetas.length) return null;
         if (!titulo.value.trim() && !previa) throw new Error('Dê um nome ao efeito de ' + rotulo.toLowerCase() + '.');
         return { titulo: titulo.value.trim(), ...(texto.value.trim() && { texto: texto.value.trim() }),
-            ...(duracao.value && { duracao: numero(duracao) }), ...(Object.keys(valores).length && { ajustes: valores }),
+            ...tempos, ...(Object.keys(valores).length && { ajustes: valores }),
             ...(Object.keys(regra).length && { restricoes: regra }), ...(etiquetas.length && { etiquetas }),
             ...(publico.querySelector('input').checked && { publico: true }) };
     }
@@ -113,9 +115,9 @@ export function resumoIndependentes(consequencia = {}, estado) {
 
 export function resumoDesfecho(rotulo, efeito, estado) {
     if (efeito.remover_condicao) return [[rotulo, efeito.titulo, efeito.texto,
-        'Encerra a condição ativa mais antiga do tipo ' + efeito.remover_condicao + ' em cada alvo'].filter(Boolean).join(' · ')];
+        ...resumoTempo(efeito), 'Encerra a condição compatível mais antiga do tipo ' + efeito.remover_condicao + ' em cada alvo'].filter(Boolean).join(' · ')];
     const instantaneo = efeito.ajustes?.imediato && !efeito.ajustes.modificador && !efeito.ajustes.por_turno && !Object.keys(efeito.restricoes ?? {}).length;
-    const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : instantaneo ? 'Instantâneo' : 'Até encerrar';
-    return [[rotulo, efeito.titulo, efeito.texto, duracao, textoEtiquetas('Tipos do efeito', efeito.etiquetas)].filter(Boolean).join(' · '),
+    return [[rotulo, efeito.titulo, efeito.texto, ...resumoTempo(efeito),
+        !efeito.duracao && (instantaneo ? 'Aplicação única' : 'Até encerrar'), textoEtiquetas('Tipos do efeito', efeito.etiquetas)].filter(Boolean).join(' · '),
         ...Object.entries(efeito.ajustes ?? {}).map(([k,v]) => momentos[k] + ' · ' + resumoDosAjustes(v)), ...resumoRestricoes(efeito.restricoes, estado)];
 }

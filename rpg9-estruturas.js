@@ -1,10 +1,11 @@
+import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=4';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=5';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=8';
-import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=3';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=10';
-import { calcularUso } from './rpg9-jogadas.js?v=33';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=9';
+import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=4';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=11';
+import { calcularUso } from './rpg9-jogadas.js?v=34';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=4';
 
@@ -89,11 +90,13 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
     const alvo = seletor([['', 'Escolha o alvo'], ...alvos.map(a => [a.id, a.nome])]);
     const direcionavel = h.rolar_acerto && Object.keys(h.uso?.consequencia ?? {}).length > 0;
     const cena = mesa.cenaId ?? null;
+    const pessoa = h.uso?.recarga === 'pessoa_dia' ? seletorPessoaAtendida(e) : null;
     const usar = botao('Usar ' + h.nome, b => mesa.executar(b, async () => {
         await mesa.operar('usar_cartas', {
             ficha_id: ficha.id, revisao: ficha.revisao, turno: e.turno, sessao_id: e.sessao_ativa_id,
             cena_id: cena, cena_acoes: e.cena_acoes, turnos_ativos: e.turnos_ativos,
             acoes: [{ id: h.id, revisao: h.revisao, rolar: Boolean(h.rolar_acerto || h.faixas),
+                ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
         });
         mesa.sistema.abrirMao(mesa, ficha.id);
@@ -105,14 +108,18 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
     if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1dX + ' + h.defesa_estrutural));
     if (e.mestre || ficha.dono_id === e.eu) {
         if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo));
+        if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
         const motivo = motivoBloqueio(e, ficha, h, custo, limite, alvos);
         const status = no('small');
         function atualizar() {
-            const bloqueio = motivo || (h.defesa_estrutural && !alvo.value ? 'Escolha um alvo.' : '');
+            const bloqueio = motivo || (h.defesa_estrutural && !alvo.value ? 'Escolha um alvo.' : '')
+                || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
+                || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
             usar.disabled = Boolean(bloqueio);
             status.textContent = (e.turnos_ativos ? 'Este uso custa ' + custo + ' PA.' : 'Modo narrativo · sem cobrança de PA.') + ' ' + bloqueio;
         }
         alvo.addEventListener('change', atualizar);
+        pessoa?.addEventListener('change', atualizar);
         atualizar();
         bloco.append(status, usar);
     }

@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 07 · Relógio narrativo
+
+- **Turnos e efeitos** mostra o calendário e permite ao mestre avançar minutos, horas e dias. O servidor processa vencimentos e recargas em ordem de tempo. Um avanço reenviado com a referência antiga é recusado.
+- A mesma agenda recebe efeitos manuais, consequências de cartas comuns e habilidades estruturais, e gatilhos. A duração começa na ativação, inclusive quando o mestre antecipa o efeito. A confirmação, a resistência e os custos seguem o uso original.
+- **Primeiros Socorros** limita o uso por pessoa atendida e volta a liberar o alvo no dia seguinte. O alvo é escolhido no uso e preservado na confirmação.
+- A migração `20261204032126_rpg9_relogio_narrativo.sql` foi aplicada. A suíte 07, oito suítes de regressão e os controles em Chromium a 390 e 1280 px com dados simulados passaram. A cena **Etapa 07 · Relógio narrativo** guarda a demonstração detalhada e o chat principal do Laboratório tem o resumo. Validação de ponta a ponta com login e aprovação do proprietário pendentes. [Roteiro e evidências](PROGRESSO.md#07--relógio-narrativo--em-validação--03122026).
+
 ## 03/12/2026 — Etapa 06 · Tipos de dano, imunidades e vulnerabilidades
 
 - Cartas comuns e estruturais aceitam etiquetas distintas para dano, resistência e desfechos. Raças, arquétipos, criaturas e equipamentos podem conceder imunidade, redução, amplificação, ajuste de resistência e proteção contra condições. As regras são exibidas conforme os acessos à carta, ficha e condição.

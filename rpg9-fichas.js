@@ -1,6 +1,7 @@
+import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
-import { resumoGatilhos } from './rpg9-gatilhos.js?v=4';
-import { resumoIndependentes } from './rpg9-consequencias.js?v=8';
+import { resumoGatilhos } from './rpg9-gatilhos.js?v=5';
+import { resumoIndependentes } from './rpg9-consequencias.js?v=9';
 import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=7';
@@ -8,9 +9,9 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=8';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=9';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=11';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=12';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=4';
 
@@ -23,9 +24,9 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=18';
-import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=3';
-import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=4';
+import { editorUso, modosVinculoObrigatorio, situacaoFicha } from './rpg9-aventura.js?v=19';
+import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=4';
+import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=5';
 
 function agruparCartas(mesa, cartas) {
     const grupos = new Map();
@@ -778,6 +779,8 @@ function regrasDaCarta(carta, estado) {
         corpo.push(no('strong','Resistência · 1dX + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
         corpo.push(no('small','Efeitos abaixo somente se falhar.'));
     }
+    if (cons.latencia?.quantidade) corpo.push(no('small', 'Ativa após ' + intervalo(cons.latencia.quantidade, cons.latencia.unidade)));
+    if (carta.uso?.recarga) corpo.push(no('small', frequenciasNarrativas[carta.uso.recarga]));
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
     if (cons.ajustes?.modificador) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.modificador)));
     if (cons.ajustes?.por_turno) corpo.push(linhaComSimbolo('↻',ajustesComSinal(cons.ajustes.por_turno)));
