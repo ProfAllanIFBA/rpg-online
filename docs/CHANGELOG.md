@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Etapa 06 · Tipos de dano, imunidades e vulnerabilidades
+
+- Cartas comuns e estruturais aceitam etiquetas distintas para dano, resistência e desfechos. Raças, arquétipos, criaturas e equipamentos podem conceder imunidade, redução, amplificação, ajuste de resistência e proteção contra condições. As regras são exibidas conforme os acessos à carta, ficha e condição.
+- O dano considera imunidade, redução, amplificação e Estrutura nessa ordem, por alvo. Os desfechos independentes conservam as próprias etiquetas e condições de aplicação. O mestre pode ignorar a proteção ao adicionar um efeito manual.
+- Migração \`20261204021205_rpg9_afinidades_dano_efeitos.sql\` aplicada. **Personagem Etapa 06**, **Placa de prova**, **Chama de prova**, **Estilhaço de gelo** e **Névoa imobilizante de prova** estão no Laboratório de Testes, com a conta convidada e a ficha **Allan1** existentes.
+- Passaram a suíte 06, sete suítes de regressão e o ensaio de interface a 390 e 1280 px com dados simulados. Validação prática e aprovação do proprietário pendentes. [Roteiro e evidências](PROGRESSO.md#06--tipos-de-dano-imunidades-e-vulnerabilidades--em-validação--03122026).
+
 ## 03/12/2026 — Conclusão da Etapa 05 e planejamento da consulta pela cena
 
 - O proprietário confirmou a conclusão da Etapa 05. A Etapa 06 é a próxima na sequência.

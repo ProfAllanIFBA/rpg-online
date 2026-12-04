@@ -1,5 +1,6 @@
+import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=7';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=8';
 
 import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=4';
 
@@ -10,6 +11,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
     const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
     const duracao = entrada('number', efeito.duracao, { min: 1, max: 9999, placeholder: 'Até encerrar' });
+    const tipos = editorEtiquetas('Etiquetas do efeito', efeito.etiquetas);
     const publico = marcar('Mostrar a condição na cena', 'sim', efeito.publico);
     const ajustes = editorDeAjustes();
     ajustes.preencher(efeito.ajustes ?? {});
@@ -18,7 +20,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const tipo = entrada('text', efeito.remover_condicao, { maxLength: 60, required: true, pattern: '[a-z0-9\\-]+' });
     const campoTipo = campo('Tipo de condição a remover', tipo, 'Encerra a condição compatível mais antiga de cada alvo.');
     const aplicacao = no('fieldset');
-    aplicacao.append(campo('Duração em turnos',duracao), ajustes.painel, restricoes.painel, publico);
+    aplicacao.append(campo('Duração em turnos',duracao), ajustes.painel, restricoes.painel, tipos.painel, publico);
     const painel = no('fieldset');
     painel.append(no('legend',rotulo), campo('Nome do efeito',titulo), campo('Descrição',texto),
         remocao, campoTipo, aplicacao);
@@ -36,11 +38,12 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
         }
         const valores = ajustes.ler({ previa });
         const regra = restricoes.ler(previa);
-        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length && !Object.keys(regra).length) return null;
+        const etiquetas = tipos.ler(previa);
+        if (!titulo.value.trim() && !texto.value.trim() && !duracao.value && !Object.keys(valores).length && !Object.keys(regra).length && !etiquetas.length) return null;
         if (!titulo.value.trim() && !previa) throw new Error('Dê um nome ao efeito de ' + rotulo.toLowerCase() + '.');
         return { titulo: titulo.value.trim(), ...(texto.value.trim() && { texto: texto.value.trim() }),
             ...(duracao.value && { duracao: numero(duracao) }), ...(Object.keys(valores).length && { ajustes: valores }),
-            ...(Object.keys(regra).length && { restricoes: regra }),
+            ...(Object.keys(regra).length && { restricoes: regra }), ...(etiquetas.length && { etiquetas }),
             ...(publico.querySelector('input').checked && { publico: true }) };
     }
     return { painel, ler };
@@ -55,12 +58,13 @@ export function editorIndependentes(iniciais = [], faces, estado) {
         const atributo = seletor(atributos,item.resistencia?.atributo ?? 'V');
         const nd = entrada('number',item.resistencia?.nd ?? Math.round(faces / 2) + 1,{ min: 1, max: 9999, required: true });
         const bonus = entrada('number',item.resistencia?.bonus ?? 0,{ min: -9999, max: 9999 });
+        const tiposTeste = editorEtiquetas('Etiquetas da resistência', item.resistencia?.etiquetas);
         const direto = editorDesfecho('Efeito direto',item.efeito,estado);
         const sucesso = editorDesfecho('Se resistir',item.sucesso,estado);
         const falha = editorDesfecho('Se falhar',item.falha,estado);
         const teste = no('fieldset');
         teste.append(no('legend','Resistência'),grupo('rpg9-grade',campo('Atributo',atributo),campo('ND',nd),campo('Bônus',bonus)),
-            no('small','Deixe um desfecho vazio quando ele não causar efeito adicional.'),sucesso.painel,falha.painel);
+            tiposTeste.painel, no('small','Deixe um desfecho vazio quando ele não causar efeito adicional.'),sucesso.painel,falha.painel);
         const atualizar = () => {
             direto.painel.hidden = direto.painel.disabled = modo.value === 'teste';
             teste.hidden = teste.disabled = modo.value !== 'teste';
@@ -73,6 +77,8 @@ export function editorIndependentes(iniciais = [], faces, estado) {
             const regra = { alvo: alvo.value };
             if (modo.value === 'teste') {
                 regra.resistencia = { atributo: atributo.value, nd: numero(nd), bonus: numero(bonus) ?? 0 };
+                const etiquetas = tiposTeste.ler(previa);
+                if (etiquetas.length) regra.resistencia.etiquetas = etiquetas;
                 for (const [chave,editor] of [['sucesso',sucesso],['falha',falha]]) {
                     const efeito = editor.ler(previa);
                     if (efeito) regra[chave] = efeito;
@@ -96,6 +102,7 @@ export function resumoIndependentes(consequencia = {}, estado) {
     for (const item of consequencia.independentes ?? []) {
         const r = item.resistencia;
         linhas.push([alvos[item.alvo], r ? 'Resistência · 1dX + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
+        if (r?.etiquetas?.length) linhas.push(textoEtiquetas('Tipos da resistência', r.etiquetas));
         for (const [rotulo,efeito] of r ? [['Se resistir',item.sucesso],['Se falhar',item.falha]] : [['Efeito',item.efeito]]) {
             if (!efeito) { linhas.push(rotulo + ' · Sem efeito adicional'); continue; }
             linhas.push(...resumoDesfecho(rotulo, efeito, estado));
@@ -109,6 +116,6 @@ export function resumoDesfecho(rotulo, efeito, estado) {
         'Encerra a condição ativa mais antiga do tipo ' + efeito.remover_condicao + ' em cada alvo'].filter(Boolean).join(' · ')];
     const instantaneo = efeito.ajustes?.imediato && !efeito.ajustes.modificador && !efeito.ajustes.por_turno && !Object.keys(efeito.restricoes ?? {}).length;
     const duracao = efeito.duracao ? efeito.duracao + ' turno(s)' : instantaneo ? 'Instantâneo' : 'Até encerrar';
-    return [[rotulo, efeito.titulo, efeito.texto, duracao].filter(Boolean).join(' · '),
+    return [[rotulo, efeito.titulo, efeito.texto, duracao, textoEtiquetas('Tipos do efeito', efeito.etiquetas)].filter(Boolean).join(' · '),
         ...Object.entries(efeito.ajustes ?? {}).map(([k,v]) => momentos[k] + ' · ' + resumoDosAjustes(v)), ...resumoRestricoes(efeito.restricoes, estado)];
 }

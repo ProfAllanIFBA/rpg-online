@@ -1,9 +1,10 @@
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=3';
+import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=4';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=7';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=8';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=3';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=9';
-import { calcularUso } from './rpg9-jogadas.js?v=32';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=10';
+import { calcularUso } from './rpg9-jogadas.js?v=33';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=4';
 
@@ -28,17 +29,19 @@ function editarModelo(mesa, modelo) {
     const nome = entrada('text', modelo?.nome, { required: true, maxLength: 80 });
     const texto = entrada('textarea', modelo?.texto, { required: true, maxLength: 4000, rows: 5 });
     const ajustes = editorDeAjustes({ equipamento: true });
+    const afinidades = editorAfinidades(modelo?.uso?.afinidades, 'Estas regras valem enquanto a raça ou o arquétipo estiver vinculado à ficha.');
     const gatilhos = editorGatilhos(modelo?.uso?.gatilhos, 'modelo', mesa.estado);
     ajustes.preencher({ modificador: modelo?.efeito_equipado ?? {} });
     mesa.abrirFormulario(modelo ? 'Editar ' + modelo.nome : 'Cadastrar carta estrutural', [
         campo('Tipo de vínculo', tipo), campo('Nome', nome),
         campo('Descrição e regras passivas', texto, 'Descreva alvo, condição, duração e efeito de cada característica.'),
-        no('strong', 'Modificadores enquanto vinculada'), ajustes.painel, gatilhos.painel
+        no('strong', 'Modificadores enquanto vinculada'), ajustes.painel, afinidades.painel, gatilhos.painel
     ], 'Salvar modelo', () => {
         const regras = gatilhos.ler();
+        const porTipo = afinidades.ler();
         return mesa.operar('estrutura', {
             id: modelo?.id, revisao: modelo?.revisao, estrutural: tipo.value, nome: nome.value, texto: texto.value,
-            uso: regras.length ? { gatilhos: regras } : {}, efeito_equipado: ajustes.ler().modificador ?? {}
+            uso: { ...(regras.length && { gatilhos: regras }), ...(Object.keys(porTipo).length && { afinidades: porTipo }) }, efeito_equipado: ajustes.ler().modificador ?? {}
         });
     });
 }
@@ -124,6 +127,7 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta) {
         const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), no('p', m.texto, 'rpg9-texto'));
         const modificador = ajustesComSinal(m.efeito_equipado);
         if (modificador) bloco.append(no('small', modificador + ' enquanto vinculada · 0 PA'));
+        bloco.append(...resumoAfinidades(m.uso?.afinidades).map(linha => no('small', linha)));
         bloco.append(...resumoGatilhos(m.uso, mesa.estado).map(linha => no('small',linha)));
         for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta));
         painel.append(bloco);
