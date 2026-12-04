@@ -4,7 +4,7 @@
 
 - **Oficina** cadastra receitas de fabricação e reparação com ingredientes, duração, teste opcional e resultado. O relógio entrega a produção no marco previsto e aplica o reparo até o máximo de Estrutura. O estado persiste na ficha e na Oficina.
 - **Usar carta** desconta as doses ou cargas configuradas junto com os demais custos. O exemplar vazio segue o destino configurado e o vínculo obrigatório. A confirmação da ação e os ajustes manuais continuam disponíveis.
-- Migrações `20261204040519` e `20261204052650` aplicadas no Supabase. Passaram a suíte 08, oito suítes de regressão e as submissões concorrentes de fabricação, reparação, avanço e última tocha. O chat do Laboratório tem o resumo e a cena **Etapa 08 · Oficina** tem o histórico da reparação e das tochas. Ensaio de ponta a ponta no navegador e aprovação do proprietário pendentes. [Roteiro e evidências](PROGRESSO.md#08--fabricação-reparação-e-consumíveis--em-validação--04122026).
+- Migrações `20261204040519` e `20261204052650` aplicadas no Supabase. Passaram a suíte 08, nove suítes de regressão e as submissões concorrentes de fabricação, reparação, avanço e última tocha. O chat do Laboratório tem o resumo e a cena **Etapa 08 · Oficina** tem o histórico da reparação e das tochas. O Chromium verificou recarga e controles com estados do Supabase e envio simulado. A publicação no GitHub Pages foi confirmada. Login e envio dos formulários pela plataforma publicada e aprovação do proprietário permanecem pendentes. [Roteiro e evidências](PROGRESSO.md#08--fabricação-reparação-e-consumíveis--em-validação--04122026).
 
 ## 03/12/2026 — Etapa 07 · Relógio narrativo
 
