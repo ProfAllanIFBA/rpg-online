@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 03/12/2026 — Conclusão da Etapa 05 e planejamento da consulta pela cena
+
+- O proprietário confirmou a conclusão da Etapa 05. A Etapa 06 é a próxima na sequência.
+- O plano diretor detalha o painel de condições em que o jogador pode atuar na Etapa 12, a consulta de cartas reveladas e condições pelo avatar na Etapa 13 e a visibilidade de reservas e atributos na Etapa 15. A visão geral de cartas e condições fica disponível ao mestre. Registro documental.
+
 ## 03/12/2026 — Etapa 05 · Aviso de PA insuficientes na ajuda
 
 - A ajuda de aliado fica visível e desativada quando os possíveis ajudantes estão sem PA suficientes. O aviso mostra o custo e o saldo disponível. O Chromium a 390 e 1280 px verificou a ajuda com saldo baixo, PA reservados, ajuda gratuita e a seleção de ajudantes pelo mestre.

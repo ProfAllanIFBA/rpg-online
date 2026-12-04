@@ -101,7 +101,7 @@ Para testar como jogador, use a conta convidada e a ficha já confirmada no Labo
 
 [Migração aplicada](../supabase/migrations/20261203173152_rpg9_condicoes_restritivas.sql) · [Suíte 04](../supabase/tests/rpg9_04.sql) · [Cadastro do piloto](../supabase/tests/rpg9_04_laboratorio.sql)
 
-### 05 · Recuperação e encerramento de condições — Em validação — 03/12/2026
+### 05 · Recuperação e encerramento de condições — Aprovada — 03/12/2026
 
 O mestre configura atributo, ND, custo em PA e limite em **Turnos → Adicionar efeito → Restrições da condição → Recuperação da condição**. Também pode ajustar a regra com **Editar condição**. A ficha mostra a fórmula, o custo e as tentativas usadas. O servidor aplica o dX da mesa, o atributo atual, os ajustes efetivos e o redutor de Forças. Cada tentativa aceita cobra PA e conta para aquele alvo enquanto aquela aplicação durar. O sucesso encerra a condição no alvo escolhido e recalcula seus bloqueios. A falha mantém a condição ativa. A contagem pausada suspende o gasto de PA. O limite de tentativas por aplicação continua valendo.
 
@@ -116,7 +116,7 @@ O mestre pode habilitar a ajuda de um aliado e definir o custo no ajudante. Joga
 
 **Evidências.** A suíte 05 no Supabase exercitou mestre e convidado, sucesso e falha, escopo por alvo, permissão de ficha, cena divergente, bloqueio de teste por outra condição, limite, PA insuficiente, pedido desatualizado, ajuda permitida e recusada, sigilo, remoção por carta, encerramento manual, contagem pausada e dX avulso. As suítes 01-A, 01-B, 02, 03, 04 e PA em combate também passaram. Um ensaio com duas requisições simultâneas no Laboratório registrou uma tentativa, um débito de 1 PA e uma mensagem. O saldo inicial do NPC foi restaurado, a condição do ensaio foi encerrada e a Imobilização piloto segue disponível. Os demais ensaios SQL foram revertidos. Chromium a 390 e 1280 px verificou os controles de escape, ajuda, edição do modelo e remoção com estado simulado.
 
-**Pendente.** Validação manual na plataforma com as contas do mestre e do convidado e aprovação do proprietário.
+**Aprovação.** Em 03/12/2026, o proprietário confirmou a conclusão da Etapa 05 e indicou a continuidade na Etapa 06. Os ajustes de consulta de cartas e condições na cena ficaram planejados nas etapas 12, 13 e 15.
 
 #### Complemento da Etapa 05 · Ajuda externa e recuperação por turnos
 
@@ -135,17 +135,17 @@ O mestre pode habilitar a ajuda de um aliado e definir o custo no ajudante. Joga
 | 02 | Dano e consequências independentes | Aprovada | Piloto testado e aprovado pelo proprietário em 03/12/2026. |
 | 03 | Gatilhos automáticos | Em validação | Escudo de revide cadastrado e verificado no Laboratório de Testes. Aguarda aprovação manual. |
 | 04 | Condições restritivas | Aprovada | Aprovada pelo proprietário após conferir a defesa bloqueada em 03/12/2026. |
-| 05 | Recuperação e encerramento de condições | Em validação | Imobilização e Soltar amarras no Laboratório de Testes. Aguarda teste manual e aprovação. |
+| 05 | Recuperação e encerramento de condições | Aprovada | Aprovada pelo proprietário em 03/12/2026. Imobilização e Soltar amarras seguem no Laboratório de Testes. |
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Planejada | — |
 | 07 | Relógio narrativo | Planejada | Recargas por hora/dia, inclusive por pessoa atendida; efeitos retardados com latência independente da duração, por turnos ou relógio narrativo, conforme plano diretor. |
 | 08 | Fabricação, reparação e consumíveis | Planejada | Doses e cargas finitas com destino definido ao esgotar. |
 | 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
-| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta. |
-| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. |
+| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
+| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultar cartas reveladas, condição atual e ficha conforme a permissão. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |
-| 15 | Visibilidade dinâmica das informações | Planejada | — |
+| 15 | Visibilidade dinâmica das informações | Planejada | Consulta de cartas reveladas, condições públicas e estado geral por avatar. Reservas exatas e atributos de outras fichas dependem de liberação do mestre. |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
 | 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada com revalidação dos recursos e do alvo. Disponibilidade e PA atualizados por personagem selecionado. |
 | 18 | Eventos e feedback visual | Planejada | — |
