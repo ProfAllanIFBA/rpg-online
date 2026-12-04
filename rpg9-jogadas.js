@@ -1,7 +1,7 @@
-import { motivoRestricao } from './rpg9-condicoes.js?v=2';
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=6';
+import { motivoRestricao } from './rpg9-condicoes.js?v=3';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=7';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=4';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=5';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -13,7 +13,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=14';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=15';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {

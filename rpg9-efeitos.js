@@ -3,7 +3,7 @@ import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoRestricoes } from './rpg9-condicoes.js?v=2';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=3';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
@@ -107,6 +107,7 @@ function corpoDoEfeito(mesa, efeito) {
     const painel = grupo('rpg9-pilha', no('small', situacaoDoEfeito(efeito, mesa.estado.turnos_ativos !== false)));
     if (efeito.alvos?.length) painel.append(no('p', 'Alvos · ' + efeito.alvos.map(alvo => {
         if (alvo.encerrado) return alvo.nome + ' (encerrado)';
+        if (alvo.ativo && alvo.recuperacao_agendada) return alvo.nome + ' (recuperação em ' + alvo.restam + ' turno(s))';
         if (efeito.duracao && efeito.alvos.some(a => a.restam !== alvo.restam)) return alvo.nome + ' (' + alvo.restam + ' turnos)';
         return alvo.nome;
     }).join(', ')));
@@ -122,13 +123,19 @@ function corpoDoEfeito(mesa, efeito) {
 }
 
 function ajudaNaCondicao(mesa, efeito) {
-    const custo = efeito.restricoes?.ajuda_pa;
+    const regra = efeito.restricoes ?? {};
+    const custo = regra.ajuda_pa;
     if (custo == null || !efeito.ativo || mesa.estado.pode_agir_cena === false) return null;
-    const { mestre, eu, fichas, turnos_ativos } = mesa.estado;
+    const { mestre, eu, fichas, turnos_ativos, testes_pendentes } = mesa.estado;
     if (!mestre && !efeito.visivel_na_cena) return null;
-    const alvos = efeito.alvos.filter(a => a.ativo);
+    if (regra.ajuda_turnos && turnos_ativos === false) return no('small', 'Retome a contagem de turnos para usar esta ajuda.');
+    if (regra.ajuda_teste && !mestre && testes_pendentes?.some(t => t.pode_rolar)) {
+        return no('small', 'Realize o teste pendente no chat para poder rolar a ajuda.');
+    }
+    const alvos = efeito.alvos.filter(a => a.ativo && !a.recuperacao_agendada);
     const aliados = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
-        && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, custo) && !motivoRestricao(f, 'usar'));
+        && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, custo)
+        && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
     if (!aliados.length) return null;
     return botao('Ajudar a encerrar', () => {
         const aliado = seletor(aliados.map(f => [f.id, f.nome]));
@@ -141,8 +148,9 @@ function ajudaNaCondicao(mesa, efeito) {
         listarAlvos();
         mesa.abrirFormulario('Ajudar · ' + nomeDoEfeito(efeito), [
             campo('Quem ajuda', aliado), campo('Quem recebe ajuda', alvo),
-            no('p', (turnos_ativos === false ? 0 : custo) + ' PA de quem ajuda · Encerra a condição no alvo escolhido.')
-        ], 'Ajudar', () => mesa.operar('ajudar_condicao', { ...pedido, ficha_id: aliado.value, alvo_id: alvo.value }));
+            no('p', (turnos_ativos === false ? 0 : custo) + ' PA de quem ajuda · ' + resumoAjuda(regra))
+        ], regra.ajuda_teste ? 'Rolar ajuda' : 'Ajudar', () =>
+            mesa.operar('ajudar_condicao', { ...pedido, ficha_id: aliado.value, alvo_id: alvo.value }));
     });
 }
 

@@ -118,6 +118,13 @@ O mestre pode habilitar **Ajudar a encerrar** e definir o custo no ajudante. Jog
 
 **Pendente.** Validação manual na plataforma com as contas do mestre e do convidado e aprovação do proprietário.
 
+#### Complemento da Etapa 05 · Ajuda externa e recuperação por turnos
+
+- Como mestre, abra **Turnos e efeitos → Editar condição → Recuperação da condição**. Em **Custo em PA para um aliado encerrar a condição**, use 0 para ajuda gratuita ou deixe vazio para desativar toda a ajuda. Desmarque **Ajuda automática, sem teste** para configurar o atributo de quem ajuda e a ND externa. Em branco, a ND externa usa a ND do escape. Sem teste de escape, informe uma ND externa.
+- Configure **Turnos até encerrar a condição após a ajuda**. Use 0 para liberação imediata. Com contagem ativa e valor maior que zero, uma ajuda bem-sucedida agenda o vencimento do alvo, antecipando-o se a condição durar mais. A duração própria do efeito continua configurável em **Adicionar efeito → Duração → Por turnos**. Para manter o ajudante parado durante uma ação demorada, o mestre pode aplicar a ele um efeito temporário de movimento. A latência de ativação do motor de efeitos segue na Etapa 07.
+- No Laboratório, aplique uma Imobilização pública ao NPC da Etapa 05 e use **Cena → Cartas em jogo → Imobilização → Ajudar a encerrar** na conta de Allan1. Compare ajuda automática com ajuda por teste em atributo diferente do escape. Para ensaios determinísticos, use ND 9.999 para falhar e ND 1 com atributo efetivo não negativo para passar. Com atraso de 2 turnos, confira o bloqueio após o primeiro avanço e a liberação no segundo. Se houver dois alvos, só a recuperação do escolhido deve ser agendada.
+- A suíte SQL 05 passou com mestre e convidado, ajuda direta legada, falha com ND própria, sucesso com ND herdada e outro atributo, débito e reenvio, tentativa repetida com recuperação agendada, isolamento do segundo alvo e duração independente da ajuda. As jogadas da suíte foram revertidas. Chromium a 390 e 1280 px verificou o editor e os controles com estado simulado. A aprovação manual do complemento segue pendente.
+
 [Migração aplicada](../supabase/migrations/20261203212511_rpg9_recuperacao_condicoes.sql) · [Suíte 05](../supabase/tests/rpg9_05.sql) · [Cadastro do piloto](../supabase/tests/rpg9_05_laboratorio.sql)
 
 | Etapa | Funcionalidade | Estado | Notas |
