@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 05/12/2026 — Planejamento da Revisão 00-E · Dado único configurável e notação
+
+- Registrada a decisão do proprietário de usar um único dado fundamental para todas as rolagens: `1d` para valor natural e `1d*` para conversão pelas faixas da carta, sem escolha de dado por jogada.
+- Planejado ajuste experimental por mesa pelo mestre, com X=20 vigente, preservação de NDs, históricos e ações iniciadas, e testes de isolamento, permissões e compatibilidade. Prioridade: antes da Etapa 09, sem renumeração das 50 etapas.
+- Alteração exclusivamente documental; nenhuma implementação ou validação funcional realizada.
+
 ## 04/12/2026 — Etapa 08 · Fabricação, reparação e consumíveis
 
 - **Oficina** cadastra receitas de fabricação e reparação com ingredientes, duração, teste opcional e resultado. O relógio entrega a produção no marco previsto e aplica o reparo até o máximo de Estrutura. O estado persiste na ficha e na Oficina.

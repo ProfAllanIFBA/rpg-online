@@ -14,6 +14,8 @@ Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre
 
 Revisão 00-D (documental; plano v1.1, 02/12/2026): antecipadas cartas estruturais (raça e arquétipo), Guerreiro piloto e teste de habilidade com PA para a primeira entrega, 01-A. O escopo original de maldições permanece em 01-B. Autossuficiência das cartas, visibilidade autorizada, liberdade de ação sem carta e manual conciso incorporados aos critérios. Mantidas as 50 etapas, 14 fases e registros anteriores. Nenhuma implementação de 01-A ou 01-B foi executada nesta revisão; próximo passo: 01-A, criação e validação em sala de teste. As revisões 00-A/00-B/00-C continuam em validação.
 
+Revisão 00-E (fora das 50 etapas) — **Planejada**, 05/12/2026: dado único experimental configurável por mesa pelo mestre, notação `1d` (natural) e `1d*` (conversão por faixa da carta). Prioridade proposta: antes da Etapa 09. Ver [escopo e aceitação](PLANO_DIRETOR_RPG9.md#revisão-00-e--dado-único-configurável-e-notação). Registro exclusivamente documental; nenhum código, migração, teste funcional ou dado de produção alterado. X vigente permanece 20; a definição final depende de balanceamento e aprovação do proprietário.
+
 ### 01-A · Aprovada — 02/12/2026
 
 Na sala **Laboratório 01-A · Guerreiro piloto**, a conta administradora é mestre. Há duas fichas independentes, **Guerreiro piloto** e **Guerreiro reserva**, e um **Alvo de treino** visível aos jogadores. O arquétipo experimental concede Firmeza (+1 D efetivo) e Golpe treinado. A raça Humano exemplifica um vínculo sem modificadores. A criação de novas campanhas continua sem esses dados experimentais.
