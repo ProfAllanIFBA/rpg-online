@@ -14,7 +14,15 @@ Revisão 00-C (fora das 50 etapas): ganho variável de PE, padrão máximo entre
 
 Revisão 00-D (documental; plano v1.1, 02/12/2026): antecipadas cartas estruturais (raça e arquétipo), Guerreiro piloto e teste de habilidade com PA para a primeira entrega, 01-A. O escopo original de maldições permanece em 01-B. Autossuficiência das cartas, visibilidade autorizada, liberdade de ação sem carta e manual conciso incorporados aos critérios. Mantidas as 50 etapas, 14 fases e registros anteriores. Nenhuma implementação de 01-A ou 01-B foi executada nesta revisão; próximo passo: 01-A, criação e validação em sala de teste. As revisões 00-A/00-B/00-C continuam em validação.
 
-Revisão 00-E (fora das 50 etapas) — **Planejada**, 05/12/2026: dado único experimental configurável por mesa pelo mestre, notação `1d` (natural) e `1d*` (conversão por faixa da carta). Prioridade proposta: antes da Etapa 09. Ver [escopo e aceitação](PLANO_DIRETOR_RPG9.md#revisão-00-e--dado-único-configurável-e-notação). Registro exclusivamente documental; nenhum código, migração, teste funcional ou dado de produção alterado. X vigente permanece 20; a definição final depende de balanceamento e aprovação do proprietário.
+### Revisão 00-E · Dado único configurável e notação · Em validação — 10/12/2026
+
+Em **Controle da mesa → Dado fundamental**, o mestre pode salvar de 3 a 9.999 faces por mesa. A prévia apresenta intervalos, contagens e probabilidades. Para d7, I é 1–2, II é 3–5 e III é 6–7. Os limites acumulados de 30% e 70% arredondam ao inteiro mais próximo, com empates para cima.
+
+Migração `20261210222500_rpg9_dado_configuravel.sql` aplicada no Supabase. Ações e testes registram o dado no início, inclusive para aparo, esquiva e resistências derivadas. As cartas e a impressão usam `1d` e `1d*`. O chat registra dado efetivo, valor natural e conversão por faixa quando aplicável.
+
+A mesma **Espada de teste 00-E** usou d7, d10 e d20 na cena encerrada **Revisão 00-E · Dado único**. O chat principal do **Laboratório de Testes** contém o resumo. Com sementes de teste, as rolagens alcançaram os máximos naturais. Passaram as fronteiras das faixas, entradas inválidas, permissões com a conta convidada, isolamento entre mesas, nova leitura do estado após salvar, continuidade do aparo, defesa direta, testes e resistências, e dez suítes de regressão (01-A, 01-B, PA e 02 a 08). Recuperação de condições e Oficina também passaram em d7. O Laboratório foi restaurado ao d20. [Teste reproduzível](../supabase/tests/rpg9_00e_laboratorio.sql).
+
+A lógica da prévia e o envio do campo foram exercitados com controles simulados. A recarga em navegador autenticado e a aprovação do proprietário estão pendentes.
 
 ### 01-A · Aprovada — 02/12/2026
 
