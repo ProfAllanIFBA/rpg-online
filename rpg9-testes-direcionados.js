@@ -1,6 +1,6 @@
-import { motivoRestricao } from './rpg9-condicoes.js?v=4';
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=9';
+import { motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
 
 function contexto(mesa) {
     return { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
@@ -8,7 +8,8 @@ function contexto(mesa) {
 
 function descricao(tarefa) {
     const regra = tarefa.teste_direcionado ?? tarefa;
-    return '1d' + (tarefa.faces_dado ?? 'X') + ' + ' + regra.atributo + (regra.bonus ? ' ' + sinal(regra.bonus) : '') + ' ≥ ' + tarefa.nd;
+    const notacao = tarefa.faces_dado ? '1d (d' + tarefa.faces_dado + ')' : '1d';
+    return notacao + ' + ' + regra.atributo + (regra.bonus ? ' ' + sinal(regra.bonus) : '') + ' ≥ ' + tarefa.nd;
 }
 
 export function testeDirecionadoPendente(estado) {
@@ -43,7 +44,7 @@ function editarTeste(mesa, tarefa, alvos) {
     const titulo = entrada('text', tarefa?.titulo, { required: true, maxLength: 200 });
     const instrucao = entrada('textarea', regra.instrucao, { maxLength: 1000, rows: 2 });
     const atributo = seletor(atributos, regra.atributo ?? 'F');
-    const nd = entrada('number', tarefa?.nd ?? Math.round(6 * (mesa.estado.faces_dado ?? 10) / 10) + 1, { required: true, min: 1, max: 9999 });
+    const nd = entrada('number', tarefa?.nd ?? 13, { required: true, min: 1, max: 9999 });
     const bonus = entrada('number', regra.bonus, { min: -9999, max: 9999, placeholder: '0' });
     const sucesso = entrada('textarea', regra.sucesso, { maxLength: 400, rows: 2 });
     const narrativa = entrada('textarea', regra.narrativa, { maxLength: 400, rows: 2 });

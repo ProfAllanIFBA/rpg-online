@@ -1,5 +1,5 @@
-import { legendaImpressa } from './rpg9-simbolos.js?v=4';
-import { botao, marcar, no } from './rpg9-ui.js?v=6';
+import { legendaImpressa } from './rpg9-simbolos.js?v=5';
+import { botao, marcar, no } from './rpg9-ui.js?v=7';
 
 export function escolherImpressao(mesa, montar) {
     const lista = no('fieldset', null, 'rpg9-fichas-destino');

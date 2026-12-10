@@ -1,13 +1,13 @@
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=5';
-import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=7';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=9';
-import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=4';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=11';
-import { calcularUso } from './rpg9-jogadas.js?v=35';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
+import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
+import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=12';
+import { calcularUso } from './rpg9-jogadas.js?v=36';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=4';
+import { motivoRestricao } from './rpg9-condicoes.js?v=5';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
@@ -105,7 +105,7 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
         no('small', 'Custo base · ' + custoDaCarta(h) + ' · Nível mínimo ' + (h.uso?.nivel_minimo ?? 1)),
         ...detalhesComSimbolos(h), ...regrasDaCarta(h),
         no('small', h.limite_uso === 'livre' ? 'Custo fixo por uso.' : 'Em turnos, repetir a categoria multiplica o custo por 2, 4, 8…'));
-    if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1dX + ' + h.defesa_estrutural));
+    if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1d + ' + h.defesa_estrutural));
     if (e.mestre || ficha.dono_id === e.eu) {
         if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));

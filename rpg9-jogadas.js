@@ -1,8 +1,8 @@
 import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
-import { motivoRestricao } from './rpg9-condicoes.js?v=4';
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=11';
-import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=7';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=9';
+import { motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=12';
+import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=8';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=10';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -14,7 +14,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=20';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=21';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -97,7 +97,7 @@ export function dadosAvulsos(mesa) {
     const { fichas } = estado;
     const bloqueado = cartasBloqueadas(estado);
     const candidatas = fichasComAcao(estado);
-    const rolar = botao('Rolar d' + (estado.faces_dado ?? 10) + ' avulso', () => abrirDXAvulso(mesa));
+    const rolar = botao('Rolar d' + (estado.faces_dado ?? 20) + ' avulso', () => abrirDXAvulso(mesa));
     const usar = botao('Usar carta', () => escolherCartas(mesa, candidatas));
     const testePendente = testeDirecionadoPendente(estado);
     const reacao = testePendente ? null : botaoReacao(mesa);
@@ -143,10 +143,10 @@ function abrirDXAvulso(mesa) {
     atualizarAtributos();
     const campoAtributo = campo('Atributo', atributo);
     campoAtributo.append(valorNaFicha);
-    mesa.abrirFormulario('Rolar 1d' + (mesa.estado.faces_dado ?? 10), [
+    mesa.abrirFormulario('Rolar 1d' + (mesa.estado.faces_dado ?? 20), [
         ...(personagem ? [campo('Personagem', personagem)] : []),
         campoAtributo, campo('Bônus ou redutor', bonus)
-    ], 'Rolar d' + (mesa.estado.faces_dado ?? 10), () => {
+    ], 'Rolar d' + (mesa.estado.faces_dado ?? 20), () => {
         if (testeDirecionadoPendente(mesa.estado)) throw new Error('Realize o teste pendente no chat.');
         const ficha = obterFicha();
         if (atributo.value && valorAtributo(ficha, atributo.value) == null) {
@@ -490,7 +490,7 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
     const sessao_id = mesa.estado.sessao_ativa_id ?? null;
     const titulo = entrada('text', base?.titulo ?? '', { maxLength: 200, required: preparar });
     const modo = seletor(Object.entries(modos).map(([chave, [nome]]) => [chave, nome]), base?.modo);
-    const nd = entrada('number', base?.nd ?? Math.round(6 * (mesa.estado.faces_dado ?? 10) / 10) + 1, { required: true, min: -2147483648, max: 2147483647 });
+    const nd = entrada('number', base?.nd ?? 13, { required: true, min: -2147483648, max: 2147483647 });
     const meta = entrada('number', base?.meta ?? 5, { required: true, min: 1, max: 2147483647 });
     const ndCampo = campo('ND', nd);
     const metaCampo = campo('Meta de margem', meta);
@@ -643,7 +643,8 @@ function mostrarTeste(mesa, teste) {
         const lista = no('ol');
         for (const registro of teste.registros) {
             const item = no('li');
-            const totais = registro.totais.map(t => t.nome + ' ' + t.total +
+            const totais = registro.totais.map(t => t.nome +
+                (t.dado == null ? ' ' : ' · d' + teste.faces_dado + ' → ' + t.dado + ' = ') + t.total +
                 (t.efeitos_aplicados?.length ? ' (E' + t.efeitos_aplicados.join(',E') + ')' : '')).join(' · ');
             item.append(no('strong', 'Etapa ' + registro.etapa + ' · ' + nomesDecisao[registro.decisao] +
                 (registro.margem != null ? ' · +' + registro.margem : '')));

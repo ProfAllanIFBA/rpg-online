@@ -92,9 +92,13 @@ function renderizarControle(participantes) {
         regras.type = 'button';
         regras.textContent = 'Regras de formação';
         regras.addEventListener('click', () => campanhaAtual?.sistema.regrasFormacao?.(campanhaAtual));
-        painel.append(regras);
+        const dado = document.createElement('button');
+        dado.type = 'button';
+        dado.textContent = 'Dado fundamental';
+        dado.addEventListener('click', () => campanhaAtual?.sistema.regrasDado?.(campanhaAtual));
+        painel.append(regras, dado);
     }
-    const acoes = [['chat', 'Chat'], ['dado', modoRpg9 ? 'D10 avulso e dano' : 'Dados']];
+    const acoes = [['chat', 'Chat'], ['dado', modoRpg9 ? 'Rolagens do RPG 9' : 'Dados']];
     for (const [tipo, rotulo] of acoes) {
         const modo = eu[tipo + '_modo'];
         const linha = document.createElement('div');

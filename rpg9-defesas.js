@@ -1,7 +1,7 @@
-import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=7';
-import { custoDeAparo } from './rpg9-aventura.js?v=20';
+import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=8';
+import { custoDeAparo } from './rpg9-aventura.js?v=21';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=4';
+import { motivoRestricao } from './rpg9-condicoes.js?v=5';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
@@ -12,7 +12,8 @@ function abrirDefesa(mesa, pendencia) {
         (ficha.estoque?.[c.id]?.estrutura ?? c.uso.estrutura ?? 1)>0);
     const atributo = pendencia.atributo_defesa;
     const base = atributo ? ficha.atuais?.[atributo] ?? ficha.atributos?.[atributo] : 0;
-    const rolagem = 'Rolar 1d' + (pendencia.faces_dado ?? 10) + (atributo ? ' + ' + atributo : '');
+    const faces = pendencia.faces_dado ?? 10;
+    const rolagem = 'Rolar 1d' + (atributo ? ' + ' + atributo : '') + ' (d' + faces + ')';
     const opcoes = [...(!ficha.condicao?.fora && (!mesa.estado.dados_bloqueados || mesa.estado.mestre) ? [
         ...(base == null ? [] : [['rolar', rolagem, motivoRestricao(ficha, 'defender')]]),
         ...defesas.map(c => [c.id, c.nome + ' · ' + custoDeAparo(c.uso.aparar, ficha, mesa.estado.turnos_ativos) + ' PA', motivoRestricao(ficha, 'defender', c, true)])
@@ -23,7 +24,7 @@ function abrirDefesa(mesa, pendencia) {
     const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
     mesa.abrirFormulario('Defesa · ' + pendencia.alvo, [
         no('p', pendencia.atacante + ' · ' + pendencia.carta + ' · Acerto ' + pendencia.acerto),
-        campo('Resposta', defesa),
+        campo('Resposta', defesa, 'Defesas deste ataque usam d' + faces + '.'),
         ...(mesa.estado.turnos_ativos === false ? [] : [no('small', 'PA disponíveis · ' + saldoPa(ficha))])
     ], 'Confirmar defesa', () => mesa.operar('responder_ataque', {
         ...local, id: pendencia.id, resposta: ['rolar','receber'].includes(defesa.value) ? defesa.value : 'aparar',

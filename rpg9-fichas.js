@@ -1,19 +1,19 @@
 import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
-import { resumoGatilhos } from './rpg9-gatilhos.js?v=5';
-import { resumoIndependentes } from './rpg9-consequencias.js?v=9';
+import { resumoGatilhos } from './rpg9-gatilhos.js?v=6';
+import { resumoIndependentes } from './rpg9-consequencias.js?v=10';
 import {
-    atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, grupo, marcar, modificadoresDaCarta, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
-} from './rpg9-ui.js?v=7';
+    atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
+} from './rpg9-ui.js?v=8';
 
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=9';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=10';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=13';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=14';
 
-import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=4';
+import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=5';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -24,9 +24,9 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=20';
-import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=4';
-import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=5';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=21';
+import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=5';
+import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=6';
 
 function agruparCartas(mesa, cartas) {
     const grupos = new Map();
@@ -769,15 +769,13 @@ function regrasDaCarta(carta, estado) {
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
     if (carta.faixas) {
         const nome = rotuloDoEfeito(carta) + (cons.reserva_dano ? ' à '+cons.reserva_dano : '');
-        const faixas = ['I','II','III'].map((faixa,i) => faixa+': '+carta.faixas[i]);
-        const parcelas = modificadoresDaCarta(carta.atributo,carta.bonus_efeito,carta.nivel_efeito).trim();
-        corpo.push(no('strong',nome+' · '+faixas.join(' | ')+(parcelas?' '+parcelas:''),'rpg9-carta-visual-faixas'));
+        corpo.push(no('strong',nome+' · '+formulaDeEfeito(carta),'rpg9-carta-visual-faixas'));
     } else if (cons.reserva_dano) {
         corpo.push(no('strong','Dano à '+cons.reserva_dano));
     }
     if (cons.resistencia) {
         const r = cons.resistencia;
-        corpo.push(no('strong','Resistência · 1dX + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
+        corpo.push(no('strong','Resistência · 1d + '+r.atributo+(r.bonus ? (r.bonus > 0 ? ' + ' : ' − ')+Math.abs(r.bonus) : '')+' ≥ '+r.nd));
         corpo.push(no('small','Efeitos abaixo somente se falhar.'));
     }
     if (cons.latencia?.quantidade) corpo.push(no('small', 'Ativa após ' + intervalo(cons.latencia.quantidade, cons.latencia.unidade)));
@@ -902,7 +900,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
     });
     const texto = entrada('textarea', carta?.texto, { required: true, maxLength: 4000, rows: 5 });
     const faixas = [0, 1, 2].map(i => entrada('number', carta?.faixas?.[i], { min: 0 }));
-    const rolarAcerto = marcar('Rolar dX de acerto', 'sim', Boolean(carta?.rolar_acerto));
+    const rolarAcerto = marcar('Rolar 1d para o acerto', 'sim', Boolean(carta?.rolar_acerto));
     const acertoAtivo = rolarAcerto.querySelector('input');
     const atributoAcerto = seletorAtributo(carta?.atributo_acerto ?? '', true);
     const bonusAcerto = entrada('number', carta?.bonus_acerto || null, { min: -9999, max: 9999, placeholder: '0' });
@@ -942,7 +940,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
         };
     }
     const defesa = seletorAtributo(carta?.defesa_estrutural ?? '', true);
-    const uso=editorUso(carta,basica || Boolean(origem),mesa.estado.faces_dado ?? 10,Boolean(origem),mesa.estado);
+    const uso=editorUso(carta,basica || Boolean(origem),Boolean(origem),mesa.estado);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
     const inicial = marcar('Disponível na criação do personagem', 'sim', Boolean(carta?.inicial));
@@ -1020,8 +1018,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
             campo('Alvo', alvo), campo('Duração', duracao, 'Ex.: 1T, 1h, 1 dia, 1 cena ou até a cura. Defina os turnos automáticos na consequência.')),
         no('h3', 'Acerto'), rolarAcerto, painelAcerto,
         no('h3', 'Dano ou efeito'),
-        no('small', 'Preencha as três faixas para usar um dX separado nesta rolagem.'),
-        grupo('rpg9-grade', ...faixas.map((f, i) => campo(['I (30%)', 'II (40%)', 'III (30%)'][i], f))),
+        no('small', 'Preencha os três valores de 1d*. A faixa converte uma nova rolagem do dado da mesa.'),
+        grupo('rpg9-grade', ...faixas.map((f, i) => campo(['Valor I', 'Valor II', 'Valor III'][i], f))),
         painelEfeito, uso.elemento,
         ...(passivos ? [editarEquipamento] : []),
         ...(origem ? [campo('Atributo de defesa obrigatória do alvo', defesa, 'Selecione um atributo para exigir um ataque direcionado.')] :

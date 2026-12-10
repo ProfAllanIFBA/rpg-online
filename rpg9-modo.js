@@ -1,15 +1,15 @@
-import { mostrarOficina } from './rpg9-oficina.js?v=1';
-import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=36';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=35';
-import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=9';
-import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=9';
-import { grupo, no, botao, textoVazio } from './rpg9-ui.js?v=7';
+import { mostrarOficina } from './rpg9-oficina.js?v=2';
+import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=37';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=36';
+import { mostrarTurnosRpg9, textoComEfeitos } from './rpg9-efeitos.js?v=10';
+import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=10';
+import { grupo, no, botao, campo, entrada, textoVazio } from './rpg9-ui.js?v=8';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=20';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=21';
 
-import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=11';
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=12';
 
-import { mostrarDefesas } from './rpg9-defesas.js?v=13';
+import { mostrarDefesas } from './rpg9-defesas.js?v=14';
 
 function pendenciasNoChat(mesa, destino, consulta) {
     if (!destino.firstElementChild) destino.append(no('section'), no('section'));
@@ -28,9 +28,39 @@ export const sistema = {
     jogadas: mostrarJogadas, dados: dadosAvulsos, tarefas: tarefasRpg9,
     turnos: mostrarTurnosRpg9, cartasEmJogo: painelCartasEmJogo,
     consultarCarta: abrirCarta, abrirMao: abrirFicha, textoNoChat: textoComEfeitos,
-    regrasFormacao: abrirRegrasFormacao,
+    regrasFormacao: abrirRegrasFormacao, regrasDado: abrirRegrasDado,
     editar: (mesa, ficha) => abrirFicha(mesa, ficha.id)
 };
+
+function abrirRegrasDado(mesa) {
+    if (!mesa.estado.mestre) return;
+    const faces = entrada('number', mesa.estado.faces_dado ?? 20, { min: 3, max: 9999, step: 1, required: true });
+    const previa = no('ul');
+    previa.setAttribute('aria-live', 'polite');
+    const porcentagem = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
+    function atualizarFaixas() {
+        if (!faces.validity.valid) {
+            previa.replaceChildren(no('li', 'Informe um inteiro entre 3 e 9.999.'));
+            return;
+        }
+        const x = faces.valueAsNumber;
+        const limites = [0, Math.floor((3*x+5)/10), Math.floor((7*x+5)/10), x];
+        previa.replaceChildren(...['I', 'II', 'III'].map((faixa, i) => {
+            const inicio = limites[i]+1;
+            const fim = limites[i+1];
+            const quantidade = fim-limites[i];
+            const intervalo = inicio === fim ? inicio : inicio + '–' + fim;
+            return no('li', faixa + ' · ' + intervalo + ' · ' + quantidade + '/' + x + ' (' + porcentagem.format(quantidade/x) + ')');
+        }));
+    }
+    faces.addEventListener('input', atualizarFaixas);
+    atualizarFaixas();
+    mesa.abrirFormulario('Dado fundamental do RPG 9', [
+        campo('Número de faces', faces, 'O padrão é 20. A mudança vale para novas ações e testes em todas as cenas desta mesa.'),
+        no('p', '1d usa o resultado natural. 1d* converte o resultado pela faixa da carta.'),
+        no('strong', 'Faixas de 1d* sem modificadores'), previa
+    ], 'Salvar dado', () => mesa.operar('regras_dado', { faces_dado: faces.valueAsNumber }));
+}
 
 function tarefasRpg9(mesa, painel) {
     const tarefas = (mesa.estado.tarefas ?? []).filter(t => !t.teste_direcionado);
