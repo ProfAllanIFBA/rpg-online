@@ -231,6 +231,20 @@ Duas transações simultâneas enviaram a mesma confirmação. Uma gerou uma aç
 
 **Pendente.** Validação pelo proprietário em sessão autenticada na interface publicada e aprovação da etapa.
 
+### 11 · Interações automatizadas com o cenário · Em validação — 11/12/2026
+
+**Onde usar.** Em **Cena → Novo objeto de cenário**, o mestre escolhe porta, baú ou armadilha, posição, alcance, soluções, consequências e conteúdo. Pelo pino ou por **Objetos da cena**, pode **Configurar objeto**, **Posicionar no mapa** ou **Arbitrar tentativa**. Cada solução admite carta de inventário, teste ou ambos. Um requisito de posse aceita o exemplar no Monte ou na Mão. A interação mostra o resultado no chat e guarda o último desfecho no objeto. Uma falha permite nova tentativa.
+
+O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com seu personagem, aparece também **Interagir por proximidade**. Um teste gera o botão **Realizar teste** no chat. Ao rolar, o servidor confere novamente o participante, a posse e a distância. O mestre pode cancelar o teste, arbitrar sucesso ou falha, ou definir um teste improvisado e seu custo em minutos narrativos.
+
+**Laboratório de Testes.** Na cena **Etapa 11 · Câmara do tesouro**, Allan1 abriu o **Baú da chave** e usou gazuas contra ND 6. Na primeira tentativa, o resultado 4 no teste com d7 custou 1 FV, sem moeda. Na seguinte, o resultado 15 com d20 abriu o baú e entregou a moeda. O **Personagem Etapa 11**, sem chave nem gazuas, arrombou a porta com F contra ND 3. O relógio avançou três minutos uma vez. O mestre pode consultar as jogadas no chat da cena.
+
+**Verificação no servidor.** Migração `20261211031307_rpg9_objetos_cena.sql` aplicada. A [suíte 11](../supabase/tests/rpg9_11.sql) passou no Supabase. Cobriu alcance, posse na confirmação, autorização do jogador, isolamento de cena, dado preservado no teste, repetição de falha e sucesso, cancelamento, reversão da abertura quando o inventário recusa a recompensa, nova leitura do estado, dado avulso e isolamento dos modos genérico e GURPS. Passaram também as suítes 09 e 10 com reversão.
+
+**Concorrência.** Duas requisições HTTP autenticadas de **Jogador101** confirmaram a mesma revisão do **Baú de duas confirmações**. O PostgreSQL registrou as duas conexões em espera antes da liberação do bloqueio da sala. Uma abriu o baú e a outra recebeu a recusa por revisão antiga. A leitura independente encontrou revisão 2, uma moeda na ficha **Explorador · Etapa 11** e um único efeito do selo. A ficha foi criada para a conta convidada existente, que ainda não tinha personagem nessa sala. [Roteiro SQL com duas conexões](../supabase/tests/rpg9_11_concorrencia.sql).
+
+**Interface.** Os formulários do mestre, a posição por clique e a arbitragem passaram em Chromium a 390 e 1280 px, com envio simulado. A aprovação pelo proprietário está pendente.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -243,7 +257,7 @@ Duas transações simultâneas enviaram a mesma confirmação. Uma gerou uma aç
 | 08 | Fabricação, reparação e consumíveis | Em validação | Oficina, receitas, reparação e consumíveis. Pilotos e testes no Laboratório. |
 | 09 | Inventário, equipamentos e recompensas | Em validação | Anatomia, ocupação corporal, trocas, espólios e recompensas. Piloto e evidências no Laboratório de Testes. |
 | 10 | Comportamento semiautomático de NPCs | Em validação | Piloto na cena geral, demonstração no chat, revalidação e concorrência testadas. |
-| 11 | Interações automatizadas com o cenário | Planejada | — |
+| 11 | Interações automatizadas com o cenário | Em validação | Objetos e soluções no mapa, teste no chat, arbitragem, persistência e entrega única verificadas no Laboratório. |
 | 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
 | 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultar cartas reveladas, condição atual e ficha conforme a permissão. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |

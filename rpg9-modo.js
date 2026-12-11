@@ -1,3 +1,4 @@
+import { objetosDaCena } from './rpg9-objetos.js?v=1';
 import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
 import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=38';
@@ -22,7 +23,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 
 
 export const sistema = {
-    painelNpcs,
+    painelNpcs, objetosDaCena,
     testesNoChat: pendenciasNoChat, usarCartaDoNpc,
     editarCena,
     cadastrarNpcNaCena: mesa => editarFicha(mesa, { tipo: 'npc', incluirNaCena: mesa.cenaId }),

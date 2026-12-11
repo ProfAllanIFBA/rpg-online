@@ -576,6 +576,10 @@ body.mesa-com-painel {
     line-height: 1.25;
 }
 
+/* Evita que a área transparente ao lado do ícone cubra outro pino. */
+#rpg9 button.rpg9-objeto-cena { pointer-events: none; }
+#rpg9 .rpg9-objeto-cena > span { pointer-events: auto; cursor: pointer; }
+
 .rpg9-cena-selecao { max-height: 45dvh; overflow: auto; }
 .rpg9-ficha-avatar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
