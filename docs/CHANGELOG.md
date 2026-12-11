@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 10/12/2026 — Revisão 00-E · Dado único configurável e notação
+
+- **Controle da mesa → Dado fundamental** oferece ao mestre uma configuração persistente de 3 a 9.999 faces, com d20 como padrão e prévia das três faixas.
+- `1d` usa o valor natural e `1d*` usa o valor da faixa definido na carta. Cartas, fichas, editores e impressão apresentam essa notação. O servidor registra o dado usado e mantém o dado de ações e testes em andamento, inclusive nas defesas e nas resistências derivadas.
+- Aplicada a migração `20261210222500`. A mesma carta demonstrou d7, d10 e d20 no Laboratório. Passaram os testes SQL de permissões, isolamento, persistência, continuidade e regressão. O Laboratório voltou ao d20. [Verificações e roteiro](PROGRESSO.md#revisão-00-e--dado-único-configurável-e-notação--em-validação--10122026).
+
 ## 05/12/2026 — Planejamento da Revisão 00-E · Dado único configurável e notação
 
 - Registrada a decisão do proprietário de usar um único dado fundamental para todas as rolagens: `1d` para valor natural e `1d*` para conversão pelas faixas da carta, sem escolha de dado por jogada.

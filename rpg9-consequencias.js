@@ -1,9 +1,9 @@
 import { editorTempo, resumoTempo } from './rpg9-tempo.js?v=1';
 import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=7';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=9';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=8';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=10';
 
-import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=4';
+import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=5';
 
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };
@@ -51,14 +51,14 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     return { painel, ler };
 }
 
-export function editorIndependentes(iniciais = [], faces, estado) {
+export function editorIndependentes(iniciais = [], estado) {
     const lista = grupo('rpg9-pilha');
     const regras = new Map();
     function adicionar(item = {}) {
         const alvo = seletor(Object.entries(alvos),item.alvo ?? 'atingidos');
         const modo = seletor([['direto','Aplicar diretamente'],['teste','Testar resistência']],item.resistencia ? 'teste' : 'direto');
         const atributo = seletor(atributos,item.resistencia?.atributo ?? 'V');
-        const nd = entrada('number',item.resistencia?.nd ?? Math.round(faces / 2) + 1,{ min: 1, max: 9999, required: true });
+        const nd = entrada('number',item.resistencia?.nd ?? 11,{ min: 1, max: 9999, required: true });
         const bonus = entrada('number',item.resistencia?.bonus ?? 0,{ min: -9999, max: 9999 });
         const tiposTeste = editorEtiquetas('Etiquetas da resistência', item.resistencia?.etiquetas);
         const direto = editorDesfecho('Efeito direto',item.efeito,estado);
@@ -103,7 +103,7 @@ export function resumoIndependentes(consequencia = {}, estado) {
     const linhas = [];
     for (const item of consequencia.independentes ?? []) {
         const r = item.resistencia;
-        linhas.push([alvos[item.alvo], r ? 'Resistência · 1dX + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
+        linhas.push([alvos[item.alvo], r ? 'Resistência · 1d + ' + r.atributo + (r.bonus ? ' ' + sinal(r.bonus) : '') + ' ≥ ' + r.nd : 'Aplicação direta'].join(' · '));
         if (r?.etiquetas?.length) linhas.push(textoEtiquetas('Tipos da resistência', r.etiquetas));
         for (const [rotulo,efeito] of r ? [['Se resistir',item.sucesso],['Se falhar',item.falha]] : [['Efeito',item.efeito]]) {
             if (!efeito) { linhas.push(rotulo + ' · Sem efeito adicional'); continue; }

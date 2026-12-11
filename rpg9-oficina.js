@@ -1,5 +1,5 @@
 import { horarioNarrativo, intervalo } from './rpg9-tempo.js?v=1';
-import { botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, textoVazio } from './rpg9-ui.js?v=7';
+import { botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, textoVazio } from './rpg9-ui.js?v=8';
 
 const unidades = [['minutos', 'Minutos'], ['horas', 'Horas'], ['dias', 'Dias']];
 const tipos = [['fabricar', 'Fabricação'], ['reparar', 'Reparação']];
@@ -47,7 +47,7 @@ function editarReceita(mesa, receita) {
     const estrutura = entrada('number', regra.estrutura ?? 1, { min: 1, max: 9999, required: true });
     const produto = grupo('rpg9-grade', campo('Carta produzida', resultado), campo('Quantidade produzida', quantidade));
     const reparo = campo('Estrutura restaurada', estrutura, 'Até o máximo indicado no equipamento.');
-    const dificuldade = campo('ND', nd, 'O dX é rolado ao iniciar. O resultado sai na conclusão.');
+    const dificuldade = campo('ND', nd, 'O dado da mesa é rolado ao iniciar. O resultado sai na conclusão.');
     const ingredientes = grupo('rpg9-pilha');
     const linhas = new Map();
     const adicionar = botao('Adicionar ingrediente', () => inserirIngrediente());
@@ -148,7 +148,7 @@ export function mostrarOficina(mesa) {
         const dados = [
             fabricar ? regra.quantidade + ' × ' + (receita.resultado_nome ?? 'Carta removida') : '+' + regra.estrutura + ' Estrutura até o máximo',
             regra.duracao ? intervalo(regra.duracao, regra.unidade) : 'Imediato',
-            regra.teste && 'dX + ' + regra.teste.atributo + ' ≥ ' + regra.teste.nd,
+            regra.teste && '1d + ' + regra.teste.atributo + ' ≥ ' + regra.teste.nd,
             mestre && !receita.disponivel && 'Só o mestre pode iniciar'
         ].filter(Boolean);
         const bloco = grupo('rpg9-bloco', no('h4', receita.nome), no('p', dados.join(' · ')));

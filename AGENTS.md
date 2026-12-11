@@ -11,7 +11,7 @@ O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Autom
 
 ## Dado fundamental
 
-RPG 9 utiliza um único dado fundamental para todas as rolagens, atualmente X=20, centralizado em `rpg9.dado_faces()`. Por decisão do proprietário em 05/12/2026, a notação das novas regras é `1d` para resultado natural e `1d*` para o resultado convertido pela faixa I, II ou III (30%, 40%, 30%) conforme a carta. O asterisco não indica outro dado. A [Revisão 00-E](docs/PLANO_DIRETOR_RPG9.md#revisão-00-e--dado-único-configurável-e-notação) prevê configuração experimental de X pelo mestre, por mesa, sem seleção por carta ou jogada. Até a implementação, X permanece 20. Use o valor do servidor; testes e ações antigos preservam o dado original. Não alterar as NDs cadastradas automaticamente.
+RPG 9 utiliza um único dado fundamental para todas as rolagens. A [Revisão 00-E](docs/PLANO_DIRETOR_RPG9.md#revisão-00-e--dado-único-configurável-e-notação) permite ao mestre configurar de 3 a 9.999 faces por mesa, com d20 como padrão. Use o valor autoritativo da mesa, centralizado em `rpg9.dado_faces(uuid)` e disponível na linha da mesa quando ela já foi carregada. `1d` usa o resultado natural. `1d*` usa o valor da faixa I, II ou III da carta, com limites acumulados de 30% e 70% arredondados ao inteiro mais próximo, inclusive meios para cima. Ações e testes iniciados preservam o dado original. Preserve as NDs cadastradas.
 
 ## Cartas estruturais e autossuficiência
 

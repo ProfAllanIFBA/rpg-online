@@ -1,5 +1,6 @@
-import { no } from './rpg9-ui.js?v=6';
+import { no } from './rpg9-ui.js?v=7';
 
+const notacaoDoDado = '1d: natural · 1d*: valor da faixa I, II ou III';
 const legenda = new Map([
     ['◆','Custo'], ['◎','Alvo ou área'], ['◷','Duração'], ['↻','A cada avanço de turno'],
     ['×','Limite de usos'], ['↪','Reação']
@@ -15,7 +16,7 @@ export function linhaComSimbolo(simbolo, texto, tag = 'small') {
 }
 
 export function legendaImpressa() {
-    return [...legenda].map(([s,l]) => s+' '+l).join(' · ');
+    return [...legenda].map(([s,l]) => s+' '+l).join(' · ') + ' · ' + notacaoDoDado;
 }
 
 export function legendaDaCarta() {
@@ -24,7 +25,7 @@ export function legendaDaCarta() {
     const texto=no('p');
     for (const [simbolo,nome] of legenda) texto.append(linhaComSimbolo(simbolo,nome,'span'),' · ');
     texto.lastChild.remove();
-    bloco.append(texto,no('small','T = turno. Inst. = imediato. ∞ = até o mestre encerrar.'));
+    bloco.append(texto,no('small','T = turno. Inst. = imediato. ∞ = até o mestre encerrar.'),no('small',notacaoDoDado));
     return bloco;
 }
 
@@ -77,7 +78,7 @@ export function reacaoDaCarta(carta) {
         const base = a.pa ?? 0;
         const custo = a.progressivo ? (base === 0 ? '0, 1, 2, 4… PA por defesa com carta no turno'
             : base+' PA base, dobra a cada defesa com carta no turno') : base+' PA';
-        return linhaComSimbolo('↪', 'Aparar · 1dX + '+a.atributo+
+        return linhaComSimbolo('↪', 'Aparar · 1d + '+a.atributo+
             (a.bonus ? ' '+(a.bonus<0?'−':'+')+' '+Math.abs(a.bonus) : '')+' · ◆ '+custo);
     }
     if (u.reacao) return linhaComSimbolo('↪','Com autorização do mestre');

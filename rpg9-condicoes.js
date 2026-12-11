@@ -1,4 +1,4 @@
-import { botao, campo, entrada, grupo, marcar, no, numero, saldoPa, seletor, seletorAtributo, sinal } from './rpg9-ui.js?v=7';
+import { botao, campo, entrada, grupo, marcar, no, numero, saldoPa, seletor, seletorAtributo, sinal } from './rpg9-ui.js?v=8';
 
 const categoriasPadrao = { Arma: 'arma', 'Proteção': 'protecao', Magia: 'magia',
     Armadilha: 'armadilha', Item: 'item', 'Técnica': 'tecnica' };
@@ -83,13 +83,13 @@ export function editorRecuperacao(iniciais = {}) {
 }
 
 function resumoEscape(regra) {
-    return '1dX + ' + regra.atributo + ' ≥ ' + regra.nd + ' · ' + regra.pa + ' PA · ' + regra.limite
+    return '1d + ' + regra.atributo + ' ≥ ' + regra.nd + ' · ' + regra.pa + ' PA · ' + regra.limite
         + (regra.limite === 1 ? ' tentativa' : ' tentativas por alvo');
 }
 
 export function resumoAjuda(regra) {
     const teste = regra.ajuda_teste;
-    return (teste ? '1dX + ' + teste.atributo + ' ≥ ' + (teste.nd ?? regra.escape?.nd) : 'Sem teste')
+    return (teste ? '1d + ' + teste.atributo + ' ≥ ' + (teste.nd ?? regra.escape?.nd) : 'Sem teste')
         + (regra.ajuda_turnos ? ' · Liberação em até ' + regra.ajuda_turnos + ' turno(s) após a ajuda bem-sucedida' : ' · Liberação imediata se a ajuda der certo');
 }
 

@@ -4,8 +4,8 @@
 {"codigo":"a2","nome":"Espada curta","tipo":"Arma","texto":"Lâmina leve de uma mão.","pa":2,"rolar_acerto":true,"atributo_acerto":"A","faixas":[2,3,5],"atributo":"F","resultado_efeito":"dano"}
 # Tipos: Arma, Proteção, Magia, Armadilha, Item, Técnica, Outro.
 # Campos obrigatórios: codigo, nome, tipo, texto. Opcionais: pa, faixas, atributo, publica.
-# Use rolar_acerto: true para lançar um d10 de acerto. Opcionais: atributo_acerto, bonus_acerto, nivel_acerto (true/false).
-# Para dano ou efeito, informe três faixas para um d10 separado. Opcionais: atributo (atributo de efeito),
+# Use rolar_acerto: true para usar 1d (resultado natural do dado da mesa) no acerto. Opcionais: atributo_acerto, bonus_acerto, nivel_acerto (true/false).
+# Para dano ou efeito, informe três valores de 1d* (conversão pelas faixas I, II e III do dado da mesa). Opcionais: atributo (atributo de efeito),
 # bonus_efeito, nivel_efeito (true/false) e resultado_efeito ("dano" ou "efeito"). Digite \n dentro do texto para quebrar linha.
 # Para um bônus enquanto a carta estiver pronta na Mão, use efeito_equipado. Exemplo: "efeito_equipado":{"F":1,"P":-1}.
 
@@ -13,4 +13,4 @@
 # Em uso.custo cabem FV, FM e FE. A consequência só é aplicada quando o mestre confirma.
 {"codigo":"ex-bola-da-brasa","nome":"Bola da Brasa","tipo":"Magia","texto":"Pague 1 FE ao lançar. Se acertar, aplique o dano à FV.","pa":1,"rolar_acerto":true,"atributo_acerto":"P","faixas":[3,6,9],"resultado_efeito":"dano","uso":{"custo":{"FE":1},"consequencia":{"reserva_dano":"FV"}}}
 {"codigo":"ex-tonico","nome":"Tônico do viajante","tipo":"Item","texto":"Uma dose recupera até 2 FV.","pa":1,"uso":{"destino":"consumir","consequencia":{"titulo":"Tônico","ajustes":{"imediato":{"FV":2}}}}}
-{"codigo":"ex-lamina-vigia","nome":"Lâmina do vigia","tipo":"Arma","texto":"Empunhe para receber F +1. A defesa usa um d10 independente.","pa":1,"efeito_equipado":{"F":1},"rolar_acerto":true,"atributo_acerto":"A","faixas":[1,2,3],"atributo":"F","uso":{"empunhar":true,"aparar":{"atributo":"F","pa":0},"consequencia":{"reserva_dano":"FV"}}}
+{"codigo":"ex-lamina-vigia","nome":"Lâmina do vigia","tipo":"Arma","texto":"Empunhe para receber F +1. A defesa usa 1d + F.","pa":1,"efeito_equipado":{"F":1},"rolar_acerto":true,"atributo_acerto":"A","faixas":[1,2,3],"atributo":"F","uso":{"empunhar":true,"aparar":{"atributo":"F","pa":0},"consequencia":{"reserva_dano":"FV"}}}

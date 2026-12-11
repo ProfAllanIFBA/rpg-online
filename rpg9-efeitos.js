@@ -1,11 +1,11 @@
 import { editorTempo, horarioNarrativo, intervalo } from './rpg9-tempo.js?v=1';
 import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
-import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, saldoPa, seletor, sinal, textoVazio } from './rpg9-ui.js?v=7';
+import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, saldoPa, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=4';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=5';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },

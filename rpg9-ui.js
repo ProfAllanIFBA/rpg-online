@@ -107,7 +107,7 @@ export function modificadoresDaCarta(atributo, bonus, nivel) {
 
 export function formulaDeAcerto(carta) {
     return carta.rolar_acerto
-        ? '1dX' + modificadoresDaCarta(carta.atributo_acerto, carta.bonus_acerto, carta.nivel_acerto)
+        ? '1d' + modificadoresDaCarta(carta.atributo_acerto, carta.bonus_acerto, carta.nivel_acerto)
         : '';
 }
 
@@ -119,6 +119,7 @@ export function rotuloDoEfeito(carta) {
 
 export function formulaDeEfeito(carta) {
     return carta.faixas
-        ? carta.faixas.join('/') + modificadoresDaCarta(carta.atributo, carta.bonus_efeito, carta.nivel_efeito)
+        ? '1d*' + modificadoresDaCarta(carta.atributo, carta.bonus_efeito, carta.nivel_efeito)
+            + ' · ' + ['I', 'II', 'III'].map((faixa, i) => faixa + ': ' + carta.faixas[i]).join(' | ')
         : '';
 }
