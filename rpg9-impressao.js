@@ -1,4 +1,4 @@
-import { legendaImpressa } from './rpg9-simbolos.js?v=5';
+import { legendaImpressa } from './rpg9-simbolos.js?v=6';
 import { botao, marcar, no } from './rpg9-ui.js?v=7';
 
 export function escolherImpressao(mesa, montar) {
@@ -11,7 +11,7 @@ export function escolherImpressao(mesa, montar) {
         if (!ids.length) throw new Error('Marque pelo menos uma carta.');
         const cartas=[];
         for (let i=0;i<ids.length;i+=6) cartas.push(...await Promise.all(ids.slice(i,i+6).map(p_carta => mesa.rpc('rpg9_carta',{p_carta}))));
-        await imprimirCartas(cartas,montar);
+        await imprimirCartas(cartas, carta => montar(carta, mesa.estado));
     });
 }
 
@@ -22,13 +22,19 @@ export async function imprimirCartas(cartas,montar) {
     document.body.append(frame);
     try {
         const doc=frame.contentDocument;
-        doc.documentElement.lang='pt-BR'; doc.title='Cartas RPG 9';
-        const css=doc.createElement('link');
-        css.rel='stylesheet'; css.href=new URL('./rpg9-impressao.css?v=2',import.meta.url).href;
-        const carregar = new Promise((resolve,reject) => {
-            css.onload=resolve; css.onerror=()=>reject(new Error('Não foi possível carregar o molde de impressão.'));
-        });
-        doc.head.append(css);
+        doc.documentElement.lang = 'pt-BR';
+        doc.title = 'Cartas RPG 9';
+        const codificacao = doc.createElement('meta');
+        codificacao.setAttribute('charset', 'utf-8');
+        doc.head.prepend(codificacao);
+        const carregar = Promise.all(['rpg9-cartas.css', 'rpg9-impressao.css?v=3'].map(arquivo => new Promise((resolve, reject) => {
+            const css = doc.createElement('link');
+            css.rel = 'stylesheet';
+            css.href = new URL(arquivo, import.meta.url).href;
+            css.onload = resolve;
+            css.onerror = () => reject(new Error('Não foi possível carregar o molde de impressão.'));
+            doc.head.append(css);
+        })));
         const folhas=[], extras=[];
         for (const [i,c] of cartas.entries()) {
             if (i%9===0) { const folha=doc.createElement('main'); doc.body.append(folha); folhas.push(folha); }
@@ -43,22 +49,27 @@ export async function imprimirCartas(cartas,montar) {
         await carregar;
         await Promise.all([...doc.images].map(img=>img.decode().catch(()=>{})));
         for (const artigo of doc.querySelectorAll('article')) {
-            const regras=artigo.querySelector('.rpg9-carta-visual-regras');
-            const subtitulo=artigo.querySelector('h3').textContent;
-            for (const tamanho of [8,7.5,7,6.5]) {
-                regras.style.fontSize=tamanho+'pt'; if (regras.scrollHeight<=regras.clientHeight+1) break;
+            const regras = artigo.querySelector('.rpg9-carta-visual-regras');
+            if (regras.scrollHeight <= regras.clientHeight + 1) continue;
+            const anexo = doc.createElement('section');
+            const codigo = artigo.querySelector('.rpg9-carta-visual-rodape small').textContent;
+            anexo.append(no('h2', artigo.querySelector('h3').textContent + (codigo ? ' · ' + codigo : '')));
+            for (const seletor of ['.rpg9-carta-visual-custos', '.rpg9-carta-visual-tarja',
+                '.rpg9-carta-visual-detalhes', '.rpg9-carta-visual-regras']) {
+                const parte = artigo.querySelector(seletor);
+                if (parte) anexo.append(...[...parte.children].map(linha => linha.cloneNode(true)));
             }
-            if (regras.scrollHeight>regras.clientHeight+1) {
-                const anexo=doc.createElement('section');
-                anexo.append(no('h2',subtitulo),no('p',artigo.querySelector('.rpg9-carta-visual-rodape small').textContent),
-                    ...[...regras.children].map(p=>p.cloneNode(true)));
-                extras.push(anexo);
-                const nota=no('strong','Regras completas no anexo.');
-                regras.append(nota);
-                while(regras.children.length>1 && regras.scrollHeight>regras.clientHeight+1) nota.previousElementSibling.remove();
+            extras.push(anexo);
+            regras.after(no('strong', 'Regras completas no anexo.', 'rpg9-carta-nota-anexo'));
+            while (regras.lastElementChild && regras.scrollHeight > regras.clientHeight + 1) {
+                regras.lastElementChild.remove();
             }
         }
-        if(extras.length) { const anexo=doc.createElement('aside'); anexo.append(...extras); doc.body.append(anexo); }
+        if (extras.length) {
+            const anexo = doc.createElement('aside');
+            anexo.append(no('h1', 'Anexo de regras das cartas'), ...extras, no('p', legendaImpressa()));
+            doc.body.append(anexo);
+        }
         const janela=frame.contentWindow;
         janela.addEventListener('afterprint',()=>setTimeout(()=>frame.remove(),1000),{once:true});
         janela.focus(); janela.print();

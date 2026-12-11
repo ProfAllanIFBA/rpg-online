@@ -3,15 +3,11 @@ import { mostrarAvatar } from './rpg9-midia.js?v=3';
 import { painelEscapes } from './rpg9-condicoes.js?v=6';
 import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=11';
 
-const chaveDaFoto = carta => carta.carta_id + ':' + carta.revisao;
-
 export function painelCartasEmJogo(mesa) {
     const conteudo = grupo('rpg9-pilha');
     const condicoesDoJogador = no('section', null, 'rpg9-pilha');
     const elemento = no('details', null, 'rpg9-categoria rpg9-em-jogo');
     const titulo = no('summary', 'Cartas e condições em jogo');
-    const cache = new Map();
-    const pendentes = new Set();
     let pinos = [];
     let assinatura, ultimoEstado;
 
@@ -19,30 +15,28 @@ export function painelCartasEmJogo(mesa) {
     elemento.addEventListener('toggle', () => {
         if (!elemento.open) return;
         renderizar();
-        carregarFotos();
     });
 
     function atualizar(estadoCena) {
         pinos = estadoCena?.pinos ?? [];
         const estado = mesa.estado;
-        elemento.hidden = !estado.mestre;
+        elemento.hidden = !estado.mestre && !estado.cartas_em_jogo?.length;
         if (ultimoEstado !== estado) { atualizarCondicoes(); ultimoEstado = estado; }
-        if (!estado.mestre) {
+        if (elemento.hidden) {
             elemento.open = false;
             conteudo.replaceChildren();
             assinatura = null;
             return;
         }
         const cartas = estado.cartas_em_jogo ?? [];
-        const efeitos = (estado.efeitos ?? []).filter(e => e.ativo && e.visivel_na_cena);
-        titulo.textContent = 'Cartas e condições em jogo' + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
+        const efeitos = estado.mestre ? (estado.efeitos ?? []).filter(e => e.ativo && e.visivel_na_cena) : [];
+        titulo.textContent = (estado.mestre ? 'Cartas e condições em jogo' : 'Cartas reveladas na cena') + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
         const atual = JSON.stringify([estado.mestre, estado.cena_acoes, estado.sessao_ativa_id, cartas, efeitos,
             pinos.map(({ id, nome, avatar }) => [id, nome, avatar])]);
         if (assinatura === atual) return;
         assinatura = atual;
         if (elemento.open) {
             renderizar();
-            carregarFotos();
         }
     }
 
@@ -70,16 +64,7 @@ export function painelCartasEmJogo(mesa) {
     }
 
     function montarCarta(carta, dadosCena) {
-        const abrir = botao(carta.nome, b => mesa.sistema.consultarCarta(mesa, carta.carta_id, b), 'rpg9-link rpg9-em-jogo-carta');
-        if (carta.tem_foto) {
-            const imagem = no('img', null, 'rpg9-em-jogo-miniatura');
-            const chave = chaveDaFoto(carta);
-            imagem.alt = '';
-            imagem.dataset.miniatura = chave;
-            imagem.hidden = !cache.get(chave);
-            if (!imagem.hidden) imagem.src = cache.get(chave);
-            abrir.prepend(imagem);
-        }
+        const abrir = mesa.sistema.miniaturaCarta(mesa, carta, { reveladaPor: carta.ficha_id });
         const item = no('li', null, 'rpg9-em-jogo-linha');
         item.append(avatar(carta.ficha_id, carta.personagem), abrir);
         if (mesa.estado.mestre) {
@@ -95,7 +80,7 @@ export function painelCartasEmJogo(mesa) {
     function renderizar() {
         const { mestre, cartas_em_jogo: cartas = [], efeitos = [], cena_acoes, sessao_ativa_id } = mesa.estado;
         const dadosCena = { cena_acoes, sessao_id: sessao_ativa_id ?? null };
-        const condicoes = efeitos.filter(e => e.ativo && e.visivel_na_cena);
+        const condicoes = mestre ? efeitos.filter(e => e.ativo && e.visivel_na_cena) : [];
         const partes = [];
         if (mestre) partes.push(botao('Revelar carta', () => revelar(dadosCena)));
         if (cartas.length) {
@@ -117,34 +102,6 @@ export function painelCartasEmJogo(mesa) {
         }
         if (!cartas.length && !condicoes.length) partes.push(textoVazio('Nenhuma carta ou condição revelada nesta cena.'));
         conteudo.replaceChildren(...partes);
-    }
-
-    async function carregarFotos() {
-        const porId = new Map((mesa.estado.cartas_em_jogo ?? []).filter(carta => carta.tem_foto
-            && !cache.has(chaveDaFoto(carta)) && !pendentes.has(chaveDaFoto(carta))).map(carta => [carta.carta_id, carta]));
-        const cartas = [...porId.values()];
-        for (const carta of cartas) pendentes.add(chaveDaFoto(carta));
-        for (let i = 0; i < cartas.length; i += 25) {
-            const lote = cartas.slice(i, i + 25);
-            try {
-                const fotos = await mesa.rpc('rpg9_miniaturas_cena', { p_cartas: lote.map(c => c.carta_id) });
-                for (const carta of lote) {
-                    const chave = chaveDaFoto(carta);
-                    const foto = fotos[carta.carta_id];
-                    if (!foto) continue;
-                    cache.set(chave, foto);
-                    for (const imagem of conteudo.querySelectorAll('img[data-miniatura]')) {
-                        if (imagem.dataset.miniatura !== chave) continue;
-                        imagem.src = foto;
-                        imagem.hidden = false;
-                    }
-                }
-            } catch {
-                // O cartão continua consultável enquanto a miniatura estiver indisponível.
-            } finally {
-                for (const carta of lote) pendentes.delete(chaveDaFoto(carta));
-            }
-        }
     }
 
     function revelar(dadosCena) {

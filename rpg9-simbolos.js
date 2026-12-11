@@ -1,5 +1,6 @@
 import { no } from './rpg9-ui.js?v=7';
 
+const notacaoDePA = 'PA antes dos parênteses: custo base · (n): por turno · (∞): sem teto próprio · (n*): conforme a regra · (n!): n cargas';
 const notacaoDoDado = '1d: natural · 1d*: valor da faixa I, II ou III';
 const legenda = new Map([
     ['◆','Custo'], ['◎','Alvo ou área'], ['◷','Duração'], ['↻','A cada avanço de turno'],
@@ -16,7 +17,7 @@ export function linhaComSimbolo(simbolo, texto, tag = 'small') {
 }
 
 export function legendaImpressa() {
-    return [...legenda].map(([s,l]) => s+' '+l).join(' · ') + ' · ' + notacaoDoDado;
+    return [...legenda].map(([s,l]) => s+' '+l).join(' · ') + ' · ' + notacaoDoDado + ' · ' + notacaoDePA;
 }
 
 export function legendaDaCarta() {
@@ -25,15 +26,45 @@ export function legendaDaCarta() {
     const texto=no('p');
     for (const [simbolo,nome] of legenda) texto.append(linhaComSimbolo(simbolo,nome,'span'),' · ');
     texto.lastChild.remove();
-    bloco.append(texto,no('small','T = turno. Inst. = imediato. ∞ = até o mestre encerrar.'),no('small',notacaoDoDado));
+    bloco.append(texto,no('small','T = turno. Inst. = imediato. ∞ = até o mestre encerrar.'),no('small',notacaoDoDado), no('small', notacaoDePA));
     return bloco;
 }
 
+export function consumoPorUso(carta) {
+    const uso = carta.uso ?? {};
+    return uso.consumo ?? (uso.cargas || uso.destino === 'consumir' ? 1 : 0);
+}
+
+export function tetosDaCarta(carta) {
+    return {
+        maxTurno: carta.limite_uso === 'turno' ? 1 : carta.max_usos_turno,
+        maxCena: carta.limite_uso === 'cena' ? 1 : carta.max_usos_cena
+    };
+}
+
+export function paDaCarta(carta, estoque) {
+    if (carta.pa == null) return '';
+    if (carta.tipo === 'Proteção' && carta.pa > 0) return carta.pa + ' PA reservados';
+    const { maxTurno, maxCena } = tetosDaCarta(carta);
+    const recarga = carta.uso?.recarga;
+    const consumo = consumoPorUso(carta);
+    const quantidade = estoque?.quantidade;
+    const limite = maxTurno != null ? maxTurno
+        : maxCena != null ? maxCena + '*'
+        : recarga ? '1*'
+        : consumo ? (carta.uso?.cargas && Number.isInteger(quantidade) && quantidade > 0 ? quantidade + '!' : '')
+        : ['monte','descarte'].includes(carta.uso?.destino) ? '' : '∞';
+    return carta.pa + ' PA' + (limite === '' ? '' : ' (' + limite + ')');
+}
+
 export function custoDaCarta(carta) {
-    const u = carta.uso ?? {};
-    return [carta.pa != null && carta.pa + ' PA' + (carta.tipo==='Proteção' && carta.pa>0 ? ' reservado' : ''),
-        ...['FV','FM','FE'].filter(k => u.custo?.[k]).map(k => u.custo[k]+' '+k),
-        u.destino==='consumir' ? '1 dose' : u.cargas ? '1 carga' : ''].filter(Boolean).join(' · ');
+    const custo = carta.uso?.custo ?? {};
+    const consumo = consumoPorUso(carta);
+    const [singular, plural] = carta.uso?.cargas ? ['carga', 'cargas']
+        : carta.uso?.destino === 'consumir' ? ['dose', 'doses'] : ['dose ou carga', 'doses ou cargas'];
+    return [paDaCarta(carta), ...['FV','FM','FE'].filter(k => custo[k]).map(k => custo[k]+' '+k),
+        consumo ? consumo + ' ' + (consumo === 1 ? singular : plural) + ' por uso' : '']
+        .filter(Boolean).join(' · ');
 }
 
 export function ajustesComSinal(ajustes = {}) {
@@ -41,10 +72,8 @@ export function ajustesComSinal(ajustes = {}) {
 }
 
 export function limitesDaCarta(carta) {
-    return [
-        carta.limite_uso==='turno' ? '1×/T' : carta.max_usos_turno && carta.max_usos_turno+'×/T',
-        carta.limite_uso==='cena' ? '1×/cena' : carta.max_usos_cena && carta.max_usos_cena+'×/cena'
-    ].filter(Boolean).join(' · ');
+    const { maxTurno, maxCena } = tetosDaCarta(carta);
+    return [maxTurno != null && maxTurno + '×/T', maxCena != null && maxCena + '×/cena'].filter(Boolean).join(' · ');
 }
 
 export function duracaoDaCarta(carta) {

@@ -4,9 +4,9 @@ import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
-import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
+import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
-import { calcularUso } from './rpg9-jogadas.js?v=39';
+import { calcularUso } from './rpg9-jogadas.js?v=40';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -105,10 +105,9 @@ function habilidade(mesa, ficha, h, regrasDaCarta, emJogo) {
     }), 'rpg9-primario');
     const bloco = grupo('rpg9-bloco', no('h4', h.nome), no('p', h.texto, 'rpg9-texto'),
         no('small', 'Custo base · ' + custoDaCarta(h) + ' · Nível mínimo ' + (h.uso?.nivel_minimo ?? 1)),
-        ...detalhesComSimbolos(h), ...regrasDaCarta(h),
-        no('small', h.limite_uso === 'livre' ? 'Custo fixo por uso.' : 'Em turnos, repetir a categoria multiplica o custo por 2, 4, 8…'));
+        ...detalhesComSimbolos(h), ...regrasDaCarta(h));
     bloco.dataset.rpg9Acao = h.id;
-    if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1d + ' + h.defesa_estrutural));
+    if (emJogo) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, h, { ficha: ficha.id }));
     if (e.mestre || ficha.dono_id === e.eu) {
         if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
@@ -135,11 +134,19 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
     for (const [tipo, rotulo] of tipos) {
         const m = mesa.estado.estruturas?.find(m => m.id === ficha[tipo + '_id']);
         if (!m) { painel.append(no('small', rotulo + ' · sem vínculo')); continue; }
-        const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), no('p', m.texto, 'rpg9-texto'));
-        const modificador = ajustesComSinal(m.efeito_equipado);
-        if (modificador) bloco.append(no('small', modificador + ' enquanto vinculada · 0 PA'));
-        bloco.append(...resumoAfinidades(m.uso?.afinidades).map(linha => no('small', linha)));
-        bloco.append(...resumoGatilhos(m.uso, mesa.estado).map(linha => no('small',linha)));
+        const regras = modelo => {
+            const modificador = ajustesComSinal(modelo.efeito_equipado);
+            return [no('p', modelo.texto, 'rpg9-texto'),
+                ...(modificador ? [no('small', modificador + ' enquanto vinculada · 0 PA')] : []),
+                ...resumoAfinidades(modelo.uso?.afinidades).map(linha => no('small', linha)),
+                ...resumoGatilhos(modelo.uso, mesa.estado).map(linha => no('small', linha))];
+        };
+        const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), ...regras(m));
+        if (emJogo) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, m, { ficha: ficha.id, modelo: true, tipo: rotulo,
+            montar: modelo => mesa.sistema.visualDaCarta({ ...modelo, tipo: rotulo }, mesa.estado, {
+                regras: [...regras(modelo), ...modelo.habilidades.map(h => mesa.sistema.visualDaCarta(h, mesa.estado))]
+            })
+        }));
         for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta, emJogo));
         painel.append(bloco);
     }

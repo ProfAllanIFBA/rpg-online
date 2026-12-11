@@ -598,8 +598,6 @@ body.mesa-com-painel {
 :is(.rpg9-carta, .rpg9-carta-visual)[hidden] { display: none; }
 
 .rpg9-carta-visual {
-    --carta-cor: #47574f;
-    --carta-tom: #edf0eb;
     color-scheme: light;
     color: #17231e;
     background: #f8f6ee;
@@ -629,13 +627,6 @@ body.mesa-com-painel {
     flex-direction: column;
 }
 
-.rpg9-carta-visual[data-tipo="Arma"] { --carta-cor: #694130; --carta-tom: #f2eae2; }
-.rpg9-carta-visual[data-tipo="Item"] { --carta-cor: #6f531e; --carta-tom: #f4efdc; }
-.rpg9-carta-visual[data-tipo="Magia"] { --carta-cor: #444a74; --carta-tom: #eeedf7; }
-.rpg9-carta-visual[data-tipo="Técnica"] { --carta-cor: #2e5547; --carta-tom: #e9f1e9; }
-.rpg9-carta-visual[data-tipo="Proteção"] { --carta-cor: #3d515b; --carta-tom: #e7eef0; }
-.rpg9-carta-visual[data-tipo="Armadilha"] { --carta-cor: #774750; --carta-tom: #f4e8eb; }
-
 .rpg9-carta-visual-topo,
 .rpg9-carta-visual-tarja,
 .rpg9-carta-visual-detalhes,
@@ -653,7 +644,7 @@ body.mesa-com-painel {
     overflow-wrap: anywhere;
 }
 
-.rpg9-carta-visual-topo strong { color: var(--carta-cor); font-size: .83rem; white-space: nowrap; }
+.rpg9-carta-visual-custos { font-size: .83rem; }
 
 .rpg9-carta-visual-imagem {
     margin: 0 12px 2px;
@@ -733,8 +724,7 @@ body.mesa-com-painel {
     border-top: 1px solid var(--rpg9-borda);
 }
 
-.rpg9-em-jogo-personagem,
-#rpg9 button.rpg9-em-jogo-carta {
+.rpg9-em-jogo-personagem {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -743,7 +733,6 @@ body.mesa-com-painel {
 
 .rpg9-em-jogo-personagem { min-width: min(100%, 130px); }
 .rpg9-em-jogo-personagem .rpg9-avatar { width: 28px; height: 28px; flex: 0 0 28px; font-size: .76rem; }
-.rpg9-em-jogo-miniatura { width: 44px; height: 32px; flex: 0 0 44px; object-fit: cover; border-radius: 4px; }
 
 .rpg9-menu-cenas {align-items:end;margin: .4rem 0 .9rem}
 .rpg9-menu-cenas select {min-width:min(16rem,80vw)}
@@ -846,4 +835,59 @@ body.mesa-com-painel {
 }
 @media (max-width: 1099px) {
     .rpg9-ficha-visual { grid-row: 1; }
+}
+
+.rpg9-carta-visual[data-formato="personagem"] { width: 100%; }
+.rpg9-carta-visual:is([data-formato="personagem"],[data-formato="raca"],[data-formato="arquetipo"])::before { display: none; }
+.rpg9-carta-visual[data-formato="habilidade"] .rpg9-carta-visual-imagem[aria-hidden] { display: none; }
+.rpg9-carta-visual .rpg9-carta-visual-tarja { justify-content: space-between; }
+.rpg9-carta-visual-regras .rpg9-carta-visual { width: 100%; }
+.rpg9-carta-visual-regras .rpg9-reservas-visuais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rpg9-carta-visual-regras .rpg9-atributos-visuais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rpg9-carta-visual-regras .rpg9-atributo-visual { color: #17231e; background: #edf0eb; }
+.rpg9-miniaturas { display: flex; gap: .45rem; flex-wrap: wrap; align-items: flex-start; }
+:is(#rpg9, #chat) button.rpg9-miniatura-carta {
+    display: grid;
+    grid-template-rows: auto minmax(20px, 1fr) auto;
+    gap: .3rem;
+    width: 6.5rem;
+    min-height: 9rem;
+    margin: .1rem 0;
+    padding: .35rem;
+    border: 1px solid var(--carta-cor);
+    border-radius: .4rem;
+    color: #17231e;
+    background: #f8f6ee;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font: .75rem/1.15 Arial, sans-serif;
+}
+:is(#rpg9, #chat) button.rpg9-miniatura-carta:hover { background: var(--carta-tom); }
+.rpg9-miniatura-arte { display: grid; place-items: center; background: var(--carta-tom); }
+.rpg9-miniatura-arte img { width: 100%; height: 3rem; object-fit: cover; }
+.rpg9-miniatura-tarja { padding: .2rem; background: var(--carta-cor); color: white; }
+#rpg9 .rpg9-consulta-carta {
+    position: fixed;
+    z-index: 25;
+    inset: auto 1rem 1rem auto;
+    width: min(25rem, calc(100vw - 2rem));
+    max-height: min(42rem, 77dvh);
+    padding: .85rem;
+    overflow: auto;
+    box-sizing: border-box;
+    border: 1px solid #827b64;
+    border-radius: .6rem;
+    color: #f2eee2;
+    background: #242520;
+    box-shadow: 0 8px 24px #0007;
+}
+#rpg9 .rpg9-consulta-carta h2 { margin: 0; overflow-wrap: anywhere; }
+#rpg9 .rpg9-consulta-carta a { color: #f1d47d; }
+@media (max-width: 600px) {
+    #rpg9 .rpg9-consulta-carta {
+        width: calc(100vw - 1rem);
+        max-height: 52dvh;
+        inset: auto .5rem .5rem;
+    }
 }

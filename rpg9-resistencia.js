@@ -1,5 +1,5 @@
-import { calcularUso } from './rpg9-jogadas.js?v=39';
-import { custoDeAparo } from './rpg9-aventura.js?v=22';
+import { calcularUso } from './rpg9-jogadas.js?v=40';
+import { custoDeAparo } from './rpg9-aventura.js?v=23';
 import { atributos, botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { textoComEfeitos } from './rpg9-efeitos.js?v=11';
@@ -89,6 +89,13 @@ export function mensagemDeJogo(mesa, destino, texto, id, consulta) {
         detalhesDaJogada.append(no('summary', 'Detalhes da jogada'));
         textoComEfeitos(mesa, detalhesDaJogada, detalhes.join('\n'));
         destino.append(detalhesDaJogada);
+    }
+    const referencia = mesa.estado.cartas_no_chat?.[id];
+    if (referencia) {
+        const reveladas = (mesa.estado.cartas_em_jogo ?? []).filter(c => c.ficha_id === referencia.ficha_id);
+        const cartas = [...new Set(referencia.cartas)].map(id => reveladas.find(c => c.carta_id === id)).filter(Boolean);
+        if (cartas.length) destino.append(grupo('rpg9-miniaturas', ...cartas.map(c =>
+            mesa.sistema.miniaturaCarta(mesa, c, { reveladaPor: referencia.ficha_id }))));
     }
     if (consulta || mesa.estado.pode_agir_cena === false) return;
     for (const [origem, lista] of [['defesa',mesa.estado.defesas_pendentes],['resistencia',mesa.estado.testes_pendentes]]) {

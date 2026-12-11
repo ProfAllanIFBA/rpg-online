@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Etapa 14 · Miniaturas e visualização das cartas
+
+- Ficha, cena e chat abrem cartas autorizadas em um painel HTML que mantém o mapa e o chat disponíveis. Personagem, raça e arquétipo ganham ampliação própria. As regras completas e os controles de jogo permanecem na ficha.
+- O cabeçalho usa PA base e limites compactos. Na ficha, a contagem de cargas disponíveis pertence ao exemplar. A prévia, a ampliação e a impressão compartilham o conteúdo da carta. O molde comum de 64 × 89 mm sinaliza quando a regra completa segue no anexo.
+- As suítes 12–14 passaram no Supabase. A demonstração está no **Pátio de treino** do Laboratório. Foram conferidos os controles a 390 e 1280 px, a prévia do editor e o PDF. [Roteiro, testes e limitações](PROGRESSO.md#14--miniaturas-e-visualização-das-cartas--em-validação--11122026).
+
 ## 11/12/2026 — Etapa 13 · Ficha visual de personagens, NPCs e criaturas
 
 - A ficha de jogo reúne retrato, FV/FM/FE/PA, PE, atributos efetivos, estruturas, condições, equipamentos, cartas e habilidades. O avatar e **Personagens da cena** abrem o mesmo painel. Cartas e habilidades usam o motor existente e apresentam regras, custos, doses, cargas, recargas e bloqueios.

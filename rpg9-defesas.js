@@ -1,6 +1,6 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=13';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=14';
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=8';
-import { custoDeAparo } from './rpg9-aventura.js?v=22';
+import { custoDeAparo } from './rpg9-aventura.js?v=23';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 

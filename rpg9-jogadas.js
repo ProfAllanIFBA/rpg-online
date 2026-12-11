@@ -1,4 +1,4 @@
-import { custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
+import { consumoPorUso, custoDaCarta, detalhesComSimbolos, paDaCarta, tetosDaCarta } from './rpg9-simbolos.js?v=6';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=13';
 import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
@@ -16,7 +16,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=22';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=23';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -218,8 +218,8 @@ function guardarSelecao(chave, ids) {
 
 export function calcularUso(contaTurnos, carta, usos, usosCena, usosCategoria) {
     const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-    const maxTurno = contaTurnos ? (modo === 'turno' ? 1 : carta.max_usos_turno) : null;
-    const maxCena = modo === 'cena' ? 1 : carta.max_usos_cena;
+    const { maxTurno: tetoTurno, maxCena } = tetosDaCarta(carta);
+    const maxTurno = contaTurnos ? tetoTurno : null;
     const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
         || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
     const multiplicador = contaTurnos && modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
@@ -229,14 +229,12 @@ export function calcularUso(contaTurnos, carta, usos, usosCena, usosCategoria) {
     return { custo, limite, maxTurno, maxCena, multiplicador };
 }
 
-function consumoPorUso(carta) {
-    return carta.uso?.consumo ?? (carta.uso?.cargas || carta.uso?.destino === 'consumir' ? 1 : 0);
-}
-
 function estadoDoExemplar(carta, estoque) {
     const consumo = consumoPorUso(carta);
     const estrutura = carta.uso?.estrutura;
+    const estoqueCompacto = consumo && estoque ? paDaCarta(carta, estoque) : '';
     return [
+        estoqueCompacto.endsWith('!)') && estoqueCompacto + ' neste exemplar',
         consumo && (estoque?.quantidade ?? 0) + ' dose(s) ou carga(s) · ' + consumo + ' por uso',
         estrutura && 'Estrutura ' + (estoque?.estrutura ?? estrutura) + '/' + estrutura
     ].filter(Boolean).join(' · ');
@@ -246,7 +244,7 @@ function regraDaAcao(mesa, carta) {
     const regras = no('details', null, 'rpg9-categoria');
     regras.append(no('summary', 'Regra completa · ' + carta.nome), no('p', carta.texto, 'rpg9-texto'),
         no('small', custoDaCarta(carta)), ...detalhesComSimbolos(carta), ...mesa.sistema.regrasDaCarta(carta, mesa.estado));
-    return regras;
+    return grupo('rpg9-pilha', mesa.sistema.miniaturaCarta(mesa, carta), regras);
 }
 
 export function acoesDaFicha(mesa, fichaInicial, aposUso) {
