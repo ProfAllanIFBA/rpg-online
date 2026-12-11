@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Etapa 11 · Interações automatizadas com o cenário
+
+- Portas, baús e armadilhas ganharam pinos na cena. O mestre configura soluções por posse, teste ou combinação, consequências, recompensa e alcance. O jogador interage pelo mapa ou pela lista de objetos e rola os testes no chat.
+- A tentativa improvisada aceita decisão manual ou teste com atributo, ND e minutos definidos pelo mestre. A resolução revalida o objeto e a ficha e usa os motores de efeitos, relógio e inventário na mesma transação.
+- Passaram as suítes 09, 10 e 11 e o teste com duas confirmações simultâneas da conta convidada. A cena do Laboratório guarda as aberturas, a falha e o arrombamento. A aprovação do proprietário segue pendente. [Roteiro e resultados](PROGRESSO.md#11--interações-automatizadas-com-o-cenário--em-validação--11122026).
+
 ## 10/12/2026 — Etapa 10 · Comportamento semiautomático de NPCs
 
 - O mestre configura ações, limiares de FV/FM/FE e defesa opcional em **Cena → Comportamento de NPCs**. Pode trocar a sugestão ou o alvo, confirmar, desativar e continuar manualmente.

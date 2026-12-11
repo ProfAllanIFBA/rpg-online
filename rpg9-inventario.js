@@ -168,7 +168,7 @@ export function painelRecompensas(mesa, ficha) {
     return painel;
 }
 
-function configurarEspolios(mesa, ficha, cartas) {
+export function editorRecompensas(cartas, itens = []) {
     const lista = grupo('rpg9-pilha');
     const linhas = new Map();
     const adicionar = botao('Adicionar carta', () => novaLinha());
@@ -187,11 +187,18 @@ function configurarEspolios(mesa, ficha, cartas) {
         lista.append(linha);
         adicionar.disabled = linhas.size >= 20;
     }
-    for (const item of ficha.espolios?.itens ?? []) novaLinha(item);
+    for (const item of itens) novaLinha(item);
     adicionar.disabled = linhas.size >= 20 || !cartas.length;
-    mesa.abrirFormulario('Configurar espólios · ' + ficha.nome, [lista, adicionar],
+    return {
+        campos: [lista, adicionar],
+        ler: () => [...linhas.values()].map(({ carta, quantidade }) => ({ carta_id: carta.value, quantidade: numero(quantidade) }))
+    };
+}
+
+function configurarEspolios(mesa, ficha, cartas) {
+    const editor = editorRecompensas(cartas, ficha.espolios?.itens);
+    mesa.abrirFormulario('Configurar espólios · ' + ficha.nome, editor.campos,
         'Salvar espólios', () => mesa.operar('salvar_espolios', {
-            ficha_id: ficha.id, revisao: ficha.revisao,
-            itens: [...linhas.values()].map(({ carta, quantidade }) => ({ carta_id: carta.value, quantidade: numero(quantidade) }))
+            ficha_id: ficha.id, revisao: ficha.revisao, itens: editor.ler()
         }));
 }

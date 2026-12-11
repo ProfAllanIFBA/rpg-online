@@ -79,6 +79,11 @@ export class CenaRpg9 {
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
             this.palco);
+        this.objetos = mesa.sistema.objetosDaCena?.(this);
+        if (this.objetos) {
+            this.controlesMestre.append(this.objetos.novo);
+            this.painel.insertBefore(this.objetos.painel, this.palco);
+        }
         this.npcs = mesa.sistema.painelNpcs?.(mesa);
         if (this.npcs) this.painel.insertBefore(this.npcs.elemento, this.palco);
         this.cartasEmJogo = mesa.sistema.cartasEmJogo?.(mesa);
@@ -134,6 +139,7 @@ export class CenaRpg9 {
         pino.x = evento.x;
         pino.y = evento.y;
         this.estado.revisao = evento.revisao;
+        this.objetos?.atualizar();
         if (this.arraste?.id !== pino.id) this.posicionar(this.botoes.get(pino.id), pino);
     }
 
@@ -344,6 +350,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        this.objetos?.atualizar();
         if (this.painel.isConnected) this.npcs?.atualizar();
         if (this.painel.isConnected) this.cartasEmJogo?.atualizar(this.estado);
         this.controlesMestre.hidden = !this.mesa.estado.mestre;
