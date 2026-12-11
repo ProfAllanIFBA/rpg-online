@@ -1,3 +1,4 @@
+import { editorAnatomia, ocupacaoDoEquipamento, painelRecompensas, requisitosDoItem, tiposModelo } from './rpg9-inventario.js?v=1';
 import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
 import { resumoGatilhos } from './rpg9-gatilhos.js?v=6';
@@ -11,7 +12,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=10';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=14';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=15';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=5';
 
@@ -24,7 +25,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=21';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=22';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=5';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=6';
 
@@ -105,7 +106,9 @@ function cardFicha(mesa, ficha) {
 export function mostrarFichas(mesa) {
     const { mestre, fichas, eu } = mesa.estado;
     const minha = fichas.find(f => f.dono_id === eu);
-    const modelo = mesa.estado.modelo_ficha ?? fichas.find(f => f.tipo === 'modelo');
+    const modelos = fichas.filter(f => f.tipo === 'modelo');
+    const modelosPersonagem = mestre ? modelos.filter(f => (f.modelo_tipo ?? 'jogador') === 'jogador')
+        : mesa.estado.modelos_personagem ?? [mesa.estado.modelo_ficha].filter(Boolean);
     const painel = no('section', null, 'rpg9-pilha');
     const pessoais = grupo('rpg9-linha', no('h3', 'Minha ficha'));
 
@@ -122,11 +125,13 @@ export function mostrarFichas(mesa) {
         botao('Regras de formação', () => abrirRegrasFormacao(mesa)),
         botao('Regras da Mão', () => abrirRegrasMao(mesa))));
     if (minha) painel.append(cardFicha(mesa, minha));
-    else painel.append(textoVazio('Comece com uma ficha em branco ou use a de Sophia como modelo.'));
+    else if (modelosPersonagem.length) painel.append(grupo('rpg9-acoes', ...modelosPersonagem.map(modelo =>
+        botao('Criar a partir de ' + modelo.nome, () => editarFicha(mesa, { modelo })))));
 
-    if (modelo) {
-        if (mestre) painel.append(no('h3', 'Ficha de exemplo'), cardFicha(mesa, modelo));
-        if (!minha) painel.append(grupo('rpg9-acoes', botao('Usar atributos de Sophia', () => editarFicha(mesa, { modelo }))));
+    if (mestre) {
+        painel.append(grupo('rpg9-linha', no('h3', 'Modelos de ficha'),
+            botao('Cadastrar modelo', () => editarFicha(mesa, { tipo: 'modelo' }))));
+        for (const modelo of modelos) painel.append(cardFicha(mesa, modelo));
     }
 
     if (mestre) {
@@ -284,8 +289,12 @@ export function abrirFicha(mesa, id) {
     if (afinidadesProprias.length) pagina.append(grupo('rpg9-bloco', no('h4', 'Afinidades próprias'),
         ...afinidadesProprias.map(linha => no('small', linha))));
     if (ficha.tipo !== 'modelo') pagina.append(estruturasDaFicha(mesa, ficha, carta => regrasDaCarta(carta, mesa.estado)));
-    if (mestre && ficha.tipo === 'npc' && (ficha.raca_id || ficha.arquetipo_id)) {
+    if (mestre && (ficha.tipo === 'npc' || (ficha.tipo === 'modelo' && ficha.modelo_tipo !== 'jogador'))) {
         pagina.append(botao('Criar NPC a partir desta ficha', () => editarFicha(mesa, { tipo: 'npc', modelo: ficha })));
+    }
+    if (mestre) {
+        const recompensas = painelRecompensas(mesa, ficha);
+        if (recompensas) pagina.append(recompensas);
     }
     const efeitos = efeitosNaFicha(mesa, ficha, () => abrirFicha(mesa, id));
     if (efeitos) pagina.append(efeitos);
@@ -327,6 +336,8 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     const monte = new Set(ficha.monte ?? []);
     const descarte = new Set(ficha.descarte ?? []);
     const prontas = new Set(ficha.cartas);
+    const podeEquipar = podeEditar && (mestre || (mesa.estado.pode_agir_cena !== false && ficha.na_cena !== false));
+    const equipadas = cartas.filter(c => mao.has(c.id) && ficha.estoque?.[c.id]?.empunhada);
     const permitidas = new Set(ficha.cartas_disponiveis ?? []);
     const painel = grupo('rpg9-pilha');
     const limite = ficha.limite_mao;
@@ -353,6 +364,8 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         if (naMao && bloqueio) linha.append(no('small', bloqueio));
         if (naMao && prontas.has(carta.id) && reservaPa(carta)) linha.append(no('small', 'Reserva por turno'));
         const estoque = ficha.estoque?.[carta.id] ?? {};
+        linha.append(...requisitosDoItem(carta.uso).map(requisito => no('small', requisito)));
+        if (estoque.excecao_equipamento) linha.append(no('small', 'Exceção autorizada pelo mestre'));
         if (naMao && estoque.empunhada && prontas.has(carta.id)) {
             linha.append(...resumoAfinidades(carta.uso?.afinidades).map(linha => no('small', linha)));
         }
@@ -390,8 +403,28 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
                 mesa.abrirFormulario('Quantidade · '+carta.nome,[campo('Quantidade desta ficha',qt)],'Salvar',() => mesa.operar('vinculo',
                     {ficha_id:id,carta_id:carta.id,movimento:'quantidade',quantidade:numero(qt),revisao_estoque:ficha.revisao}));
             }));
-            if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) linha.append(botaoMover(estoque.empunhada?'Desequipar':'Equipar',carta,
-                estoque.empunhada?'desequipar':'empunhar',podeEditar && (estoque.empunhada ? !vinculada : nivelOk(carta)) && (mestre || mesa.estado.pode_agir_cena!==false)));
+            if (mestre && tipo !== 'modelo' && estoque.quantidade > 0 && !descartada && requisitosDoItem(carta.uso).length) {
+                linha.append(botao(estoque.excecao_equipamento ? 'Retirar exceção' : 'Autorizar exceção', () => {
+                    const autorizar = !estoque.excecao_equipamento;
+                    mesa.abrirFormulario((autorizar ? 'Autorizar' : 'Retirar') + ' exceção · ' + carta.nome,
+                        [no('p', 'A exceção deste exemplar abrange capacidade corporal e atributos Base. O vínculo obrigatório continua ativo.')],
+                        'Salvar exceção', () => mesa.operar('vinculo', {
+                            ficha_id: id, carta_id: carta.id, movimento: 'excecao_equipamento', revisao: ficha.revisao, autorizar
+                        }));
+                }));
+            }
+            if (naMao && prontas.has(carta.id) && carta.uso?.empunhar) {
+                const habilitado = podeEquipar && (estoque.empunhada ? !vinculada : nivelOk(carta) && estoque.quantidade !== 0);
+                linha.append(botaoMover(estoque.empunhada ? 'Desequipar' : 'Equipar', carta,
+                    estoque.empunhada ? 'desequipar' : 'empunhar', habilitado));
+                const substituiveis = equipadas.filter(c => c.id !== carta.id && !ficha.estoque[c.id].vinculo_obrigatorio);
+                if (!estoque.empunhada && habilitado && substituiveis.length) linha.append(botao('Trocar equipamento', () => {
+                    const retirar = seletor(substituiveis.map(c => [c.id, c.nome]));
+                    mesa.abrirFormulario('Equipar ' + carta.nome, [campo('Retirar equipamento em uso', retirar)],
+                        'Trocar', () => mesa.operar('vinculo', { ficha_id: id, carta_id: carta.id,
+                            movimento: 'empunhar', trocar_carta_id: retirar.value, turno, revisao: ficha.revisao }));
+                }));
+            }
             if (descartada) linha.append(botaoMover('Recuperar', carta, 'recuperar', podeTrocar && cabe(carta) && estoque.quantidade!==0));
             else if (naMao) linha.append(botaoMover('Guardar', carta, 'guardar', podeTrocar && !vinculada), botaoMover('Descartar',carta,'descartar',podeTrocar && !vinculada));
             else if (escolheDoMonte) linha.append(botaoMover(!nivelOk(carta) ? 'Nível insuficiente' : cabe(carta) ? 'Preparar' : 'Sem espaço na Mão',
@@ -400,6 +433,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
         }
         return linha;
     };
+    painel.append(no('small', ocupacaoDoEquipamento(ficha, equipadas)));
     painel.append(grupo('rpg9-linha', no('h3', 'Mão'), no('strong', limite == null ? custo + ' PA' : custo + '/' + limite + ' PA')),
         no('small', usaTurnos ? 'Guarde ou prepare uma carta por turno. Uma carta preparada fica pronta no próximo turno.'
             : 'As cartas preparadas ficam prontas imediatamente.'));
@@ -568,7 +602,10 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
     const afinidades = mestre && !jogador && (ficha?.tipo ?? tipo) === 'npc'
         ? editorAfinidades(ficha?.afinidades ?? modelo?.afinidades, 'Estas regras fazem parte da criatura e se somam às fontes vinculadas e equipadas.') : null;
-    const estruturas = !ficha && mestre ? seletoresEstruturais(mesa.estado, modelo) : null;
+    const modeloEmEdicao = (ficha?.tipo ?? tipo) === 'modelo';
+    const tipoModelo = modeloEmEdicao ? seletor(tiposModelo, ficha?.modelo_tipo ?? 'jogador') : null;
+    const anatomia = mestre && !evoluir ? editorAnatomia(ficha?.anatomia ?? modelo?.anatomia) : null;
+    const estruturas = !ficha && mestre && !modeloEmEdicao ? seletoresEstruturais(mesa.estado, modelo) : null;
     if (modelo?.tipo === 'npc') nome.value = modelo.nome + ' (cópia)';
     const nivelInicial = nivelTravado ? ficha?.nivel ?? 1 : base?.nivel ?? 1;
     const nivel = entrada('number', nivelInicial, { min: 1, max: 999, required: true, readOnly: nivelTravado });
@@ -657,9 +694,11 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
     }
 
     const titulo = evoluir ? 'Distribuir pontos · ' + ficha.nome
-        : ficha ? 'Editar ' + ficha.nome : (tipo === 'npc' ? (incluirNaCena ? 'Cadastrar NPC nesta cena' : 'Cadastrar NPC') : 'Criar personagem');
+        : ficha ? 'Editar ' + ficha.nome : modeloEmEdicao ? 'Cadastrar modelo'
+            : tipo === 'npc' ? (incluirNaCena ? 'Cadastrar NPC nesta cena' : 'Cadastrar NPC') : 'Criar personagem';
     mesa.abrirFormulario(titulo, [
-        campo('Nome do personagem', nome), ...(estruturas ? [estruturas.painel] : []),
+        campo(modeloEmEdicao ? 'Nome do modelo' : 'Nome do personagem', nome),
+        ...(tipoModelo ? [campo('Modelo de', tipoModelo)] : []), ...(estruturas ? [estruturas.painel] : []),
         grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa, 'Saldo antes de descontar as proteções equipadas.')),
         no('h3', 'Forças'), painelForcas, ...(podeAjustarBase ? [ajustes] : []),
         no('h3', 'Atributos'),
@@ -669,6 +708,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         ...(evoluir ? [pontos, no('small', 'Aumente os valores Base: 4 → 5 custa 5 PE; 5 → 6 custa 6 PE. Cada passo custa pelo menos 1. Os pontos restantes ficam guardados.')] : []),
         painelAtributos,
         ...(afinidades ? [afinidades.painel] : []),
+        ...(anatomia ? [anatomia.painel] : []),
         campo('Itens livres', itens, 'Ex.: tocha, corda ou mapa do lago.'),
         campo('Anotações', notas),
         ...(ficha ? [botao('Ver Mão e Monte', () => abrirFicha(mesa, ficha.id))] : []),
@@ -679,6 +719,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
             cartas.painel, ...(recuperar ? [recuperar] : [])] : [])
     ], evoluir ? 'Aplicar pontos de evolução' : rascunho ? 'Salvar rascunho' : 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir, incluir_na_cena: incluirNaCena,
+        modelo_id: modelo?.id, ...(tipoModelo && { modelo_tipo: tipoModelo.value }), ...(anatomia && { anatomia: anatomia.ler() }),
         nivel: numero(nivel), pa: paEditado ? numero(pa) : null, pa_turno: numero(paManual),
         notas: notas.value, itens_livres: itens.value, ...(afinidades && { afinidades: afinidades.ler() }), ...cartasDoFormulario(), ...(estruturas && { estruturas: estruturas.ler() }),
         atributos: Object.fromEntries(camposAtributos.map(a => [a.sigla, numero(a.original)])),
@@ -764,7 +805,8 @@ function importarCartas(mesa) {
 }
 
 function regrasDaCarta(carta, estado) {
-    const corpo = [];
+    const corpo = requisitosDoItem(carta.uso).map(requisito => no('strong', requisito));
+    if (!carta.basica && nivelCarta(carta) > 1) corpo.push(no('small', 'Nível mínimo · ' + nivelCarta(carta)));
     const cons = carta.uso?.consequencia ?? {};
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
     if (carta.faixas) {

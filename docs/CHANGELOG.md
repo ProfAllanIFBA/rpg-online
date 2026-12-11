@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 10/12/2026 — Etapa 09 · Inventário, equipamentos e recompensas
+
+- Cartas equipáveis indicam local de uso, ocupação e requisitos de atributo Base. O servidor valida as mudanças de equipamento e o uso. O mestre pode autorizar exceções por exemplar e o vínculo obrigatório continua protegendo a carta.
+- **Fichas → Avançado → Anatomia** configura partes presentes e capacidades nos modelos e nas fichas. Modelos repassam a anatomia às fichas criadas a partir deles. Equipamentos antigos sem local mantêm suas regras.
+- O mestre configura e entrega espólios e concede cartas de recompensa pela ficha. A derrota libera o lote uma vez. A entrega, o estoque e as transferências mantêm as permissões e a exclusão de cartas estruturais.
+- As migrações `20261211015321` e `20261211015459` foram aplicadas. A suíte 09, as regressões, o teste de entrega concorrente e a verificação da exportação passaram. Há um resumo no chat do Laboratório e evidências na cena da etapa. [Roteiro e validações](PROGRESSO.md#09--inventário-equipamentos-e-recompensas--em-validação--10122026).
+
 ## 10/12/2026 — Revisão 00-E · Dado único configurável e notação
 
 - **Controle da mesa → Dado fundamental** oferece ao mestre uma configuração persistente de 3 a 9.999 faces, com d20 como padrão e prévia das três faixas.
