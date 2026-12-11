@@ -1,0 +1,13 @@
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta) { --carta-cor: #47574f; --carta-tom: #edf0eb; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Arma"] { --carta-cor: #694130; --carta-tom: #f2eae2; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Item"] { --carta-cor: #6f531e; --carta-tom: #f4efdc; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Magia"] { --carta-cor: #444a74; --carta-tom: #eeedf7; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Técnica"] { --carta-cor: #2e5547; --carta-tom: #e9f1e9; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Proteção"] { --carta-cor: #3d515b; --carta-tom: #e7eef0; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Armadilha"] { --carta-cor: #774750; --carta-tom: #f4e8eb; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Raça"] { --carta-cor: #425536; --carta-tom: #edf0e4; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Arquétipo"] { --carta-cor: #61486a; --carta-tom: #f1eaf2; }
+:is(.rpg9-carta-visual, .rpg9-miniatura-carta)[data-tipo="Personagem"] { --carta-cor: #374760; --carta-tom: #eaf0f5; }
+.rpg9-carta-visual-custos { flex: 0 1 48%; min-width: 0; color: var(--carta-cor); text-align: right; }
+.rpg9-carta-visual-custos > * { display: block; }
+.rpg9-carta-visual .rpg9-texto { white-space: pre-wrap; }

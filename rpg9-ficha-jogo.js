@@ -1,11 +1,11 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { regrasDaCarta } from './rpg9-fichas.js?v=40';
-import { estruturasDaFicha } from './rpg9-estruturas.js?v=17';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=39';
+import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=41';
+import { estruturasDaFicha } from './rpg9-estruturas.js?v=18';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=40';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=11';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
-import { situacaoFicha } from './rpg9-aventura.js?v=22';
+import { situacaoFicha } from './rpg9-aventura.js?v=23';
 import { mostrarDefesas } from './rpg9-defesas.js?v=18';
 import { testesNoChat } from './rpg9-testes-direcionados.js?v=14';
 
@@ -44,16 +44,12 @@ function resumo(mesa, ficha) {
         no('h3', 'Atributos efetivos'), valores);
 }
 
-function cartasReveladas(mesa, id, voltar) {
+function cartasReveladas(mesa, id) {
     const cartas = (mesa.estado.cartas_em_jogo ?? []).filter(c => c.ficha_id === id);
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas reveladas'));
-    for (const carta of cartas) {
-        const abrir = botao(carta.nome, b => mesa.sistema.consultarCarta(mesa, carta.carta_id, b, {
-            voltar, reveladaPor: id
-        }), 'rpg9-link');
-        painel.append(grupo('rpg9-bloco', abrir));
-    }
-    if (!cartas.length) painel.append(textoVazio('Nenhuma carta revelada por este personagem na cena.'));
+    if (cartas.length) painel.append(grupo('rpg9-miniaturas', ...cartas.map(c =>
+        mesa.sistema.miniaturaCarta(mesa, c, { reveladaPor: id }))));
+    else painel.append(textoVazio('Nenhuma carta revelada por este personagem na cena.'));
     return painel;
 }
 
@@ -164,13 +160,18 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const corpo = grupo('rpg9-pilha');
     corpo.dataset.secao = secao;
     consulta.body = corpo;
-    if (secao === 'personagem') corpo.append(resumo(mesa, ficha),
+    if (secao === 'personagem') corpo.append(mesa.sistema.miniaturaCarta(mesa, ficha, {
+        personagem: id, tipo: 'Personagem',
+        montar: atual => visualDaCarta({ nome: atual.nome, tipo: 'Personagem' }, e, {
+            formato: 'personagem', regras: [resumo(mesa, atual)]
+        })
+    }), resumo(mesa, ficha),
         estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
     if (secao === 'acoes') corpo.append(acoesDaFicha(mesa, ficha, () => {
         if (mesa.consultaFichaJogo === consulta) atualizarFichaDeJogo(mesa, true);
     }), estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
     if (secao === 'condicoes') corpo.append(condicaoAtual(mesa, id, ficha, pino, voltar));
-    if (secao === 'cartas') corpo.append(cartasReveladas(mesa, id, voltar));
+    if (secao === 'cartas') corpo.append(cartasReveladas(mesa, id));
     if (e.mestre && ficha?.na_cena && e.pode_agir_cena !== false && secao === 'personagem') {
         corpo.append(grupo('rpg9-bloco', no('h3', 'Intervenção do mestre'),
             botao('Aplicar efeito em ' + nome, () => mesa.sistema.aplicarEfeito(mesa, id))));

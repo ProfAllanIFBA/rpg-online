@@ -93,6 +93,7 @@ export class MesaCampanha {
         if (this.dialogo.open) this.dialogo.close();
         const anterior = this.cenaId;
         this.trocaPendente = true;
+        this.sistema.fecharCartaDeJogo?.(this);
         this.sistema.fecharFichaDeJogo?.(this);
         try {
             const { data, error } = await this.banco.rpc('rpg9_na_cena', {
@@ -186,6 +187,7 @@ export class MesaCampanha {
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
         this.cena.exibir(emCena);
+        this.sistema.atualizarCartaDeJogo?.(this);
         this.sistema.atualizarFichaDeJogo?.(this);
         this.cena.atualizarControles();
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));

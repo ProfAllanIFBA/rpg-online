@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=13';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=14';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';

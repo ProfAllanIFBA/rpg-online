@@ -1,3 +1,4 @@
+import { consumoPorUso } from './rpg9-simbolos.js?v=6';
 import { editorLocalEquipamento, requisitosDoItem } from './rpg9-inventario.js?v=1';
 import { editorTempo, frequenciasNarrativas, resumoTempo, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, editorEtiquetas, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
@@ -256,7 +257,7 @@ export function resumoUso(carta, estado) {
 }
 
 export function resumoConsumo(uso = {}) {
-    const consumo = uso.consumo ?? (uso.cargas || uso.destino === 'consumir' ? 1 : 0);
+    const consumo = consumoPorUso({ uso });
     const destino = uso.destino_esgotado ?? (uso.destino === 'consumir' ? 'descarte' : null);
     const zonas = { mao: 'Mão', monte: 'Monte', descarte: 'Descarte' };
     return [

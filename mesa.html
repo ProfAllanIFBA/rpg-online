@@ -7,7 +7,8 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=18">
+    <link rel="stylesheet" href="rpg9-cartas.css">
+    <link rel="stylesheet" href="rpg9.css?v=19">
 
     <style>
         body {
@@ -53,6 +54,8 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+
+        .linha-chat { margin-block: 1em; }
 
         #chat {
             height: 350px;
@@ -369,6 +372,7 @@
         function atualizarAtalhos(mesa) {
             if (mesa.estado.modo === 'rpg9') {
                 const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, mesa.estado.pode_agir_cena,
+                    mesa.estado.cartas_no_chat, mesa.estado.cartas_em_jogo,
                     ...[...(mesa.estado.defesas_pendentes ?? []), ...(mesa.estado.testes_pendentes ?? [])]
                         .filter(p => p.avulsa).map(p => [p.id, p.avulsa.versao, p.na_cena])]);
                 if (revisoesNoChat !== assinatura) {
@@ -642,7 +646,8 @@
 
             for (const item of lista) {
 
-                const linha = document.createElement('p');
+                const linha = document.createElement('div');
+                linha.className = 'linha-chat';
 
                 const nome = document.createElement('strong');
 
@@ -918,8 +923,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=23'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=43').then(m => m.sistema)
+                    import('./rpg9.js?v=24'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=44').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

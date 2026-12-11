@@ -12,7 +12,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=11';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=17';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=18';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -25,9 +25,9 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=22';
-import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=5';
-import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=6';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=23';
+import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=6';
+import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=7';
 
 function agruparCartas(mesa, cartas) {
     const grupos = new Map();
@@ -822,6 +822,13 @@ export function regrasDaCarta(carta, estado) {
     }
     if (cons.latencia?.quantidade) corpo.push(no('small', 'Ativa após ' + intervalo(cons.latencia.quantidade, cons.latencia.unidade)));
     if (carta.uso?.recarga) corpo.push(no('small', frequenciasNarrativas[carta.uso.recarga]));
+    if (carta.defesa_estrutural) corpo.push(no('small', 'Defesa do alvo · 1d + ' + carta.defesa_estrutural));
+    if (carta.pa != null && !(carta.tipo === 'Proteção' && carta.pa > 0)) {
+        const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
+        corpo.push(no('small', modo === 'livre' ? 'PA fixos por uso.'
+            : carta.pa === 0 ? 'Em turnos, o primeiro uso da categoria custa 0 PA. As repetições têm custo progressivo.'
+            : 'Em turnos, repetir a categoria multiplica o custo base por 2, 4, 8…'));
+    }
     if (cons.ajustes?.imediato) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.imediato)));
     if (cons.ajustes?.modificador) corpo.push(no('small','Efeito · '+ajustesComSinal(cons.ajustes.modificador)));
     if (cons.ajustes?.por_turno) corpo.push(linhaComSimbolo('↻',ajustesComSinal(cons.ajustes.por_turno)));
@@ -867,13 +874,16 @@ function conteudoCarta(carta, estado) {
     return pagina;
 }
 
-function visualDaCarta(carta, estado) {
+export function visualDaCarta(carta, estado, { formato = carta.estrutural, regras = null } = {}) {
     const visual = no('article', null, 'rpg9-carta-visual');
     visual.dataset.tipo = carta.tipo;
+    if (formato) visual.dataset.formato = formato;
     visual.setAttribute('aria-label', 'Carta de ' + carta.nome);
     const interior = grupo('rpg9-carta-visual-interior');
     const custo = custoDaCarta(carta);
-    interior.append(grupo('rpg9-carta-visual-topo', no('h3',carta.nome), ...(custo ? [linhaComSimbolo('◆',custo,'strong')] : []), ...(!carta.basica ? [no('strong','Nv. ' + nivelCarta(carta))] : [])));
+    const rotulos = grupo('rpg9-carta-visual-custos', ...(custo ? [linhaComSimbolo('◆', custo, 'strong')] : []),
+        ...(!carta.basica && (!formato || formato === 'habilidade') ? [no('small', 'Nv. ' + nivelCarta(carta))] : []));
+    interior.append(grupo('rpg9-carta-visual-topo', no('h3', carta.nome), rotulos));
 
     const moldura = grupo('rpg9-carta-visual-imagem');
     if (carta.imagem) {
@@ -884,11 +894,12 @@ function visualDaCarta(carta, estado) {
     } else {
         moldura.setAttribute('aria-hidden', 'true');
     }
-    interior.append(moldura, grupo('rpg9-carta-visual-tarja', no('strong', carta.tipo),
+    if (carta.imagem || !formato || formato === 'habilidade') interior.append(moldura);
+    interior.append(grupo('rpg9-carta-visual-tarja', no('strong', carta.tipo),
         no('small', carta.subtitulo || (carta.categoria_nome !== carta.tipo ? carta.categoria_nome : ''))));
 
-    const regras = grupo('rpg9-carta-visual-regras', ...regrasDaCarta(carta, estado), no('p',carta.texto,'rpg9-texto'));
-    interior.append(regras);
+    const corpo = regras ?? [...regrasDaCarta(carta, estado), no('p', carta.texto, 'rpg9-texto')];
+    interior.append(grupo('rpg9-carta-visual-regras', ...corpo));
     const detalhes = detalhesComSimbolos(carta);
     if (detalhes.length) interior.append(grupo('rpg9-carta-visual-detalhes', ...detalhes));
     interior.append(grupo('rpg9-carta-visual-rodape', no('strong', 'RPG 9'), no('small', carta.codigo)));
@@ -916,7 +927,7 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false, revelad
             dados.hidden = !visual.hidden;
             alternar.textContent = visual.hidden ? 'Ver carta' : 'Ver detalhes';
         });
-        opcoes.append(alternar,botao('Imprimir / PDF',b => mesa.executar(b,() => imprimirCartas([carta],visualDaCarta))));
+        opcoes.append(alternar,botao('Imprimir / PDF',b => mesa.executar(b,() => imprimirCartas([carta], c => visualDaCarta(c, mesa.estado)))));
         if (mesa.estado.mestre && !carta.estrutural) opcoes.append(botao('Editar carta e acesso', () => editarCarta(mesa, carta)));
         if (mesa.estado.mestre && !carta.estrutural && carta.autor) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
@@ -992,7 +1003,6 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
             resultado_efeito: temFaixas ? resultadoEfeito.value || null : null
         };
     }
-    const defesa = seletorAtributo(carta?.defesa_estrutural ?? '', true);
     const uso=editorUso(carta,basica || Boolean(origem),Boolean(origem),mesa.estado);
     const foto = entrada('file', '', { accept: 'image/jpeg,image/png,image/webp' });
     const tirarFoto = marcar('Remover foto atual', 'sim', false);
@@ -1007,6 +1017,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
     const editarEquipamento = no('details', null, 'rpg9-categoria');
     if (passivos) editarEquipamento.append(no('summary', 'Efeito enquanto equipada'),
         no('small', 'Os ajustes valem na Mão. Marque “Exigir equipar” para ativá-los apenas enquanto o equipamento está em uso.'), passivos.painel);
+    const defesa = seletorAtributo(carta?.defesa_estrutural ?? '', true);
     function atualizarPrevia() {
         if (!previa.open) return;
         const valores = faixas.map(numero);
@@ -1018,7 +1029,8 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
             limite_uso: limite.value, max_usos_turno: numero(maxTurno), max_usos_cena: numero(maxCena),
             ...dadosDeRolagem(valores), uso:usoComNivel(uso.ler(true)), imagem, basica,
             efeito_equipado: passivos ? passivos.ler({ previa: true }).modificador : undefined,
-            categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null
+            categoria_nome: categoria.value ? categoria.selectedOptions[0].textContent : null,
+            estrutural: origem ? 'habilidade' : undefined, defesa_estrutural: defesa.value || null
         }, mesa.estado);
         previa.querySelector('article')?.remove();
         const fotoPrevia = visual.querySelector('img');
@@ -1031,7 +1043,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
     previa.addEventListener('toggle', atualizarPrevia);
     uso.elemento.addEventListener('change', atualizarPrevia);
     uso.elemento.addEventListener('click', evento => { if (evento.target.closest('button')) atualizarPrevia(); });
-    for (const controle of [codigo, nome, tipo, texto, pa, nivelMinimo, subtitulo, alvo, duracao, limite, maxTurno, maxCena, ...faixas, atributo, categoria, foto, tirarFoto,
+    for (const controle of [codigo, nome, tipo, texto, pa, nivelMinimo, defesa, subtitulo, alvo, duracao, limite, maxTurno, maxCena, ...faixas, atributo, categoria, foto, tirarFoto,
         acertoAtivo, atributoAcerto, bonusAcerto, somaNivelAcerto, bonusEfeito, somaNivelEfeito, resultadoEfeito]) {
         controle.addEventListener('change', atualizarPrevia);
     }
@@ -1056,7 +1068,7 @@ function editarCarta(mesa, carta, { basica = Boolean(carta?.basica), origem } = 
         : 'A liberação por ficha vale durante a aventura. Bloquear retira a carta da Mão ou do Monte da ficha.'));
 
     mesa.abrirFormulario(origem ? 'Habilidade de ' + origem.nome : basica ? (carta ? 'Editar ação básica' : 'Cadastrar ação básica') : (carta ? 'Editar carta' : 'Cadastrar carta'), [
-        previa, legendaDaCarta(), ...(carta ? [botao('Imprimir carta salva / PDF',b=>mesa.executar(b,()=>imprimirCartas([carta],visualDaCarta)))] : []),
+        previa, legendaDaCarta(), ...(carta ? [botao('Imprimir carta salva / PDF',b=>mesa.executar(b,()=>imprimirCartas([carta], c => visualDaCarta(c, mesa.estado))))] : []),
         campo('ID da carta', codigo, 'Use letras sem acento, números, hífens ou sublinhados.'),
         campo('Nome da carta', nome),
         grupo('rpg9-grade', campo('Tipo', tipo), campo('Custo em PA', pa, 'Em Proteção, é a reserva por turno enquanto equipada. Nos demais tipos, é o custo da ação.')),
