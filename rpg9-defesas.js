@@ -46,6 +46,14 @@ export function mostrarDefesas(mesa, destino, consulta) {
         const linha = grupo('rpg9-bloco', no('strong',p.atacante + ' → ' + p.alvo),
             no('small',p.carta + ' · Acerto ' + p.acerto));
         const acoes = grupo('rpg9-acoes');
+        const ficha = mesa.estado.fichas.find(f => f.id === p.alvo_id);
+        if (mesa.estado.mestre && p.na_cena && ficha?.comportamento?.ativo && ficha.comportamento.defesa
+            && !ficha.condicao?.fora && !motivoRestricao(ficha, 'defender')
+            && (!p.atributo_defesa || (ficha.atuais?.[p.atributo_defesa] ?? ficha.atributos?.[p.atributo_defesa]) != null)) {
+            const dados = { ...local, id: p.id, ficha_id: ficha.id, revisao: ficha.revisao, turno: mesa.estado.turno };
+            acoes.append(botao('Confirmar defesa sugerida' + (p.atributo_defesa ? ' · 1d + ' + p.atributo_defesa : ' · 1d'),
+                b => mesa.executar(b, () => mesa.operar('defesa_npc',dados))));
+        }
         if (p.minha && p.na_cena) {
             acoes.append(
                 botao('Defender', () => abrirDefesa(mesa,p), 'rpg9-primario'),

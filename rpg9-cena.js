@@ -79,6 +79,8 @@ export class CenaRpg9 {
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
             this.palco);
+        this.npcs = mesa.sistema.painelNpcs?.(mesa);
+        if (this.npcs) this.painel.insertBefore(this.npcs.elemento, this.palco);
         this.cartasEmJogo = mesa.sistema.cartasEmJogo?.(mesa);
         if (this.cartasEmJogo) this.painel.append(this.cartasEmJogo.elemento);
         this.atualizarControles();
@@ -342,6 +344,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        if (this.painel.isConnected) this.npcs?.atualizar();
         if (this.painel.isConnected) this.cartasEmJogo?.atualizar(this.estado);
         this.controlesMestre.hidden = !this.mesa.estado.mestre;
         const temImagem = Boolean(this.estado?.fundo);

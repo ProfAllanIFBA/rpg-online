@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 10/12/2026 — Etapa 10 · Comportamento semiautomático de NPCs
+
+- O mestre configura ações, limiares de FV/FM/FE e defesa opcional em **Cena → Comportamento de NPCs**. Pode trocar a sugestão ou o alvo, confirmar, desativar e continuar manualmente.
+- A prévia verifica as regras de cartas e habilidades sem gastar recursos. A confirmação revalida a escolha e usa o motor de cartas ou de defesa. No teste concorrente, houve uma ação e um único débito.
+- O piloto **Personagem Etapa 10** e a demonstração da FV 14 → 13 estão no Laboratório de Testes. Passaram a suíte 10, as regressões registradas e os testes locais dos controles em duas larguras. A validação autenticada na interface pelo proprietário está pendente. [Roteiro e evidências](PROGRESSO.md#10--comportamento-semiautomático-de-npcs--em-validação--10122026).
+
 ## 10/12/2026 — Etapa 09 · Inventário, equipamentos e recompensas
 
 - Cartas equipáveis indicam local de uso, ocupação e requisitos de atributo Base. O servidor valida as mudanças de equipamento e o uso. O mestre pode autorizar exceções por exemplar e o vínculo obrigatório continua protegendo a carta.
