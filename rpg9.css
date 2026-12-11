@@ -770,3 +770,8 @@ body.mesa-com-painel {
 .rpg9-carta-visual-topo .rpg9-regra-simbolo { white-space:normal; text-align:right; }
 .rpg9-regra-simbolo [role="img"] { font-family:"DejaVu Sans",system-ui,sans-serif; }
 #testesChat > section:not([hidden]) + section:not([hidden]) { margin-top:.85rem; }
+
+.rpg9-mapa-alvos { position: relative; width: 100%; background: #292726; overflow: hidden; }
+.rpg9-mapa-alvos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rpg9-mapa-alvos button { position: absolute; transform: translate(-50%, -50%); max-width: 45%; overflow-wrap: anywhere; }
+.rpg9-mapa-alvos small { position: relative; }

@@ -1,6 +1,7 @@
-import { motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js';
+import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
 
 function contexto(mesa) {
     return { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
@@ -135,7 +136,10 @@ export function testesNoChat(mesa, destino, consulta) {
         const acoes = grupo('rpg9-acoes');
         const impedimento = !t.na_cena ? 'Personagem saiu da cena'
             : ficha?.condicao?.fora ? 'Fora de jogo' : motivoRestricao(ficha, 'teste');
+        if (t.avulsa) return grupo('rpg9-bloco', no('strong', t.titulo + ' · ' + t.personagem),
+            no('p', 'Resistência Avulsa · Total ' + t.avulsa.total), controlesDaTentativa(mesa, t, 'resistencia'));
         if (t.pode_rolar) {
+            if (t.resistencia) acoes.append(iniciarResistencia(mesa, t, 'resistencia'));
             const rolar = botao('Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);
             rolar.setAttribute('aria-label', 'Realizar ' + t.titulo + ' · ' + t.personagem + ' · ' + descricao(t));

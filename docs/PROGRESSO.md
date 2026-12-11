@@ -247,6 +247,20 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 
 **Pendente.** Teste do mestre com sua própria conta na interface publicada e aprovação do proprietário.
 
+### 12 — Interface integrada de jogo · Em validação · 11/12/2026
+
+**Onde jogar.** Na aba **Cena**, o mestre abre **Personagens da cena**, escolhe o executor pelo nome, tipo e PA disponível/total e usa suas cartas ou habilidades. A intervenção **Aplicar efeito em…** traz o destinatário marcado. O jogador abre a própria ficha de jogo por **Usar carta**. Em uma ação direcionada, **Selecionar alvo pelo mapa** usa os pinos já carregados. Abaixo do mapa ficam **Condições em que posso atuar** e **Resultados das cartas**. O mestre conserva os controles de revelação e ocultação.
+
+**Demonstração.** No **Laboratório de Testes**, abra **Etapa 12 · Pátio de treino**. O histórico guarda a Postura de treino, o Toque do torpor, a defesa com o amuleto, a troca de A por V, a validação com ajuste, a consequência e a ajuda externa. Ficaram uma defesa para **Allan1**, uma tentativa do **Guardião do pátio** para o mestre revisar e uma corda com ajuda habilitada. O valor do dado fundamental da mesa foi restaurado após o ensaio com d7.
+
+**Servidor.** A [suíte 12](../supabase/tests/rpg9_12.sql) executou as operações do mestre e do controlador da ficha, recusou outra cena e uma revisão substituída, preservou o dado de sete faces depois da troca da configuração e verificou bônus por etiqueta, proposta improvisada, ajustes positivos e negativos, PA, habilidade estrutural e efeito único. A ajuda recusada por PA pôde ser repetida depois de restabelecer o saldo. Passaram também as suítes 01-A, 01-B, 02 a 11 e PA de combate, com reversão. Migrações [interface integrada](../supabase/migrations/20261211133810_rpg9_interface_integrada.sql) e [recargas e aparo](../supabase/migrations/20261211134455_rpg9_recargas_e_aparo_na_cena.sql) aplicadas.
+
+**Concorrência e persistência.** Em transações independentes, a confirmação sem ajuste da defesa de Allan1 validou 10 contra 8. O reenvio encontrou a defesa encerrada. Dois pedidos para usar o amuleto do Guardião geraram uma rolagem e reduziram o saldo de 8 para 7 PA. Depois, duas validações da resistência contra ND 12 corrigiram 22 para −8 uma vez e geraram um único Torpor (E52). O estado de revisão foi lido em outra conexão e os controles foram reconstruídos a partir desse estado.
+
+**Interface.** Em Chromium, a 1280 e 390 px, os controles usaram dados de cena retornados pelo Supabase. O envio dos formulários foi simulado nessa verificação. O ensaio cobriu a lista sem presença online e com PA zero, a própria ficha do jogador, regra completa, alvo pelo mapa, habilidade estrutural, destinatário da intervenção, os três controles de revisão e a ajuda visível com custo e saldo zero. As mesmas operações de jogo foram exercitadas no banco pela suíte. A largura de 390 px foi emulada.
+
+**Validação manual pendente.** Entre na cena como mestre. Na mensagem do Guardião, escolha **Validar com ajuste** e confira o total original e o corrigido. Como jogador, use **Resistência Avulsa** na defesa de Allan1. Como mestre, peça **Refazer** com outro atributo. Recarregue a página do jogador, faça a nova rolagem e confirme pelo chat do mestre. Confira também a corda no painel de ajuda. Aprovação do proprietário pendente.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -260,7 +274,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 09 | Inventário, equipamentos e recompensas | Em validação | Anatomia, ocupação corporal, trocas, espólios e recompensas. Piloto e evidências no Laboratório de Testes. |
 | 10 | Comportamento semiautomático de NPCs | Em validação | Piloto na cena geral, demonstração no chat, revalidação e concorrência testadas. |
 | 11 | Interações automatizadas com o cenário | Em validação | Objetos e soluções no mapa, teste no chat, arbitragem, persistência e entrega única verificadas no Laboratório. |
-| 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
+| 12 | Interface integrada de jogo | Em validação | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
 | 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultar cartas reveladas, condição atual e ficha conforme a permissão. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |
 | 15 | Visibilidade dinâmica das informações | Planejada | Consulta de cartas reveladas, condições públicas e estado geral por avatar. Reservas exatas e atributos de outras fichas dependem de liberação do mestre. |

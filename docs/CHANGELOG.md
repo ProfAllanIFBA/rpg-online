@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Etapa 12 · Interface integrada de jogo
+
+- A cena reúne elenco e PA para o mestre, uso direto de cartas e habilidades para o jogador, seleção de alvos pelos pinos e ajuda a condições. O resumo das cartas no chat permite expandir as parcelas da jogada.
+- Defesas e resistências de cartas aceitam Resistência Avulsa. O mestre pode confirmar, ajustar ou pedir outra rolagem na mensagem. A tentativa substituída permanece no histórico e o motor cobra a carta uma vez.
+- A demonstração está aberta no **Pátio de treino** do Laboratório. As verificações abrangeram duas conexões concorrentes, permissões e interface a 390 e 1280 px. A aprovação do proprietário está pendente. [Roteiro, resultados e limites dos testes](PROGRESSO.md#12--interface-integrada-de-jogo--em-validação--11122026).
+
 ## 11/12/2026 — Etapa 11 · Interações automatizadas com o cenário
 
 - Portas, baús e armadilhas ganharam pinos na cena. O mestre configura soluções por posse, teste ou combinação, consequências, recompensa e alcance. O jogador interage pelo mapa ou pela lista de objetos e rola os testes no chat.

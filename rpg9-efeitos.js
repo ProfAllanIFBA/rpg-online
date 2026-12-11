@@ -5,7 +5,7 @@ import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=5';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=6';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },
@@ -135,21 +135,21 @@ function corpoDoEfeito(mesa, efeito) {
     return painel;
 }
 
-function ajudaNaCondicao(mesa, efeito) {
+export function ajudaNaCondicao(mesa, efeito) {
     const regra = efeito.restricoes ?? {};
     const custo = regra.ajuda_pa;
     if (custo == null || (!efeito.ativo && !efeito.pendente) || mesa.estado.pode_agir_cena === false) return null;
     const { mestre, eu, fichas, turnos_ativos, testes_pendentes } = mesa.estado;
     if (!mestre && !efeito.visivel_na_cena) return null;
-    if (regra.ajuda_turnos && turnos_ativos === false) return no('small', 'Retome a contagem de turnos para usar esta ajuda.');
-    if (regra.ajuda_teste && !mestre && testes_pendentes?.some(t => t.pode_rolar)) {
-        return no('small', 'Realize o teste pendente no chat para poder rolar a ajuda.');
-    }
     const alvos = efeito.alvos.filter(a => (a.ativo || (efeito.pendente && !a.encerrado)) && !a.recuperacao_agendada);
     const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
         && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, 0)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
     if (!candidatos.length) return null;
+    if (regra.ajuda_turnos && turnos_ativos === false) return no('small', 'Retome a contagem de turnos para usar esta ajuda.');
+    if (regra.ajuda_teste && !mestre && testes_pendentes?.some(t => t.pode_rolar)) {
+        return no('small', 'Realize o teste pendente no chat para poder rolar a ajuda.');
+    }
     const custoAtual = turnos_ativos === false ? 0 : custo;
     const aliados = candidatos.filter(f => saldoPa(f) >= custoAtual);
     const destinos = alvos.filter(a => (aliados.length ? aliados : candidatos).some(f => f.id !== a.id));
@@ -205,11 +205,11 @@ export function efeitosNaFicha(mesa, ficha, voltar) {
     return grupo('rpg9-pilha', no('h3', 'Efeitos da ficha'), lista);
 }
 
-function selecionarAlvos(mesa) {
+function selecionarAlvos(mesa, alvoInicial) {
     const painel = no('fieldset', null, 'rpg9-fichas-destino');
     painel.append(no('legend', 'Alvos'));
     const fichas = mesa.personagens.filter(f => mesa.estado.fichas.find(x => x.id === f.id)?.na_cena !== false).map(ficha => {
-        const rotulo = marcar(ficha.nome + (ficha.tipo === 'npc' ? ' · NPC' : ' · ' + mesa.nomeJogador(ficha.dono_id)), ficha.id, false);
+        const rotulo = marcar(ficha.nome + (ficha.tipo === 'npc' ? ' · NPC' : ' · ' + mesa.nomeJogador(ficha.dono_id)), ficha.id, ficha.id === alvoInicial);
         return { ficha, rotulo, controle: rotulo.querySelector('input') };
     });
     const daCena = new Set(mesa.estado.cenas?.find(c => c.id === mesa.estado.cena_id)?.fichas ?? mesa.estado.pinos_visiveis ?? (mesa.cena?.estado?.pinos ?? []).map(p => p.id));
@@ -229,14 +229,14 @@ function selecionarAlvos(mesa) {
     return { painel, ler: () => fichas.filter(f => f.controle.checked).map(f => f.ficha.id) };
 }
 
-function criarEfeito(mesa) {
+export function criarEfeito(mesa, alvoInicial) {
     const id = crypto.randomUUID();
     const titulo = entrada('text', '', { maxLength: 80, required: true });
     const texto = entrada('textarea', '', { maxLength: 2000, rows: 3 });
     const modelo = seletor([['', 'Em branco'], ...Object.entries(exemplos).map(([id, efeito]) => [id, efeito.titulo])], '');
     const tempo = editorTempo();
     const publico = marcar('Mostrar em Cartas e condições em jogo', 'sim', false);
-    const alvos = selecionarAlvos(mesa);
+    const alvos = selecionarAlvos(mesa, alvoInicial);
     const ajustes = editorDeAjustes();
     const tipos = editorEtiquetas('Etiquetas do efeito');
     const ignorar = marcar('Aplicar mesmo com proteção contra estas etiquetas', 'sim', false);

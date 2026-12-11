@@ -1,17 +1,19 @@
 import { botao, campo, grupo, no, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { abrirEfeito, nomeDoEfeito } from './rpg9-efeitos.js?v=10';
+import { painelEscapes } from './rpg9-condicoes.js?v=6';
+import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=11';
 
 const chaveDaFoto = carta => carta.carta_id + ':' + carta.revisao;
 
 export function painelCartasEmJogo(mesa) {
     const conteudo = grupo('rpg9-pilha');
+    const condicoesDoJogador = no('section', null, 'rpg9-pilha');
     const elemento = no('details', null, 'rpg9-categoria rpg9-em-jogo');
     const titulo = no('summary', 'Cartas e condições em jogo');
     const cache = new Map();
     const pendentes = new Set();
     let pinos = [];
-    let assinatura;
+    let assinatura, ultimoEstado;
 
     elemento.append(titulo, conteudo);
     elemento.addEventListener('toggle', () => {
@@ -28,12 +30,31 @@ export function painelCartasEmJogo(mesa) {
         titulo.textContent = 'Cartas e condições em jogo' + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
         const atual = JSON.stringify([estado.mestre, estado.cena_acoes, estado.sessao_ativa_id, cartas, efeitos,
             pinos.map(({ id, nome, avatar }) => [id, nome, avatar])]);
+        if (ultimoEstado !== estado) { atualizarCondicoes(); ultimoEstado = estado; }
         if (assinatura === atual) return;
         assinatura = atual;
         if (elemento.open) {
             renderizar();
             carregarFotos();
         }
+    }
+
+    function atualizarCondicoes() {
+        const e = mesa.estado;
+        condicoesDoJogador.hidden = e.mestre;
+        if (e.mestre) return;
+        const fichas = e.fichas.filter(f => f.tipo === 'jogador' && f.na_cena && f.dono_id === e.eu);
+        const linhas = [];
+        for (const efeito of e.efeitos.filter(x => x.ativo)) {
+            const propria = fichas.some(f => f.efeitos_ativos?.includes(efeito.numero));
+            const ajuda = efeito.visivel_na_cena ? ajudaNaCondicao(mesa, efeito) : null;
+            if (!propria && !ajuda) continue;
+            linhas.push(grupo('rpg9-bloco', botao(nomeDoEfeito(efeito), b => abrirEfeito(mesa, efeito.numero, b)),
+                ...(ajuda ? [ajuda] : [])));
+        }
+        for (const f of fichas) if (f.escapes_ativos?.length) linhas.push(painelEscapes(mesa, f, () => {}));
+        condicoesDoJogador.replaceChildren(no('h3', 'Condições em que posso atuar'),
+            ...(linhas.length ? linhas : [textoVazio('Nenhuma condição disponível nesta cena.')]));
     }
 
     function avatar(ficha, nome) {
@@ -145,5 +166,5 @@ export function painelCartasEmJogo(mesa) {
             }));
     }
 
-    return { elemento, atualizar };
+    return { elemento, condicoesDoJogador, atualizar };
 }

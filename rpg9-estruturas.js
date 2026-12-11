@@ -1,13 +1,14 @@
+import { mapaDeAlvos } from './rpg9-alvos.js';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=12';
-import { calcularUso } from './rpg9-jogadas.js?v=37';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=13';
+import { calcularUso } from './rpg9-jogadas.js?v=38';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
@@ -79,7 +80,7 @@ function motivoBloqueio(estado, ficha, h, custo, limite, alvos) {
     return '';
 }
 
-function habilidade(mesa, ficha, h, regrasDaCarta) {
+function habilidade(mesa, ficha, h, regrasDaCarta, emJogo) {
     const e = mesa.estado;
     const categoria = h.categoria_id ?? h.tipo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const usos = ficha.usos_cartas_turno?.[h.id] ?? 0;
@@ -99,7 +100,8 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
         });
-        mesa.sistema.abrirMao(mesa, ficha.id);
+        if (emJogo) mesa.dialogo.close();
+        else mesa.sistema.abrirMao(mesa, ficha.id);
     }), 'rpg9-primario');
     const bloco = grupo('rpg9-bloco', no('h4', h.nome), no('p', h.texto, 'rpg9-texto'),
         no('small', 'Custo base · ' + custoDaCarta(h) + ' · Nível mínimo ' + (h.uso?.nivel_minimo ?? 1)),
@@ -107,12 +109,13 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
         no('small', h.limite_uso === 'livre' ? 'Custo fixo por uso.' : 'Em turnos, repetir a categoria multiplica o custo por 2, 4, 8…'));
     if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1d + ' + h.defesa_estrutural));
     if (e.mestre || ficha.dono_id === e.eu) {
-        if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo));
+        if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
         const motivo = motivoBloqueio(e, ficha, h, custo, limite, alvos);
         const status = no('small');
         function atualizar() {
-            const bloqueio = motivo || (h.defesa_estrutural && !alvo.value ? 'Escolha um alvo.' : '')
+            const minutos = h.recargas?.[pessoa ? pessoa.value : ficha.id];
+            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || (h.defesa_estrutural && !alvo.value ? 'Escolha um alvo.' : '')
                 || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
                 || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
             usar.disabled = Boolean(bloqueio);
@@ -126,7 +129,7 @@ function habilidade(mesa, ficha, h, regrasDaCarta) {
     return bloco;
 }
 
-export function estruturasDaFicha(mesa, ficha, regrasDaCarta) {
+export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas estruturais'));
     for (const [tipo, rotulo] of tipos) {
         const m = mesa.estado.estruturas?.find(m => m.id === ficha[tipo + '_id']);
@@ -136,10 +139,10 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta) {
         if (modificador) bloco.append(no('small', modificador + ' enquanto vinculada · 0 PA'));
         bloco.append(...resumoAfinidades(m.uso?.afinidades).map(linha => no('small', linha)));
         bloco.append(...resumoGatilhos(m.uso, mesa.estado).map(linha => no('small',linha)));
-        for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta));
+        for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta, emJogo));
         painel.append(bloco);
     }
-    if (mesa.estado.mestre && ficha.tipo !== 'modelo') painel.append(botao('Alterar vínculos estruturais', () => {
+    if (!emJogo && mesa.estado.mestre && ficha.tipo !== 'modelo') painel.append(botao('Alterar vínculos estruturais', () => {
         const selecao = seletoresEstruturais(mesa.estado, ficha);
         mesa.abrirFormulario('Vínculos de ' + ficha.nome, [selecao.painel], 'Salvar vínculos', () =>
             mesa.operar('vinculo_estrutural', { ficha_id: ficha.id, revisao: ficha.revisao, ...selecao.ler() }));

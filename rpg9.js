@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=10';
+import { CenaRpg9 } from './rpg9-cena.js?v=11';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
@@ -245,7 +245,7 @@ export class MesaCampanha {
         const resultado = await this.rpc(this.estado.modo === 'rpg9' ? 'rpg9_operar' : 'mesa_operar', { p_acao: acao, p_dados: dados ?? {} });
         if (resultado.evento) {
             this.mostrarEvento(resultado.evento);
-            this.informar(resultado.evento.conteudo);
+            this.informar(resultado.evento.conteudo?.split('\nDetalhes da jogada\n')[0]);
         }
         if (acao !== 'rolar') await this.atualizar();
         return resultado;

@@ -10,11 +10,11 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=10';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=11';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=15';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=16';
 
-import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -804,7 +804,7 @@ function importarCartas(mesa) {
     });
 }
 
-function regrasDaCarta(carta, estado) {
+export function regrasDaCarta(carta, estado) {
     const corpo = requisitosDoItem(carta.uso).map(requisito => no('strong', requisito));
     if (!carta.basica && nivelCarta(carta) > 1) corpo.push(no('small', 'Nível mínimo · ' + nivelCarta(carta)));
     const cons = carta.uso?.consequencia ?? {};
@@ -828,7 +828,7 @@ function regrasDaCarta(carta, estado) {
     corpo.push(...resumoTipos(cons).map(linha => no('small', linha)));
     corpo.push(...resumoAfinidades(carta.uso?.afinidades).map(linha => no('small', 'Enquanto equipado · ' + linha)));
     corpo.push(...[...resumoIndependentes(cons,estado), ...resumoGatilhos(carta.uso,estado)].map(linha => no('small',linha)));
-    const equipamento = ajustesComSinal(carta.efeito_equipado);
+    const equipamento = ajustesComSinal(carta.efeito_equipado ?? {});
     if (equipamento) corpo.push(no('small',equipamento+' enquanto '+(carta.uso?.empunhar ? 'equipado' : 'pronta na Mão')));
     const reacao = reacaoDaCarta(carta);
     if (reacao) corpo.push(reacao);

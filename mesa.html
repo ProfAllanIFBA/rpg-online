@@ -7,7 +7,7 @@
     <title>RPG Online - Mesa privada</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="rpg9.css?v=16">
+    <link rel="stylesheet" href="rpg9.css?v=17">
 
     <style>
         body {
@@ -365,8 +365,17 @@
             painel.replaceChildren(...(dados ? [dados] : []));
         }
 
-        let atalhosAnteriores;
+        let atalhosAnteriores, revisoesNoChat;
         function atualizarAtalhos(mesa) {
+            if (mesa.estado.modo === 'rpg9') {
+                const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, mesa.estado.pode_agir_cena,
+                    ...[...(mesa.estado.defesas_pendentes ?? []), ...(mesa.estado.testes_pendentes ?? [])]
+                        .filter(p => p.avulsa).map(p => [p.id, p.avulsa.versao, p.na_cena])]);
+                if (revisoesNoChat !== assinatura) {
+                    revisoesNoChat = assinatura;
+                    if (eventos.size) renderizarEventos();
+                }
+            }
             const nomeDaVez = mesa.estado.vez ? mesa.nomeJogador(mesa.estado.vez) : null;
             for (const linha of el('listaParticipantes').querySelectorAll('.participante')) {
                 linha.classList.toggle('participante-turno', linha.dataset.nome === nomeDaVez);
@@ -645,7 +654,7 @@
                 linha.append(nome);
 
                 if (item.tipo === 'dado' && campanhaAtual?.sistema.textoNoChat) {
-                    campanhaAtual.sistema.textoNoChat(campanhaAtual, linha, item.conteudo);
+                    campanhaAtual.sistema.textoNoChat(campanhaAtual, linha, item.conteudo, item.id, chatEmConsulta);
                 } else {
                     linha.append(document.createTextNode(item.conteudo));
                 }
@@ -909,8 +918,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=21'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=41').then(m => m.sistema)
+                    import('./rpg9.js?v=22'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=42').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

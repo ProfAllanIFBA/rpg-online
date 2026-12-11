@@ -1,7 +1,8 @@
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js';
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=8';
 import { custoDeAparo } from './rpg9-aventura.js?v=22';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=5';
+import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
 function abrirDefesa(mesa, pendencia) {
     const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
@@ -47,6 +48,10 @@ export function mostrarDefesas(mesa, destino, consulta) {
             no('small',p.carta + ' · Acerto ' + p.acerto));
         const acoes = grupo('rpg9-acoes');
         const ficha = mesa.estado.fichas.find(f => f.id === p.alvo_id);
+        if (p.avulsa) {
+            linha.append(no('p', 'Resistência Avulsa · Total ' + p.avulsa.total), controlesDaTentativa(mesa, p, 'defesa'));
+            return linha;
+        }
         if (mesa.estado.mestre && p.na_cena && ficha?.comportamento?.ativo && ficha.comportamento.defesa
             && !ficha.condicao?.fora && !motivoRestricao(ficha, 'defender')
             && (!p.atributo_defesa || (ficha.atuais?.[p.atributo_defesa] ?? ficha.atributos?.[p.atributo_defesa]) != null)) {
@@ -56,6 +61,7 @@ export function mostrarDefesas(mesa, destino, consulta) {
         }
         if (p.minha && p.na_cena) {
             acoes.append(
+                iniciarResistencia(mesa, p, 'defesa'),
                 botao('Defender', () => abrirDefesa(mesa,p), 'rpg9-primario'),
                 botao('Abrir ficha para equipar', () => mesa.sistema.abrirMao(mesa,p.alvo_id))
             );

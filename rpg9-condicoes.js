@@ -107,7 +107,7 @@ export function pedidoRecuperacao(mesa, fichaId, efeitoId, revisao) {
         turno: mesa.estado.turno, turnos_ativos: mesa.estado.turnos_ativos !== false };
 }
 
-function painelEscapes(mesa, ficha, voltar) {
+export function painelEscapes(mesa, ficha, voltar) {
     const painel = grupo('rpg9-pilha', no('h3', 'Escapar de condições'));
     const estado = mesa.estado;
     for (const item of ficha.escapes_ativos ?? []) {
@@ -123,7 +123,7 @@ function painelEscapes(mesa, ficha, voltar) {
         }));
         tentar.disabled = Boolean(motivo);
         painel.append(grupo('rpg9-bloco', no('strong', titulo),
-            no('p', resumoEscape(regra) + ' · Usadas ' + tentativas + '/' + regra.limite),
+            no('p', resumoEscape(regra) + ' · Saldo ' + saldoPa(ficha) + ' PA · Usadas ' + tentativas + '/' + regra.limite),
             ...(estado.turnos_ativos === false ? [no('small', 'Contagem pausada · 0 PA')] : []),
             tentar, ...(motivo ? [no('small', motivo)] : [])));
     }

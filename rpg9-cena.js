@@ -87,7 +87,11 @@ export class CenaRpg9 {
         this.npcs = mesa.sistema.painelNpcs?.(mesa);
         if (this.npcs) this.painel.insertBefore(this.npcs.elemento, this.palco);
         this.cartasEmJogo = mesa.sistema.cartasEmJogo?.(mesa);
-        if (this.cartasEmJogo) this.painel.append(this.cartasEmJogo.elemento);
+        if (this.cartasEmJogo) this.painel.append(this.cartasEmJogo.condicoesDoJogador, this.cartasEmJogo.elemento);
+        if (mesa.sistema.estruturasDeJogo) {
+            this.resultados = no('section');
+            this.painel.append(this.resultados);
+        }
         this.atualizarControles();
     }
 
@@ -350,6 +354,13 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        if (this.resultados && this.painel.isConnected && this.estadoResultados !== this.mesa.estado) {
+            const aberto = this.resultados.firstChild?.open;
+            const painel = this.mesa.sistema.painelResolucao(this.mesa);
+            painel.open = Boolean(aberto);
+            this.resultados.replaceChildren(painel);
+            this.estadoResultados = this.mesa.estado;
+        }
         this.objetos?.atualizar();
         if (this.painel.isConnected) this.npcs?.atualizar();
         if (this.painel.isConnected) this.cartasEmJogo?.atualizar(this.estado);
@@ -360,7 +371,7 @@ export class CenaRpg9 {
         this.apagarImagem.hidden = !temImagem;
         this.personagens.disabled = !this.estado;
         const cena = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId);
-        this.personagens.textContent = cena ? 'Pinos visíveis' : 'Personagens da cena';
+        this.personagens.textContent = cena || this.mesa.estado.modo === 'rpg9' ? 'Pinos visíveis' : 'Personagens da cena';
         this.editarElenco.hidden = !cena;
         this.novoNpc.hidden = !cena || cena.estado === 'encerrada' || cena.sessao_id !== (this.mesa.estado.sessao_ativa_id ?? null);
         this.atualizarNpcSelecionado();
