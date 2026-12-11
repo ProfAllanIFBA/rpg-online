@@ -277,11 +277,11 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 10 | Comportamento semiautomático de NPCs | Em validação | Piloto na cena geral, demonstração no chat, revalidação e concorrência testadas. |
 | 11 | Interações automatizadas com o cenário | Em validação | Objetos e soluções no mapa, teste no chat, arbitragem, persistência e entrega única verificadas no Laboratório. |
 | 12 | Interface integrada de jogo | Em validação | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
-| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultar cartas reveladas, condição atual e ficha conforme a permissão. |
+| 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultas autorizadas, seleção de alvo e acesso a defesas/resistências pendentes da Etapa 12. |
 | 14 | Miniaturas e visualização das cartas | Planejada | Notação compacta de custo e limites no digital e no impresso. |
 | 15 | Visibilidade dinâmica das informações | Planejada | Consulta de cartas reveladas, condições públicas e estado geral por avatar. Reservas exatas e atributos de outras fichas dependem de liberação do mestre. |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
-| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada com revalidação dos recursos e do alvo. Disponibilidade e PA atualizados por personagem selecionado. |
+| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta; Astra High. |
 | 18 | Eventos e feedback visual | Planejada | — |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
@@ -309,7 +309,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 42 | Automação configurável da mesa | Planejada | — |
 | 43 | Modo de intervenção rápida do mestre | Planejada | Aplicação/remoção direta de condições sem débito de PA ou contador do alvo; uso normal de cartas conserva custos. |
 | 44 | Histórico de operações, correção e desfazer | Planejada | — |
-| 45 | Ações improvisadas transformadas em regras | Planejada | — |
+| 45 | Ações improvisadas transformadas em regras | Planejada | Ampliar a Resposta aberta da Etapa 17 para ações e reações improvisadas com custos, testes e consequências estruturadas sob arbitragem; reutilização opcional como regra, carta ou evento. |
 | 46 | Bestiário e biblioteca de personagens | Planejada | Expandir o núcleo de modelos entregue em 01-A. |
 | 47 | Conjuntos de cartas e expansões | Planejada | — |
 | 48 | Simulador de regras e balanceamento | Planejada | — |

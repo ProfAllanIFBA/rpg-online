@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Planejamento de ações e reações contextuais · Etapas 13, 17 e 45
+
+- Por solicitação do proprietário, a Etapa 13 prevê acesso contextual pelo avatar às respostas pendentes da Etapa 12, preservando consulta, seleção de alvo e controle autorizado.
+- A Etapa 17 amplia a interface de combate com opções pertinentes ao ataque, magia ou efeito, custos e disponibilidade, seleção da pendência e Resposta aberta com arbitragem no chat; mantém resolução manual e reutiliza o motor existente. Complexidade elevada para alta; recomendação de modelo alterada de Sol High para Astra High.
+- A Etapa 45 amplia a Resposta aberta para ações e reações improvisadas, consequências estruturadas e reutilização opcional de regras; mantido Sol High, assim como na Etapa 13.
+- Alteração exclusivamente documental, sem renumerar etapas, reabrir a implementação da Etapa 12 ou alterar código/Supabase. Nenhum teste funcional novo; a aprovação formal da Etapa 12 permanece conforme o registro de progresso.
+
 ## 11/12/2026 — Etapa 12 · Interface integrada de jogo
 
 - A cena reúne elenco e PA para o mestre, uso direto de cartas e habilidades para o jogador, seleção de alvos pelos pinos e ajuda a condições. O resumo das cartas no chat permite expandir as parcelas da jogada.

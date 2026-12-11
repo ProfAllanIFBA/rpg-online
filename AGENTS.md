@@ -45,6 +45,6 @@ Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribui
 | Modelo e esforço no Work | Etapas |
 |---|---|
 | GPT-6.2 Sol Medium | 14, 18, 19 |
-| GPT-6.2 Sol High | 01-B, 04, 05, 06, 07, 08, 09, 13, 16, 17, 20, 21, 22, 23, 25, 26, 31, 32, 33, 34, 35, 36, 37, 41, 43, 45, 46, 47, 48, 49 |
-| GPT-6.2 Astra High | 01-A, 02, 10, 11, 12, 15, 24, 27, 29, 30, 38, 40 |
+| GPT-6.2 Sol High | 01-B, 04, 05, 06, 07, 08, 09, 13, 16, 20, 21, 22, 23, 25, 26, 31, 32, 33, 34, 35, 36, 37, 41, 43, 45, 46, 47, 48, 49 |
+| GPT-6.2 Astra High | 01-A, 02, 10, 11, 12, 15, 17, 24, 27, 29, 30, 38, 40 |
 | GPT-6.2 Astra Extra High | 03, 28, 39, 42, 44, 50 |
