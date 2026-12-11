@@ -3,7 +3,7 @@ Plataforma virtual de RPG de mesa.
 
 ## RPG 9 — Primeira Edição
 
-O desenvolvimento segue o [plano diretor canônico de 50 etapas](docs/PLANO_DIRETOR_RPG9.md), os [princípios permanentes](docs/PRINCIPIOS_RPG9.md), o [controle de progresso](docs/PROGRESSO.md) e o [histórico de alterações](docs/CHANGELOG.md). Colaboradores e agentes devem consultar também [AGENTS.md](AGENTS.md) antes de implementar uma etapa.
+O desenvolvimento segue o [plano diretor canônico de 51 etapas](docs/PLANO_DIRETOR_RPG9.md), os [princípios permanentes](docs/PRINCIPIOS_RPG9.md), o [controle de progresso](docs/PROGRESSO.md) e o [histórico de alterações](docs/CHANGELOG.md). Colaboradores e agentes devem consultar também [AGENTS.md](AGENTS.md) antes de implementar uma etapa.
 
 ## Contas e salas
 

@@ -2,7 +2,7 @@
 
 Este arquivo orienta colaboradores humanos, ChatGPT Work, Codex e outros agentes que atuem neste repositório. A branch [`main` do repositório oficial](https://github.com/ProfAllanIFBA/rpg-online/tree/main) é a fonte oficial de regras, planejamento, procedimentos e progresso. Consulte este arquivo e os documentos abaixo na versão vigente antes de responder a uma solicitação do projeto. Conversas e cópias locais fornecem contexto complementar.
 
-- [Plano diretor canônico — 50 etapas](docs/PLANO_DIRETOR_RPG9.md)
+- [Plano diretor canônico — 51 etapas](docs/PLANO_DIRETOR_RPG9.md)
 - [Princípios permanentes](docs/PRINCIPIOS_RPG9.md)
 - [Controle de progresso](docs/PROGRESSO.md)
 - [Histórico de mudanças](docs/CHANGELOG.md)
@@ -22,7 +22,7 @@ Cartas estruturais ficam permanentemente expostas ao lado do personagem e fora d
 1. Identifique a etapa solicitada, seus critérios e o estado registrado em PROGRESSO.md. Antes de implementar, examine o código, o histórico e, quando pertinente, o estado real do Supabase para reconhecer o que já existe.
 2. Execute somente a etapa solicitada. Em pedidos de estudo, discussão ou planejamento, preserve o código, os dados e a plataforma. As etapas mantêm a numeração canônica e podem ser subdivididas. Alterações de escopo, princípios ou numeração exigem autorização explícita.
 3. Trabalhe em incrementos pequenos e preserve a compatibilidade. Use validação no servidor, isolamento de sala e cena, RLS e transações quando aplicáveis. Agrupe operações e evite consultas repetidas. Proteja credenciais e dados privados. Serviços pagos e dependências externas relevantes exigem autorização.
-4. Teste casos positivos, negativos, permissões, concorrência e regressões conforme o risco. Registre no GitHub o que mudou, o que foi realmente testado, as limitações e as pendências em PROGRESSO.md e CHANGELOG.md. Indique onde usar a funcionalidade e como reproduzir a validação. Verifique a publicação antes de declará-la e registre aprovação apenas após confirmação explícita do proprietário.
+4. Teste casos positivos, negativos, permissões, concorrência e regressões conforme o risco. Registre no GitHub o que mudou, o que foi realmente testado, as limitações e as pendências em PROGRESSO.md e CHANGELOG.md. Indique onde usar a funcionalidade e como reproduzir a validação. Registre nomes de controles e campos, configurações relevantes, padrões e compatibilidade legada, exemplos e limitações confirmadas para apoiar a referência enciclopédica da Etapa 50; não exponha dados privados nem credenciais. Preserve os manuais concisos e a autossuficiência das cartas. Verifique a publicação antes de declará-la e registre aprovação apenas após confirmação explícita do proprietário.
 
 [Plataforma RPG Online](https://profallanifba.github.io/rpg-online/).
 
@@ -47,4 +47,4 @@ Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribui
 | GPT-6.2 Sol Medium | 14, 18, 19 |
 | GPT-6.2 Sol High | 01-B, 04, 05, 06, 07, 08, 09, 13, 16, 20, 21, 22, 23, 25, 26, 31, 32, 33, 34, 35, 36, 37, 41, 43, 45, 46, 47, 48, 49 |
 | GPT-6.2 Astra High | 01-A, 02, 10, 11, 12, 15, 17, 24, 27, 29, 30, 38, 40 |
-| GPT-6.2 Astra Extra High | 03, 28, 39, 42, 44, 50 |
+| GPT-6.2 Astra Extra High | 03, 28, 39, 42, 44, 50, 51 |

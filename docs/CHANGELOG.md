@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Planejamento · Documentação enciclopédica e ampliação para 51 etapas
+
+- Por autorização do proprietário, nova Etapa 50 dedicada à referência pública abrangente para mestres, autores e IAs externas, com configurações, exemplos reproduzíveis, testes, limites, Markdown modular, índice/llms.txt, consolidação e PDF pesquisável; sem dependência de IA integrada ou API paga.
+- A antiga Etapa 50 passa integralmente à Etapa 51, incluindo revisão da enciclopédia conforme a release. Mantidas as etapas 01–49 e as 14 fases. Os manuais concisos e as cartas autossuficientes permanecem.
+- Ambas as etapas recomendam GPT-6.2 Astra Extra High. As etapas anteriores devem registrar informações verificáveis para apoiar a documentação, sem exposição de dados privados.
+- Atualizados Plano Diretor, AGENTS, PROGRESSO, README e CHANGELOG. Alteração exclusivamente documental, sem implementação da enciclopédia, mudança de código, banco ou testes funcionais.
+
 ## 11/12/2026 — Planejamento de ações e reações contextuais · Etapas 13, 17 e 45
 
 - Por solicitação do proprietário, a Etapa 13 prevê acesso contextual pelo avatar às respostas pendentes da Etapa 12, preservando consulta, seleção de alvo e controle autorizado.

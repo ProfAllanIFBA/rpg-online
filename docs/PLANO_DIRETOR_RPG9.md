@@ -2,7 +2,7 @@
 
 **Versão:** 1.2 do planejamento · **Data:** 03/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
 
-Este documento consolida as 50 etapas e 14 fases acordadas na conversa de planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 50. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
+Este documento consolida as 51 etapas e 14 fases do planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 51. Em 11/12/2026, o proprietário autorizou separar a documentação enciclopédica e preparação para IAs na nova Etapa 50, transferindo a consolidação e o lançamento (antiga Etapa 50) integralmente para a Etapa 51. As etapas 01–49 e as 14 fases permanecem com a numeração anterior. Referências a 50 etapas em revisões anteriores registram o planejamento vigente na época. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
 
 A branch `main` do GitHub é a fonte oficial. Este plano define escopo, prioridades e ordem das etapas. [AGENTS.md](../AGENTS.md) reúne o procedimento de trabalho e os modelos sugeridos. Conversas, páginas de planejamento e cópias locais fornecem contexto complementar. Registre mudanças aprovadas nos documentos canônicos.
 
@@ -55,7 +55,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 | XI | 39–42 | Ferramentas de autoria |
 | XII | 43–45 | Liberdade narrativa e controle |
 | XIII | 46–47 | Construção de conteúdo |
-| XIV | 48–50 | Preparação da Primeira Edição |
+| XIV | 48–51 | Preparação da Primeira Edição |
 
 ## Fase I — Cartas estruturais, vínculos e ampliação das cartas
 
@@ -572,13 +572,29 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 
 **Critério de conclusão:** Jogar cenário com dX físico e cartas impressas ou digitalmente com regras equivalentes; importar/exportar campanha com integridade.
 
-### Etapa 50 — Consolidação e lançamento da Primeira Edição
+### Etapa 50 — Documentação enciclopédica e referência para IAs
 
-**Complexidade:** Alta. **Dependências indicativas:** 01–49; escopo aprovado pelo proprietário.
+**Complexidade:** Alta. **Dependências indicativas:** 01–49, documentação e evidências acumuladas ao longo das implementações.
 
-**Escopo:** Revisão integrada, compatibilidade, segurança, desempenho e consumo Supabase, backups/restauração, playtests; Manual do Jogador e Manual do Mestre concisos, centrados nas regras universais (sem catálogo redundante de habilidades); Bestiário Básico, Conjunto Básico com cartas autossuficientes, raças/arquétipos, fichas, aventura introdutória e plataforma v1.0.
+**Escopo:** Produzir uma referência pública abrangente, modular, pesquisável e versionada do RPG 9 físico e digital, voltada a mestres, autores de conteúdo e assistentes de IA externos. A enciclopédia é complementar aos manuais concisos da Etapa 51 e às cartas autossuficientes; não é leitura obrigatória para jogar nem substitui a arbitragem do mestre. Não impor integração de IA à plataforma, API paga, treinamento de modelo ou dependência de fornecedor.
 
-**Critério de conclusão:** Testar campanha completa física e digital, inclusive personagem com carta estrutural e PA, cartas comuns, improvisação sem carta, modo manual, celular/desktop, permissões, restauração; verificar que habilidades conhecidas podem ser usadas apenas com fichas/cartas e regras universais, sem consulta a catálogo externo; corrigir bloqueadores; proprietário aprova regras, materiais e lançamento.
+**Fontes e precisão.** Levantar a versão efetiva do código, configuração pública, schema/migrações pertinentes, testes automatizados e práticos, regras aprovadas e limitações registradas em PROGRESSO.md e CHANGELOG.md. Distinguir regra universal, regra de carta, exemplo experimental, comportamento implementado, funcionalidade planejada, validação pendente e incompatibilidade. Não publicar procedimentos inferidos como fatos; reproduzir os fluxos críticos em ambiente de teste autorizado e documentar divergências. Não publicar credenciais, chaves, dados de contas, convites, backups privados, detalhes de campanhas particulares ou resultados identificáveis; usar exemplos fictícios/sanitizados e respeitar licenças e direitos autorais.
+
+**Conteúdo.** Organizar capítulos por regras e por tarefas, com glossário, índice, referências cruzadas, nomes reais dos controles/campos, caminhos de navegação e diferenças relevantes entre desktop/celular. Cobrir formação e evolução, cartas comuns e estruturais, todos os tipos de propriedades configuráveis (valores válidos, padrões, ausência de configuração, compatibilidade legada, limites, dependências e interações), PA, custos, dados, ataques, defesas, resistências, condições, gatilhos, tempo, fabricação, inventário, NPCs, cenário, eventos, exploração, automação, improvisação, visibilidade e permissões, exportação/importação, correções e solução de problemas. Explicar alternativas manual, híbrida e automatizada, com exemplos passo a passo, pré-requisitos, entradas, resultados esperados e referências aos testes públicos pertinentes. Não exigir consulta a catálogo externo durante a partida.
+
+**Publicação e acesso por IAs.** Manter uma fonte canônica em Markdown, em diretório dedicado (por exemplo, `docs/manual-completo/`), com índice navegável e páginas autocontidas, identificadores estáveis, versão/data e links para fontes e release correspondente. Disponibilizar no GitHub público e, quando tecnicamente viável, em site estático público sem autenticação, com URL estável de consulta, arquivo `llms.txt` na raiz do site/repositório apontando para os capítulos e orientação de consulta (convenção opcional, sem garantia de suporte por toda IA), versão consolidada em Markdown/texto e PDF pesquisável gerados a partir da mesma fonte. Preparar arquivos modulares para IAs sem acesso à navegação ou com janela de contexto limitada. Não duplicar manualmente fontes que possam divergir; não pressupor indexação, acesso externo ou ingestão por todos os modelos. Documentar como um usuário pode fornecer o link ou anexar os arquivos à sua IA preferida, sem conceder acesso à mesa ou revelar informações privadas. Orientar as respostas a indicar fontes, versão, limites e pedir esclarecimento quando a configuração depender de dados que não estejam disponíveis.
+
+**Manutenção.** Nas etapas anteriores, registrar orientações reproduzíveis e evidências nas documentações canônicas para facilitar a consolidação. Na Etapa 50, estabelecer procedimento de atualização junto às mudanças de regras e interface, com controle de versão, checagem de links, consistência entre capítulos e formatos e identificação de material desatualizado. Pode subdividir em inventário/estrutura, redação/exemplos e auditoria/publicação, sem alterar a numeração principal.
+
+**Critério de conclusão:** Inventariar as funcionalidades das etapas 01–49 e mapear cada uma a documentação e evidência, assinalando lacunas e limitações. Reproduzir exemplos de criação de espada com dano e resistência independente a paralisia, magia com respostas contextuais, condições com ajuda externa, fabricação, NPC semiautomático, porta com teste, uso avulso e improvisação sem carta. Conferir que um mestre consegue configurar esses casos seguindo apenas a referência e que consultas simuladas de IA conseguem recuperar os capítulos pertinentes, citar fontes e distinguir regras aprovadas de hipóteses. Testar com IA externa apenas quando disponível, sem prometer compatibilidade universal. Validar links, leitura sem login da documentação pública, consistência dos formatos, ausência de dados privados e instruções perigosas ou desatualizadas. Registrar testes realmente realizados e pendências, e entregar os materiais à revisão final da Etapa 51.
+
+### Etapa 51 — Consolidação e lançamento da Primeira Edição
+
+**Complexidade:** Alta. **Dependências indicativas:** 01–50; escopo aprovado pelo proprietário.
+
+**Escopo:** Revisão integrada, compatibilidade, segurança, desempenho e consumo Supabase, backups/restauração, playtests; Manual do Jogador e Manual do Mestre concisos, centrados nas regras universais (sem catálogo redundante de habilidades); Bestiário Básico, Conjunto Básico com cartas autossuficientes, raças/arquétipos, fichas, aventura introdutória e plataforma v1.0; revisão final, atualização e publicação da documentação enciclopédica e referência para IAs da Etapa 50 em correspondência com a versão efetivamente lançada.
+
+**Critério de conclusão:** Testar campanha completa física e digital, inclusive personagem com carta estrutural e PA, cartas comuns, improvisação sem carta, modo manual, celular/desktop, permissões, restauração; verificar que habilidades conhecidas podem ser usadas apenas com fichas/cartas e regras universais, sem consulta a catálogo externo; corrigir bloqueadores; conferir que a documentação enciclopédica, seus exemplos, links e versões acompanham a release pública, sem confundir instruções de uso com funcionalidades ainda planejadas; proprietário aprova regras, materiais e lançamento.
 
 
 ## Execução
