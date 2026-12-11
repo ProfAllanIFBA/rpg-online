@@ -1,19 +1,19 @@
-import { mensagemDeJogo } from './rpg9-resistencia.js';
+import { mensagemDeJogo } from './rpg9-resistencia.js?v=13';
 import { objetosDaCena } from './rpg9-objetos.js?v=2';
 import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
-import { estruturasDaFicha } from './rpg9-estruturas.js?v=16';
-import { regrasDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=39';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=38';
+import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, opcoesDoAvatar } from './rpg9-ficha-jogo.js';
+import { regrasDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=40';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=39';
 import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=11';
-import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=11';
+import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=12';
 import { grupo, no, botao, campo, entrada, textoVazio } from './rpg9-ui.js?v=8';
 
 import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=22';
 
-import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=13';
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=14';
 
-import { mostrarDefesas } from './rpg9-defesas.js?v=17';
+import { mostrarDefesas } from './rpg9-defesas.js?v=18';
 
 function pendenciasNoChat(mesa, destino, consulta) {
     if (!destino.firstElementChild) destino.append(no('section'), no('section'));
@@ -26,8 +26,8 @@ function pendenciasNoChat(mesa, destino, consulta) {
 
 export const sistema = {
     painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta,
-    estruturasDeJogo: (mesa, ficha) => estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, mesa.estado), true),
-    testesNoChat: pendenciasNoChat, usarCartaDoNpc,
+    abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, opcoesDoAvatar, personagensDaCena,
+    testesNoChat: pendenciasNoChat,
     editarCena,
     cadastrarNpcNaCena: mesa => editarFicha(mesa, { tipo: 'npc', incluirNaCena: mesa.cenaId }),
     menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes,

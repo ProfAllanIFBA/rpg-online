@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=11';
+import { CenaRpg9 } from './rpg9-cena.js?v=12';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
@@ -60,13 +60,20 @@ export class MesaCampanha {
         this.conteudo.id = 'rpg9-conteudo';
         this.conteudo.setAttribute('role', 'tabpanel');
 
+        let areaJogo = this.conteudo;
+        if (sistema.abrirFichaDeJogo) {
+            this.fichaJogo = no('aside', null, 'rpg9-ficha-visual rpg9-pilha');
+            this.fichaJogo.setAttribute('aria-labelledby', 'rpg9-ficha-visual-titulo');
+            this.fichaJogo.hidden = true;
+            areaJogo = grupo('rpg9-area-jogo', this.conteudo, this.fichaJogo);
+        }
         this.dialogo = no('dialog', null, 'rpg9-dialogo');
         if (estado.modo === 'gurps') this.dialogo.classList.add('gurps-dialogo');
         this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
         this.dialogo.addEventListener('cancel', evento => {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
         });
-        this.raiz.replaceChildren(cabecalho, this.menuCenas, menu, this.aviso, this.conteudo, this.dialogo);
+        this.raiz.replaceChildren(cabecalho, this.menuCenas, menu, this.aviso, areaJogo, this.dialogo);
         this.raiz.hidden = false;
         this.renderizar();
         if (sistema.menuCenas) {
@@ -86,6 +93,7 @@ export class MesaCampanha {
         if (this.dialogo.open) this.dialogo.close();
         const anterior = this.cenaId;
         this.trocaPendente = true;
+        this.sistema.fecharFichaDeJogo?.(this);
         try {
             const { data, error } = await this.banco.rpc('rpg9_na_cena', {
                 p_sala: this.sala, p_cena: id, p_pedido: 'estado_da_mesa', p_dados: {}
@@ -177,8 +185,9 @@ export class MesaCampanha {
             this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : mostrarAba(this));
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
-        this.cena.atualizarControles();
         this.cena.exibir(emCena);
+        this.sistema.atualizarFichaDeJogo?.(this);
+        this.cena.atualizarControles();
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-ficha]')?.dispatchEvent(new Event('mesa:estado'));
     }
@@ -214,6 +223,7 @@ export class MesaCampanha {
                         this.pedidoFicha = null;
                         if (this.dialogo.open) this.dialogo.close();
                         this.dialogo.replaceChildren();
+                        this.sistema.fecharFichaDeJogo?.(this);
                     }
                     if (this.cenaId && (estado.sessao_ativa_id !== this.estado.sessao_ativa_id || !estado.cenas?.some(c => c.id === this.cenaId))) {
                         await this.trocarCena(null);

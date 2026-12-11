@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 11/12/2026 — Etapa 13 · Ficha visual de personagens, NPCs e criaturas
+
+- A ficha de jogo reúne retrato, FV/FM/FE/PA, PE, atributos efetivos, estruturas, condições, equipamentos, cartas e habilidades. O avatar e **Personagens da cena** abrem o mesmo painel. Cartas e habilidades usam o motor existente e apresentam regras, custos, doses, cargas, recargas e bloqueios.
+- Clique direito e **Opções** no toque permitem consulta por personagem, seleção de alvos e escolha entre defesas e resistências pendentes. O jogador consulta cartas reveladas pelo avatar e conserva o painel de condições próprias e de ajuda. O mestre conserva a visão geral e os controles de arbitragem.
+- As regressões de autorização, leitura sem custo e resolução passaram no Supabase. A demonstração ficou no **Pátio de treino** do Laboratório com a conta convidada existente. A aprovação do proprietário está pendente. [Roteiro, testes e limitações](PROGRESSO.md#13--ficha-visual-de-personagens-npcs-e-criaturas--em-validação--11122026).
+
+
 ## 11/12/2026 — Planejamento · Documentação enciclopédica e ampliação para 51 etapas
 
 - Por autorização do proprietário, nova Etapa 50 dedicada à referência pública abrangente para mestres, autores e IAs externas, com configurações, exemplos reproduzíveis, testes, limites, Markdown modular, índice/llms.txt, consolidação e PDF pesquisável; sem dependência de IA integrada ou API paga.

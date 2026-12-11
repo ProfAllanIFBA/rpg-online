@@ -1,4 +1,4 @@
-import { calcularUso } from './rpg9-jogadas.js?v=38';
+import { calcularUso } from './rpg9-jogadas.js?v=39';
 import { custoDeAparo } from './rpg9-aventura.js?v=22';
 import { atributos, botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';

@@ -1,12 +1,12 @@
-import { mapaDeAlvos } from './rpg9-alvos.js';
+import { mapaDeAlvos } from './rpg9-alvos.js?v=13';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
 import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=13';
-import { calcularUso } from './rpg9-jogadas.js?v=38';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
+import { calcularUso } from './rpg9-jogadas.js?v=39';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -100,16 +100,17 @@ function habilidade(mesa, ficha, h, regrasDaCarta, emJogo) {
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
         });
-        if (emJogo) mesa.dialogo.close();
-        else mesa.sistema.abrirMao(mesa, ficha.id);
+        if (!emJogo) mesa.sistema.abrirMao(mesa, ficha.id);
+        else if (mesa.consultaFichaJogo?.id === ficha.id) mesa.sistema.atualizarFichaDeJogo(mesa, true);
     }), 'rpg9-primario');
     const bloco = grupo('rpg9-bloco', no('h4', h.nome), no('p', h.texto, 'rpg9-texto'),
         no('small', 'Custo base · ' + custoDaCarta(h) + ' · Nível mínimo ' + (h.uso?.nivel_minimo ?? 1)),
         ...detalhesComSimbolos(h), ...regrasDaCarta(h),
         no('small', h.limite_uso === 'livre' ? 'Custo fixo por uso.' : 'Em turnos, repetir a categoria multiplica o custo por 2, 4, 8…'));
+    bloco.dataset.rpg9Acao = h.id;
     if (h.defesa_estrutural) bloco.append(no('small', 'Defesa do alvo · 1d + ' + h.defesa_estrutural));
     if (e.mestre || ficha.dono_id === e.eu) {
-        if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo));
+        if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
         const motivo = motivoBloqueio(e, ficha, h, custo, limite, alvos);
         const status = no('small');

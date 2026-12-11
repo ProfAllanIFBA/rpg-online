@@ -25,12 +25,19 @@ export function painelCartasEmJogo(mesa) {
     function atualizar(estadoCena) {
         pinos = estadoCena?.pinos ?? [];
         const estado = mesa.estado;
+        elemento.hidden = !estado.mestre;
+        if (ultimoEstado !== estado) { atualizarCondicoes(); ultimoEstado = estado; }
+        if (!estado.mestre) {
+            elemento.open = false;
+            conteudo.replaceChildren();
+            assinatura = null;
+            return;
+        }
         const cartas = estado.cartas_em_jogo ?? [];
         const efeitos = (estado.efeitos ?? []).filter(e => e.ativo && e.visivel_na_cena);
         titulo.textContent = 'Cartas e condições em jogo' + (cartas.length + efeitos.length ? ' (' + (cartas.length + efeitos.length) + ')' : '');
         const atual = JSON.stringify([estado.mestre, estado.cena_acoes, estado.sessao_ativa_id, cartas, efeitos,
             pinos.map(({ id, nome, avatar }) => [id, nome, avatar])]);
-        if (ultimoEstado !== estado) { atualizarCondicoes(); ultimoEstado = estado; }
         if (assinatura === atual) return;
         assinatura = atual;
         if (elemento.open) {
