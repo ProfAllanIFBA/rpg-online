@@ -775,3 +775,75 @@ body.mesa-com-painel {
 .rpg9-mapa-alvos img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rpg9-mapa-alvos button { position: absolute; transform: translate(-50%, -50%); max-width: 45%; overflow-wrap: anywhere; }
 .rpg9-mapa-alvos small { position: relative; }
+
+.rpg9-area-jogo { display: grid; gap: 12px; min-width: 0; }
+.rpg9-ficha-visual {
+    min-width: 0;
+    padding: clamp(12px, 2vw, 20px);
+    border: 1px solid #776848;
+    border-radius: 12px;
+    background: #211d18;
+    color: #f4ead5;
+}
+.rpg9-ficha-visual[hidden], .rpg9-menu-avatar[hidden] { display: none; }
+.rpg9-ficha-visual-cabecalho {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+}
+.rpg9-ficha-visual-cabecalho h2 { margin: 0; overflow-wrap: anywhere; }
+.rpg9-ficha-visual-cabecalho .rpg9-avatar { --pino-lado: clamp(52px, 8vw, 80px); }
+#rpg9 .rpg9-ficha-visual nav button[aria-current="true"] {
+    border-color: #e6bc61;
+    background: #453719;
+}
+.rpg9-reservas-visuais, .rpg9-atributos-visuais {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+.rpg9-reserva-visual, .rpg9-atributo-visual {
+    border-radius: 6px;
+    background: #31291f;
+    padding: 7px 9px;
+}
+.rpg9-reserva-visual progress { width: 100%; height: 10px; accent-color: #f2c56e; }
+.rpg9-reserva-visual[data-reserva="FV"] progress { accent-color: #ef827d; }
+.rpg9-reserva-visual[data-reserva="FM"] progress { accent-color: #88b6ed; }
+.rpg9-reserva-visual[data-reserva="FE"] progress { accent-color: #86cca9; }
+.rpg9-atributo-visual { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.rpg9-atributo-visual dt { overflow-wrap: anywhere; }
+.rpg9-atributo-visual dd { margin: 0; font-weight: 700; }
+.rpg9-ficha-visual fieldset { min-width: 0; }
+.rpg9-ficha-visual output { overflow-wrap: anywhere; }
+.rpg9-menu-avatar {
+    display: grid;
+    gap: 8px;
+    max-height: min(55dvh, 420px);
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid #776848;
+    border-radius: 8px;
+    background: #252018;
+}
+.rpg9-menu-avatar-flutuante {
+    position: fixed;
+    z-index: 30;
+    width: min(355px, calc(100vw - 16px));
+    box-sizing: border-box;
+}
+#rpg9 .rpg9-menu-avatar button { text-align: start; white-space: normal; }
+#rpg9 .rpg9-cena-pino[data-movel="false"] { cursor: pointer; }
+
+@media (min-width: 1100px) {
+    .rpg9-area-jogo:has(.rpg9-ficha-visual:not([hidden])) {
+        grid-template-columns: minmax(0, 1fr) minmax(285px, .94fr);
+        align-items: start;
+    }
+    .rpg9-ficha-visual { position: sticky; top: 10px; max-height: 88dvh; overflow: auto; }
+}
+@media (max-width: 1099px) {
+    .rpg9-ficha-visual { grid-row: 1; }
+}

@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=13';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
@@ -107,8 +107,7 @@ export function catalogoTestesDirecionados(mesa) {
     return secao;
 }
 
-export function testesNoChat(mesa, destino, consulta) {
-    const pendentes = mesa.estado.testes_pendentes ?? [];
+export function testesNoChat(mesa, destino, consulta, pendentes = mesa.estado.testes_pendentes ?? []) {
     destino.hidden = consulta || !pendentes.length;
     if (destino.hidden) {
         destino.replaceChildren();
@@ -143,7 +142,7 @@ export function testesNoChat(mesa, destino, consulta) {
             const rolar = botao('Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);
             rolar.setAttribute('aria-label', 'Realizar ' + t.titulo + ' · ' + t.personagem + ' · ' + descricao(t));
-            acoes.append(rolar, botao('Abrir ficha', () => mesa.abrirFicha(t.ficha_id)));
+            acoes.append(rolar, botao('Abrir ficha', () => mesa.sistema.abrirFichaDeJogo(mesa, t.ficha_id)));
         }
         if (mesa.estado.mestre) {
             const cancelar = botao('Cancelar teste', b => agir(b, 'cancelar_teste_direcionado', t.id));

@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=13';
 import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=8';
 import { custoDeAparo } from './rpg9-aventura.js?v=22';
 
@@ -33,8 +33,7 @@ function abrirDefesa(mesa, pendencia) {
     }));
 }
 
-export function mostrarDefesas(mesa, destino, consulta) {
-    const pendentes = mesa.estado.defesas_pendentes ?? [];
+export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.defesas_pendentes ?? []) {
     destino.hidden = consulta || !pendentes.length;
     if (destino.hidden) {
         destino.replaceChildren();

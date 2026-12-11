@@ -12,7 +12,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=11';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=16';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=17';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -896,9 +896,13 @@ function visualDaCarta(carta, estado) {
     return visual;
 }
 
-export function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) {
+export function abrirCarta(mesa, id, controle, { voltar, editar = false, reveladaPor } = {}) {
+    const contexto = mesa.cenaId;
+    const podeConsultar = () => !reveladaPor || (mesa.cenaId === contexto
+        && mesa.estado.cartas_em_jogo?.some(c => c.ficha_id === reveladaPor && c.carta_id === id));
     return mesa.executar(controle, async () => {
         const carta = await mesa.rpc('rpg9_carta', { p_carta: id });
+        if (!podeConsultar()) return;
         if (editar && mesa.estado.mestre) {
             editarCarta(mesa, carta);
             return;
@@ -916,7 +920,14 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false } = {}) 
         if (mesa.estado.mestre && !carta.estrutural) opcoes.append(botao('Editar carta e acesso', () => editarCarta(mesa, carta)));
         if (mesa.estado.mestre && !carta.estrutural && carta.autor) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
-        mesa.abrirDialogo(carta.nome, grupo('rpg9-pilha', opcoes, dados, visual, legendaDaCarta()), { carta: true, voltar });
+        const conteudo = grupo('rpg9-pilha', opcoes, dados, visual, legendaDaCarta());
+        if (reveladaPor) {
+            conteudo.dataset.rpg9Ficha = '';
+            conteudo.addEventListener('mesa:estado', () => {
+                if (!podeConsultar()) mesa.dialogo.close();
+            });
+        }
+        mesa.abrirDialogo(carta.nome, conteudo, { carta: true, voltar });
     });
 }
 

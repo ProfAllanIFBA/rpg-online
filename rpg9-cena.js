@@ -38,6 +38,7 @@ export class CenaRpg9 {
         this.quadro.addEventListener('click', evento => this.moverParaPonto(evento));
         this.area = grupo('rpg9-cena-area', grupo('rpg9-cena-area-interna', this.quadro));
         this.area.setAttribute('role', 'region');
+        this.area.id = 'rpg9-mapa-cena';
         this.area.setAttribute('aria-label', 'Tabuleiro da cena');
         new ResizeObserver(() => this.dimensionar()).observe(this.area);
 
@@ -62,18 +63,44 @@ export class CenaRpg9 {
                 await this.carregar();
             });
         });
-        this.abrirFicha = botao('Abrir ficha', () => this.mesa.abrirFicha(this.selecionado));
+        this.abrirFicha = botao('Abrir ficha', () => this.abrirFichaDoPino(this.selecionado));
         this.abrirFicha.hidden = true;
-        this.npcSelecionado = no('output', null, 'rpg9-npc-selecionado');
-        this.usarCartaNpc = botao('Usar carta', () => this.mesa.sistema.usarCartaDoNpc(this.mesa, this.selecionado));
-        navegacao.prepend(this.npcSelecionado, this.usarCartaNpc, this.abrirFicha);
+        navegacao.prepend(this.abrirFicha);
+        if (mesa.sistema.opcoesDoAvatar) {
+            this.menuAvatar = grupo('rpg9-menu-avatar');
+            this.menuAvatar.hidden = true;
+            this.menuAvatar.setAttribute('role', 'group');
+            this.menuAvatar.id = 'rpg9-menu-avatar';
+            this.opcoesAvatar = botao('Opções', () => {
+                if (this.menuAvatar.hidden) this.abrirOpcoesAvatar(this.selecionado);
+                else this.fecharOpcoesAvatar();
+            });
+            this.opcoesAvatar.hidden = true;
+            this.opcoesAvatar.setAttribute('aria-controls', this.menuAvatar.id);
+            this.opcoesAvatar.setAttribute('aria-expanded', 'false');
+            navegacao.prepend(this.opcoesAvatar);
+            this.palco.append(this.menuAvatar);
+            mesa.raiz.addEventListener('click', evento => {
+                if (this.menuAvatar.hidden || this.menuAvatar.contains(evento.target)
+                    || this.opcoesAvatar.contains(evento.target)) return;
+                this.fecharOpcoesAvatar();
+            });
+            this.menuAvatar.addEventListener('keydown', evento => {
+                if (evento.key !== 'Escape') return;
+                evento.stopPropagation();
+                this.fecharOpcoesAvatar();
+                this.opcoesAvatar.focus();
+            });
+        }
         this.personagens = botao('Personagens da cena', () => this.escolherPersonagens());
+        this.elencoEmJogo = mesa.sistema.abrirFichaDeJogo && botao('Personagens da cena', () => mesa.sistema.personagensDaCena(mesa));
         this.editarElenco = botao('Editar elenco da cena', () => {
             const cena = this.mesa.estado.cenas?.find(c => c.id === this.mesa.cenaId);
             if (cena) this.mesa.sistema.editarCena(this.mesa, cena);
         });
         this.novoNpc = botao('Cadastrar NPC nesta cena', () => this.mesa.sistema.cadastrarNpcNaCena(this.mesa));
         this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.editarElenco, this.novoNpc, this.personagens);
+        if (this.elencoEmJogo) this.controlesMestre.prepend(this.elencoEmJogo);
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre),
@@ -88,7 +115,7 @@ export class CenaRpg9 {
         if (this.npcs) this.painel.insertBefore(this.npcs.elemento, this.palco);
         this.cartasEmJogo = mesa.sistema.cartasEmJogo?.(mesa);
         if (this.cartasEmJogo) this.painel.append(this.cartasEmJogo.condicoesDoJogador, this.cartasEmJogo.elemento);
-        if (mesa.sistema.estruturasDeJogo) {
+        if (mesa.sistema.abrirFichaDeJogo) {
             this.resultados = no('section');
             this.painel.append(this.resultados);
         }
@@ -176,6 +203,7 @@ export class CenaRpg9 {
         }
         for (const pino of estado.pinos) this.mostrarPino(pino);
         if (!ids.has(this.selecionado)) this.selecionar(null);
+        this.mesa.sistema.atualizarFichaDeJogo?.(this.mesa);
         this.atualizarControles();
         this.avisar('');
     }
@@ -202,14 +230,21 @@ export class CenaRpg9 {
             });
             elemento.addEventListener('dblclick', evento => {
                 evento.stopPropagation();
-                this.mesa.abrirFicha(pino.id);
+                this.abrirFichaDoPino(pino.id);
             });
             elemento.addEventListener('keydown', evento => {
                 if (evento.key === 'Enter') {
                     evento.preventDefault();
-                    this.mesa.abrirFicha(pino.id);
+                    this.abrirFichaDoPino(pino.id);
                 }
             });
+            if (this.menuAvatar) {
+                elemento.addEventListener('contextmenu', evento => {
+                    evento.preventDefault();
+                    const local = elemento.getBoundingClientRect();
+                    this.abrirOpcoesAvatar(pino.id, true, { x: evento.clientX || local.left, y: evento.clientY || local.bottom });
+                });
+            }
             elemento.addEventListener('pointerdown', evento => this.iniciarArraste(pino.id, evento));
             elemento.addEventListener('pointermove', evento => this.arrastar(evento));
             elemento.addEventListener('pointerup', evento => this.soltar(evento));
@@ -229,12 +264,13 @@ export class CenaRpg9 {
         elemento.classList.toggle('rpg9-fora',Boolean(pino.fora));
         elemento.querySelector('.rpg9-cena-nome').textContent = pino.nome + (pino.fora ? ' · Fora de jogo' : pino.motivo_movimento ? ' · ' + pino.motivo_movimento : '');
         elemento.dataset.tipo = pino.tipo;
-        elemento.setAttribute('aria-disabled', String(!pino.movel && !pino.motivo_movimento && !this.mesa.estado.mestre));
+        elemento.setAttribute('aria-disabled', String(!this.menuAvatar && !pino.movel && !pino.motivo_movimento && !this.mesa.estado.mestre));
         elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
-        elemento.tabIndex = pino.movel || pino.motivo_movimento || this.mesa.estado.mestre ? 0 : -1;
+        elemento.tabIndex = this.menuAvatar || pino.movel || pino.motivo_movimento || this.mesa.estado.mestre ? 0 : -1;
         if (pino.fora) elemento.setAttribute('aria-label',pino.nome + ' · Fora de jogo');
         if (pino.motivo_movimento) elemento.setAttribute('aria-label', pino.nome + ' · ' + pino.motivo_movimento);
-        elemento.title = pino.motivo_movimento || (pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome);
+        elemento.title = pino.motivo_movimento || (this.menuAvatar ? 'Duplo clique para consultar · Clique direito para opções'
+            : pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome);
         if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
     }
 
@@ -247,20 +283,57 @@ export class CenaRpg9 {
     selecionar(id) {
         const pino = this.estado?.pinos.find(item => item.id === id);
         this.botoes.get(this.selecionado)?.classList.remove('rpg9-pino-selecionado');
-        this.selecionado = pino && (pino.movel || (pino.tipo==='npc' && this.mesa.estado.mestre && this.mesa.sistema.usarCartaDoNpc)) ? pino.id : null;
+        if (id !== this.selecionado) this.fecharOpcoesAvatar();
+        this.selecionado = pino && (this.menuAvatar || pino.movel) ? pino.id : null;
         this.abrirFicha.hidden = !this.selecionado;
+        if (this.opcoesAvatar) {
+            this.opcoesAvatar.hidden = !this.selecionado;
+            this.opcoesAvatar.setAttribute('aria-label', pino ? 'Opções · ' + pino.nome : 'Opções');
+        }
         this.botoes.get(this.selecionado)?.classList.add('rpg9-pino-selecionado');
-        this.atualizarNpcSelecionado();
     }
 
-    atualizarNpcSelecionado() {
-        const ficha = this.mesa.estado.fichas.find(f => f.id===this.selecionado && f.tipo==='npc');
-        const mostrar = Boolean(ficha && this.mesa.estado.mestre && this.mesa.sistema.usarCartaDoNpc);
-        this.npcSelecionado.hidden = this.usarCartaNpc.hidden = !mostrar;
-        if (!mostrar) return;
-        this.npcSelecionado.textContent = ficha.nome + (ficha.condicao?.fora ? ' · Fora de jogo'
-            : this.mesa.estado.turnos_ativos===false ? '' : ' · ' + saldoPa(ficha) + '/' + paPorTurno(ficha) + ' PA');
-        this.usarCartaNpc.disabled = ficha.condicao?.fora || this.mesa.estado.pode_agir_cena===false;
+    async abrirFichaDoPino(id, secao, abrirResposta) {
+        const { sistema } = this.mesa;
+        if (!sistema.abrirFichaDeJogo) return this.mesa.abrirFicha(id);
+        this.fecharOpcoesAvatar();
+        if (document.fullscreenElement === this.palco) await document.exitFullscreen();
+        if (this.palco.classList.contains('rpg9-cena-expandida')) this.atualizarTelaCheia(false);
+        if (abrirResposta) abrirResposta();
+        else sistema.abrirFichaDeJogo(this.mesa, id, secao);
+    }
+
+    abrirOpcoesAvatar(id, focar = true, ponto) {
+        const pino = this.estado?.pinos.find(item => item.id === id);
+        if (!pino || !this.menuAvatar) return;
+        this.selecionar(id);
+        this.menuAvatar.setAttribute('aria-label', 'Opções · ' + pino.nome);
+        const menu = this.mesa.sistema.opcoesDoAvatar(this.mesa, pino,
+            (secao, resposta) => this.abrirFichaDoPino(id, secao, resposta), () => this.fecharOpcoesAvatar());
+        this.menuAvatar.replaceChildren(no('strong', pino.nome), menu, botao('Fechar opções', () => {
+            this.fecharOpcoesAvatar();
+            this.opcoesAvatar.focus();
+        }));
+        this.menuAvatar.hidden = false;
+        this.opcoesAvatar.setAttribute('aria-expanded', 'true');
+        if (ponto) {
+            this.menuAvatar.classList.add('rpg9-menu-avatar-flutuante');
+            const { offsetWidth, offsetHeight } = this.menuAvatar;
+            this.menuAvatar.style.left = Math.max(8, Math.min(ponto.x, window.innerWidth - offsetWidth - 8)) + 'px';
+            this.menuAvatar.style.top = Math.max(8, Math.min(ponto.y, window.innerHeight - offsetHeight - 8)) + 'px';
+        } else if (focar) {
+            this.menuAvatar.scrollIntoView({ block: 'nearest' });
+        }
+        if (focar) this.menuAvatar.querySelector('button')?.focus({ preventScroll: true });
+    }
+
+    fecharOpcoesAvatar() {
+        if (!this.menuAvatar) return;
+        this.menuAvatar.hidden = true;
+        this.menuAvatar.classList.remove('rpg9-menu-avatar-flutuante');
+        this.menuAvatar.removeAttribute('style');
+        this.menuAvatar.replaceChildren();
+        this.opcoesAvatar.setAttribute('aria-expanded', 'false');
     }
 
     iniciarArraste(id, evento) {
@@ -374,7 +447,10 @@ export class CenaRpg9 {
         this.personagens.textContent = cena || this.mesa.estado.modo === 'rpg9' ? 'Pinos visíveis' : 'Personagens da cena';
         this.editarElenco.hidden = !cena;
         this.novoNpc.hidden = !cena || cena.estado === 'encerrada' || cena.sessao_id !== (this.mesa.estado.sessao_ativa_id ?? null);
-        this.atualizarNpcSelecionado();
+        if (this.menuAvatar && !this.menuAvatar.hidden && this.estadoOpcoes !== this.mesa.estado) {
+            this.estadoOpcoes = this.mesa.estado;
+            this.abrirOpcoesAvatar(this.selecionado, false);
+        }
         this.diminuir.disabled = this.zoom === 0;
         this.aumentar.disabled = this.zoom === escalas.length - 1;
     }

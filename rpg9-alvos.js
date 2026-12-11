@@ -1,13 +1,18 @@
 import { botao, no } from './rpg9-ui.js?v=8';
 
 // Reutiliza as posições e a imagem já abertas na cena, inclusive no celular.
-export function mapaDeAlvos(mesa, selecao) {
+export function mapaDeAlvos(mesa, selecao, acao) {
     const painel = no('details', null, 'rpg9-categoria');
     const abrir = no('summary', 'Selecionar alvo pelo mapa');
     const mapa = no('div', null, 'rpg9-mapa-alvos');
     painel.append(abrir, mapa);
+    if (acao) {
+        selecao.dataset.rpg9Alvo = acao;
+        selecao.addEventListener('focus', () => { selecao.dataset.rpg9AlvoPreparado = 'true'; });
+    }
     painel.addEventListener('toggle', () => {
         if (!painel.open) return;
+        if (acao) selecao.dataset.rpg9AlvoPreparado = 'true';
         mapa.replaceChildren();
         const cena = mesa.cena;
         mapa.style.aspectRatio = String(cena.proporcao || 16 / 9);
