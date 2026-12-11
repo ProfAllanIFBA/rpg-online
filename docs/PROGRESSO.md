@@ -259,6 +259,8 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 
 **Interface.** Em Chromium, a 1280 e 390 px, os controles usaram dados de cena retornados pelo Supabase. O envio dos formulários foi simulado nessa verificação. O ensaio cobriu a lista sem presença online e com PA zero, a própria ficha do jogador, regra completa, alvo pelo mapa, habilidade estrutural, destinatário da intervenção, os três controles de revisão e a ajuda visível com custo e saldo zero. As mesmas operações de jogo foram exercitadas no banco pela suíte. A largura de 390 px foi emulada.
 
+**Publicação.** O [GitHub Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/48795852183) concluiu a implantação do [commit da Etapa 12](https://github.com/ProfAllanIFBA/rpg-online/commit/95697680f24e945100cf93864e710c3272dc5b1d). O HTML, o CSS e os 13 módulos JavaScript alterados ou novos servidos pelo endereço público coincidiram byte a byte com a `main`.
+
 **Validação manual pendente.** Entre na cena como mestre. Na mensagem do Guardião, escolha **Validar com ajuste** e confira o total original e o corrigido. Como jogador, use **Resistência Avulsa** na defesa de Allan1. Como mestre, peça **Refazer** com outro atributo. Recarregue a página do jogador, faça a nova rolagem e confirme pelo chat do mestre. Confira também a corda no painel de ajuda. Aprovação do proprietário pendente.
 
 | Etapa | Funcionalidade | Estado | Notas |
