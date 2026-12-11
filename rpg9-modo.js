@@ -1,4 +1,4 @@
-import { objetosDaCena } from './rpg9-objetos.js?v=1';
+import { objetosDaCena } from './rpg9-objetos.js?v=2';
 import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
 import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=38';

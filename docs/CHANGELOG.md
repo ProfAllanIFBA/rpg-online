@@ -4,7 +4,7 @@
 
 - Portas, baús e armadilhas ganharam pinos na cena. O mestre configura soluções por posse, teste ou combinação, consequências, recompensa e alcance. O jogador interage pelo mapa ou pela lista de objetos e rola os testes no chat.
 - A tentativa improvisada aceita decisão manual ou teste com atributo, ND e minutos definidos pelo mestre. A resolução revalida o objeto e a ficha e usa os motores de efeitos, relógio e inventário na mesma transação.
-- Passaram as suítes 09, 10 e 11 e o teste com duas confirmações simultâneas da conta convidada. A cena do Laboratório guarda as aberturas, a falha e o arrombamento. A aprovação do proprietário segue pendente. [Roteiro e resultados](PROGRESSO.md#11--interações-automatizadas-com-o-cenário--em-validação--11122026).
+- Passaram as suítes 09, 10 e 11 e o teste com duas confirmações simultâneas da conta convidada. O chat do Laboratório guarda as aberturas, a falha e o arrombamento. A conta convidada conferiu o estado persistido no site publicado. Na Mesa principal há outro baú fechado para experimentar. A aprovação do proprietário segue pendente. [Roteiro e resultados](PROGRESSO.md#11--interações-automatizadas-com-o-cenário--em-validação--11122026).
 
 ## 10/12/2026 — Etapa 10 · Comportamento semiautomático de NPCs
 

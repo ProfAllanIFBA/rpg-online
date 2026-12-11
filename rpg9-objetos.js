@@ -108,7 +108,7 @@ function abrir(cena, o) {
     if (o.ultimo_resultado) painel.append(no('p', o.ultimo_resultado));
     if (o.pendente) painel.append(no('p', 'Use Realizar teste no chat. O mestre também pode cancelar a tentativa lá.'));
     if (!o.resolvido && !o.pendente) {
-        if (mesa.estado.mestre) {
+        if (mesa.estado.mestre && !cena.objetos.novo.disabled) {
             painel.append(botao('Configurar objeto', () => editar(cena, o)));
             painel.append(botao('Posicionar no mapa', () => {
                 mesa.dialogo.close();
