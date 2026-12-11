@@ -219,6 +219,18 @@ Em **Cartas**, o editor de uso permite definir quantas doses ou cargas a ação 
 
 [Migração de inventário](../supabase/migrations/20261211015321_rpg9_inventario_espolios.sql) · [Migração de exportação](../supabase/migrations/20261211015459_rpg9_inventario_exportacao.sql) · [Suíte e piloto 09](../supabase/tests/rpg9_09.sql)
 
+### 10 · Comportamento semiautomático de NPCs · Em validação — 10/12/2026
+
+**Onde usar.** Como mestre, abra **Cena → Comportamento de NPCs**, selecione o NPC e clique em **Configurar comportamento**. Cadastre ações básicas, cartas da Mão ou habilidades estruturais vinculadas. Escolha **Sempre** ou uma condição com FV, FM ou FE atual acima ou abaixo do limiar. O sorteio prioriza as condições satisfeitas e oferece as outras ações válidas para substituição. Na própria cena, confira **Ação sugerida**, **Alvo sugerido** e **Confirmar sugestão**. **Desativar** conserva a configuração. A opção de defesa com dado aparece em **Defesas pendentes** junto dos controles manuais de defesa.
+
+**Piloto.** No Laboratório de Testes, a FV do **Personagem Etapa 10** caiu de 14 para 13. O mestre recebeu e confirmou **Postura de treino** por 1 PA. A cena encerrada **Etapa 10 · Sugestões de NPCs** guarda as jogadas. O resumo está no chat da sessão. O NPC está disponível na cena geral com FV 13, 6 PA e comportamento ativo para repetir o exemplo.
+
+**Verificações.** As migrações `20261211021542` e `20261211025336` estão aplicadas. A [suíte da etapa](../supabase/tests/rpg9_10.sql) passou pelas RPCs de jogo com o mestre e pela autorização da ficha convidada Allan1. Verificou limiares de FV, FM e FE, equipamento, isenção de nível, substituição da habilidade por carta comum e ataque, alvos da cena, progressão de PA, recusa sem saldo e bloqueios por condição. Duas consultas seguidas conservaram a exceção de uso único para a confirmação. A defesa opcional conservou o d7 do ataque após a troca do dado da mesa. O teste cobriu desativação, uso manual, dado avulso e perda do vínculo estrutural. O laboratório voltou ao d20.
+
+Duas transações simultâneas enviaram a mesma confirmação. Uma gerou uma ação com débito de 1 PA e a outra recebeu a recusa de sugestão desatualizada. A exportação do mestre incluiu o perfil. Passaram as regressões 01-A, 01-B, 02 a 09, PA de combate e Revisão 00-E (identificadores temporários, com reversão). O Chromium exercitou os controles em 390 e 1280 px com dados capturados do Laboratório e envio simulado. Conferida a ausência do painel nos módulos genérico e GURPS.
+
+**Pendente.** Validação pelo proprietário em sessão autenticada na interface publicada e aprovação da etapa.
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -230,7 +242,7 @@ Em **Cartas**, o editor de uso permite definir quantas doses ou cargas a ação 
 | 07 | Relógio narrativo | Em validação | Pilotos e resultados no chat do Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 08 | Fabricação, reparação e consumíveis | Em validação | Oficina, receitas, reparação e consumíveis. Pilotos e testes no Laboratório. |
 | 09 | Inventário, equipamentos e recompensas | Em validação | Anatomia, ocupação corporal, trocas, espólios e recompensas. Piloto e evidências no Laboratório de Testes. |
-| 10 | Comportamento semiautomático de NPCs | Planejada | — |
+| 10 | Comportamento semiautomático de NPCs | Em validação | Piloto na cena geral, demonstração no chat, revalidação e concorrência testadas. |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
 | 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
 | 13 | Ficha visual de personagens, NPCs e criaturas | Planejada | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultar cartas reveladas, condição atual e ficha conforme a permissão. |

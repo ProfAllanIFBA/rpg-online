@@ -1,3 +1,4 @@
+import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
 import { abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=38';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, usarCartaDoNpc } from './rpg9-jogadas.js?v=37';
@@ -9,7 +10,7 @@ import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } f
 
 import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=12';
 
-import { mostrarDefesas } from './rpg9-defesas.js?v=15';
+import { mostrarDefesas } from './rpg9-defesas.js?v=16';
 
 function pendenciasNoChat(mesa, destino, consulta) {
     if (!destino.firstElementChild) destino.append(no('section'), no('section'));
@@ -19,7 +20,9 @@ function pendenciasNoChat(mesa, destino, consulta) {
     destino.hidden = testes.hidden && defesas.hidden;
 }
 
+
 export const sistema = {
+    painelNpcs,
     testesNoChat: pendenciasNoChat, usarCartaDoNpc,
     editarCena,
     cadastrarNpcNaCena: mesa => editarFicha(mesa, { tipo: 'npc', incluirNaCena: mesa.cenaId }),
