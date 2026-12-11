@@ -1,3 +1,4 @@
+import { editorLocalEquipamento, requisitosDoItem } from './rpg9-inventario.js?v=1';
 import { editorTempo, frequenciasNarrativas, resumoTempo, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, editorEtiquetas, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=5';
@@ -115,6 +116,8 @@ export function editorUso(carta, basica, estrutural = false, estado) {
     const secao = no('details', null, 'rpg9-categoria');
     const custos = siglas.map(k => [k, entrada('number', uso.custo?.[k], { min: 0, max: 9999, placeholder: '0' })]);
     const empunhar = marcar('Exigir equipar na Mão para usar e receber o bônus', 'sim', uso.empunhar);
+    const equipamento = !basica && !estrutural ? editorLocalEquipamento(uso, empunhar.querySelector('input'),
+        Boolean(carta?.id && uso.empunhar && !uso.local_equipamento)) : null;
     const vinculo = seletor([['', 'Sem vínculo obrigatório'], ...Object.entries(modosVinculoObrigatorio)], uso.vinculo_obrigatorio ?? '');
     const reacao = marcar('Permitir como reação autorizada', 'sim', uso.reacao);
     const aparar = marcar('Oferecer uma defesa separada com esta carta', 'sim', Boolean(uso.aparar));
@@ -159,7 +162,7 @@ export function editorUso(carta, basica, estrutural = false, estado) {
     };
     resistencia.addEventListener('change', alternarRes);
     alternarRes();
-    if (cons.resistencia || cons.latencia || cons.duracao_unidade || uso.recarga || cons.independentes?.length || uso.vinculo_obrigatorio || uso.gatilhos?.length
+    if (uso.local_equipamento || uso.atributos_minimos || cons.resistencia || cons.latencia || cons.duracao_unidade || uso.recarga || cons.independentes?.length || uso.vinculo_obrigatorio || uso.gatilhos?.length
         || cons.etiquetas?.length || cons.etiquetas_dano?.length || Object.keys(uso.afinidades ?? {}).length) secao.open = true;
     const titulo = entrada('text', cons.titulo, { maxLength: 80 });
     const texto = entrada('textarea', cons.texto, { maxLength: 2000, rows: 2 });
@@ -176,7 +179,7 @@ export function editorUso(carta, basica, estrutural = false, estado) {
     alternar();
     secao.append(no('summary', basica ? 'Custo, reação, consequência e resistência' : 'Custo, maldição, reação e consequência'), no('h3','Custo ao usar'),
         grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))), campo('Frequência pelo relógio narrativo', recarga),
-        ...(!basica ? [empunhar,
+        ...(!basica ? [empunhar, ...(equipamento ? [equipamento.painel] : []),
             campo('Ativação do vínculo obrigatório', vinculo, 'Enquanto vinculada, a carta fica com o personagem até o mestre liberar este exemplar. Equipar, usar e gastar cargas seguem as regras da carta.'),
             campo('Após o uso', destino), cargas, campo('Doses ou cargas por uso', consumo), campo('Ao esgotar', esgotamento), campo('Estrutura máxima',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano), tiposDano.painel, tiposEfeito.painel,
@@ -213,7 +216,7 @@ export function editorUso(carta, basica, estrutural = false, estado) {
         if (!previa && recarga.value === 'pessoa_dia' && (checado(aparar) || !Object.keys(consequencia).length)) {
             throw new Error('Uso por pessoa precisa de uma consequência e deve ser configurado sem aparo.');
         }
-        return { ...(recarga.value && { recarga: recarga.value }), ...(regras.length && { gatilhos: regras }), ...(Object.keys(regrasAfinidade).length && { afinidades: regrasAfinidade }), ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
+        return { ...equipamento?.ler(previa), ...(recarga.value && { recarga: recarga.value }), ...(regras.length && { gatilhos: regras }), ...(Object.keys(regrasAfinidade).length && { afinidades: regrasAfinidade }), ...(Object.keys(custo).length && { custo }), ...(!basica && checado(empunhar) && { empunhar: true }),
             ...(!basica && vinculo.value && { vinculo_obrigatorio: vinculo.value }),
             ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }),
             ...(!basica && !estrutural && consumo.value && { consumo: numero(consumo) }),
@@ -231,6 +234,7 @@ export function resumoUso(carta, estado) {
     const lista = [], custo = Object.entries(u.custo ?? {}).map(([k,v]) => v + ' ' + k).join(' + ');
     if (custo) lista.push('Custo ao usar · ' + custo);
     if (u.empunhar) lista.push('Requer equipamento em uso');
+    lista.push(...requisitosDoItem(u));
     if (u.estrutura) lista.push('Estrutura · ' + u.estrutura);
     if (u.desgaste) lista.push('1 natural ao aparar · reduz ' + (u.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus de defesa em 1'));
     if (u.reacao) lista.push('Reação autorizada');

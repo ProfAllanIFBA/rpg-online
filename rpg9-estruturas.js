@@ -5,7 +5,7 @@ import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js
 import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=5';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=12';
-import { calcularUso } from './rpg9-jogadas.js?v=36';
+import { calcularUso } from './rpg9-jogadas.js?v=37';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=5';
 

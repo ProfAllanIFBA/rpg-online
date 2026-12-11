@@ -204,6 +204,21 @@ Em **Cartas**, o editor de uso permite definir quantas doses ou cargas a ação 
 
 [Migração da Oficina](../supabase/migrations/20261204040519_rpg9_fabricacao.sql) · [Suíte 08](../supabase/tests/rpg9_08.sql) · [Cadastro do piloto](../supabase/tests/rpg9_08_laboratorio.sql)
 
+### 09 · Inventário, equipamentos e recompensas · Em validação — 10/12/2026
+
+**Como usar**
+
+1. Em **Cartas → Cadastrar carta** ou **Editar carta**, abra **Custo, maldição, reação e consequência**. Informe **Local de uso** e **Espaços ocupados**. Defina o nível mínimo e, quando aplicável, os requisitos de atributo Base. Uma arma que ocupa duas mãos mostra **Duas mãos** na carta e na impressão.
+2. Em **Fichas → Cadastrar modelo**, selecione **Personagem**, **NPC** ou **Criatura**. Abra **Avançado → Anatomia** para editar partes presentes e capacidades. Use zero para uma parte ausente. Os modelos de personagem aparecem na criação da ficha. Para NPCs e criaturas, abra o modelo e clique em **Criar NPC a partir desta ficha**.
+3. Em **Ver ficha → Espólios e recompensas**, use **Configurar espólios** no modelo ou na ficha da criatura. A queda de FV de um valor positivo para zero ou menos libera os espólios uma vez. O mestre pode usar **Entregar espólios** antes ou depois da derrota e escolher uma ficha para receber o lote. **Entregar carta de recompensa** concede uma carta avulsa. **Transferir**, na linha de um exemplar possuído, continua reservado ao mestre.
+4. Em **Ver ficha → Mão**, confira a ocupação corporal. **Trocar equipamento** retira uma peça e equipa a outra na mesma operação. O mestre pode autorizar uma exceção de espaço e atributo Base por exemplar. A exceção não se transfere e a liberação da maldição continua sendo uma operação própria.
+
+**Compatibilidade.** Cartas antigas sem localização cadastrada mantêm a regra anterior. Fichas e modelos sem anatomia específica usam o padrão humano. Conservados o nível mínimo, a isenção de nível dos NPCs, as regras de PA e o dado único configurável. A entrega vai ao inventário e respeita quantidade, Estrutura e vínculo obrigatório. O backup do mestre inclui espólios e o do jogador só inclui os modelos de personagem disponíveis para criação.
+
+**Evidências.** As migrações `20261211015321` e `20261211015459` foram aplicadas no Supabase. Passaram a suíte 09, as dez suítes 01-A, 01-B, PA e 02 a 08, e a demonstração da Revisão 00-E com reversão. O piloto usou a ficha convidada **Allan1** e ficou no chat do **Laboratório de Testes**, com detalhes na cena encerrada **Etapa 09 · Equipamentos e espólios**. As duas solicitações simultâneas de entrega geraram um único lote. O Chromium verificou os controles em 390 e 1280 px com estado e envio simulados. A validação autenticada dos formulários e a aprovação do proprietário estão pendentes.
+
+[Migração de inventário](../supabase/migrations/20261211015321_rpg9_inventario_espolios.sql) · [Migração de exportação](../supabase/migrations/20261211015459_rpg9_inventario_exportacao.sql) · [Suíte e piloto 09](../supabase/tests/rpg9_09.sql)
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -214,7 +229,7 @@ Em **Cartas**, o editor de uso permite definir quantas doses ou cargas a ação 
 | 06 | Tipos de dano, imunidades e vulnerabilidades | Em validação | Piloto cadastrado no Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 07 | Relógio narrativo | Em validação | Pilotos e resultados no chat do Laboratório de Testes. Aguarda validação prática do proprietário. |
 | 08 | Fabricação, reparação e consumíveis | Em validação | Oficina, receitas, reparação e consumíveis. Pilotos e testes no Laboratório. |
-| 09 | Inventário, equipamentos e recompensas | Planejada | Requisito de nível antecipado na revisão 00-B. Local de uso por item equipável, espaços padrão do humano e anatomia avançada de modelos especificados no plano v1.2. |
+| 09 | Inventário, equipamentos e recompensas | Em validação | Anatomia, ocupação corporal, trocas, espólios e recompensas. Piloto e evidências no Laboratório de Testes. |
 | 10 | Comportamento semiautomático de NPCs | Planejada | — |
 | 11 | Interações automatizadas com o cenário | Planejada | — |
 | 12 | Interface integrada de jogo | Planejada | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
