@@ -33,7 +33,9 @@ declare
     recarga uuid;
     minuto bigint;
     inicio timestamptz:=clock_timestamp();
+    sessao uuid;
     mapa jsonb;
+    historico jsonb;
     pedido jsonb;
     efeito uuid:=gen_random_uuid();
     total bigint;
@@ -50,6 +52,7 @@ begin
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     perform set_config('rpg9.cena','',true);
     minuto:=rpg9.minuto_da_mesa(sala.id);
+    sessao:=rpg9.sessao_ativa(sala.id);
 
     assert not has_table_privilege('authenticated','rpg9.localidades','SELECT');
     assert not has_table_privilege('authenticated','rpg9.rotas_mundi','SELECT');
@@ -203,6 +206,14 @@ begin
         and (e.conteudo like '%reservado 23%' or e.conteudo like '%reservada 23%'));
     perform set_config('request.jwt.claim.sub',visitante::text,true);
     assert public.rpg9_mapa_mundi(sala.id)->>'local_id' is null;
+    execute 'set local role authenticated';
+    historico:=public.mesa_historico_chat(sala.id,sessao,false)->'eventos';
+    assert (select count(*)=1 from jsonb_array_elements(historico) e where e->>'conteudo'=
+        'Viagem · Vila reversível 23 → Fortaleza reversível 23 · Estrada reversível 23 · 60 min.');
+    assert exists(select from jsonb_array_elements(historico) e where e->>'conteudo'=
+        'Viagem · O grupo mudou de localização.');
+    assert historico::text not like '%Covil reservado 23%' and historico::text not like '%Passagem reservada 23%';
+    reset role;
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     begin
         perform public.rpg9_mapa_mundi(sala.id,trilha);
