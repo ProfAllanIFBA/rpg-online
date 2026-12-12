@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 18 · Eventos e feedback visual
+
+- Feedback local para variações autorizadas de reservas, condições e estado do avatar, mudança de turno ou vez e novas rolagens do chat. **Feedback visual** oferece **Completo**, **Reduzido** e **Desligado**, com preferência por conta e respeito à redução de movimento do sistema.
+- No desktop, o painel compacto de participantes pode ser recolhido pela alça e libera 184 px para a área principal. O navegador guarda a escolha por conta. Contagem, presença, lista de NPCs e controles da mesa continuam disponíveis.
+- Verificados os perfis de mestre e jogador no Supabase e no Chromium, com testes de desktop e celular emulado, sigilo, reconexão, deduplicação, preferências e regressão em genérico e GURPS. A orientação e a rolagem avulsa estão no chat do Pátio de treino do Laboratório. [Roteiro, evidências e limites](PROGRESSO.md#18--eventos-e-feedback-visual--em-validação--12122026).
+
 ## 12/12/2026 — Planejamento · Painel lateral de participantes na Etapa 18
 
 - Incluído no escopo da Etapa 18 o painel compacto e recolhível no desktop, com preferência local individual, liberação de espaço para a cena e preservação das funcionalidades e da responsividade. Acrescentados critérios de validação no [Plano Diretor](PLANO_DIRETOR_RPG9.md#etapa-18--eventos-e-feedback-visual). Ajuste exclusivamente documental; implementação pendente, sem mudança de numeração, complexidade ou modelo recomendado.

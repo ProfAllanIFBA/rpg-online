@@ -1,12 +1,12 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=16';
+import { CenaRpg9 } from './rpg9-cena.js?v=18';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
 export class MesaCampanha {
-    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, testesChat, sistema }) {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, testesChat, feedbackChat, sistema }) {
         this.sistema = sistema;
         this.atualizarAtalhos = atualizarAtalhos;
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
@@ -34,6 +34,8 @@ export class MesaCampanha {
         const irAoChat = no('a', 'Ir ao chat', 'rpg9-ir-chat');
         irAoChat.href = '#tituloChat';
         const cabecalho = grupo('rpg9-linha rpg9-cabecalho', this.tituloTurno, irAoChat);
+        this.feedback = sistema.criarFeedback?.(this, feedbackChat);
+        if (this.feedback) cabecalho.append(this.feedback.controle);
         const menu = no('div', null, 'rpg9-abas');
         menu.setAttribute('role', 'tablist');
         menu.setAttribute('aria-label', 'Menu da campanha');
@@ -105,6 +107,7 @@ export class MesaCampanha {
             try { sessionStorage.setItem(this.chaveDaCena(),id ?? ''); } catch {}
             this.estado = data;
             this.sessaoConsultada = undefined;
+            this.feedback?.limparSelos();
             this.cena.limparContexto();
             this.renderizar();
             if (this.cena.ativo) await this.cena.carregar();
@@ -175,6 +178,7 @@ export class MesaCampanha {
         if (this.sistema.menuCenas) this.menuCenas.replaceChildren(this.sistema.menuCenas(this));
         this.tituloTurno.textContent = this.estado.turnos_ativos === false ? 'Sem contagem de turnos'
             : 'Turno ' + turno + ' · ' + (vez ? 'Vez de ' + this.nomeJogador(vez) : 'Vez livre');
+        this.feedback?.atualizarTurno(consulta);
         this.botoes.forEach((aba, i) => {
             aba.setAttribute('aria-selected', String(i === this.aba));
             aba.tabIndex = i === this.aba ? 0 : -1;
@@ -223,6 +227,10 @@ export class MesaCampanha {
                 if (resumir && this.aba === 0) { this.pendente = true; continue; }
                 if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
                     const mudouMestre = this.estado.mestre !== estado.mestre;
+                    if (mudouMestre || estado.pode_agir_cena !== this.estado.pode_agir_cena) {
+                        this.feedback?.limparSelos();
+                        this.feedback?.limparMapa();
+                    }
                     if (mudouMestre) {
                         this.pedidoFicha = null;
                         if (this.dialogo.open) this.dialogo.close();

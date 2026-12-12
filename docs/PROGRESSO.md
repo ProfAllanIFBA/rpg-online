@@ -358,6 +358,18 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 
 **Publicação e conta convidada.** A [PR 35](https://github.com/ProfAllanIFBA/rpg-online/pull/35) foi incorporada à main. Os 16 arquivos da interface obtidos do [GitHub Pages](https://profallanifba.github.io/rpg-online/) conferiram byte a byte com a entrega. No site publicado, em desktop, a conta convidada já conectada usou **Explorador · Etapa 11**. Os dois ataques do **Personagem Etapa 17** apareceram com os mesmos identificadores na barra, avatar e chat. A Resposta aberta sem carta pelo avatar (19 contra 6) permaneceu após recarga. A esquiva pelo chat venceu o outro ataque (21 contra 18). O resultado da arbitragem do mestre por RPC chegou à tela do jogador. **Preparar → Selecionar alvo pelo mapa → Cancelar preparo** retirou a indicação de alvo e preservou os 2/2 PA do convidado. Restauradas participação e visibilidade anteriores do Explorador, com a posição original. O NPC ficou com 7/12 PA, sem pendências da Etapa 17. A sessão de mestre no site e o celular físico ainda não foram verificados.
 
+### 18 · Eventos e feedback visual · Em validação — 12/12/2026
+
+**Como usar.** No cabeçalho da campanha RPG 9, **Feedback visual** oferece **Completo** (padrão, respeita a redução de movimento do sistema), **Reduzido** (sinal estático breve) e **Desligado**. O mapa destaca mudanças nas reservas autorizadas de FV, FM e FE, nas condições visíveis e no estado do avatar. O cabeçalho sinaliza novo turno ou troca de vez. O chat destaca as novas rolagens reconhecidas na sua apresentação autorizada. A ficha, o mapa e o histórico mantêm a informação da partida quando os sinais estão desligados.
+
+**Participantes.** No desktop, use a alça **Recolher participantes** e **Expandir participantes** ao lado da lista. O painel recolhido conserva a contagem na alça e libera 184 px na grade da mesa. A lista, a presença, o acesso a NPCs, a atualização e os controles do mestre ficam disponíveis ao expandir. No celular, o painel ocupa a largura disponível e permanece aberto. Ambas as preferências são por conta, neste navegador.
+
+**Roteiro no Laboratório de Testes.** Abra **Etapa 12 · Pátio de treino**. O chat contém a orientação da Etapa 18 e uma rolagem avulsa real (19 no d20). Para ver o sinal em tempo real, faça uma nova rolagem. Como mestre, aplique ao **Personagem Etapa 15** um efeito de uma vez de −1 FV e recupere 1 FV. Em seguida, aplique e encerre uma condição pública. Compare com a visão do jogador com reservas ocultas e liberadas. Repita uma rolagem em **Reduzido** e **Desligado**, recolha a lateral e recarregue a página. Confira o mapa, o chat e a barra de combate com a lateral recolhida.
+
+**Testes realizados.** [Suíte 18](../supabase/tests/rpg9_18.sql) no Supabase do Laboratório, com reversão, verificou perda e recuperação de FV, condição pública e privada, reserva liberada, encerramento, avanço de turno e rolagem no histórico autorizado. As suítes 15–17 passaram. Em Chromium local, com projeções reais do Pátio e entrega de rede reproduzida, mestre e jogador foram exercitados a 1440 e 390 px. Verificados controle por teclado e toque, contagem, NPCs e permissões, persistência, ganho de 184 px para a área principal, mapa e chat mais largos, barra de combate, duplicação, reconexão, ausência de números em reservas ocultas e de sinais para registros reservados, modos de feedback, preferência de movimento reduzido do sistema e regressão em genérico e GURPS.
+
+**Limites.** O feedback do mapa compara projeções recebidas, com um sinal por atualização de avatar. Mudanças que se anulam entre duas projeções podem ficar sem sinal próprio. Encerrar e ocultar uma condição produzem a mesma saída visual para terceiros. O histórico inicial ou reaberto pela reconexão é exibido sem reapresentar animações antigas. Aparelho físico e aprovação do proprietário ainda pendentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -379,7 +391,7 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 | 15 | Visibilidade dinâmica das informações | Em validação | Controles na ficha do mestre, consulta por avatar, projeção por cena e chat protegido. Demonstração no Pátio de treino. |
 | 16 | Mapa com indicadores de jogo | Em validação | Pinos com autorização por consulta, alvo preparado, vez, condições e posição final persistida. Roteiro no Pátio de treino. |
 | 17 | Interface de combate e barra de habilidades | Em validação | Barra por ficha, preparo e repetição, respostas compatíveis, Resposta aberta e demonstração no Pátio de treino. |
-| 18 | Eventos e feedback visual | Planejada | Inclui compactação e recolhimento do painel de participantes no desktop, com preferência individual e ganho de espaço para a cena. |
+| 18 | Eventos e feedback visual | Em validação | Feedback local opcional e painel de participantes compacto e recolhível no desktop. Demonstração no chat do Pátio de treino. |
 | — | [Auditoria Geral 1](PLANO_DIRETOR_RPG9.md#auditoria-geral-1) | Planejada | Após a Etapa 18 e antes da 19. Revisões da base e Etapas 01–18, com foco na partida de ponta a ponta. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
