@@ -156,6 +156,7 @@ export class CenaRpg9 {
     }
 
     limparContexto() {
+        this.mesa.feedback?.limparMapa();
         this.soltarSemMover();
         this.selecionar(null);
         this.geracao++;
@@ -171,6 +172,7 @@ export class CenaRpg9 {
         this.ativo = ativo;
         if (ativo) this.carregar();
         else {
+            this.mesa.feedback?.limparMapa();
             this.soltarSemMover();
             this.selecionar(null);
         }
@@ -240,10 +242,12 @@ export class CenaRpg9 {
         if (this.arraste && !estado.pinos.some(pino => pino.id === this.arraste.id && pino.movel)) this.soltarSemMover();
         for (const [id, elemento] of this.botoes) {
             if (ids.has(id)) continue;
+            this.mesa.feedback?.limparSelo(elemento);
             elemento.remove();
             this.botoes.delete(id);
         }
         for (const pino of estado.pinos) this.mostrarPino(pino);
+        this.mesa.feedback?.atualizarPinos(estado.pinos);
         if (!ids.has(this.selecionado)) this.selecionar(null);
         this.mesa.sistema.atualizarFichaDeJogo?.(this.mesa);
         this.atualizarAlvosPreparados();

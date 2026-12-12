@@ -989,3 +989,109 @@ body.mesa-com-painel {
     min-width: 2.5rem;
     font-size: 1.2rem;
 }
+
+/* A alça fica na mesma coluna do painel e continua acessível quando recolhido. */
+#alternarParticipantes { display: none; }
+
+@media (min-width: 701px) {
+    .mesa-rpg9 .layout-mesa { grid-template-columns: 220px minmax(0, 1fr); gap: 12px; }
+    .mesa-rpg9 .layout-mesa.participantes-recolhidos { grid-template-columns: 36px minmax(0, 1fr); }
+    .mesa-rpg9 .lateral-participantes {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 36px;
+        gap: 4px;
+        align-items: start;
+    }
+    .mesa-rpg9 #painelParticipantes {
+        grid-area: 1 / 1;
+        padding: 8px;
+        font-size: .875rem;
+    }
+    .mesa-rpg9 #alternarParticipantes:not([hidden]) {
+        grid-area: 1 / 2;
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        min-height: 44px;
+        margin: 0;
+        padding: 4px;
+        background: #303030;
+        color: #f3ece1;
+    }
+    .mesa-rpg9 #alternarParticipantes:focus-visible { outline: 2px solid #e6bc61; outline-offset: 2px; }
+    .mesa-rpg9 .seta-participantes { font-size: 1.35rem; line-height: 1; }
+    .mesa-rpg9 #resumoParticipantes { display: none; font-size: .75rem; color: #e6bc61; }
+    .mesa-rpg9 .participantes-recolhidos .lateral-participantes { grid-template-columns: minmax(0, 1fr); }
+    .mesa-rpg9 .participantes-recolhidos #alternarParticipantes { grid-column: 1; }
+    .mesa-rpg9 .participantes-recolhidos #painelParticipantes { display: none; }
+    .mesa-rpg9 .participantes-recolhidos #resumoParticipantes { display: block; }
+    .mesa-rpg9 .participantes-recolhidos .seta-participantes { transform: rotate(180deg); }
+    .mesa-rpg9 .cabecalho-participantes h2 { font-size: 1rem; margin: 2px 0; }
+    .mesa-rpg9 #contadorOnline { color: #bbb; margin-block: 6px; }
+    .mesa-rpg9 .participante { gap: 5px; padding: 6px 5px; margin: 3px 0; }
+    .mesa-rpg9 .icone-participante { font-size: 1rem; }
+    .mesa-rpg9 .papel-participante { margin-top: 2px; }
+    .mesa-rpg9 .participante button { min-width: 28px; min-height: 30px; margin: 0; }
+    .mesa-rpg9 .botao-atualizar { padding: 5px; margin: 7px 0 0; }
+    .mesa-rpg9 #listaNpcs button { padding: 5px 6px; font-size: .8125rem; overflow-wrap: anywhere; }
+}
+
+.rpg9-cabecalho,
+#cabecalhoTituloChat { position: relative; }
+
+#rpg9 .rpg9-controle-feedback {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: .8125rem;
+}
+#rpg9 .rpg9-controle-feedback select { min-height: 36px; }
+
+.rpg9-feedback-selo {
+    --feedback-cor: #efcf80;
+    position: absolute;
+    z-index: 2;
+    inset: auto auto calc(100% + 4px) 50%;
+    max-width: min(15rem, 65vw);
+    width: max-content;
+    padding: 2px 5px;
+    border: 1px solid var(--feedback-cor);
+    border-radius: 4px;
+    background: #24201c;
+    color: var(--feedback-cor);
+    font: 600 .75rem/1.2 Arial, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    transform: translateX(-50%);
+}
+
+.rpg9-feedback-selo[data-tipo="dano"] { --feedback-cor: #ffb09d; }
+.rpg9-feedback-selo[data-tipo="cura"] { --feedback-cor: #b3edb5; }
+.rpg9-cabecalho > .rpg9-feedback-selo,
+#cabecalhoTituloChat > .rpg9-feedback-selo { inset: 100% auto auto 0; transform: none; }
+.rpg9-cena-pino:has(> .rpg9-feedback-selo) .rpg9-avatar { outline: 2px solid #efcf80; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-feedback="completo"] .rpg9-cena-pino > .rpg9-feedback-selo {
+        animation: rpg9-feedback-subir 1s ease-out both;
+    }
+    [data-feedback="completo"] .rpg9-cena-pino:has(> .rpg9-feedback-selo) .rpg9-avatar,
+    [data-feedback="completo"] .rpg9-cena-pino:has(> [data-reservas~="FV"]) [data-reserva="FV"] progress,
+    [data-feedback="completo"] .rpg9-cena-pino:has(> [data-reservas~="FM"]) [data-reserva="FM"] progress,
+    [data-feedback="completo"] .rpg9-cena-pino:has(> [data-reservas~="FE"]) [data-reserva="FE"] progress,
+    [data-feedback="completo"] > .rpg9-feedback-selo,
+    [data-feedback="completo"] .rpg9-cabecalho > .rpg9-feedback-selo {
+        animation: rpg9-feedback-pulso 850ms ease-out both;
+    }
+}
+
+@keyframes rpg9-feedback-subir {
+    from { transform: translate(-50%, 4px); }
+    to { transform: translate(-50%, -9px); }
+}
+
+@keyframes rpg9-feedback-pulso {
+    30% { box-shadow: 0 0 0 3px #efcf8070; }
+    to { box-shadow: 0 0 0 1px #efcf8000; }
+}
