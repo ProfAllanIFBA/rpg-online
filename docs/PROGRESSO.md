@@ -379,7 +379,7 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 | 15 | Visibilidade dinâmica das informações | Em validação | Controles na ficha do mestre, consulta por avatar, projeção por cena e chat protegido. Demonstração no Pátio de treino. |
 | 16 | Mapa com indicadores de jogo | Em validação | Pinos com autorização por consulta, alvo preparado, vez, condições e posição final persistida. Roteiro no Pátio de treino. |
 | 17 | Interface de combate e barra de habilidades | Em validação | Barra por ficha, preparo e repetição, respostas compatíveis, Resposta aberta e demonstração no Pátio de treino. |
-| 18 | Eventos e feedback visual | Planejada | — |
+| 18 | Eventos e feedback visual | Planejada | Inclui compactação e recolhimento do painel de participantes no desktop, com preferência individual e ganho de espaço para a cena. |
 | — | [Auditoria Geral 1](PLANO_DIRETOR_RPG9.md#auditoria-geral-1) | Planejada | Após a Etapa 18 e antes da 19. Revisões da base e Etapas 01–18, com foco na partida de ponta a ponta. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
