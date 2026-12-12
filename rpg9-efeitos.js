@@ -185,8 +185,20 @@ export function ajudaNaCondicao(mesa, efeito) {
 
 export async function abrirEfeito(mesa, referencia, controle, voltar) {
     return mesa.executar(controle, async () => {
+        const cena = mesa.cenaId;
+        const estado = mesa.estado;
         const efeito = await mesa.rpc('rpg9_consultar_efeito', { p_numero: referencia });
-        mesa.abrirDialogo('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito), corpoDoEfeito(mesa, efeito), { voltar });
+        if (mesa.cenaId !== cena || mesa.trocaPendente || estado !== mesa.estado) return;
+        const corpo = corpoDoEfeito(mesa, efeito);
+        corpo.dataset.rpg9Ficha = '';
+        corpo.addEventListener('mesa:estado', () => {
+            const atual = mesa.estado.efeitos.find(x => x.id === efeito.id);
+            if (!atual || JSON.stringify(atual) !== JSON.stringify(efeito)) {
+                mesa.dialogo.close();
+                mesa.dialogo.replaceChildren();
+            }
+        });
+        mesa.abrirDialogo('E' + efeito.numero + ' · ' + nomeDoEfeito(efeito), corpo, { voltar });
     });
 }
 

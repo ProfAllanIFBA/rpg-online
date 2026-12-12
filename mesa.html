@@ -368,9 +368,11 @@
             painel.replaceChildren(...(dados ? [dados] : []));
         }
 
-        let atalhosAnteriores, revisoesNoChat;
+        let atalhosAnteriores, revisoesNoChat, mestreNoChat, jogadaPendente = false;
         function atualizarAtalhos(mesa) {
             if (mesa.estado.modo === 'rpg9') {
+                if (mestreNoChat !== undefined && mestreNoChat !== mesa.estado.mestre) reiniciarHistorico();
+                mestreNoChat = mesa.estado.mestre;
                 const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, mesa.estado.pode_agir_cena,
                     mesa.estado.cartas_no_chat, mesa.estado.cartas_em_jogo,
                     ...[...(mesa.estado.defesas_pendentes ?? []), ...(mesa.estado.testes_pendentes ?? [])]
@@ -659,7 +661,12 @@
                 linha.append(nome);
 
                 if (item.tipo === 'dado' && campanhaAtual?.sistema.textoNoChat) {
-                    campanhaAtual.sistema.textoNoChat(campanhaAtual, linha, item.conteudo, item.id, chatEmConsulta);
+                    const estado = campanhaAtual.estado;
+                    const ref = estado.cartas_no_chat?.[item.id];
+                    const cartas = ref && estado.cartas_em_jogo.filter(c => c.ficha_id === ref.ficha_id && ref.cartas.includes(c.carta_id));
+                    const texto = item.conteudo === 'Jogada de carta' && cartas?.length
+                        ? cartas[0].personagem + ' · ' + cartas.map(c => c.nome).join(' / ') : item.conteudo;
+                    campanhaAtual.sistema.textoNoChat(campanhaAtual, linha, texto, item.id, chatEmConsulta);
                 } else {
                     linha.append(document.createTextNode(item.conteudo));
                 }
@@ -699,7 +706,7 @@
             atualizarDisponibilidade();
         }
 
-        async function carregarHistorico(anterior = false) {
+        async function carregarHistorico(anterior = false, atualizar = false) {
             const versao = versaoDoChat;
             const chatAnterior = el('chatAnterior');
             const cursor = anterior ? cursorDoChat : null;
@@ -726,19 +733,19 @@
             }
             const pagina = data.eventos.slice(0, 100);
             for (const item of pagina) eventos.set(item.id, item);
-            cursorDoChat = data.eventos.length > 100 ? pagina.at(-1) : null;
+            if (!atualizar || !cursorDoChat) cursorDoChat = data.eventos.length > 100 ? pagina.at(-1) : null;
             chatAnterior.hidden = !cursorDoChat;
             el('avisoChatRpg9').hidden = true;
-            renderizarEventos({ inicial: !anterior, anterior });
+            renderizarEventos({ inicial: !anterior && !atualizar, anterior });
         }
 
-        function carregarChatDaSessao(anterior = false) {
+        function carregarChatDaSessao(anterior = false, atualizar = false) {
             if (!conectado || carregandoHistorico) return;
             const versao = versaoDoChat;
             carregandoHistorico = true;
             el('chatAnterior').disabled = true;
             atualizarControleChat();
-            return carregarHistorico(anterior).catch(erro => {
+            return carregarHistorico(anterior, atualizar).catch(erro => {
                 if (versao !== versaoDoChat) return;
                 const aviso = el('avisoChatRpg9');
                 aviso.textContent = 'Erro no histórico. ' + erro.message;
@@ -749,11 +756,16 @@
                     el('chatAnterior').disabled = false;
                     atualizarControleChat();
                     renderizarEventos();
+                    if (jogadaPendente) {
+                        jogadaPendente = false;
+                        carregarChatDaSessao(false, true);
+                    }
                 }
             });
         }
 
         function reiniciarHistorico() {
+            jogadaPendente = false;
             versaoDoChat++;
             cursorDoChat = null;
             carregandoHistorico = false;
@@ -766,6 +778,12 @@
         }
 
         function receberMudancaChat(dados) {
+            if (dados.jogada) {
+                if (mestreNoChat || arquivoChat || (dados.sessao_id ?? null) !== sessaoDoChat) return;
+                if (carregandoHistorico) jogadaPendente = true;
+                else carregarChatDaSessao(false, true);
+                return;
+            }
             if ((dados.sessao_id ?? null) !== sessaoDoChat ||
                 instanteChat(dados.alterado_em) <= instanteChat(marcosChat.alterado_em)) return;
             marcosChat = dados;
@@ -924,7 +942,7 @@
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
                     import('./rpg9.js?v=24'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=44').then(m => m.sistema)
+                    modoRpg9 ? import('./rpg9-modo.js?v=45').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

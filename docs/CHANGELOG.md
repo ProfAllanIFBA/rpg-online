@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 15 · Visibilidade dinâmica das informações
+
+- O mestre controla **Estado geral**, reservas, atributos, estruturas e divulgação de usos na seção **Visibilidade** da ficha de jogo. As condições conservam os controles **Mostrar na Cena** e **Ocultar da Cena**.
+- O Supabase separa as consultas de terceiros da ficha completa. A autorização vale para a cena, a ampliação, as miniaturas, as ações recentes e o chat. Mensagens automáticas sem resumo seguro ficam reservadas. O histórico integral continua com o mestre.
+- No Pátio de treino, **Personagem Etapa 15** demonstra **Ferido → 7/12 FV → Ferido**. As suítes 05 e 12–15 passaram. O navegador local usou os dados da mesa com sessão e notificações simuladas. [Roteiro, padrões, testes e limitações](PROGRESSO.md#15--visibilidade-dinâmica-das-informações--em-validação--12122026).
+
 ## 12/12/2026 — Planejamento · GPT-6.3 Astra
 
 - Nas etapas atribuídas ao Astra, o GPT-6.3 passa a ser a primeira opção com os esforços High e Extra High já definidos. As etapas Sol Medium e Sol High conservam suas recomendações.

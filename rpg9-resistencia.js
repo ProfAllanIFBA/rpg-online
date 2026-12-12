@@ -2,7 +2,7 @@ import { calcularUso } from './rpg9-jogadas.js?v=40';
 import { custoDeAparo } from './rpg9-aventura.js?v=23';
 import { atributos, botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=11';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
 function dados(mesa, p, origem) {
     return { origem, id: p.id, versao: p.avulsa?.versao ?? null,
