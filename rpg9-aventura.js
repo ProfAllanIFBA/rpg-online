@@ -289,11 +289,13 @@ export function painelResolucao(mesa) {
         if (a.situacao === 'pendente' && (!a.dados.alvo_direcionado || (a.alvejado_id && a.defesa?.acertou)) && mesa.estado.mestre && mesa.estado.pode_agir_cena !== false) {
             linha.append(botao('Resolver', () => {
                 const alvos = no('fieldset', null, 'rpg9-fichas-destino');
+                const taticos = a.dados.alvos_taticos;
                 const alvoFixo = a.alvejado_id ?? a.dados.pessoa_recarga;
                 alvos.append(no('legend', a.dados.pessoa_recarga ? 'Pessoa atendida' : a.consequencia.resistencia ? 'Alvos expostos' : 'Alvos atingidos'),
-                    ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!alvoFixo || alvoFixo === f.id))
-                        .map(f => marcarFicha(f, alvoFixo ? [alvoFixo] : [])));
+                    ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!taticos || taticos.includes(f.id)) && (!alvoFixo || alvoFixo === f.id))
+                        .map(f => marcarFicha(f, taticos ?? (alvoFixo ? [alvoFixo] : []))));
                 const alvoSelecionado = alvos.querySelector('input');
+                if (taticos) alvos.disabled = true;
                 if (alvoFixo && alvoSelecionado) alvoSelecionado.disabled = true;
                 const independentes = a.consequencia.independentes ?? [];
                 alvos.hidden = !alvoFixo && Object.keys(a.consequencia).every(k => k === 'independentes')

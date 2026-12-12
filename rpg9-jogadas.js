@@ -1,3 +1,4 @@
+import { prepararTatica } from './rpg9-tatica.js?v=1';
 import { lembrarAcao } from './rpg9-combate.js?v=17';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=17';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
@@ -18,7 +19,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=24';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=25';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -333,6 +334,8 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
         for (const { carta } of selecionadas) {
             consumos.set(carta.id, (consumos.get(carta.id) ?? 0) + consumoPorUso(carta));
         }
+        const tatica = estado.tatica && selecionadas.find(a => a.carta.tatica);
+        enviar.textContent = tatica ? 'Prévia no mapa' : 'Confirmar e enviar ao chat';
         const semDoses = [...consumos].some(([id, gasto]) => gasto > (ficha?.estoque?.[id]?.quantidade ?? 0));
         const custos = {};
         for (const { carta } of selecionadas) for (const [k,v] of Object.entries(carta.uso?.custo ?? {})) custos[k]=(custos[k] ?? 0)+v;
@@ -349,6 +352,10 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
                 : ficha?.formacao_confirmada === false ? 'Confirme a formação antes de agir.'
                 : ficha?.na_cena === false || estado.pode_agir_cena === false ? 'Ações indisponíveis nesta cena.'
                 : 'Aguarde o mestre liberar a ação para esta ficha.';
+        } else if (tatica && selecionadas.length !== 1) {
+            erro = 'Prepare uma ação tática por vez.';
+        } else if (tatica?.rolar && !tatica.rolar.checked) {
+            erro = 'Marque a rolagem da ação tática.';
         } else if (preparo?.some(a => !porId.has(a.id))) {
             erro = 'A configuração está incompleta. Confira a disponibilidade de todas as cartas.';
         } else if (selecionadas.some(a => preparo?.some(p => p.id === a.carta.id && p.alvo_id)
@@ -393,6 +400,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
                 id: carta.id, revisao: carta.revisao, rolar: Boolean(rolar?.checked),
                 bonus: rolar?.checked ? numero(bonus) ?? 0 : 0,
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
+                ...(tatica && atributoDefesa && {atributo_defesa: atributoDefesa.value || null}),
                 ...(alvo?.value && !alvo.disabled && {alvo_id: alvo.value, atributo_defesa: atributoDefesa.value || null})
             }))
         };
@@ -436,7 +444,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
                 alvo = seletor([['','Escolher em Resultados das cartas'], ...pessoas.map(f => [f.id, f.nome + (f.tipo==='npc' ? ' · NPC' : '')])]);
                 atributoDefesa = seletorAtributo(carta.uso?.defesa_alvo ?? 'A', true);
                 campoAtributo = campo('Atributo da defesa', atributoDefesa);
-                detalhe.append(campo('Alvo do ataque', alvo), mapaDeAlvos(mesa, alvo, carta.nome), campoAtributo);
+                detalhe.append(campo(mesa.estado.tatica && carta.tatica ? 'Mira inicial' : 'Alvo do ataque', alvo), mapaDeAlvos(mesa, alvo, carta.nome), campoAtributo);
                 alvo.setAttribute('aria-label','Alvo do ataque · '+carta.nome);
                 atributoDefesa.setAttribute('aria-label','Atributo da defesa · '+carta.nome);
             }
@@ -452,7 +460,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
                 if (alvo) {
                     alvo.disabled = !escolhida || !rolar.checked;
                     alvo.dataset.rpg9AlvoPreparado = String(!alvo.disabled);
-                    campoAtributo.hidden = alvo.disabled || !alvo.value;
+                    campoAtributo.hidden = alvo.disabled || (!alvo.value && !(mesa.estado.tatica && carta.tatica));
                     atributoDefesa.disabled = campoAtributo.hidden || Boolean(carta.uso?.defesa_alvo);
                 }
             }
@@ -527,6 +535,11 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
         evento.preventDefault();
         const dados = validar();
         if (!dados || enviar.disabled) return;
+        const carta = mesa.estado.cartas.find(c => c.id === dados.acoes[0].id);
+        if (mesa.estado.tatica && carta?.tatica) {
+            prepararTatica(mesa, dados, carta);
+            return;
+        }
         const chave = chaveSelecao(mesa, dados.ficha_id);
         const ids = preferencia.checked ? dados.acoes.map(acao => acao.id) : null;
         if (await mesa.executar(enviar, () => mesa.operar('usar_cartas', dados))) {

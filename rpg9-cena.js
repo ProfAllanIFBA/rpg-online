@@ -1,3 +1,4 @@
+import { montarTatica } from './rpg9-tatica.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
 import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=4';
@@ -179,6 +180,7 @@ export class CenaRpg9 {
             this.painel.append(this.resultados);
         }
         if (mesa.estado.modo === 'rpg9') {
+            this.atualizarTatica = montarTatica(this);
             this.ambientacao = new AmbientacaoRpg9(this);
             this.dialogos = new DialogosRpg9(this);
             this.segredos = new SegredosRpg9(this);
@@ -617,6 +619,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        this.atualizarTatica?.();
         if (this.resultados && this.painel.isConnected && this.estadoResultados !== this.mesa.estado) {
             const aberto = this.resultados.firstChild?.open;
             const painel = this.mesa.sistema.painelResolucao(this.mesa);

@@ -1,19 +1,19 @@
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=22';
 import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
 import { atualizarBarra } from './rpg9-combate.js?v=18';
-import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=18';
+import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=19';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=17';
 import { objetosDaCena } from './rpg9-objetos.js?v=5';
 import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
-import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=19';
-import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=46';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=45';
+import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=20';
+import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=47';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=46';
 import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=12';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=14';
 import { grupo, no, botao, campo, entrada, textoVazio } from './rpg9-ui.js?v=8';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=24';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=25';
 
 import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=17';
 

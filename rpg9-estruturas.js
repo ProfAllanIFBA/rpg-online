@@ -1,3 +1,4 @@
+import { prepararTatica } from './rpg9-tatica.js?v=1';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
@@ -65,13 +66,14 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
     const info = disponibilidade(e, ficha, h);
     const alvos = (e.alvos_ataque ?? []).filter(a => a.id !== ficha.id);
     const alvo = seletor([['', 'Escolha o alvo'], ...alvos.map(a => [a.id, a.nome])]);
+    const tatica = e.tatica && h.tatica;
     const direcionavel = h.rolar_acerto && Object.keys(h.uso?.consequencia ?? {}).length > 0;
     const cena = mesa.cenaId ?? null;
     const pessoa = h.uso?.recarga === 'pessoa_dia' ? seletorPessoaAtendida(e) : null;
     if (config?.alvo_id) alvo.value = config.alvo_id;
     if (pessoa && config?.pessoa_recarga) pessoa.value = config.pessoa_recarga;
     if (config && direcionavel) alvo.dataset.rpg9AlvoPreparado = 'true';
-    const usar = botao((config ? 'Confirmar · ' : 'Usar ') + h.nome, b => mesa.executar(b, async () => {
+    const usar = botao((tatica ? 'Prévia no mapa · ' : config ? 'Confirmar · ' : 'Usar ') + h.nome, b => mesa.executar(b, async () => {
         const dados = {
             ficha_id: ficha.id, revisao: ficha.revisao, turno: e.turno, sessao_id: e.sessao_ativa_id,
             cena_id: cena, cena_acoes: e.cena_acoes, turnos_ativos: e.turnos_ativos,
@@ -79,6 +81,7 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
         };
+        if (tatica) return prepararTatica(mesa, dados, h);
         await mesa.operar('usar_cartas', dados);
         lembrarAcao(mesa, ficha.id, dados.acoes);
         if (config) return mesa.sistema.fecharFichaDeJogo(mesa);
@@ -98,7 +101,7 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
         const status = no('small');
         function atualizar() {
             const minutos = h.recargas?.[pessoa ? pessoa.value : ficha.id];
-            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || ((h.defesa_estrutural || config?.alvo_id) && !alvo.value ? 'Escolha um alvo.' : '')
+            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || (!tatica && (h.defesa_estrutural || config?.alvo_id) && !alvo.value ? 'Escolha um alvo.' : '')
                 || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
                 || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
             usar.disabled = Boolean(bloqueio);
