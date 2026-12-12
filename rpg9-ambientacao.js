@@ -1,3 +1,4 @@
+import { ExploracaoRpg9 } from './rpg9-exploracao.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem } from './rpg9-midia.js?v=4';
 
@@ -22,7 +23,8 @@ export class AmbientacaoRpg9 {
         this.fichas = botao('Fichas da cena', () => this.mesa.sistema.personagensDaCena(this.mesa));
         this.painel = no('section', null, 'rpg9-ambiente rpg9-pilha');
         this.painel.setAttribute('aria-label', 'Ilustração da cena');
-        this.painel.append(this.ilustracao, this.descricao, this.galeria, this.audio, this.vazio,
+        this.exploracao = new ExploracaoRpg9(this);
+        this.painel.append(this.exploracao.painel, this.ilustracao, this.descricao, this.galeria, this.audio, this.vazio,
             grupo('rpg9-acoes', this.fichas));
         this.painel.hidden = true;
     }
@@ -35,7 +37,11 @@ export class AmbientacaoRpg9 {
     }
 
     mostrar(estado) {
-        const ativa = estado?.modo === 'ilustracao';
+        const explorando = estado?.modo === 'exploracao';
+        const ativa = explorando || estado?.modo === 'ilustracao';
+        this.exploracao.painel.hidden = !explorando;
+        this.painel.setAttribute('aria-label', explorando ? 'Exploração em primeira pessoa' : 'Ilustração da cena');
+        if (!explorando) this.exploracao.limpar();
         if (ativa && !this.ativa) {
             this.cena.seletorPinos?.fechar();
             this.cena.fecharOpcoesAvatar();
@@ -47,9 +53,10 @@ export class AmbientacaoRpg9 {
         this.painel.hidden = !ativa;
         this.cena.palco.hidden = ativa;
         if (!ativa) return this.limparMidias();
-        this.descricao.hidden = !estado.descricao;
+        this.descricao.hidden = explorando || !estado.descricao;
         this.descricao.textContent = estado.descricao ?? '';
-        const { midias } = estado;
+        const midias = { ...estado.midias };
+        if (explorando) delete midias.ilustracao;
         for (const [slot, item] of this.elementos) {
             if (item.id !== midias[slot]?.id) this.liberar(slot, item);
         }
@@ -66,16 +73,18 @@ export class AmbientacaoRpg9 {
         ordenar(this.ilustracao, [this.elementos.get('ilustracao')?.elemento].filter(Boolean));
         ordenar(this.galeria, retratos.map(slot => this.elementos.get(slot)?.elemento).filter(Boolean));
         ordenar(this.audio, [this.elementos.get('audio')?.elemento].filter(Boolean));
-        this.vazio.hidden = Boolean(estado.descricao || this.elementos.size);
+        if (explorando) this.exploracao.mostrar();
+        this.vazio.hidden = explorando || Boolean(estado.descricao || this.elementos.size);
     }
 
     controles() {
         const editavel = Boolean(this.cena.estado?.ambientacao && this.mesa.estado.mestre);
+        this.exploracao.controles(editavel);
         this.modo.hidden = this.editar.hidden = !editavel;
         this.modo.textContent = this.ativa ? 'Mapa tático' : 'Ilustração da cena';
         this.cena.enviarImagem.hidden = this.ativa;
         this.cena.apagarImagem.hidden ||= this.ativa;
-        if (this.cena.objetos) this.cena.objetos.novo.hidden = this.ativa;
+        if (this.cena.objetos) this.cena.objetos.novo.hidden = this.ativa && this.exploracao.painel.hidden;
     }
 
     limparMidias() {
@@ -106,7 +115,7 @@ export class AmbientacaoRpg9 {
 
     prepararImagem(slot, { id, titulo }) {
         const imagem = no('img');
-        imagem.alt = titulo ? 'Retrato de ' + titulo : 'Ilustração da cena';
+        imagem.alt = slot.startsWith('vista-') ? 'Vista em primeira pessoa' : titulo ? 'Retrato de ' + titulo : 'Ilustração da cena';
         imagem.draggable = false;
         imagem.hidden = true;
         const legenda = titulo ? no('figcaption', titulo) : null;
@@ -203,8 +212,9 @@ export class AmbientacaoRpg9 {
     }
 
     linhaMidia(cena, slot, atual, preencher) {
-        const rotulo = rotulos[slot] ?? atual.titulo;
-        const enviar = botao((atual ? 'Trocar ' : 'Enviar ') + (rotulos[slot]?.toLowerCase() ?? 'retrato'),
+        const vista = slot.startsWith('vista-');
+        const rotulo = vista ? 'Imagem em perspectiva' : rotulos[slot] ?? atual.titulo;
+        const enviar = botao((atual ? 'Trocar ' : 'Enviar ') + (vista ? 'imagem em perspectiva' : rotulos[slot]?.toLowerCase() ?? 'retrato'),
             () => this.editarArquivo(cena, slot, atual));
         const linha = grupo('rpg9-acoes', enviar);
         if (atual) {
@@ -230,17 +240,18 @@ export class AmbientacaoRpg9 {
 
     editarArquivo(cena, slot, atual) {
         const audio = slot === 'audio';
-        const retrato = !rotulos[slot];
+        const vista = slot.startsWith('vista-');
+        const retrato = !vista && !rotulos[slot];
         const nome = entrada('text', atual?.titulo, { required: retrato, maxLength: 70 });
         const arquivo = entrada('file', '', { accept: audio ? '.mp3,audio/mpeg' : formatosImagem, required: true });
-        this.mesa.abrirFormulario(rotulos[slot] ?? 'Retrato da cena', [
+        this.mesa.abrirFormulario(vista ? 'Imagem em perspectiva' : rotulos[slot] ?? 'Retrato da cena', [
             ...(retrato ? [campo('Nome do retrato', nome)] : []),
             campo('Arquivo', arquivo, audio ? 'Escolha um MP3 de até 8 MB.' : 'Escolha uma imagem JPG, PNG ou WebP.')
         ], 'Salvar arquivo oculto', async () => {
             if (this.mesa.cenaId !== cena || this.mesa.trocaPendente) throw new Error('A cena mudou.');
             await this.mesa.midias.salvarArquivoDaCena(this.mesa.sala, cena, slot, atual, arquivo.files[0], nome.value);
             await this.cena.carregar(true);
-            this.mesa.informar('Arquivo salvo. Use Configurar ambientação para revelá-lo.');
+            this.mesa.informar(vista ? 'Imagem salva. Use Configurar exploração para revelá-la.' : 'Arquivo salvo. Use Configurar ambientação para revelá-lo.');
         });
     }
 }

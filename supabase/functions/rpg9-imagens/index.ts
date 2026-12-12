@@ -87,7 +87,7 @@ async function atenderAmbientacao(campos: FormData, usuario: string) {
         } });
     }
     if ((acao !== 'enviar' && acao !== 'remover') || typeof slot !== 'string' ||
-        !/^(ilustracao|audio|retrato-[1-6])$/.test(slot)) {
+        !/^(ilustracao|audio|retrato-[1-6]|vista-[0-9a-f-]{36})$/.test(slot)) {
         return resposta({ erro: 'Tipo de mídia inválido.' }, 400);
     }
     let reserva: string | null = null;

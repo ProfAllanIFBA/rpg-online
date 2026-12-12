@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
-import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=2';
+import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=3';
 import { DialogosRpg9 } from './rpg9-dialogos.js?v=1';
 import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 
@@ -180,7 +180,7 @@ export class CenaRpg9 {
         if (mesa.estado.modo === 'rpg9') {
             this.ambientacao = new AmbientacaoRpg9(this);
             this.dialogos = new DialogosRpg9(this);
-            this.controlesMestre.prepend(this.ambientacao.modo, this.ambientacao.editar);
+            this.controlesMestre.prepend(this.ambientacao.modo, this.ambientacao.exploracao.modo, this.ambientacao.exploracao.editar, this.ambientacao.editar);
             this.palco.after(this.ambientacao.painel);
             this.palco.before(this.dialogos.painel);
         }

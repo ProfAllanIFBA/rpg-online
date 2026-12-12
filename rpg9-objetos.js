@@ -207,5 +207,5 @@ export function objetosDaCena(cena) {
         painel.hidden = !objetos.length;
         novo.disabled = !cena.estado || cena.mesa.estado.cenas?.some(c => c.id === cena.mesa.cenaId && c.estado === 'encerrada');
     }
-    return { painel, novo, atualizar, posicionar };
+    return { painel, novo, atualizar, posicionar, abrir: objeto => abrir(cena, objeto) };
 }

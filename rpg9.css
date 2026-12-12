@@ -1242,3 +1242,43 @@ body.mesa-com-painel {
     .rpg9-mundi-grade { grid-template-columns: minmax(0, 1fr); }
     .rpg9-mundi-quadro { max-width: 24rem; margin-inline: auto; }
 }
+
+/* Etapa 24 · exploração em primeira pessoa */
+.rpg9-exploracao { min-width: 0; overflow-wrap: anywhere; }
+.rpg9-perspectiva {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    border-radius: 8px;
+    background: #111320;
+}
+.rpg9-perspectiva:has(canvas) { width: min(100%, 1080px); }
+.rpg9-perspectiva canvas { display: block; width: 100%; border-radius: inherit; image-rendering: pixelated; }
+.rpg9-perspectiva img { max-height: 56vh; }
+#rpg9 .rpg9-exploracao button { min-height: 44px; max-width: 100%; overflow-wrap: anywhere; }
+#rpg9 .rpg9-exploracao button.rpg9-marca-inspecao {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    border-radius: 50%;
+    padding: 0;
+}
+#rpg9 .rpg9-marca-inspecao span {
+    display: grid;
+    place-items: center;
+    min-width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    color: #fff0c5;
+    border: 2px solid #ffe19e;
+    background: #16141bd9;
+    box-shadow: 0 1px 8px #000b;
+}
+#rpg9 button.rpg9-marca-inspecao:is(:hover,:focus-visible) span { background: #754519; }
+#rpg9 button.rpg9-retrato-grupo { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.rpg9-retrato-grupo .rpg9-avatar { flex: 0 0 34px; width: 34px; height: 34px; }
