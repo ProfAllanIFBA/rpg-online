@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
-import { pinosNoPonto, seletorDePinos } from './rpg9-pinos.js?v=1';
+import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 
 const limite = 10000;
 const ajustar = valor => Math.max(0, Math.min(limite, Math.round(valor)));
@@ -261,6 +261,7 @@ export class CenaRpg9 {
             }
         }
         const ids = new Set(estado.pinos.map(pino => pino.id));
+        if (this.menuAvatar) this.rotulosCurtos = rotulosCurtos([...estado.pinos, ...(estado.objetos ?? [])]);
         if (this.arraste && !estado.pinos.some(pino => pino.id === this.arraste.id && pino.movel)) this.soltarSemMover();
         for (const [id, elemento] of this.botoes) {
             if (ids.has(id)) continue;
@@ -343,8 +344,15 @@ export class CenaRpg9 {
             this.quadro.append(elemento);
         }
         if (elemento.dataset.nome !== pino.nome || elemento.dataset.avatar !== (pino.avatar ?? '')) {
-            elemento.replaceChildren(mostrarAvatar(this.mesa.midias, pino.nome, pino.avatar),
-                no('span', pino.nome, 'rpg9-cena-nome'));
+            const avatar = mostrarAvatar(this.mesa.midias, pino.nome, pino.avatar);
+            elemento.replaceChildren(avatar, no('span', pino.nome, 'rpg9-cena-nome'));
+            if (this.menuAvatar) {
+                avatar.firstElementChild.classList.add('rpg9-iniciais-completas');
+                avatar.append(no('span', null, 'rpg9-iniciais-curtas'));
+                const nomeCurto = no('span', null, 'rpg9-cena-nome rpg9-cena-nome-curto');
+                nomeCurto.setAttribute('aria-hidden', 'true');
+                elemento.append(nomeCurto);
+            }
             elemento.dataset.nome = pino.nome;
             elemento.dataset.avatar = pino.avatar ?? '';
         }
@@ -354,6 +362,9 @@ export class CenaRpg9 {
         elemento.setAttribute('aria-disabled', String(!this.menuAvatar && !pino.movel && !pino.motivo_movimento && !this.mesa.estado.mestre));
         elemento.tabIndex = this.menuAvatar || pino.movel || pino.motivo_movimento || this.mesa.estado.mestre ? 0 : -1;
         if (this.menuAvatar) {
+            const rotulo = this.rotulosCurtos.get(pino.id);
+            elemento.querySelector('.rpg9-cena-nome-curto').textContent = rotulo;
+            elemento.querySelector('.rpg9-iniciais-curtas').textContent = siglaNoMapa(rotulo);
             if (!elemento.querySelector('.rpg9-pino-alvo')) {
                 const alvo = no('span', 'Alvo preparado', 'rpg9-pino-alvo');
                 alvo.hidden = true;
@@ -616,6 +627,7 @@ export class CenaRpg9 {
         if (this.enquadrar) {
             this.enquadrar.disabled = this.zoom === zoomInicial;
             this.escala.value = escalas[this.zoom] * 100 + '%';
+            this.quadro.dataset.escala = escalas[this.zoom] * 100;
         }
     }
 

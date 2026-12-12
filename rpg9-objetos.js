@@ -172,14 +172,17 @@ export function objetosDaCena(cena) {
             let pino = botoes.get(o.id);
             if (!pino) {
                 pino = botao('', () => abrir(cena, cena.estado.objetos.find(atual => atual.id === o.id)), 'rpg9-cena-pino rpg9-objeto-cena');
-                pino.append(no('span', '', 'rpg9-avatar'), no('span', '', 'rpg9-cena-nome'));
+                const nomeCurto = no('span', '', 'rpg9-cena-nome rpg9-cena-nome-curto');
+                nomeCurto.setAttribute('aria-hidden', 'true');
+                pino.append(no('span', '', 'rpg9-avatar'), no('span', '', 'rpg9-cena-nome'), nomeCurto);
                 pino.addEventListener('click', e => e.stopPropagation());
                 botoes.set(o.id, pino);
                 cena.quadro.append(pino);
             }
             const rotulo = o.nome + ' · ' + estadoObjeto(o);
             pino.firstChild.textContent = icones[o.tipo];
-            pino.lastChild.textContent = rotulo;
+            pino.children[1].textContent = rotulo;
+            pino.lastElementChild.textContent = cena.rotulosCurtos?.get(o.id) ?? o.nome;
             pino.setAttribute('aria-label', rotulo);
             pino.title = rotulo;
             cena.posicionar(pino, o);

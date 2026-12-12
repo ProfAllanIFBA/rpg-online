@@ -1,5 +1,9 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Cena do RPG 9 · Visão compacta
+
+- Zoom de 75% e 50% com pinos compactos, abreviações, siglas e indicadores no personagem selecionado. O mestre pode configurar **Nome curto no mapa** para NPCs e criaturas. O rótulo acompanha a visibilidade do pino e as consultas mantêm o nome completo autorizado. [Roteiro e validação](PROGRESSO.md#visão-compacta-e-nome-curto-no-mapa--12122026).
+
 ## 12/12/2026 — Refinamento da cena do RPG 9
 
 - **Editar ficha** no avatar e na ficha de jogo abre o editor existente com a autorização vigente.

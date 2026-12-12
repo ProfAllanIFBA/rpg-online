@@ -1,4 +1,4 @@
-import { mapaDeAlvos } from './rpg9-alvos.js?v=17';
+import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';

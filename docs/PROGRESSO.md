@@ -390,6 +390,16 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 
 **Versão.** Entrada de mesa com `rpg9.js?v=28`, `rpg9-modo.js?v=49` e `rpg9.css?v=23`. Correção de interface para [AG1-01](AUDITORIA_GERAL_1.md#média--ag1-01--o-centro-de-um-alvo-pode-selecionar-outro), com as mesmas regras e migrações do Supabase.
 
+#### Visão compacta e nome curto no mapa · 12/12/2026
+
+A 75% e 50%, os círculos de personagens e objetos ficam menores, com rótulos curtos. As reservas e condições autorizadas aparecem no pino selecionado quando **Mostrar indicadores** está ligado. A apresentação de 100% ou mais usa o nome e os indicadores habituais. As listas de seleção, a ficha, o chat e a confirmação continuam usando o nome completo autorizado.
+
+No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, com até 18 caracteres. O valor é compartilhado com quem pode ver o pino da cena. Em branco, a abreviação é automática, como **Etapa 12** e **Etapa 15**, com siglas **E12** e **E15** quando o avatar usa iniciais. Rótulos iguais recebem um sufixo numérico para distingui-los na vista compacta.
+
+**Validação.** A [migração](../supabase/migrations/20261212161139_rpg9_nome_curto_mapa.sql) está aplicada. O [ensaio SQL](../supabase/tests/rpg9_nome_mapa.sql) verificou cadastro, atualização, remoção, preservação em edições antigas, validação de formato, recusa de jogador e ocultação do pino. As suítes 13 e 15–18 passaram com reversão. Em Chromium a 1440 × 1000 e em toque emulado a 390 × 844, foram verificados tamanhos, rótulos, indicadores do selecionado, alinhamento de fundo, pinos e objeto, editor, sigilo, confirmação de alvo e enquadramento de volta a 100%. Os modos genérico e GURPS abriram com a apresentação habitual. Aparelho físico pendente.
+
+**Versão.** Entrada de mesa com `rpg9.js?v=29`, `rpg9-modo.js?v=50` e `rpg9.css?v=24`.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
