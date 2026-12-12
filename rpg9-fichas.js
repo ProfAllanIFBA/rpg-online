@@ -1,3 +1,4 @@
+import { regraTatica } from './rpg9-tatica.js?v=1';
 import { editorAnatomia, ocupacaoDoEquipamento, painelRecompensas, requisitosDoItem, tiposModelo } from './rpg9-inventario.js?v=1';
 import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
@@ -12,7 +13,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=22';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=23';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -25,7 +26,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=24';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=25';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=7';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=7';
 
@@ -811,6 +812,7 @@ function importarCartas(mesa) {
 
 export function regrasDaCarta(carta, estado) {
     const corpo = requisitosDoItem(carta.uso).map(requisito => no('strong', requisito));
+    if (carta.tatica) corpo.push(no('strong', regraTatica(carta.tatica)));
     if (!carta.basica && nivelCarta(carta) > 1) corpo.push(no('small', 'Nível mínimo · ' + nivelCarta(carta)));
     const cons = carta.uso?.consequencia ?? {};
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
