@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 23 · Mapa-múndi e viagens
+
+- **Mapa-múndi** reúne posição do grupo, localidades e rotas com duração narrativa. O mestre prepara, revela, oculta e ajusta a posição. As consultas do jogador filtram localidades e rotas no servidor, incluindo as duas pontas da rota.
+- **Revisar viagem** mostra o horário de chegada, os recursos e o encontro preparado. Em uma única transação, **Confirmar viagem** revalida e consome o estoque, avança o relógio e registra a posição e o deslocamento no chat. A cena associada usa a ambientação e a liberação já disponíveis ao mestre.
+- Migração `20261212182424` e entrada da mesa `rpg9.js?v=36`. No Laboratório, a viagem de 30 minutos à fortaleza debitou uma provisão e registrou uma mensagem mesmo com requisições repetidas. A suíte reversível cobriu os demais cenários e o Chromium cobriu desktop e toque emulado. Conferência do Pages, ensaio de mestre no navegador autenticado e aparelho físico pendentes. [Controles, padrões, roteiro e evidências](PROGRESSO.md#23--mapa-múndi-e-viagens--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 22 · Personalização e refinamento geral
 
 - **Preferências** reúne temas Escuro, Claro e Medieval, fontes da interface e do chat, tamanho das cartas, modo compacto e tela cheia da mesa. As escolhas ficam por conta no navegador e podem ser restauradas aos padrões.
