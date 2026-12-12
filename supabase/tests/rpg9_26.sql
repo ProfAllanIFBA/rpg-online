@@ -89,12 +89,20 @@ begin
         raise assert_failure;
     exception when check_violation then null; end;
 
+    begin
+        perform public.rpg9_encontros(s.id,fixa.id,'sortear',jsonb_build_object('id',gen_random_uuid(),'tabela_id',tabela));
+        raise assert_failure;
+    exception when raise_exception then assert sqlerrm like 'A cena selecionada não está aberta%'; end;
     perform public.rpg9_encontros(s.id,c.id,'sortear',jsonb_build_object('id',pedido,'tabela_id',tabela));
     perform public.rpg9_encontros(s.id,c.id,'sortear',jsonb_build_object('id',pedido,'tabela_id',tabela));
     visao:=public.rpg9_encontros(s.id,c.id);
     assert (select count(*)=1 from jsonb_array_elements(visao->'propostas') p
         where p->>'id'=pedido::text and (p->>'faces')::int=7 and (p->>'rolagem')::int between 1 and 7
         and p->>'sorteado'='Escolta reservada 26' and p->>'origem'='sorteio');
+    begin
+        perform public.rpg9_encontros(s.id,c.id,'confirmar',jsonb_build_object('id',pedido,'relato',repeat('x',1001)));
+        raise assert_failure;
+    exception when raise_exception then assert sqlerrm like 'O relato público deve ter até%'; end;
     perform set_config('request.jwt.claim.sub',jogador.dono_id::text,true);
     begin
         perform public.rpg9_encontros(s.id,c.id);
@@ -164,6 +172,10 @@ begin
         'sessao_id',m.sessao_ativa_id,'minuto',original+5);
     perform public.rpg9_confirmar_viagem(s.id,dados_viagem);
     perform public.rpg9_confirmar_viagem(s.id,dados_viagem);
+    begin
+        perform public.rpg9_encontros(s.id,c.id,'sortear',jsonb_build_object('id',gen_random_uuid(),'tabela_id',tabela));
+        raise assert_failure;
+    exception when raise_exception then assert sqlerrm like 'Tabela indisponível%'; end;
     select count(*) into quantidade from jsonb_array_elements(public.rpg9_encontros(s.id,c.id)->'propostas') p
         where p->>'origem'='fixo' and p->>'viagem_id'=viagem::text and p->>'cena_id'=c.id::text and p->>'fonte_cena_id'=rota.encontro_id::text;
     assert quantidade=1;

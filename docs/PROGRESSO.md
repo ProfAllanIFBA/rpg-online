@@ -546,7 +546,11 @@ Em **Nova tabela**, use uma localidade do Mapa-múndi como **Região**. **Horár
 
 **Supabase.** A [migração 20261212200428](../supabase/migrations/20261212200428_rpg9_encontros.sql) foi aplicada. A [suíte 26](../supabase/tests/rpg9_26.sql) exercitou mestre e conta convidada, d7, intervalos inválidos, horário, sigilo por consulta direta, elenco visível e oculto, escolha manual, substituição, descarte e reenvios. A suíte também cobriu relógio sem encontro, intervalo mínimo, reenvio do avanço, viagem com encontro fixo e viagem com sorteio na chegada. Voltaram a passar as suítes 23, 24 e 25, incluindo a recarga narrativa e os controles de exploração e descoberta. Os ensaios das suítes foram revertidos. O [cadastro do piloto](../supabase/tests/rpg9_26_laboratorio.sql) mantém os gatilhos automáticos desligados.
 
-**Validação pendente.** Aparelho físico e aprovação do proprietário.
+**Concorrência e persistência.** No piloto, a Patrulha saiu com 2 no d20. Três pedidos de confirmação retornaram a mesma proposta. O servidor guardou duas fichas participantes, uma visível, e um único relato no chat. Em um segundo ensaio, uma confirmação de **Sino na muralha** aguardou o bloqueio mantido pela outra em uma conexão PostgreSQL separada. Ambas retornaram a mesma proposta. Houve uma única mensagem. A posição do grupo e o relógio do Laboratório ficaram na Fortaleza do Vale, minuto 153.
+
+**Navegador e publicação.** A [PR 51](https://github.com/ProfAllanIFBA/rpg-online/pull/51) entrou na main em `2d13ba5`. O [GitHub Pages](https://profallanifba.github.io/rpg-online/) serviu `mesa.html` e os quatro módulos alterados com bytes idênticos aos da main, incluindo a entrada `rpg9.js?v=39`. Na sessão autenticada do convidado, a exploração e o chat ocultaram a patrulha enquanto a proposta estava pendente. Após a confirmação e recarga, apareceu um relato e o retrato autorizado. O vigia, as notas e o painel do mestre continuaram ocultos. O botão **Rolar d20 avulso** continuou acessível. Os controles do mestre passaram em Chromium local com transporte simulado, a 1280 px com mouse e a 390 px com toque emulado, incluindo formulários, sorteio, descarte, substituição, confirmação e recarga.
+
+**Validação pendente.** Sessão autenticada do mestre no Pages, aparelho físico e aprovação do proprietário.
 
 ## Quadro de etapas
 

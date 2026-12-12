@@ -4,7 +4,7 @@
 
 - **Encontros e eventos** reúne tabelas por região, janelas de horário, intervalo narrativo, sorteios com o dado da mesa e eventos com elenco preparado. O mestre pode escolher, substituir, ignorar ou confirmar a proposta.
 - As verificações opcionais integram o relógio e as viagens. Uma rota com encontro fixo disponível usa o elenco de sua cena preparada. A confirmação transacional aplica a visibilidade de cada integrante e publica o relato autorizado.
-- Migração `20261212200428` e entrada `rpg9.js?v=39`. O piloto aproveita a Fortaleza do Vale e a ficha convidada do Laboratório. Passaram a suíte 26 e as regressões 23–25. [Controles, roteiro, evidências e pendências](PROGRESSO.md#26--encontros-aleatórios-e-eventos-preparados--em-validação--12122026).
+- Migração `20261212200428` e entrada `rpg9.js?v=39`. No Laboratório, duas confirmações em conexões sobrepostas retornaram a mesma proposta e produziram um único relato. Passaram a suíte 26, as regressões 23–25 e a interface em desktop e toque emulado. O Pages serviu os cinco arquivos da PR 51. Após recarregar, o convidado leu o relato e viu somente o NPC liberado. [Controles, roteiro, evidências e pendências](PROGRESSO.md#26--encontros-aleatórios-e-eventos-preparados--em-validação--12122026).
 
 ## 12/12/2026 — Etapa 25 · Exploração, segredos e descobertas
 
