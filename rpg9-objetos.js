@@ -1,6 +1,7 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, seletorAtributo } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=10';
 import { editorRecompensas } from './rpg9-inventario.js?v=2';
+import { editorSegredo } from './rpg9-segredos.js?v=1';
 
 const tipos = [['porta', 'Porta'], ['bau', 'Baú'], ['armadilha', 'Armadilha']];
 const tiposPorId = Object.fromEntries(tipos);
@@ -9,6 +10,7 @@ const contexto = mesa => ({ cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_
 const porcentagem = valor => entrada('number', valor / 100, { min: 0, max: 100, step: 0.01, required: true });
 
 function estadoObjeto(o) {
+    if (o.somente_consulta) return 'Consulta reservada';
     if (o.pendente) return 'Teste no chat';
     if (o.resolvido) return { porta: 'Aberta', bau: 'Aberto', armadilha: 'Desarmada' }[o.tipo];
     return { porta: 'Fechada', bau: 'Fechado', armadilha: 'Armada' }[o.tipo];
@@ -60,16 +62,18 @@ function editar(cena, objeto = {}) {
     const sucesso = editorDesfecho('Consequência do sucesso', objeto.sucesso);
     const falha = editorDesfecho('Consequência da falha', objeto.falha);
     const recompensas = editorRecompensas(cartas, objeto.itens);
+    const segredo = mesa.cenaId && editorSegredo(mesa, cena.segredos?.regra(objeto.id));
     mesa.abrirFormulario(objeto.id ? 'Configurar ' + objeto.nome : 'Novo objeto de cenário', [
         campo('Nome do objeto', nome), campo('Tipo de objeto', tipo),
         grupo('rpg9-grade', campo('Posição horizontal (%)', x), campo('Posição vertical (%)', y)),
-        campo('Interação', modo), campo('Alcance (% do mapa)', raio),
+        campo('Interação', modo), campo('Alcance (% do mapa)', raio), ...(segredo ? [segredo.painel] : []),
         no('h3', 'Soluções preparadas'), solucoes, adicionar, sucesso.painel, falha.painel,
         no('h3', 'Recompensas ao resolver'), ...recompensas.campos
     ], 'Salvar objeto', async () => {
         await mesa.operar('salvar_objeto', { ...local, id, revisao: objeto.revisao, tipo: tipo.value, nome: nome.value,
             x: Math.round(numero(x)*100), y: Math.round(numero(y)*100), raio: raio.disabled ? 0 : Math.round(numero(raio)*100),
-            solucoes: [...linhas.values()].map(ler => ler()), sucesso: sucesso.ler(), falha: falha.ler(), itens: recompensas.ler() });
+            solucoes: [...linhas.values()].map(ler => ler()), sucesso: sucesso.ler(), falha: falha.ler(), itens: recompensas.ler(),
+            segredo: segredo ? segredo.ler() : null });
         await cena.carregar();
     });
 }
@@ -115,7 +119,8 @@ function abrir(cena, o) {
                 cena.objetos.posicionar(o, dados);
             }));
         }
-        if (!fichas.length) painel.append(no('p', o.raio ? 'Aproxime um pino participante para interagir.' : 'Esta cena exige um personagem participante.'));
+        if (o.somente_consulta) painel.append(no('p', 'A interação estará disponível após a revelação ao grupo.'));
+        else if (!fichas.length) painel.append(no('p', o.raio ? 'Aproxime um pino participante para interagir.' : 'Esta cena exige um personagem participante.'));
         else {
             const ficha = seletor(fichas.map(f => [f.id, f.nome]));
             painel.append(campo('Personagem que interage', ficha));
@@ -186,7 +191,7 @@ export function objetosDaCena(cena) {
             pino.setAttribute('aria-label', rotulo);
             pino.title = rotulo;
             cena.posicionar(pino, o);
-            if (o.raio && !o.resolvido && !o.pendente && atores(cena, o).length)
+            if (o.raio && !o.resolvido && !o.pendente && !o.somente_consulta && atores(cena, o).length)
                 proximo.push(botao('Interagir por proximidade · ' + o.nome, () => abrir(cena, o)));
         }
         for (const [id, pino] of botoes) {
@@ -198,11 +203,11 @@ export function objetosDaCena(cena) {
             botao('Cancelar posicionamento', cancelar));
         proximidade.replaceChildren(...proximo);
         proximidade.hidden = !proximo.length;
-        const versao = objetos.map(o => o.id + '/' + o.revisao).join(',');
+        const versao = objetos.map(o => [o.id, o.revisao, o.somente_consulta].join('/')).join(',');
         if (versao !== versaoLista) {
             versaoLista = versao;
             resumo.textContent = 'Objetos da cena (' + objetos.length + ')';
-            atalhos.replaceChildren(...objetos.map(o => botao('Ver ' + o.nome + ' · ' + estadoObjeto(o), () => abrir(cena, o))));
+            atalhos.replaceChildren(...objetos.map(o => botao('Ver ' + o.nome + ' · ' + estadoObjeto(o), () => abrir(cena, cena.estado.objetos.find(atual => atual.id === o.id)))));
         }
         painel.hidden = !objetos.length;
         novo.disabled = !cena.estado || cena.mesa.estado.cenas?.some(c => c.id === cena.mesa.cenaId && c.estado === 'encerrada');

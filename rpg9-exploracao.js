@@ -1,6 +1,7 @@
 import { botao, campo, entrada, grupo, marcar, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=4';
 import { perspectiva } from './rpg9-perspectiva.js?v=1';
+import { editorSegredo } from './rpg9-segredos.js?v=1';
 
 const acoes = (...itens) => grupo('rpg9-acoes', ...itens);
 const opcoes = lista => lista.map(a => [a.id, a.nome]);
@@ -56,7 +57,7 @@ export class ExploracaoRpg9 {
         const imagem = this.ambientacao.elementos.get('vista-' + e.atual);
         const atual = e.ambientes.find(a => a.id === e.atual);
         const assinatura = JSON.stringify([e.cena, e.revisao, imagem?.id, atual?.imagem?.visivel,
-            pinos.map(p => [p.id,p.avatar,p.nome]), objetos?.map(o => [o.id,o.revisao])]);
+            pinos.map(p => [p.id,p.avatar,p.nome]), objetos?.map(o => [o.id,o.revisao,o.somente_consulta]), e.saidas, e.pontos]);
         if (assinatura === this.assinatura) return;
         this.assinatura = assinatura;
         const mover = (texto, acao, id) => botao(texto, b => this.mesa.executar(b, () =>
@@ -80,7 +81,7 @@ export class ExploracaoRpg9 {
             const abrir = () => {
                 const objeto = objetos?.find(o => o.id === p.objeto_id);
                 inspecao.replaceChildren(no('strong', p.nome), no('p', p.descricao, 'rpg9-texto'));
-                if (objeto) inspecao.append(acoes(botao((objeto.resolvido ? 'Consultar' : 'Interagir') + ' · ' + objeto.nome,
+                if (objeto) inspecao.append(acoes(botao((objeto.resolvido || objeto.somente_consulta ? 'Consultar' : 'Interagir') + ' · ' + objeto.nome,
                     () => this.cena.objetos.abrir(objeto))));
                 inspecao.hidden = false;
             };
@@ -97,9 +98,15 @@ export class ExploracaoRpg9 {
         if (vista.childElementCount) this.painel.append(vista);
         if (atual.imagem && !atual.imagem.visivel) this.painel.append(no('small', 'Imagem visível só para o mestre.'));
         if (atual.descricao) this.painel.append(no('p', atual.descricao, 'rpg9-ambiente-descricao'));
-        const saidas = e.saidas.filter(s => !this.mesa.estado.mestre || (s.origem === e.atual && s.visivel));
-        this.painel.append(saidas.length ? acoes(...saidas.map(s => mover(s.nome, 'seguir', s.id)))
-            : textoVazio('Nenhuma saída revelada.'));
+        const saidas = e.saidas.filter(s => {
+            if (!this.mesa.estado.mestre) return true;
+            const regra = this.cena.segredos.regra(s.id);
+            return s.origem === e.atual && (regra ? regra.grupo : s.visivel);
+        });
+        this.painel.append(saidas.length ? acoes(...saidas.map(s => s.particular
+            ? botao(s.nome + ' · Descoberta individual', () => this.mesa.abrirDialogo(s.nome,
+                no('p', 'O grupo poderá seguir por aqui depois que o mestre compartilhar esta saída.')))
+            : mover(s.nome, 'seguir', s.id))) : textoVazio('Nenhuma saída revelada.'));
         if (pontos.length) this.painel.append(listar, inspecao);
         if (pinos.length) {
             const grupoVisivel = acoes(...pinos.map(p => {
@@ -140,10 +147,13 @@ export class ExploracaoRpg9 {
             campo('Ambiente em edição', escolha), editar,
             this.ambientacao.linhaMidia(e.cena, 'vista-' + atual.id, atual.imagem, atualizar), no('h3', 'Saídas'));
         for (const s of e.saidas.filter(s => s.origem === atual.id)) {
+            const regra = this.cena.segredos.regra(s.id);
+            const visibilidade = regra ? (regra.grupo ? 'Descoberta pelo grupo' : 'Sigilo configurado') : (s.visivel ? 'Revelada' : 'Oculta');
+            const editar = acoes(botao('Editar saída', () => this.saida(e, atual, s)),
+                comando('Remover saída', { acao: 'remover_saida', id: s.id }));
+            if (!regra) editar.prepend(comando(s.visivel ? 'Ocultar saída' : 'Revelar saída', { acao: 'revelar', id: s.id, visivel: !s.visivel }));
             painel.append(grupo('rpg9-bloco rpg9-pilha', no('strong', s.nome + ' → ' + porId(s.destino)),
-                no('small', s.visivel ? 'Revelada' : 'Oculta'),
-                acoes(comando(s.visivel ? 'Ocultar saída' : 'Revelar saída', { acao: 'revelar', id: s.id, visivel: !s.visivel }),
-                    botao('Editar saída', () => this.saida(e, atual, s)), comando('Remover saída', { acao: 'remover_saida', id: s.id }))));
+                no('small', visibilidade), editar));
         }
         painel.append(e.ambientes.length > 1 ? acoes(botao('Nova saída', () => this.saida(e, atual)))
             : textoVazio('Crie outro ambiente para ligar os dois.'), no('h3', 'Pontos de inspeção'));
@@ -168,11 +178,16 @@ export class ExploracaoRpg9 {
         const nome = nomeDe(s);
         const destino = seletor(opcoes(e.ambientes.filter(i => i.id !== a.id)), s.destino);
         const revelar = marcar('Revelar saída', 'sim', Boolean(s.visivel));
+        const segredo = editorSegredo(this.mesa, this.cena.segredos.regra(s.id));
+        const metodo = segredo.painel.querySelector('select');
+        const atualizar = () => { revelar.hidden = Boolean(metodo.value); };
+        metodo.addEventListener('change', atualizar);
+        atualizar();
         const id = s.id ?? crypto.randomUUID();
         this.mesa.abrirFormulario('Saída de ' + a.nome, [campo('Nome da saída', nome),
-            campo('Destino', destino, 'Para voltar, crie outra saída no destino.'), revelar], 'Salvar saída',
+            campo('Destino', destino, 'Para voltar, crie outra saída no destino.'), segredo.painel, revelar], 'Salvar saída',
         () => this.enviar(e, { acao: 'saida', id, de: a.id, para: destino.value,
-            nome: nome.value, visivel: revelar.querySelector('input').checked }));
+            nome: nome.value, visivel: !revelar.hidden && revelar.querySelector('input').checked, segredo: segredo.ler() }));
     }
 
     ponto(e, a, p = {}) {
@@ -182,10 +197,11 @@ export class ExploracaoRpg9 {
         const objetos = this.cena.estado.objetos.filter(o => !e.pontos.some(i => i.objeto_id === o.id && i.id !== p.id));
         const objeto = seletor([['', 'Somente descrição'], ...opcoes(objetos)], p.objeto_id);
         const id = p.id ?? crypto.randomUUID();
+        const segredo = editorSegredo(this.mesa, this.cena.segredos.regra(p.id));
         this.mesa.abrirFormulario('Inspeção em ' + a.nome, [campo('Nome do ponto', nome), campo('Descrição da inspeção', descricao),
             grupo('rpg9-grade', campo('Horizontal (%)', x), campo('Vertical (%)', y)),
-            campo('Objeto de cenário', objeto, 'Um objeto vinculado fica disponível só neste ambiente. Ao desvincular, volta à cena inteira.')],
+            campo('Objeto de cenário', objeto, 'Um objeto vinculado fica disponível só neste ambiente. Ao desvincular, volta à cena inteira.'), segredo.painel],
         'Salvar ponto', () => this.enviar(e, { acao: 'ponto', id, ambiente: a.id, nome: nome.value,
-            descricao: descricao.value, objeto_id: objeto.value || null, x: numero(x), y: numero(y) }));
+            descricao: descricao.value, objeto_id: objeto.value || null, x: numero(x), y: numero(y), segredo: segredo.ler() }));
     }
 }
