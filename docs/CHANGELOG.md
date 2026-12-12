@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Refinamento da cena do RPG 9
+
+- **Editar ficha** no avatar e na ficha de jogo abre o editor existente com a autorização vigente.
+- **Mostrar indicadores** alterna a apresentação dos pinos por conta. O mapa oferece 75%, 50% e **Enquadrar mapa**.
+- A escolha nominal de pinos sobrepostos e o nome do alvo na confirmação corrigem AG1-01. [Roteiro de teste e cobertura](PROGRESSO.md#refinamento-da-cena--em-validação--12122026).
+
 ## 12/12/2026 — Auditoria Geral 1 · Revisões da base e Etapas 01–18
 
 - [Relatório da auditoria](AUDITORIA_GERAL_1.md) da versão `435d4d1`, conferida no Pages e no Supabase. Inclui partida de ponta a ponta, regressões, concorrência, sigilo, Etapa 18, medições em desktop e limites da emulação de celular.

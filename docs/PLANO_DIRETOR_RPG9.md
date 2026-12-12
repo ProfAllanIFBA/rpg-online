@@ -329,6 +329,12 @@ Após a Etapa 18 e antes da Etapa 19, audite a base e as Etapas 01–18. O fim d
 
 Verifique os percursos que ligam as etapas. Exercite o dado configurado, cartas estruturais e comuns, custos de PA e reservas, equipamento, condições e gatilhos, relógio e recargas, ações de NPCs e objetos de cena. Confira seleção de alvo, defesa, resistência independente, resposta aberta, revelação e ocultação com mapa e chat abertos, retomada após recarga e resolução concorrente sem cobrança duplicada. Inclua compatibilidade legada, isolamento de sala e cena, modos genérico e GURPS e arbitragem manual com dado avulso.
 
+### Refinamento da cena
+
+Entre a Auditoria Geral 1 e a Etapa 19, adicionar acesso ao editor de ficha existente pela ficha de jogo e pelo menu do avatar. Preservar as permissões e a cena ao salvar ou fechar. Permitir alternar a apresentação dos indicadores por conta no navegador, com as informações autorizadas disponíveis na ficha e no chat.
+
+Estender o zoom do RPG 9 a 75% e 50%, com retorno ao enquadramento de 100%. Manter fundo, objetos e pinos alinhados. Em caso de sobreposição, oferecer escolha nominal e confirmar o alvo pelo nome, conforme o achado AG1-01.
+
 ## Fase VI — Apresentação da aventura
 
 ### Etapa 19 — Cenários e ambientação

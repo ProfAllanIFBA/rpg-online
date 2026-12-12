@@ -1,7 +1,7 @@
 import { lembrarAcao } from './rpg9-combate.js?v=17';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=17';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
-import { mapaDeAlvos } from './rpg9-alvos.js?v=16';
+import { mapaDeAlvos } from './rpg9-alvos.js?v=17';
 import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
@@ -380,7 +380,11 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
         }
         resumo.value = [...(contaTurnos ? [ficha && 'Disponíveis: ' + disponivel + '/' + paPorTurno(ficha) + ' PA',
             ficha?.pa_reservado > 0 && 'Proteções: ' + ficha.pa_reservado + ' PA reservados',
-            'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']), ...Object.entries(custos).map(([k,v]) => 'Custo ' + v + ' ' + k), erro].filter(Boolean).join(' · ');
+            'Selecionados: ' + custo + ' PA'] : ['Sem contagem de PA']),
+            ...Object.entries(custos).map(([k,v]) => 'Custo ' + v + ' ' + k),
+            ...selecionadas.filter(a => a.alvo?.value && !a.alvo.disabled)
+                .map(({ carta, alvo }) => carta.nome + ' → ' + alvo.selectedOptions[0].textContent),
+            erro].filter(Boolean).join(' · ');
         resumo.dataset.excedido = String(Boolean(erro));
         enviar.disabled = Boolean(erro) || !selecionadas.length || enviar.hasAttribute('aria-busy');
         return erro || !selecionadas.length ? null : {

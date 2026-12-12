@@ -1,4 +1,4 @@
-import { mapaDeAlvos } from './rpg9-alvos.js?v=16';
+import { mapaDeAlvos } from './rpg9-alvos.js?v=17';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
@@ -102,7 +102,9 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
                 || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
                 || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
             usar.disabled = Boolean(bloqueio);
-            status.textContent = (e.turnos_ativos ? 'Este uso custa ' + info.pa + ' PA.' : 'Modo narrativo · sem cobrança de PA.') + ' ' + bloqueio;
+            const destino = direcionavel && alvo.value ? ' Alvo · ' + alvo.selectedOptions[0].textContent + '.' : '';
+            status.textContent = (e.turnos_ativos ? 'Este uso custa ' + info.pa + ' PA.' : 'Modo narrativo · sem cobrança de PA.')
+                + destino + ' ' + bloqueio;
         }
         alvo.addEventListener('change', atualizar);
         pessoa?.addEventListener('change', atualizar);

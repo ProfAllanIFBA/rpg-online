@@ -1,9 +1,11 @@
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
+import { pinosNoPonto, seletorDePinos } from './rpg9-pinos.js?v=1';
 
 const limite = 10000;
 const ajustar = valor => Math.max(0, Math.min(limite, Math.round(valor)));
-const escalas = [1, 1.5, 2, 3];
+const escalas = [.5, .75, 1, 1.5, 2, 3];
+const zoomInicial = escalas.indexOf(1);
 const setas = { ArrowLeft: [-250, 0], ArrowRight: [250, 0], ArrowUp: [0, -250], ArrowDown: [0, 250] };
 
 function indicadoresDoPino(pino) {
@@ -45,7 +47,7 @@ export class CenaRpg9 {
         this.recarregar = false;
         this.geracao = 0;
         this.proporcao = 16 / 9;
-        this.zoom = 0;
+        this.zoom = zoomInicial;
         this.botoes = new Map();
         this.movendo = new Set();
         this.arraste = null;
@@ -74,9 +76,9 @@ export class CenaRpg9 {
         this.area.setAttribute('aria-label', 'Tabuleiro da cena');
         new ResizeObserver(() => this.dimensionar()).observe(this.area);
 
-        this.diminuir = botao('−', () => this.mudarZoom(-1));
+        this.diminuir = botao('−', () => this.mudarZoom(this.zoom - 1));
         this.diminuir.setAttribute('aria-label', 'Diminuir zoom');
-        this.aumentar = botao('+', () => this.mudarZoom(1));
+        this.aumentar = botao('+', () => this.mudarZoom(this.zoom + 1));
         this.aumentar.setAttribute('aria-label', 'Aumentar zoom');
         this.telaCheia = botao('Tela cheia', () => this.alternarTelaCheia());
         const navegacao = grupo('rpg9-acoes rpg9-cena-navegacao', this.diminuir, this.aumentar, this.telaCheia);
@@ -99,6 +101,23 @@ export class CenaRpg9 {
         this.abrirFicha.hidden = true;
         navegacao.prepend(this.abrirFicha);
         if (mesa.sistema.opcoesDoAvatar) {
+            const chaveIndicadores = 'rpg9-indicadores:' + mesa.estado.eu;
+            this.indicadores = botao('Mostrar indicadores', () => {
+                this.mostrarIndicadores(this.quadro.dataset.indicadores === 'ocultos');
+                try { localStorage.setItem(chaveIndicadores, this.quadro.dataset.indicadores); } catch {}
+            });
+            let preferencia;
+            try { preferencia = localStorage.getItem(chaveIndicadores); } catch {}
+            this.mostrarIndicadores(preferencia !== 'ocultos');
+            this.enquadrar = botao('Enquadrar mapa', () => this.mudarZoom(zoomInicial));
+            this.escala = no('output');
+            this.escala.setAttribute('aria-label', 'Escala do mapa');
+            this.escala.setAttribute('aria-live', 'polite');
+            navegacao.insertBefore(this.indicadores, this.diminuir);
+            navegacao.insertBefore(this.escala, this.aumentar);
+            navegacao.insertBefore(this.enquadrar, this.telaCheia);
+            this.seletorPinos = seletorDePinos('Escolher personagem');
+            this.palco.append(this.seletorPinos.painel);
             mesa.raiz.addEventListener('change', () => this.atualizarAlvosPreparados());
             this.menuAvatar = grupo('rpg9-menu-avatar');
             this.menuAvatar.hidden = true;
@@ -114,6 +133,7 @@ export class CenaRpg9 {
             navegacao.prepend(this.opcoesAvatar);
             this.palco.append(this.menuAvatar);
             mesa.raiz.addEventListener('click', evento => {
+                if (!evento.target.closest('.rpg9-cena-pino')) this.seletorPinos.fechar();
                 if (this.menuAvatar.hidden || this.menuAvatar.contains(evento.target)
                     || this.opcoesAvatar.contains(evento.target)) return;
                 this.fecharOpcoesAvatar();
@@ -157,6 +177,7 @@ export class CenaRpg9 {
 
     limparContexto() {
         this.mesa.feedback?.limparMapa();
+        this.seletorPinos?.fechar();
         this.soltarSemMover();
         this.selecionar(null);
         this.geracao++;
@@ -173,6 +194,7 @@ export class CenaRpg9 {
         if (ativo) this.carregar();
         else {
             this.mesa.feedback?.limparMapa();
+            this.seletorPinos?.fechar();
             this.soltarSemMover();
             this.selecionar(null);
         }
@@ -242,6 +264,7 @@ export class CenaRpg9 {
         if (this.arraste && !estado.pinos.some(pino => pino.id === this.arraste.id && pino.movel)) this.soltarSemMover();
         for (const [id, elemento] of this.botoes) {
             if (ids.has(id)) continue;
+            this.seletorPinos?.fechar();
             this.mesa.feedback?.limparSelo(elemento);
             elemento.remove();
             this.botoes.delete(id);
@@ -274,11 +297,24 @@ export class CenaRpg9 {
         if (!elemento) {
             elemento = no('button', null, 'rpg9-cena-pino');
             elemento.type = 'button';
+            elemento.dataset.pino = pino.id;
             elemento.addEventListener('click', evento => {
-                if (!evento.detail) this.selecionar(pino.id);
+                if (!evento.detail) {
+                    this.seletorPinos?.fechar();
+                    return this.selecionar(pino.id);
+                }
+                if (!this.seletorPinos) return;
+                const arrastou = this.arrasteConcluido === pino.id;
+                this.arrasteConcluido = null;
+                if (!arrastou) this.escolherPino(elemento, evento, id => {
+                    this.selecionar(id);
+                    if (id !== pino.id) this.botoes.get(id)?.focus({ preventScroll: true });
+                });
             });
             elemento.addEventListener('dblclick', evento => {
                 evento.stopPropagation();
+                if (this.seletorPinos && (!this.seletorPinos.painel.hidden
+                    || pinosNoPonto(this.quadro, '.rpg9-cena-pino[data-pino]', evento).length > 1)) return;
                 this.abrirFichaDoPino(pino.id);
             });
             elemento.addEventListener('keydown', evento => {
@@ -291,7 +327,10 @@ export class CenaRpg9 {
                 elemento.addEventListener('contextmenu', evento => {
                     evento.preventDefault();
                     const local = elemento.getBoundingClientRect();
-                    this.abrirOpcoesAvatar(pino.id, true, { x: evento.clientX || local.left, y: evento.clientY || local.bottom });
+                    const abrir = id => this.abrirOpcoesAvatar(id, true,
+                        { x: evento.clientX || local.left, y: evento.clientY || local.bottom });
+                    if (evento.pointerType) this.escolherPino(elemento, evento, abrir);
+                    else abrir(pino.id);
                 });
             }
             elemento.addEventListener('pointerdown', evento => this.iniciarArraste(pino.id, evento));
@@ -334,10 +373,28 @@ export class CenaRpg9 {
         if (this.arraste?.id !== pino.id) this.posicionar(elemento, pino);
     }
 
+    escolherPino(elemento, evento, escolher) {
+        const ids = pinosNoPonto(this.quadro, '.rpg9-cena-pino[data-pino]', evento);
+        const pinos = this.estado.pinos.filter(pino => ids.includes(pino.id));
+        this.seletorPinos.fechar();
+        if (pinos.length < 2) return escolher(elemento.dataset.pino);
+        this.fecharOpcoesAvatar();
+        this.seletorPinos.abrir(pinos, elemento, escolher);
+    }
+
+    mostrarIndicadores(visiveis) {
+        this.quadro.dataset.indicadores = visiveis ? 'visiveis' : 'ocultos';
+        this.indicadores.setAttribute('aria-pressed', String(visiveis));
+        for (const pino of this.estado?.pinos ?? []) this.rotularPino(this.botoes.get(pino.id), pino);
+    }
+
     rotularPino(elemento, pino, rotulos) {
         if (rotulos) elemento.rotulosDoPino = rotulos;
-        const dados = [pino.nome, ...elemento.rotulosDoPino, pino.motivo_movimento,
-            elemento.classList.contains('rpg9-pino-alvo-preparado') && 'Alvo preparado'].filter(Boolean);
+        const indicadores = this.quadro.dataset.indicadores === 'ocultos' ? [] : [
+            ...elemento.rotulosDoPino, pino.motivo_movimento,
+            elemento.classList.contains('rpg9-pino-alvo-preparado') && 'Alvo preparado'
+        ];
+        const dados = [pino.nome, ...indicadores].filter(Boolean);
         elemento.setAttribute('aria-label', dados.join(' · '));
         elemento.setAttribute('aria-pressed', String(pino.id === this.selecionado));
         elemento.title = [...dados, 'Duplo clique para consultar', 'Clique direito ou Opções para o menu'].join(' · ');
@@ -400,6 +457,7 @@ export class CenaRpg9 {
     abrirOpcoesAvatar(id, focar = true, ponto) {
         const pino = this.estado?.pinos.find(item => item.id === id);
         if (!pino || !this.menuAvatar) return;
+        this.seletorPinos.fechar();
         this.selecionar(id);
         this.menuAvatar.setAttribute('aria-label', 'Opções · ' + pino.nome);
         const menu = this.mesa.sistema.opcoesDoAvatar(this.mesa, pino,
@@ -432,8 +490,12 @@ export class CenaRpg9 {
 
     iniciarArraste(id, evento) {
         if (evento.button !== 0 || !evento.isPrimary || this.arraste || this.movendo.has(id)) return;
+        this.arrasteConcluido = null;
         const pino = this.estado.pinos.find(item => item.id === id);
-        if (!pino?.movel) { this.selecionar(id); return; }
+        if (!pino?.movel) {
+            if (!this.seletorPinos) this.selecionar(id);
+            return;
+        }
         const { clientX, clientY, pointerId, currentTarget: elemento } = evento;
         const area = this.quadro.getBoundingClientRect();
         this.arraste = { id, pointerId, clientX, clientY, x: pino.x, y: pino.y, area, destino: null };
@@ -460,9 +522,11 @@ export class CenaRpg9 {
         const { id, destino } = this.arraste;
         this.arraste = null;
         if (destino) {
+            this.arrasteConcluido = id;
+            this.seletorPinos?.fechar();
             this.selecionar(null);
             this.salvarPosicao(id, destino);
-        } else this.selecionar(id);
+        } else if (!this.seletorPinos) this.selecionar(id);
     }
 
     cancelar(evento) {
@@ -478,6 +542,7 @@ export class CenaRpg9 {
     }
 
     moverParaPonto(evento) {
+        if (this.seletorPinos && !this.seletorPinos.painel.hidden) return;
         if (!this.estado?.pinos.some(p => p.id===this.selecionado && p.movel) || evento.target.closest('.rpg9-cena-pino')) return;
         const { left, top, width, height } = this.quadro.getBoundingClientRect();
         this.salvarPosicao(this.selecionado, {
@@ -546,8 +611,12 @@ export class CenaRpg9 {
             this.estadoOpcoes = this.mesa.estado;
             this.abrirOpcoesAvatar(this.selecionado, false);
         }
-        this.diminuir.disabled = this.zoom === 0;
+        this.diminuir.disabled = this.zoom <= (this.enquadrar ? 0 : zoomInicial);
         this.aumentar.disabled = this.zoom === escalas.length - 1;
+        if (this.enquadrar) {
+            this.enquadrar.disabled = this.zoom === zoomInicial;
+            this.escala.value = escalas[this.zoom] * 100 + '%';
+        }
     }
 
     dimensionar() {
@@ -557,10 +626,13 @@ export class CenaRpg9 {
         this.quadro.style.height = largura / this.proporcao * escalas[this.zoom] + 'px';
     }
 
-    mudarZoom(delta) {
+    mudarZoom(destino) {
+        if (destino < (this.enquadrar ? 0 : zoomInicial) || destino >= escalas.length) return;
+        this.seletorPinos?.fechar();
+        this.soltarSemMover();
         const x = (this.area.scrollLeft + this.area.clientWidth / 2) / this.area.scrollWidth || 0.5;
         const y = (this.area.scrollTop + this.area.clientHeight / 2) / this.area.scrollHeight || 0.5;
-        this.zoom += delta;
+        this.zoom = destino;
         this.dimensionar();
         this.area.scrollTo(x * this.area.scrollWidth - this.area.clientWidth / 2,
             y * this.area.scrollHeight - this.area.clientHeight / 2);
