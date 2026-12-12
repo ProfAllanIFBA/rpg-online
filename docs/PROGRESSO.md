@@ -319,6 +319,25 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 
 **Validação.** A [suíte 15](../supabase/tests/rpg9_15.sql) usa o mestre, os donos de Allan1 e Allan2 e um participante fora do elenco. Verificou permissões diretas, RLS de eventos, efeitos por número, uso reservado, miniaturas, ocultação, estruturas, Monte protegido, saldo, revisão desatualizada e isolamento de sala e cena. As suítes 05 e 12–15 passaram com reversão, incluindo o dado avulso e as verificações de modo genérico e GURPS da 05. A suíte 11 passou após a primeira migração. As suítes 05 e 11 isolaram as cenas abertas dentro da transação. Em Chromium local a 1366 e 390 px, a página da mesa usou respostas do Supabase e as mudanças do mestre foram enviadas às operações reais do piloto. Foram verificados mouse, toque emulado, ficha própria, consulta aberta, entrada posterior, recarga, retirada da miniatura no chat e fechamento da carta, estrutura e condição abertas. A autenticação do navegador e os avisos de atualização foram simulados. Faltam a conferência entre sessões autenticadas no site publicado e a aprovação do proprietário. Os indicadores nos pinos ficam para a Etapa 16.
 
+### 16 · Mapa com indicadores de jogo · Em validação — 12/12/2026
+
+**Pinos e consulta.** Em **Cena**, o retrato ganha indicadores de seleção, **Alvo preparado**, **Da vez**, condições ativas e **Fora de combate**. Use duplo clique para abrir a ficha ou clique direito para as opções. No celular, toque no pino e depois em **Opções**. **Ver condição atual** abre a consulta autorizada. O pino abrevia a lista de condições quando há mais de duas. A dica e o rótulo acessível incluem a lista autorizada.
+
+**Visibilidade.** O mestre e o dono veem FV, FM e FE. Para os demais, o mestre pode liberar as barras em **Visibilidade → FV, FM e FE**. Com apenas **Estado geral** liberado, o pino pode mostrar **Ferido**, **Imobilizado** ou **Fora de combate**. Para terceiros, os rótulos derivados usam as reservas registradas na ficha e as condições públicas da cena. Um modificador ou bloqueio privado fica fora desses rótulos. **Mostrar na Cena** e **Ocultar da Cena** controlam a divulgação de cada condição. Ocultar retira os dados do pino, da dica e do rótulo acessível quando o mapa recebe a atualização.
+
+**Movimento.** Arraste o pino, ou selecione-o e toque no ponto de destino. Com foco no retrato, use as setas para mover. Com **Vez livre** ou com a contagem de turnos pausada, cada jogador move seu próprio pino visível, se puder participar da cena e se a ficha estiver apta. Ao usar **Turnos e efeitos → Liberar vez**, os pinos do participante da vez recebem **Da vez**, e só esse participante pode mover os seus. A vez corresponde ao participante e pode marcar mais de uma ficha dele. O mestre mantém a movimentação manual sujeita às condições e ao estado de combate. O Supabase grava a posição final e valida a sala, a cena, o controle, a vez e os bloqueios. O canal privado avisa da alteração, e cada cliente consulta os dados autorizados. O arraste é local.
+
+**Roteiro no Laboratório de Testes.**
+
+1. Abra **Etapa 12 · Pátio de treino** e localize **Personagem Etapa 15**. Com o mapa de outro jogador aberto, use o controle de reservas na ficha do mestre para ver **Ferido → 7/12 FV → Ferido**. Confira **Faixa de treino** e alterne a visibilidade de uma condição.
+2. Arraste o próprio pino, recarregue e confira com outro participante. Tente mover um pino alheio. Em **Turnos e efeitos**, libere a vez para um integrante e depois retorne a **Vez livre**.
+3. Na seção **Cartas e habilidades** da própria ficha, escolha uma ação dirigida e abra **Selecionar alvo pelo mapa**. Também é possível preparar a ação e usar **Selecionar como alvo** no menu do avatar. Confira **Alvo preparado** e revise a ação antes de confirmar. Fechar a ficha retira o indicador dessa preparação.
+4. Para repetir a indicação de **Fora de combate** no piloto, use uma reserva em −5, com **Estado geral** permitido. Confira a indicação para o convidado e restaure o valor original ao encerrar.
+
+**Evidências.** A [migração](../supabase/migrations/20261212123253_rpg9_indicadores_mapa.sql) foi aplicada no Supabase. A [suíte 16](../supabase/tests/rpg9_16.sql) passou com reversão das mudanças, com as identidades do mestre, dos donos de Allan1 e Allan2 e de um participante fora do elenco. Verificou posições em novas leituras, limites de coordenadas, pino próprio e alheio, vez livre e controlada, condições públicas e privadas, reservas, fora de combate, isolamento de salas e cenas e conteúdo do aviso de movimento. Também passaram as suítes 12–15 e a 05, esta com as cenas abertas isoladas na transação para verificar os modos genérico e GURPS. O dado avulso foi exercitado.
+
+**Interface e limites.** O Chromium local usou as respostas autorizadas do servidor a 1366 px com mouse e 390 px com toque emulado. Foram verificados os três papéis, o menu do avatar, o alvo preparado, os indicadores atualizados com o mapa aberto, a recarga e uma chamada de movimento ao soltar, sem chamadas durante o arraste. As sessões e os avisos foram simulados nesse ensaio local. A conferência entre sessões autenticadas dos três papéis e a aprovação do proprietário seguem pendentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -338,7 +357,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 13 | Ficha visual de personagens, NPCs e criaturas | Em validação | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultas autorizadas, seleção de alvo e acesso a defesas/resistências pendentes da Etapa 12. |
 | 14 | Miniaturas e visualização das cartas | Em validação | Miniaturas autorizadas na ficha, na cena e no chat. Ampliação HTML, PA compacto e anexo de impressão para regras extensas. Piloto no Laboratório de Testes. |
 | 15 | Visibilidade dinâmica das informações | Em validação | Controles na ficha do mestre, consulta por avatar, projeção por cena e chat protegido. Demonstração no Pátio de treino. |
-| 16 | Mapa com indicadores de jogo | Planejada | — |
+| 16 | Mapa com indicadores de jogo | Em validação | Pinos com autorização por consulta, alvo preparado, vez, condições e posição final persistida. Roteiro no Pátio de treino. |
 | 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta. GPT-6.3 Astra High. |
 | 18 | Eventos e feedback visual | Planejada | — |
 | 19 | Cenários e ambientação | Planejada | — |

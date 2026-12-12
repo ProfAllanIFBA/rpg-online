@@ -1,8 +1,8 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=42';
-import { estruturasDaFicha } from './rpg9-estruturas.js?v=18';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=41';
+import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=43';
+import { estruturasDaFicha } from './rpg9-estruturas.js?v=19';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=42';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
 import { situacaoFicha } from './rpg9-aventura.js?v=23';
@@ -139,6 +139,7 @@ export function fecharFichaDeJogo(mesa) {
     mesa.consultaFichaJogo = null;
     painel.hidden = true;
     painel.replaceChildren();
+    mesa.cena.atualizarAlvosPreparados();
 }
 
 export function abrirFichaDeJogo(mesa, id, secao = 'personagem') {
@@ -247,6 +248,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     painel.replaceChildren(cabecalho, nav, atalhos, corpo);
     painel.hidden = false;
     restaurarRascunho(corpo, rascunho);
+    mesa.cena.atualizarAlvosPreparados();
     if (focoDentro && !painel.contains(document.activeElement)) titulo.focus({ preventScroll: true });
 }
 
@@ -322,7 +324,7 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     }
     const alvos = mesa.fichaJogo.querySelectorAll('select[data-rpg9-alvo-preparado="true"]');
     for (const controle of alvos) {
-        if (controle.disabled || !Array.from(controle.options).some(o => o.value === pino.id && !o.disabled)) continue;
+        if (controle.disabled || controle.closest('[hidden]') || !Array.from(controle.options).some(o => o.value === pino.id && !o.disabled)) continue;
         menu.append(botao('Selecionar como alvo · ' + controle.dataset.rpg9Alvo, () => {
             if (!controle.isConnected || controle.disabled) return;
             controle.value = pino.id;
