@@ -416,6 +416,18 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 
 **Versão.** Migração [`20261212164747`](../supabase/migrations/20261212164747_rpg9_ambientacao.sql), função `rpg9-imagens` v6, `rpg9.js?v=30`, `rpg9-modo.js?v=51` e `rpg9.css?v=25`.
 
+### 20 · Diálogos e decisões interativas · Em validação — 12/12/2026
+
+**Mestre.** Selecione uma cena da campanha e abra **Cena → Diálogos → Preparar diálogo**. Escolha um **NPC do diálogo** do elenco, escreva o **Enunciado** e cadastre até doze opções. Cada opção admite **Custo fixo em PA**, **Requisitos conhecidos**, uma **Carta ou item exigido** e resolução **Direta** ou por **Teste direcionado**. O requisito textual orienta a arbitragem e o item é conferido pelo servidor. O PA só é cobrado na resolução e quando a contagem está ativa. Em cada desfecho, configure narração, ajustes, duração e **Revelar o desfecho**. **Revelar esta opção** começa marcado e **Reservar ND ao mestre** começa marcado em testes. Use **Salvar diálogo** durante a preparação e **Liberar diálogo** na cena aberta. **Editar diálogo** permite ajustar o conteúdo e a revelação enquanto o diálogo aguarda uma escolha.
+
+**Jogador.** Em **Diálogos**, consulte as opções e selecione **Quem responde**. Use **Escolher** ou **Propor ação livre**. A primeira resposta válida inicia a decisão e, se houver teste, **Rolar teste do diálogo** aparece para quem controla a ficha. A proposta livre chega ao mestre sem exigir carta. Use **Arbitrar ação livre** para confirmar sucesso ou falha narrativamente ou pedir um teste. **Reabrir opções** devolve a decisão ao grupo e **Cancelar teste** retorna à proposta ou às opções, sem cobrar PA. O chat registra liberação, teste e desfecho autorizado. Dado avulso, ficha e chat permanecem disponíveis nas duas apresentações, inclusive enquanto o teste do diálogo aguarda rolagem.
+
+**Laboratório de Testes.** Abra **Etapa 19 · Pátio ao anoitecer → Cena → Diálogos**. **Mercadora Lia · Etapa 20** oferece dois ensaios ao **Explorador · Etapa 11**. O primeiro apresenta **Negociar passagem** com C e ND reservada. O segundo aguarda uma alternativa sem carta. A etapa reaproveita o pátio da Etapa 19, incluindo a ficha convidada, o mapa e a ilustração.
+
+**Validação.** A [suíte 20](../supabase/tests/rpg9_20.sql) exercitou as RPCs com identidades existentes de mestre, jogador e participante externo ao elenco. Confirmou preparação, opção direta, proposta, arbitragem com cancelamento, falha e sucesso com efeitos, recarga da projeção, troca de apresentação, dado d7 preservado após alteração da mesa, dado avulso durante teste pendente, sigilo no chat e recusa de acesso a rascunho, opção, ND e efeito reservados. Passaram as regressões 11, 13 e 15–19. A 11 isolou o elenco dentro da transação revertida. Em duas transações sobrepostas, a opção de 1 PA aplicou um único efeito e registrou um único desfecho. O saldo da ficha técnica foi de 4 a 3 PA. A cena do ensaio de concorrência foi encerrada. Em Chromium local, desktop a 1.440 px e celular a 390 px com toque emulado exercitaram os formulários de preparação, liberação e arbitragem e as ações de escolher, rolar e propor. As respostas das RPCs foram simuladas nesse ensaio de interface.
+
+**Versão.** Migrações [20261212171214](../supabase/migrations/20261212171214_rpg9_dialogos.sql) e [20261212171516](../supabase/migrations/20261212171516_rpg9_dialogos_chat.sql), com entrada de mesa `rpg9.js?v=31`. Aparelho físico e aprovação do proprietário pendentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -440,7 +452,7 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 | 18 | Eventos e feedback visual | Em validação | Feedback local opcional e painel de participantes compacto e recolhível no desktop. Demonstração no chat do Pátio de treino. |
 | — | [Auditoria Geral 1](AUDITORIA_GERAL_1.md) | Em validação | Executada em 12/12/2026 sobre `435d4d1`. Dois achados médios e dois baixos. Correções e validações complementares pendentes. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Em validação | Piloto no Laboratório de Testes, com controles e evidências acima. |
-| 20 | Diálogos e decisões interativas | Planejada | — |
+| 20 | Diálogos e decisões interativas | Em validação | Dois ensaios e verificação de concorrência no Laboratório de Testes. |
 | 21 | Diário da aventura e missões | Planejada | — |
 | 22 | Personalização e refinamento geral | Planejada | — |
 | 23 | Mapa-múndi e viagens | Planejada | — |

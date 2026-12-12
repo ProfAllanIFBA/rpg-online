@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 20 · Diálogos e decisões interativas
+
+- **Cena → Diálogos** permite preparar e liberar um diálogo de NPC com opções diretas ou testes com atributo e ND. Cada opção pode ter custo fixo em PA, requisitos conhecidos e desfechos próprios.
+- **Propor ação livre** encaminha a alternativa ao mestre, que resolve narrativamente ou pede um teste. Os resultados autorizados ficam no chat e a decisão reaparece ao retornar à cena. O dado avulso permanece acessível nos dois modos de apresentação.
+- Migrações `20261212171214` e `20261212171516`, com entrada `rpg9.js?v=31`. A suíte 20, as regressões de cena e a concorrência passaram no Supabase. [Controles, piloto e pendências](PROGRESSO.md#20--diálogos-e-decisões-interativas--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 19 · Cenários e ambientação
 
 - **Cena** alterna entre mapa tático e ilustração. O mestre prepara e revela descrição, ilustração, até seis retratos e um áudio MP3 opcional. Cada participante controla reprodução e volume. Chat, rolagem avulsa, ficha, barra de combate e feedback permanecem disponíveis.
