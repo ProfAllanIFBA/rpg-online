@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 28 · Interações elementais e ambientais
+
+- **Cena → Interações elementais** permite ativar a automação por campanha, editar regras e atribuir propriedades à cena, aos objetos e às regiões retangulares do mapa. A automação começa desligada.
+- Em **Resultados das cartas → Resolver → Revisar interações**, o mestre confere a origem e os desfechos por alvo, pode retirar passos, recalcular ou resolver sem automação. A prioridade decide conflitos. O servidor limita a cadeia a oito passos por alvo e preserva o dado, as afinidades, a proteção e as consequências independentes.
+- [PR 53](https://github.com/ProfAllanIFBA/rpg-online/pull/53) e migração `20261212210429`. O Pages entregou os nove arquivos da interface, com `rpg9.js?v=41`. No Laboratório, os cinco pilotos passaram em ensaios reversíveis. Na partida publicada, duas confirmações concorrentes da Bola de Fogo produziram uma Ignição, uma condição Em chamas e um relato. O convidado conferiu o resultado após recarregar. [Campos, ordem de processamento, roteiro, evidências e pendências](PROGRESSO.md#28--interações-elementais-e-ambientais--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 27 · Posicionamento, alcance e áreas de efeito
 
 - **Cena → Regras táticas** configura a escala e a quadrícula da cena e o alcance de cartas e habilidades. A barra abre a prévia de alvo único, círculo, linha ou cone. Sem configuração, a ação conserva o fluxo anterior.

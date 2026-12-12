@@ -583,6 +583,63 @@ Na revisão pelo servidor com a identidade do mestre, os dois NPCs estavam dentr
 
 **Pendências.** Teste do mestre autenticado no Pages, toque em aparelho físico e aprovação do proprietário.
 
+## 28 · Interações elementais e ambientais · Em validação — 12/12/2026
+
+**Onde configurar.** Em **Cena → Interações elementais**, o mestre usa **Ativar automação** ou **Desativar automação** para a campanha inteira. O padrão é desligado, sem regras, propriedades ou pilotos novos nas demais salas. A configuração também funciona na Mesa principal. Use uma cena aberta da sessão para editar ambientes nomeados.
+
+Em **Nova interação**, dê um **Nome da regra** e defina **Prioridade** de 0 a 999 (sugestão 50). **Regra ativa** começa marcada. **Anunciar a reação no chat se as fontes forem públicas** começa desmarcada. Use **Salvar regra**, **Editar regra** e **Desativar regra** ou **Ativar regra**. Há até 64 regras por campanha. Alterar uma regra conserva seu identificador e incrementa a revisão.
+
+- Em **Etiquetas da ação ou da cadeia**, separe de 1 a 12 etiquetas por vírgula. Todas devem estar presentes. O editor normaliza acentos, espaços e maiúsculas. Cada etiqueta tem até 60 caracteres. A ação usa a união das **Etiquetas do dano**, **Etiquetas do efeito principal** e **Etiquetas da resistência** da carta ou habilidade. A carta ampliada conserva custos, dado, tipos, área e consequências. Uma etiqueta em um desfecho secundário, por si só, não inicia outra cadeia.
+- **Condição exigida** usa o tipo da condição ativa da ficha na cena. Ao configurar o efeito, abra **Restrições da condição → Recuperação da condição → Tipo para cartas de remoção (opcional)**. Use, por exemplo, `molhado` para o título Molhado. Uma condição encerrada, vencida ou aguardando ativação não satisfaz a exigência.
+- **Propriedade exigida** aceita uma etiqueta. **Origem da propriedade** permite qualquer origem, cena, objeto ou região. A condição e a propriedade são requisitos cumulativos quando preenchidas.
+- Cada regra escolhe uma **Consequência**. **Ajustar dano** recebe um inteiro de −9.999 a 9.999 diferente de zero. **Efeito, remoção ou resistência** reutiliza os desfechos da carta para o alvo atingido. Permite restrições, recuperação, ajustes, duração, visibilidade e latência. A remoção encerra a condição ativa mais antiga do tipo na cena, sem atraso. **Testar resistência** usa atributo, ND, bônus, etiquetas e desfechos de sucesso ou falha. **Transformar propriedade** troca a etiqueta da própria fonte, preservando posição e visibilidade, sem exigir condição pessoal.
+- **Emitir etiqueta na cadeia** permite encadear regras no mesmo alvo por resultado imediato. **Grupo de conflito** torna alternativas mutuamente exclusivas. Ambos são opcionais. Para dois resultados independentes, cadastre duas regras com destinos diferentes.
+
+**Onde colocar propriedades.** Em **Nova propriedade**, escolha **Local**, preencha **Etiqueta da propriedade** e use **Salvar propriedade**. Cada cena comporta até 64 propriedades. Use **Editar propriedade** ou **Retirar propriedade**. **Revelar a propriedade na cena** vem desmarcada. O jogador vê somente as autorizadas em **Propriedades da cena**. Uma propriedade pública de objeto também depende de o objeto estar em exibição e liberado para o grupo. O início de outra cena de ações na Mesa principal limpa suas propriedades da sessão.
+
+| Local | Critério de contato |
+|---|---|
+| Cena | Vale para os atingidos, inclusive sem mapa. |
+| Objeto | Centro do pino visível no raio de interação da Etapa 11, inclusive a borda. Com raio zero, exige coincidência. Sem proposta tática, o mestre também pode indicar **Objeto atingido na narrativa** na resolução. |
+| Região do mapa | Com tática ativa, marque dois cantos opostos ou preencha esquerda, topo, direita e base em porcentagens, a partir do canto superior esquerdo. Vale o centro do pino visível no retângulo fechado. A região fica inativa sem a escala tática. |
+
+A transformação ambiental também alcança o centro de um objeto ou retângulo dentro do círculo, linha ou cone, mesmo sem personagem sobre ele. A geometria do lançamento fica registrada na confirmação tática. Uma interseção apenas pela borda do ambiente, sem centro nem alvo em contato, não basta. O uso tático da Etapa 27 ainda exige pelo menos uma ficha elegível. Não há varredura contínua nem reação só por mover um pino.
+
+**Resolução e arbitragem.** Use a carta normalmente. A primeira confirmação tática fixa os alvos e cobra o uso uma vez. Para desistir antes da cobrança, use **Cancelar proposta**. Depois da defesa, abra **Cena → Resultados das cartas → Resolver**. Se necessário, escolha os alvos e informe o dano manual. Use **Revisar interações**. Confira a origem, os bloqueios, o dano antes da proteção, as consequências individuais e as transformações. Desmarque passos e use **Recalcular interações** para avaliar alternativas e dependências. **Restaurar todas as reações** desfaz esse ajuste. **Resolver sem interações elementais** preserva as consequências originais. **Aplicar aos alvos** ou **Confirmar exposição e liberar teste** conclui. Fechar mantém a pendência. **Errou ou resistiu** ou **Cancelar exposição** dispensa o resultado sem devolver custos de um uso já realizado.
+
+**Ordem no servidor**
+
+1. O servidor valida sala, sessão, cena, mestre, ação pendente, alvos, defesa e, quando exigido, pinos visíveis. Recalcula a prévia com posição, propriedades, efeitos, regras e afinidades atuais. Mudanças relevantes que alteram a revisão exigem nova conferência.
+2. Para cada alvo, a maior prioridade elegível entra primeiro. Em empate, vale a ordem crescente dos identificadores das regras. O primeiro ajuste de dano, o primeiro resultado direto do mesmo tipo de condição (ou mesmo título quando sem tipo), a primeira transformação da mesma origem e o primeiro membro de cada grupo reservam seu lugar. Um bloqueio não emite etiqueta. A fila considera as mudanças imediatas antes do passo seguinte. Cada regra entra no máximo uma vez por evento e alvo, com teto de oito passos por alvo, inclusive os bloqueados. A prévia sinaliza o corte. Testes e efeitos agendados não iniciam cadeias retroativas.
+3. Base zero ou imunidade dá zero. Subtraem-se reduções e o ajuste elemental negativo até o piso zero. Somam-se amplificações e o ajuste positivo. A proteção de Estrutura intercepta o resultado. A proteção contra efeitos é independente da imunidade ao dano e considera as etiquetas do efeito. A resistência conserva o dado do início da ação e os modificadores por tipo. O dano retardado com interação dispara o gatilho de recebimento na ativação.
+4. A confirmação registra o dano ou libera o teste principal. Os gatilhos normais da ação e as consequências independentes originais continuam no motor existente. Os desfechos elementais entram em seguida, sem novo gasto de PA, reserva, carga ou dose. A imunidade ao dano não cancela automaticamente os desfechos independentes. Uma condição direta tipada já ativa ou agendada é indicada na prévia e não é empilhada.
+5. Cada defesa de área conserva sua resolução. Os alvos pessoais usam o estado atual na sua vez de confirmar. Uma fonte ambiental já transformada pelo mesmo lançamento não repete a cadeia nas defesas seguintes. O bloqueio da sala e da ação e a chave única por sala, evento, alvo e regra protegem reenvios. O histórico recente do mestre conserva nome, alvo, ordem e bloqueios. O chat agrupa as reações públicas autorizadas. A visibilidade do efeito resultante é configurada separadamente.
+
+**Pilotos editáveis no Laboratório** · Os valores abaixo são exemplos de teste.
+
+| Regra | Etiqueta da ação | Exigência | Resultado |
+|---|---|---|---|
+| Condução | `eletricidade` | Condição `molhado` | +2 ao dano |
+| Ignição | `fogo` | Condição `oleo` | Em chamas, tipo `em-chamas`, etiqueta `fogo`, dois turnos |
+| Extinção | `agua` | Condição `em-chamas` | Encerra uma ocorrência ativa |
+| Congelamento | `gelo` | Propriedade `agua` | Transforma em `congelado` |
+| Combustão | `fogo` | Propriedade `inflamavel` | Transforma em `ardendo` |
+
+**Roteiro.** No **Laboratório de Testes → Etapa 24 · Sob a fortaleza**, confira PA e FE e avance o turno se necessário. Aplique Óleo com tipo `oleo` em apenas um dos NPCs 23 e 24. Com **Explorador · Etapa 11**, prepare **Bola de Fogo**, mire em um deles e proponha. Confirme os dois, resolva as defesas e compare as prévias. Só quem tem Óleo deve receber Ignição se atingido e sem proteção ou condição igual. Para testar Extinção, use uma ação com etiqueta `agua`. A região de água não emite essa etiqueta sozinha. Experimente também uma ação com `eletricidade` sobre Molhado. Para um ciclo de teste, faça uma regra imediata emitir `vapor` e outra devolver `fogo`. Retire o primeiro passo, recalcule e confira que o segundo deixa de entrar.
+
+**Implementação.** [PR 53](https://github.com/ProfAllanIFBA/rpg-online/pull/53) incorporada em `64ab246`. [Migração 20261212210429](../supabase/migrations/20261212210429_rpg9_elementos.sql) aplicada no Supabase. As três tabelas privadas usam RLS e não concedem acesso direto aos clientes. O contexto de cena controla as leituras e escritas. A interface carrega regras ao abrir o controle e consulta a prévia sob demanda. Não há novo serviço ou temporizador. O custo cresce com os alvos, fontes e regras ativas. O dado avulso, as ações sem etiqueta, a arbitragem manual e os modos genérico e GURPS conservam seus fluxos.
+
+
+**Evidências no Supabase.** O [piloto](../supabase/tests/rpg9_28_laboratorio.sql) cadastrou cinco regras e acrescentou `fogo` à Bola de Fogo existente. A [suíte 28](../supabase/tests/rpg9_28.sql) passou com reversão sob as identidades do mestre e do convidado. Em um círculo com dois NPCs, o portador de Óleo recebeu Em chamas. O outro ficou sem essa condição. Uma região privada acionou uma cadeia com retorno ao sinal inicial e resistência em d7 mesmo após a mesa mudar para d20. A transformação compartilhada entrou só uma vez por regra. Sem mapa, a mesma carta com etiquetas temporárias exercitou Extinção, Condução e Congelamento de um objeto indicado pelo mestre. Passaram a imunidade com amplificação, redução e vulnerabilidade, proteção da condição, conflito de prioridade 50 contra 2, regra e automação desligadas, resolução manual, cancelamento, reenvio, deslocamento após a prévia, permissões diretas e sigilo. Em ensaio adicional revertido, nove regras encadeadas pararam em oito passos. O servidor recusou um retângulo invertido e um objeto inexistente.
+
+Passaram também 15, 17 e 25–27. As suítes 02–07 e 11 inicialmente encontraram o elenco ocupado ou uma restrição posterior de edição. Passaram ao liberar temporariamente as fichas das cenas abertas do Laboratório na própria transação revertida e, na 04, retirar o campo administrativo `nome_mapa` do pedido de jogador. Esses ajustes de ensaio não alteraram os arquivos antigos nem o elenco persistente.
+
+**Publicação e teste ao vivo.** A primeira consulta ao [GitHub Pages](https://profallanifba.github.io/rpg-online/) ainda entregou a versão 40. A conferência posterior, por comparação dos bytes, confirmou os nove arquivos de interface da PR, incluindo `mesa.html`, `rpg9.js?v=41`, `rpg9-modo.js?v=56`, `rpg9-elementos.js?v=1` e `rpg9.css?v=29`. Em Chromium local com transporte simulado, o cadastro de regras e região, a recarga, a prévia, a retirada de uma reação, o recálculo e a confirmação passaram a 1280 px com mouse e 390 px com toque emulado. Os diálogos verificados ficaram sem rolagem horizontal.
+
+No Pages autenticado, o convidado viu uma região de água (34% a 41% na horizontal, 73% a 86% na vertical), sem a propriedade reservada da cena. No turno 2 propôs Bola de Fogo com 2 PA e 1 FE. O mestre, via RPC, manteve o Personagem Etapa 23, assumiu o acerto e conferiu Ignição na prévia. Duas conexões PostgreSQL viram a mesma ação pendente. A primeira reteve o bloqueio por seis segundos. A segunda aguardou cerca de 5,46 segundos. Restaram um ataque, um débito de 1 PA e 1 FE, dano de 3 FV (14 → 11), uma reação, uma condição Em chamas e um relato. O convidado recarregou, leu o relato, conferiu 1 PA e 0 FE, a etiqueta `fogo` na carta ampliada e **Rolar d20 avulso**. Depois, o mestre encerrou Óleo e repôs 1 FE por descanso. Em chamas ficou disponível para o teste de Extinção. Nenhuma ação desse ensaio ficou pendente.
+
+**Pendências.** Ensaio do mestre autenticado no Pages, toque em aparelho físico e aprovação do proprietário. Os controles do mestre foram exercitados localmente e as operações reais do mestre pelo servidor. Não houve teste de carga em campanhas grandes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -615,7 +672,7 @@ Na revisão pelo servidor com a identidade do mestre, os dois NPCs estavam dentr
 | 25 | Exploração, segredos e descobertas | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
 | 26 | Encontros aleatórios e eventos preparados | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
 | 27 | Posicionamento, alcance e áreas de efeito | Em validação | Bola de Fogo no Laboratório. Aguarda aprovação do proprietário. |
-| 28 | Interações elementais e ambientais | Planejada | — |
+| 28 | Interações elementais e ambientais | Em validação | Cinco pilotos, área com dois NPCs e concorrência no Laboratório. Aguarda aprovação do proprietário. |
 | 29 | Técnicas combinadas entre personagens | Planejada | — |
 | 30 | Invocações, familiares e companheiros | Planejada | — |
 | 31 | Chefes com fases de combate | Planejada | — |
