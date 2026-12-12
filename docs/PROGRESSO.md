@@ -372,6 +372,14 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 
 **Limites.** O feedback do mapa compara projeções recebidas, com um sinal por atualização de avatar. Mudanças que se anulam entre duas projeções podem ficar sem sinal próprio. Encerrar e ocultar uma condição produzem a mesma saída visual para terceiros. O histórico inicial ou reaberto pela reconexão é exibido sem reapresentar animações antigas. Aparelho físico e aprovação do proprietário ainda pendentes.
 
+### Auditoria Geral 1 · Base e Etapas 01–18 · Em validação — 12/12/2026
+
+[Relatório, evidências e reprodução](AUDITORIA_GERAL_1.md) · [Escopo](PLANO_DIRETOR_RPG9.md#auditoria-geral-1). Auditada a [main 435d4d1](https://github.com/ProfAllanIFBA/rpg-online/commit/435d4d1c654d46bde67f2269a4d8ad6a25caa242), servida pelo [Pages na execução 141](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/48987863886), com código de `09d4c61`. Supabase com 70 migrações, até `20261212133738_rpg9_barra_combate`. Os arquivos servidos conferiram com a versão auditada.
+
+**Conclusão.** O percurso de combate chegou à arbitragem, dano, resistência independente e efeito, com cobrança única nos casos exercitados. Dos 21 roteiros revertidos no Supabase, 11 passaram na preparação existente e dez exigiram isolamento temporário. No site publicado, a conta convidada era observadora. A partida de dois perfis foi exercitada pelas funções reais do banco e reproduzida em navegador isolado no desktop e em celular emulado. A concorrência simultânea foi comprovada apenas na base isolada. Painel recolhido liberou 184 px. Os modos visuais, o sigilo e a persistência passaram nos casos descritos no relatório, com ressalva para o sinal de rolagens de combate.
+
+**Pendências.** Dois achados médios (alvos sobrepostos e formulário com dado desatualizado) e dois baixos (rolagens sem destaque e preparação da regressão). Corrigir em trabalhos próprios. Faltam celular físico, partida publicada com mestre e jogador ativos, reconexão real, concorrência remota e ampliação dos testes de legado e dos modos alternativos. Etapa 18 continua em validação. Sem aprovação inferida, correções funcionais ou pilotos permanentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -394,7 +402,7 @@ Chromium local com módulos da entrega, dados autorizados do Pátio, respostas d
 | 16 | Mapa com indicadores de jogo | Em validação | Pinos com autorização por consulta, alvo preparado, vez, condições e posição final persistida. Roteiro no Pátio de treino. |
 | 17 | Interface de combate e barra de habilidades | Em validação | Barra por ficha, preparo e repetição, respostas compatíveis, Resposta aberta e demonstração no Pátio de treino. |
 | 18 | Eventos e feedback visual | Em validação | Feedback local opcional e painel de participantes compacto e recolhível no desktop. Demonstração no chat do Pátio de treino. |
-| — | [Auditoria Geral 1](PLANO_DIRETOR_RPG9.md#auditoria-geral-1) | Planejada | Após a Etapa 18 e antes da 19. Revisões da base e Etapas 01–18, com foco na partida de ponta a ponta. GPT-6.3 Astra Extra High. |
+| — | [Auditoria Geral 1](AUDITORIA_GERAL_1.md) | Em validação | Executada em 12/12/2026 sobre `435d4d1`. Dois achados médios e dois baixos. Correções e validações complementares pendentes. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
 | 21 | Diário da aventura e missões | Planejada | — |
