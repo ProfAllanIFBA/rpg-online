@@ -319,7 +319,9 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 
 **Escopo:** Animações locais opcionais de dano, cura, teste, efeito, turno e mudança de estado; acessibilidade e desempenho.
 
-**Critério de conclusão:** Evento recebido gera feedback uma vez, sem tráfego por quadro; desligar animações mantém a informação legível.
+**Painel lateral de participantes (desktop).** Refinamento de usabilidade autorizado pelo proprietário em 12/12/2026: reduzir a largura padrão do painel e compactar fontes, ícones, margens e espaçamentos sem comprometer a legibilidade. Oferecer uma alça lateral acessível para recolher o painel junto à borda e reabri-lo com um clique; quando recolhido, liberar efetivamente a área para a cena, o mapa e o chat. Memorizar a preferência individual localmente, sem sincronização adicional no servidor. Preservar contagem, presença, acesso aos NPCs, atualização de participantes e controles autorizados do mestre. Manter a interface responsiva e os controles acessíveis no celular; não reformular o restante da interface nem alterar regras de jogo.
+
+**Critério de conclusão:** Evento recebido gera feedback uma vez, sem tráfego por quadro; desligar animações mantém a informação legível. Em desktop, verificar o ganho real de espaço com o painel compacto e recolhido, a reabertura, a persistência da preferência e o acesso aos controles existentes nos perfis de mestre e jogador. Conferir a regressão em celular e a coexistência com mapa, chat e barra de habilidades.
 
 ### Auditoria Geral 1
 
