@@ -484,6 +484,27 @@ body.mesa-com-painel {
     border-radius: 10px;
 }
 
+#rpg9 .rpg9-ambiente {
+    min-width: 0;
+    padding: clamp(12px, 2vw, 22px);
+    background: #151716;
+    border: 1px solid #554b3e;
+    border-radius: 10px;
+}
+.rpg9-ambiente figure { margin: 0; min-width: 0; }
+.rpg9-ambiente img { display: block; max-width: 100%; margin-inline: auto; border-radius: 6px; }
+.rpg9-ambiente-ilustracao img { max-height: min(59vh, 620px); object-fit: contain; }
+.rpg9-ambiente-descricao { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.rpg9-ambiente-retratos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 140px));
+    gap: 10px;
+}
+.rpg9-ambiente-retratos img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #232420; }
+.rpg9-ambiente-retratos figcaption { text-align: center; overflow-wrap: anywhere; }
+.rpg9-ambiente-audio .rpg9-acoes { align-items: center; }
+.rpg9-ambiente-audio input { max-width: 120px; }
+
 .rpg9-cena-area {
     height: clamp(275px, 55vh, 580px);
     overflow: auto;

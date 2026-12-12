@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=20';
-import { MidiasRpg9 } from './rpg9-midia.js?v=3';
+import { CenaRpg9 } from './rpg9-cena.js?v=21';
+import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
@@ -201,7 +201,7 @@ export class MesaCampanha {
     }
 
     async rpc(nome, dados = {}) {
-        const contextual = this.estado.modo === 'rpg9' && this.cenaId && ['estado_da_mesa','rpg9_operar','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena'].includes(nome);
+        const contextual = this.estado.modo === 'rpg9' && this.cenaId && ['estado_da_mesa','rpg9_operar','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena','rpg9_ambientar'].includes(nome);
         const { data, error } = contextual ? await this.banco.rpc('rpg9_na_cena', {p_sala:this.sala,p_cena:this.cenaId,p_pedido:nome,p_dados:dados})
             : await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
         if (error) throw error;
@@ -232,6 +232,7 @@ export class MesaCampanha {
                         this.feedback?.limparMapa();
                     }
                     if (mudouMestre) {
+                        if (this.cena.ambientacao) this.cena.limparContexto();
                         this.pedidoFicha = null;
                         if (this.dialogo.open) this.dialogo.close();
                         this.dialogo.replaceChildren();
