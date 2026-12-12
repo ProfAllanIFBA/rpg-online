@@ -1,9 +1,10 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=25';
+import { CenaRpg9 } from './rpg9-cena.js?v=26';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
+import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
 import { DiarioRpg9 } from './rpg9-diario.js?v=1';
-import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=2';
+import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=3';
 
 const mostrarDiario = mesa => mesa.diario.abrir();
 const mostrarMapaMundi = mesa => mesa.mapaMundi.abrir();
@@ -16,6 +17,7 @@ export class MesaCampanha {
         this.atualizarAtalhos = atualizarAtalhos;
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
         if (estado.modo === 'rpg9') {
+            this.encontros = new EncontrosRpg9(this);
             this.diario = new DiarioRpg9(this);
             this.mapaMundi = new MapaMundiRpg9(this);
             this.abas.push(['Diário', mostrarDiario], ['Mapa-múndi', mostrarMapaMundi]);

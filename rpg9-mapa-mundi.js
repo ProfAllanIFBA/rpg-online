@@ -169,7 +169,7 @@ export class MapaMundiRpg9 {
         } else {
             campos.push(no('p', 'Sem consumo de recursos.'));
         }
-        if (viagem.encontro) campos.push(no('p', 'Encontro preparado · ' + viagem.encontro));
+        if (viagem.encontro) campos.push(no('p', 'Encontro preparado · ' + viagem.encontro + '. Revise o resultado em Encontros e eventos após confirmar a viagem.'));
         const cancelar = botao('Cancelar viagem', () => mesa.dialogo.close());
         campos.push(cancelar);
         mesa.abrirFormulario('Confirmar viagem · ' + viagem.nome, campos, 'Confirmar viagem', async () => {
@@ -192,7 +192,7 @@ export class MapaMundiRpg9 {
         const posicao = no('p', 'Localização do grupo · ' + (atual?.nome ?? 'Sem localização revelada'));
         posicao.setAttribute('role', 'status');
         if (this.mestre) {
-            cabecalho.append(grupo('rpg9-acoes', this.acao('Nova localidade', () => this.editarLocal(mapa)),
+            cabecalho.append(grupo('rpg9-acoes', this.mesa.encontros.atalho(), this.acao('Nova localidade', () => this.editarLocal(mapa)),
                 ...(locais.size > 1 ? [this.acao('Nova rota', () => this.editarRota(mapa))] : []),
                 ...(locais.size ? [botao('Ajustar localização', () => this.ajustarLocalizacao(mapa))] : [])));
             if (!atual) posicao.textContent = 'Localização do grupo · Sem localização definida';
@@ -203,6 +203,7 @@ export class MapaMundiRpg9 {
         if (mapa.encontro_ultima_viagem) {
             const encontro = mapa.encontro_ultima_viagem;
             this.painel.append(grupo('rpg9-bloco rpg9-linha', no('p', 'Encontro da última viagem · ' + encontro.nome),
+                this.mesa.encontros.atalho('Revisar encontros'),
                 this.acao('Abrir cena do encontro', () => this.abrirCena(encontro.id))));
         }
         if (!locais.size) {
