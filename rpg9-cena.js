@@ -181,6 +181,7 @@ export class CenaRpg9 {
         }
         if (mesa.estado.modo === 'rpg9') {
             this.atualizarTatica = montarTatica(this);
+            this.atualizarElementos = mesa.sistema.montarElementos?.(this);
             this.ambientacao = new AmbientacaoRpg9(this);
             this.dialogos = new DialogosRpg9(this);
             this.segredos = new SegredosRpg9(this);
@@ -620,6 +621,7 @@ export class CenaRpg9 {
 
     atualizarControles() {
         this.atualizarTatica?.();
+        this.atualizarElementos?.();
         if (this.resultados && this.painel.isConnected && this.estadoResultados !== this.mesa.estado) {
             const aberto = this.resultados.firstChild?.open;
             const painel = this.mesa.sistema.painelResolucao(this.mesa);
