@@ -10,6 +10,19 @@ A branch `main` do GitHub é a fonte oficial. Este plano define escopo, priorida
 
 O GPT-6.3 Astra passa a ser a primeira opção nas etapas atribuídas ao Astra, com os mesmos níveis High e Extra High. A distribuição das etapas Sol Medium e Sol High segue a tabela do [AGENTS.md](../AGENTS.md#modelos-recomendados). A escolha leva em conta a franquia do Work e do Codex em velocidade Padrão. A OpenAI informa cerca de três vezes mais uso incluído para o Astra 6.3 que para o Astra 6.2 no Plus. A tabela oficial de estimativas para mensagens locais ainda coloca o Sol 6.2 em uma faixa comparável à do Astra 6.3. [Franquia do Work e Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Estimativas de uso](https://learn.chatgpt.com/docs/pricing?codex-pricing-plans=individual).
 
+## Auditorias gerais do projeto
+
+As auditorias são marcos de revisão cumulativa intercalados no roteiro de 51 etapas. Execute cada uma em um trabalho próprio, assim que a etapa que a antecede estiver implementada e testável. Use **GPT-6.3 Astra Extra High**, em velocidade **Padrão**, nas duas.
+
+| Marco | Momento | Cobertura |
+|---|---|---|
+| [Auditoria Geral 1](#auditoria-geral-1) | Entre as Etapas 18 e 19 | Revisões da base e Etapas 01–18, com foco na partida de ponta a ponta. |
+| [Auditoria Geral 2](#auditoria-geral-2) | Entre as Etapas 31 e 32 | Revisões da base e Etapas 01–31, com foco nas integrações das Etapas 19–31 e nas regressões da primeira auditoria. |
+
+Em cada auditoria, identifique o commit da `main` e o estado correspondente do Supabase. Confronte as regras canônicas com o que está implementado e publicado. Reaproveite o Laboratório de Testes, as contas existentes e as suítes pertinentes. Combine verificações do servidor com sessões práticas de mestre e jogador em desktop e celular. Registre quais fluxos foram exercitados, a cobertura que ficou pendente e o motivo.
+
+Entregue um relatório por gravidade com evidência, passos de reprodução, impacto e correções priorizadas. Registre no progresso a versão auditada, a conclusão e as pendências. Trate as correções em trabalho separado e use os resultados verificados como fonte para a Etapa 50 e para a consolidação da Etapa 51.
+
 ## Revisão da base — dX
 
 Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.
@@ -306,6 +319,12 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 
 **Critério de conclusão:** Evento recebido gera feedback uma vez, sem tráfego por quadro; desligar animações mantém a informação legível.
 
+### Auditoria Geral 1
+
+Após a Etapa 18 e antes da Etapa 19, audite a base e as Etapas 01–18. O fim da fase de interface permite acompanhar uma partida completa desde a preparação de uma ação até a resolução, o chat e o feedback visual.
+
+Verifique os percursos que ligam as etapas. Exercite o dado configurado, cartas estruturais e comuns, custos de PA e reservas, equipamento, condições e gatilhos, relógio e recargas, ações de NPCs e objetos de cena. Confira seleção de alvo, defesa, resistência independente, resposta aberta, revelação e ocultação com mapa e chat abertos, retomada após recarga e resolução concorrente sem cobrança duplicada. Inclua compatibilidade legada, isolamento de sala e cena, modos genérico e GURPS e arbitragem manual com dado avulso.
+
 ## Fase VI — Apresentação da aventura
 
 ### Etapa 19 — Cenários e ambientação
@@ -415,6 +434,12 @@ O `*` pode explicitar `(1*) — uma vez por cena` ou `(1*) — uma vez por pesso
 **Escopo:** Fases configuráveis por limiar de FV/FM/FE ou evento; liberar cartas, bônus, comportamento e mudança visual.
 
 **Critério de conclusão:** Chefe cruza limiar e entra na fase correta uma vez; mestre pode corrigir ou desativar transição.
+
+### Auditoria Geral 2
+
+Após a Etapa 31 e antes da Etapa 32, revise o acumulado até a Etapa 31. Priorize as mudanças desde a Auditoria Geral 1, reexecute os percursos críticos e confira as correções registradas. O fim do combate avançado permite verificar como exploração, relógio, encontros e combate compartilham o estado da campanha antes de expandir progressão e economia.
+
+Percorra uma aventura que passe por ambientação, diálogo, descoberta, viagem, encontro e combate. Confira permissões de descoberta e revelação, isolamento entre salas, continuidade do relógio e dos recursos entre cenas, alcance e áreas, efeitos ambientais, confirmação e custos em ações combinadas, controle e duração de invocações e transições de fase de chefes. Verifique aplicação única de custos, recompensas e transições, recuperação após recarga, desempenho e volume de sincronização na sessão, e a possibilidade de o mestre prosseguir manualmente.
 
 ## Fase IX — Progressão e economia
 

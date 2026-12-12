@@ -49,4 +49,6 @@ Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribui
 | GPT-6.3 Astra High | 01-A, 02, 10, 11, 12, 15, 17, 24, 27, 29, 30, 38, 40 |
 | GPT-6.3 Astra Extra High | 03, 28, 39, 42, 44, 50, 51 |
 
+Use **GPT-6.3 Astra Extra High**, em velocidade **Padrão**, também na [Auditoria Geral 1](docs/PLANO_DIRETOR_RPG9.md#auditoria-geral-1), após a Etapa 18, e na [Auditoria Geral 2](docs/PLANO_DIRETOR_RPG9.md#auditoria-geral-2), após a Etapa 31. Cada revisão cumulativa tem seu próprio relatório e registro no progresso.
+
 Para aproveitar a franquia incluída, prefira a velocidade Padrão. No Plus, a OpenAI informa cerca de três vezes mais uso incluído no GPT-6.3 Astra que no GPT-6.2 Astra em velocidade Padrão. Nos créditos comprados, ambos têm o mesmo preço por token nessa velocidade. O consumo varia conforme a tarefa e o esforço de raciocínio. Se o Astra 6.3 ainda não estiver disponível no seletor, use o Astra 6.2 com o esforço indicado. [Uso no Work e Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
