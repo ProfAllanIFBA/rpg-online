@@ -552,6 +552,37 @@ Em **Nova tabela**, use uma localidade do Mapa-múndi como **Região**. **Horár
 
 **Validação pendente.** Sessão autenticada do mestre no Pages, aparelho físico e aprovação do proprietário.
 
+## 27 · Posicionamento, alcance e áreas de efeito · Em validação — 12/12/2026
+
+**Configuração.** Na aba **Cena**, abra uma cena nomeada e ativa. Em **Regras táticas**, marque **Habilitar regras táticas nesta cena** e, se desejar, **Mostrar quadrícula**. Defina **Largura em unidades** e **Altura em unidades** e use **Salvar cena**. O padrão é desligado, com sugestão de 16 × 9 e sem grade. Cada dimensão aceita de 1 a 200 unidades inteiras. Salvar a escala cancela as propostas abertas da cena. A Mesa principal e as cenas sem escala mantêm a seleção manual.
+
+Em **Regras táticas → Ações da mesa**, escolha **Carta ou habilidade**, **Forma** e **Alcance em unidades** e use **Salvar regra da ação**. A regra vale para essa carta ou habilidade da mesa nas cenas com tática ativa. **Sem regra tática** é o padrão e remove a configuração. As sugestões iniciais são alcance 6, raio ou largura 2 e abertura 60°. Alcance, raio e largura aceitam de 0,01 a 300 unidades. A abertura aceita de 0,01° a 180°. A edição da regra muda a revisão da carta. Cancele propostas antigas dessa carta e abra a ação novamente.
+
+**Geometria.** O canto superior esquerdo é a origem do mapa. O servidor converte as coordenadas de cada pino (0 a 10.000 nos dois eixos) multiplicando cada fração pela dimensão correspondente. A distância é euclidiana, sem arredondamento para células. Cada célula mede 1 × 1. Para que as células apareçam quadradas, escolha dimensões na proporção do fundo. A grade só orienta a leitura. O zoom, o tamanho do avatar e a resolução da tela não alteram a medida. Conta o centro do pino, inclusive na borda (tolerância numérica de 0,00000001). Quem lança a ação fica fora da lista.
+
+| Forma | Ponto de mira e limite |
+|---|---|
+| Alvo único | Mire no pino. Se houver sobreposição, o mestre escolhe um único alvo. |
+| Círculo | O alcance vai do autor ao centro. O raio parte desse centro e pode alcançar alguém além do alcance de lançamento. |
+| Linha | A mira dá a direção. O retângulo parte do autor e vai até o alcance, com metade da largura total de cada lado. |
+| Cone | A mira dá a direção. O setor parte do autor e usa o alcance como raio e metade da abertura de cada lado. |
+
+**Uso.** Pela barra, pela ficha ou por **Personagens da cena**, prepare uma ação tática por vez. Mantenha a rolagem marcada. Em **Prévia no mapa**, toque no mapa ou use **Mirar em**. O tracejado mostra o alcance. A mira de linha e cone deve ser diferente da origem. **Propor ao mestre** guarda a pendência sem gastar recursos. O autor pode cancelar. O mestre também pode iniciar o uso. Em **Revisar alvos**, confira o custo, o dado, o mapa e a lista. Desmarque os poupados. Para acrescentar alguém de fora ou arbitrar uma mira fora de alcance, marque **Autorizar exceção de alcance ou área**. Somente o mestre pode propor uma mira além do alcance. A exceção não libera pinos ocultos, personagens de outra cena ou alvos inelegíveis. A recarga por pessoa exige a mesma pessoa no resultado.
+
+**Confirmar ação** reavalia a geometria. A mudança de um pino elegível, mesmo sem alterar a lista, pede outra revisão. **Cancelar proposta** encerra sem cobrar. Fechar a janela mantém uma proposta já enviada na Cena, inclusive após recarregar. Uma confirmação consome o uso, PA, reservas, recarga e doses uma vez. O acerto e a potência são compartilhados e conservam o dado do início da proposta. Cada ataque direcionado segue para defesa e **Resultados das cartas** separadamente. Consequências independentes sobre o usuário ou escolhidas separadamente entram no primeiro acerto aplicado. Ações sem ataque mantêm a lista confirmada na resolução. O dado avulso e o combate narrativo continuam disponíveis. A tática não altera os modos genérico e GURPS.
+
+**Roteiro.** No **Laboratório de Testes → Etapa 24 · Sob a fortaleza**, use **Explorador · Etapa 11** e **Bola de Fogo**. O [piloto](../supabase/tests/rpg9_27_laboratorio.sql) usa 16 × 9, quadrícula, alcance 6 e raio 2. Mire em **Personagem Etapa 24**. **Personagem Etapa 23** fica na borda. O pino oculto da Etapa 10 não deve aparecer. Mova o segundo alvo antes de confirmar, revise, desmarque-o e confirme. A carta custa 1 PA no primeiro uso e 1 FE. Confira a defesa e o dano à FV. Para repetir sem mapa, desabilite a regra da cena e use a seleção comum. Confira o saldo e os custos por repetição antes do próximo uso.
+
+**Evidências.** A [migração 20261212202832](../supabase/migrations/20261212202832_rpg9_tatica.sql) mantém as propostas em tabela privada com RLS, sem políticas de acesso direto. O acesso ocorre pelo contexto de cena. A [suíte 27](../supabase/tests/rpg9_27.sql) foi executada com reversão no Supabase, sob as identidades de mestre e convidado. Cobriu círculo, alcance excedido, bordas de linha e cone, habilidade estrutural **Pulso retardado**, ajuste de alvos, resistência, pino oculto, permissão de confirmação, tentativa pela operação antiga, cancelamento, mudança antes da confirmação e exceção. A troca de d7 para d20 preservou o d7 da proposta. Dois alvos compartilharam o acerto, com um registro de chat de uso e uma única cobrança. Repetir a aplicação não duplicou dano. A mesma carta funcionou sem pinos e sem contagem de PA. Passaram também as suítes 15, 16, 17, 25 e 26. Em Chromium local, os controles do mestre passaram com transporte simulado em 1280 px com mouse e 390 px com toque emulado, incluindo as três formas, cancelamento, nova revisão e ajuste da lista.
+
+**Publicação e piloto ao vivo.** A [PR 52](https://github.com/ProfAllanIFBA/rpg-online/pull/52) entrou na main em `6e241de`. A primeira leitura ainda retornou a versão anterior. Depois, o [GitHub Pages](https://profallanifba.github.io/rpg-online/) serviu os 12 arquivos de interface idênticos aos do commit, incluindo `mesa.html`, `rpg9.js?v=40`, `rpg9-modo.js?v=55`, `rpg9.css?v=28` e `rpg9-tatica.js?v=1`. No navegador autenticado do convidado, a barra abriu **Preparar Bola de Fogo → Prévia no mapa**. A mira em **Personagem Etapa 24** indicou 2 unidades e somente os dois NPCs liberados apareceram. Após **Propor ao mestre** e recarga, a pendência continuou na Cena com 2 PA e 2 FE.
+
+Na revisão pelo servidor com a identidade do mestre, os dois NPCs estavam dentro do círculo. O mestre manteve somente o da Etapa 24. O uso no d20 produziu um ataque e uma mensagem de carta. Após a confirmação inicial e um reenvio, duas novas confirmações da mesma proposta se sobrepuseram em conexões PostgreSQL distintas. A segunda aguardou cerca de 7,7 segundos pelo bloqueio da primeira. Ambas retornaram a proposta confirmada. A contagem final continuou em um ataque, uma mensagem e custo de 1 PA e 1 FE. O convidado recarregou a página e viu 1 PA e 1 FE, uma carta no chat, **Rolar d20 avulso** e o próximo uso indisponível por exigir 2 PA. O NPC obteve 3 contra acerto 11, perdeu 6 FV e ficou com 8 FV. Para repetir o piloto, confira a renovação de PA no próximo turno.
+
+**Duas primeiras confirmações concorrentes.** Para o segundo ensaio, o **Personagem Etapa 23** recebeu a mesma carta no Laboratório e lançou **Bola de Fogo**. A revisão sugeriu dois alvos e o mestre manteve somente o Explorador. A primeira conexão confirmou e segurou o bloqueio da sala até o fim da transação. A segunda leu a proposta ainda pendente e aguardou cerca de 4,6 segundos. Ambas retornaram **confirmada**. Ficaram um ataque, uma mensagem de uso e um débito de 1 PA e 1 FE (de 2 para 1 PA e de 14 para 13 FE). Pelo Pages, o convidado usou **Esquivar · 1d + A · 0 PA → Confirmar defesa**. O resultado foi 14 + 2 = 16 contra 11, sem dano. Ambas as ações foram encerradas.
+
+**Pendências.** Teste do mestre autenticado no Pages, toque em aparelho físico e aprovação do proprietário.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -583,7 +614,7 @@ Em **Nova tabela**, use uma localidade do Mapa-múndi como **Região**. **Horár
 | 24 | Exploração em primeira pessoa | Em validação | Masmorra de três ambientes no Laboratório. Posição, sigilo, interação e concorrência verificados. |
 | 25 | Exploração, segredos e descobertas | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
 | 26 | Encontros aleatórios e eventos preparados | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
-| 27 | Posicionamento, alcance e áreas de efeito | Planejada | — |
+| 27 | Posicionamento, alcance e áreas de efeito | Em validação | Bola de Fogo no Laboratório. Aguarda aprovação do proprietário. |
 | 28 | Interações elementais e ambientais | Planejada | — |
 | 29 | Técnicas combinadas entre personagens | Planejada | — |
 | 30 | Invocações, familiares e companheiros | Planejada | — |

@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 27 · Posicionamento, alcance e áreas de efeito
+
+- **Cena → Regras táticas** configura a escala e a quadrícula da cena e o alcance de cartas e habilidades. A barra abre a prévia de alvo único, círculo, linha ou cone. Sem configuração, a ação conserva o fluxo anterior.
+- **Revisar alvos** permite ajustar a seleção e autorizar exceções. O servidor verifica posições, sigilo e elegibilidade antes de cobrar. Uma única rolagem alimenta as defesas individuais.
+- Migração `20261212202832` e [PR 52](https://github.com/ProfAllanIFBA/rpg-online/pull/52). O Pages serviu os 12 arquivos da interface, incluindo `rpg9.js?v=40`. No Laboratório, o convidado propôs **Bola de Fogo**, recarregou e conferiu o saldo após o ajuste do mestre. Confirmações concorrentes de uma proposta pendente preservaram um ataque, uma cobrança e uma mensagem. O convidado defendeu o ataque do NPC no Pages. Passaram as suítes 15–17 e 25–27 e os ensaios com mouse e toque emulado. [Controles, geometria, roteiro e pendências](PROGRESSO.md#27--posicionamento-alcance-e-áreas-de-efeito--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 26 · Encontros aleatórios e eventos preparados
 
 - **Encontros e eventos** reúne tabelas por região, janelas de horário, intervalo narrativo, sorteios com o dado da mesa e eventos com elenco preparado. O mestre pode escolher, substituir, ignorar ou confirmar a proposta.
