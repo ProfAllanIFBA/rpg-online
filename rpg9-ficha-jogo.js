@@ -1,9 +1,9 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=41';
+import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=42';
 import { estruturasDaFicha } from './rpg9-estruturas.js?v=18';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=40';
-import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=11';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=41';
+import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
 import { situacaoFicha } from './rpg9-aventura.js?v=23';
 import { mostrarDefesas } from './rpg9-defesas.js?v=18';
@@ -47,13 +47,71 @@ function resumo(mesa, ficha) {
 function cartasReveladas(mesa, id) {
     const cartas = (mesa.estado.cartas_em_jogo ?? []).filter(c => c.ficha_id === id);
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas reveladas'));
-    if (cartas.length) painel.append(grupo('rpg9-miniaturas', ...cartas.map(c =>
-        mesa.sistema.miniaturaCarta(mesa, c, { reveladaPor: id }))));
+    if (cartas.length) painel.append(grupo('rpg9-miniaturas', ...cartas.map(c => {
+        const miniatura = mesa.sistema.miniaturaCarta(mesa, c, { reveladaPor: id });
+        if (!mesa.estado.mestre) return miniatura;
+        const { cena_acoes, sessao_ativa_id } = mesa.estado;
+        return grupo('rpg9-pilha', miniatura, botao('Ocultar', b => mesa.executar(b, async () => {
+            await mesa.operar('ocultar_carta', { ficha_id: id, carta_id: c.carta_id, cena_acoes, sessao_id: sessao_ativa_id });
+            atualizarFichaDeJogo(mesa, true);
+        })));
+    })));
     else painel.append(textoVazio('Nenhuma carta revelada por este personagem na cena.'));
     return painel;
 }
 
-function condicaoAtual(mesa, id, ficha, pino, voltar) {
+function visibilidade(mesa, ficha, opcoes) {
+    const e = mesa.estado;
+    const painel = grupo('rpg9-pilha', no('h3', 'Visibilidade na cena'),
+        no('small', 'Vale para os outros jogadores desta cena. O mestre e o dono mantêm acesso à ficha.'));
+    const pedido = { ficha_id: ficha.id, revisao: opcoes.revisao, cena_id: mesa.cenaId ?? null,
+        sessao_id: e.sessao_ativa_id, cena_acoes: e.cena_acoes };
+    for (const [campo, nome] of [['geral', 'Estado geral'], ['reservas', 'FV, FM e FE'],
+        ['atributos', 'Atributos Base e Atual'], ['estruturas', 'Raça, arquétipo e habilidades'],
+        ['usos', 'Revelar cartas ao usar']]) {
+        const aberto = opcoes[campo];
+        const alternar = botao(aberto ? 'Sim' : 'Não', b => mesa.executar(b, async () => {
+            await mesa.operar('visibilidade_ficha', { ...pedido, campo, mostrar: !aberto });
+            atualizarFichaDeJogo(mesa, true);
+            mesa.fichaJogo.querySelector('[data-visibilidade="' + campo + '"]')?.focus({ preventScroll: true });
+        }));
+        alternar.setAttribute('role', 'switch');
+        alternar.setAttribute('aria-label', nome);
+        alternar.setAttribute('aria-checked', String(aberto));
+        alternar.dataset.visibilidade = campo;
+        painel.append(grupo('rpg9-linha', no('span', nome), alternar));
+    }
+    painel.append(no('small', 'A última opção vale para os próximos usos. Para retirar cartas já expostas, use Cartas reveladas.'),
+        no('h3', 'Condições'));
+    const efeitos = e.efeitos.filter(x => x.ativo && !x.carta_id && (x.cena_id ?? null) === (mesa.cenaId ?? null)
+        && x.alvos.some(a => a.id === ficha.id && a.ativo));
+    for (const x of efeitos) {
+        const alternar = botao(x.publico ? 'Ocultar da Cena' : 'Mostrar na Cena', b => mesa.executar(b, async () => {
+            await mesa.operar('visibilidade_efeito', { id: x.id, publico: !x.publico });
+            atualizarFichaDeJogo(mesa, true);
+        }));
+        painel.append(grupo('rpg9-linha', no('span', nomeDoEfeito(x)), alternar));
+    }
+    painel.append(no('small', efeitos.length ? 'A alteração vale para todos os alvos desta condição.' : 'Nenhuma condição ativa da cena.'));
+    return painel;
+}
+
+function dadosPublicos(painel, dados) {
+    if (dados.estado) painel.append(no('strong', dados.estado));
+    if (dados.forcas) painel.append(grupo('rpg9-reservas-visuais', ...reservas.map(([sigla, nome]) =>
+        barra(sigla, nome, dados.forcas[sigla].atual, dados.forcas[sigla].maximo))));
+    if (dados.atributos) {
+        const lista = no('dl', null, 'rpg9-atributos-visuais');
+        for (const [sigla, nome] of atributos) {
+            const base = dados.atributos[sigla] ?? '—';
+            const atual = dados.atuais?.[sigla] ?? base;
+            lista.append(grupo('rpg9-atributo-visual', no('dt', nome), no('dd', base + ' / ' + atual)));
+        }
+        painel.append(no('h3', 'Atributos · Base / Atual'), lista);
+    }
+}
+
+function condicaoAtual(mesa, id, ficha, voltar) {
     const painel = grupo('rpg9-pilha', no('h3', 'Condição atual'));
     if (ficha) {
         const efeitos = efeitosNaFicha(mesa, ficha, voltar);
@@ -63,9 +121,9 @@ function condicaoAtual(mesa, id, ficha, pino, voltar) {
         if (efeitos) painel.append(efeitos);
         if (condicoes) painel.append(condicoes);
     } else {
-        if (pino.fora) painel.append(no('strong', 'Fora de jogo'));
+        dadosPublicos(painel, mesa.estado.consultas[id]);
         for (const efeito of mesa.estado.efeitos ?? []) {
-            if (!efeito.ativo || !efeito.visivel_na_cena || !efeito.alvos.some(a => a.id === id && !a.encerrado)) continue;
+            if (!efeito.ativo || !efeito.visivel_na_cena || !efeito.alvos.some(a => a.id === id && a.ativo)) continue;
             const abrir = botao(nomeDoEfeito(efeito), b => abrirEfeito(mesa, efeito.numero, b, voltar), 'rpg9-link');
             const ajuda = ajudaNaCondicao(mesa, efeito);
             painel.append(grupo('rpg9-bloco', abrir, ...(ajuda ? [ajuda] : [])));
@@ -86,7 +144,7 @@ export function fecharFichaDeJogo(mesa) {
 export function abrirFichaDeJogo(mesa, id, secao = 'personagem') {
     const ficha = fichaAutorizada(mesa, id);
     const pino = mesa.cena.estado?.pinos.find(p => p.id === id);
-    if (!ficha && !pino) return;
+    if (!ficha && (!pino || !mesa.estado.consultas?.[id])) return;
     if (mesa.dialogo.open) mesa.dialogo.close();
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) secao = 'condicoes';
     const mesma = mesa.consultaFichaJogo?.id === id && mesa.consultaFichaJogo.cena === mesa.cenaId;
@@ -108,10 +166,12 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const { id, cena, secao } = consulta;
     const ficha = fichaAutorizada(mesa, id);
     const pino = mesa.cena.estado?.pinos.find(p => p.id === id);
-    if (cena !== mesa.cenaId || (!ficha && !pino)) return fecharFichaDeJogo(mesa);
+    const dados = mesa.estado.consultas?.[id];
+    const administrar = mesa.estado.mestre && ficha?.na_cena && dados && mesa.estado.pode_agir_cena;
+    if (cena !== mesa.cenaId || (!ficha && (!pino || !dados)) || (secao === 'visibilidade' && !administrar)) return fecharFichaDeJogo(mesa);
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) return fecharFichaDeJogo(mesa);
     const painel = mesa.fichaJogo;
-    if (painel.querySelector('[aria-busy="true"]') && !concluiu) {
+    if (ficha && painel.querySelector('[aria-busy="true"]') && !concluiu) {
         return;
     }
     const e = mesa.estado;
@@ -120,12 +180,12 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const contexto = [e.mestre, e.sessao_ativa_id, e.turno, e.cena_acoes, e.turnos_ativos];
     const mesmosControles = consulta.contexto === JSON.stringify(contexto) && consulta.body?.dataset.secao === secao;
     const acervo = new Set([...(ficha?.mao ?? ficha?.cartas ?? []), ...(ficha?.acoes_basicas ?? [])]);
-    const assinatura = JSON.stringify([contexto, secao, nome, retrato, ficha, pino?.fora, mesa.cena.ativo, e.dado_livre, e.vez,
+    const assinatura = JSON.stringify([contexto, secao, nome, retrato, ficha, dados, pino?.fora, mesa.cena.ativo, e.dado_livre, e.vez,
         e.pode_agir_cena, e.alvos_ataque, e.testes_pendentes?.map(t => t.pode_rolar),
         e.cartas_em_jogo?.filter(c => c.ficha_id === id),
         e.efeitos?.filter(efeito => efeito.alvos.some(a => a.id === id)),
         ficha && e.cartas.filter(c => acervo.has(c.id)),
-        ficha && e.estruturas?.filter(m => m.id === ficha.raca_id || m.id === ficha.arquetipo_id)]);
+        e.estruturas?.filter(m => m.id === (ficha ?? dados).raca_id || m.id === (ficha ?? dados).arquetipo_id)]);
     if (!concluiu && assinatura === consulta.assinatura) return;
     consulta.assinatura = assinatura;
     consulta.contexto = JSON.stringify(contexto);
@@ -139,6 +199,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const links = [];
     if (ficha) links.push(['personagem', 'Personagem'], ['acoes', 'Cartas e habilidades']);
     links.push(['condicoes', 'Condição atual'], ['cartas', 'Cartas reveladas']);
+    if (administrar) links.push(['visibilidade', 'Visibilidade']);
     const nav = no('nav', null, 'rpg9-acoes');
     nav.setAttribute('aria-label', 'Seções da ficha de jogo');
     for (const [chave, rotulo] of links) {
@@ -170,8 +231,14 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     if (secao === 'acoes') corpo.append(acoesDaFicha(mesa, ficha, () => {
         if (mesa.consultaFichaJogo === consulta) atualizarFichaDeJogo(mesa, true);
     }), estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
-    if (secao === 'condicoes') corpo.append(condicaoAtual(mesa, id, ficha, pino, voltar));
-    if (secao === 'cartas') corpo.append(cartasReveladas(mesa, id));
+    if (secao === 'condicoes') corpo.append(condicaoAtual(mesa, id, ficha, voltar));
+    if (secao === 'visibilidade') corpo.append(visibilidade(mesa, ficha, dados));
+    if (secao === 'cartas') {
+        corpo.append(cartasReveladas(mesa, id));
+        if (!ficha && (dados.raca_id || dados.arquetipo_id)) {
+            corpo.append(estruturasDaFicha(mesa, dados, h => regrasDaCarta(h, e), true));
+        }
+    }
     if (e.mestre && ficha?.na_cena && e.pode_agir_cena !== false && secao === 'personagem') {
         corpo.append(grupo('rpg9-bloco', no('h3', 'Intervenção do mestre'),
             botao('Aplicar efeito em ' + nome, () => mesa.sistema.aplicarEfeito(mesa, id))));

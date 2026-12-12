@@ -4,7 +4,7 @@ import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=11';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],

@@ -297,6 +297,30 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 **Limites.** As miniaturas do chat cobrem até as 100 últimas mensagens vinculadas a usos na conversa da cena atual. Mensagens históricas sem vínculo de carta conservam sua apresentação textual. Cartas antigas com imagem e sem miniatura própria mostram a identificação na miniatura e carregam a imagem completa ao abrir. A validação autenticada do proprietário no site e a aprovação da etapa estão pendentes.
 
 
+### 15 — Visibilidade dinâmica das informações · Em validação · 12/12/2026
+
+**Mestre.** Em **Cena → Personagens da cena**, abra a ficha e escolha **Visibilidade**. Também é possível usar o avatar e **Ver ficha completa**. Cada alteração vale para aquela ficha e para os demais jogadores participantes da cena. O mestre e o proprietário continuam com a ficha completa. Uma alteração feita sobre uma revisão antiga é recusada.
+
+| Controle | Padrão | O que o outro jogador pode consultar |
+|---|---|---|
+| Estado geral | Sim | **Ferido** quando os FV registrados estão abaixo do máximo. **Imobilizado** tem prioridade se uma condição pública ativa bloqueia o movimento. Uma restrição privada não gera esse rótulo. Sem estado aplicável, nenhum rótulo é exibido. |
+| FV, FM e FE | Não | Valores atuais com os ajustes ativos e máximos das três reservas. |
+| Atributos Base e Atual | Não | Os nove pares Base / Atual. Se Atual estiver em branco, vale a Base. |
+| Raça, arquétipo e habilidades | Não | Vínculos, passivos e regras das ações ativas em **Cartas reveladas**. Consultar uma estrutura não dá controle da ficha. |
+| Revelar cartas ao usar | Sim | Os próximos usos expõem as cartas. Para uma jogada reservada, desative antes de usar e oculte as cartas já expostas. Reative para retomar a divulgação automática. |
+
+**Cartas e condições.** Para divulgar uma carta manualmente, use **Cena → Cartas e condições em jogo → Revelar carta**. Use **Ocultar** na lista ou em **Cartas reveladas** na ficha do mestre. Uma regra também pode ser conhecida por outro vínculo legítimo, como a própria Mão. Para uma condição, use **Mostrar na Cena** ou **Ocultar da Cena** na seção **Visibilidade**. Essa escolha vale para todos os alvos da mesma condição. A consulta de terceiros exibe apenas os alvos visíveis com a condição ativa. Notas e inventário de terceiros ficam de fora. O Monte mantém a proteção configurada na mesa.
+
+**Demonstração.** No **Laboratório de Testes → Etapa 12 · Pátio de treino**, abra as opções de **Personagem Etapa 15** com clique direito ou toque seguido de **Opções**. Como convidado, mantenha **Ver condição atual** aberta. O estado inicial é **Ferido**, com a condição pública **Faixa de treino**. Quando o mestre libera **FV, FM e FE**, aparecem **7/12 FV**. Ao ocultar as reservas, volta a aparecer apenas o estado geral e a condição pública. Libere os atributos para conferir **Força 3 / 1**. Em **Ver cartas reveladas**, amplie **Sinal de treino**. Libere as estruturas para ler **Postura de treino** e o passivo do arquétipo, sem botão de uso por terceiros. O piloto ficou com os padrões restaurados. O roteiro está no chat da cena e no principal.
+
+**Servidor e sincronização.** Na branch `etapa-15-visibilidade`, a [migração de visibilidade](../supabase/migrations/20261212105231_rpg9_visibilidade_dinamica.sql) e o [ajuste de referências](../supabase/migrations/20261212105938_rpg9_visibilidade_referencias.sql) foram aplicados no Supabase. As consultas parciais vêm agrupadas no estado da mesa. O acesso à cena nomeada exige elenco participante, cena aberta e sessão ativa para jogadores. A leitura de cartas, miniaturas e efeitos é revalidada no servidor. As tabelas privadas têm RLS e nenhum acesso direto dos clientes. As permissões da mesa principal são limpas ao mudar a sessão ou iniciar outra cena de ações. A ficha, a ampliação e o chat usam os avisos existentes, sem consulta periódica. Para as jogadas, um aviso sem conteúdo solicita a página recente do histórico aos jogadores, agrupando os eventos da transação.
+
+**Chat e limites.** O mestre conserva o histórico completo. Jogadores recebem resumos de resultados e referências autorizadas, com detalhes próprios quando identificados. Lançamentos automáticos sem resumo seguro, inclusive antigos, podem aparecer como **Registro da mesa · detalhes reservados**. O texto livre escrito pelos participantes continua visível no chat correspondente. A revogação retira a consulta atual e as referências futuras. Ela não recolhe informações que alguém já leu, copiou ou imprimiu. Permanecem os limites de miniaturas da Etapa 14.
+
+**Validação.** A [suíte 15](../supabase/tests/rpg9_15.sql) usa o mestre, os donos de Allan1 e Allan2 e um participante fora do elenco. Verificou permissões diretas, RLS de eventos, efeitos por número, uso reservado, miniaturas, ocultação, estruturas, Monte protegido, saldo, revisão desatualizada e isolamento de sala e cena. As suítes 05 e 12–15 passaram com reversão, incluindo o dado avulso e as verificações de modo genérico e GURPS da 05. A suíte 11 passou após a primeira migração. As suítes 05 e 11 isolaram as cenas abertas dentro da transação. Em Chromium local a 1366 e 390 px, a página da mesa usou respostas do Supabase e as mudanças do mestre foram enviadas às operações reais do piloto. Foram verificados mouse, toque emulado, ficha própria, consulta aberta, entrada posterior, recarga, retirada da miniatura no chat e fechamento da carta, estrutura e condição abertas. A autenticação do navegador e os avisos de atualização foram simulados. Faltam a conferência entre sessões autenticadas no site publicado e a aprovação do proprietário. Os indicadores nos pinos ficam para a Etapa 16.
+
+## Quadro de etapas
+
 | Etapa | Funcionalidade | Estado | Notas |
 |---|---|---|---|
 | 01 | Cartas estruturais, template piloto e vínculos obrigatórios | Em validação | 01-A aprovada. 01-B em validação. |
@@ -313,7 +337,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 12 | Interface integrada de jogo | Em validação | Ações clicáveis, custo e disponibilidade durante a partida. Resistência Avulsa com confirmação, ajuste ou nova rolagem no chat. Lista Personagens da cena para mestre, com PA e acesso por ficha; jogador mantém Usar carta e vê abaixo do mapa as condições próprias e as de outros alvos que pode ajudar. |
 | 13 | Ficha visual de personagens, NPCs e criaturas | Em validação | Ficha de jogo acessível pelo avatar, com cartas e ação rápida. Lista do mestre e avatar abrem a mesma ficha de jogo. Menu no avatar para consultas autorizadas, seleção de alvo e acesso a defesas/resistências pendentes da Etapa 12. |
 | 14 | Miniaturas e visualização das cartas | Em validação | Miniaturas autorizadas na ficha, na cena e no chat. Ampliação HTML, PA compacto e anexo de impressão para regras extensas. Piloto no Laboratório de Testes. |
-| 15 | Visibilidade dinâmica das informações | Planejada | Consulta de cartas reveladas, condições públicas e estado geral por avatar. Reservas exatas e atributos de outras fichas dependem de liberação do mestre. |
+| 15 | Visibilidade dinâmica das informações | Em validação | Controles na ficha do mestre, consulta por avatar, projeção por cena e chat protegido. Demonstração no Pátio de treino. |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
 | 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta. GPT-6.3 Astra High. |
 | 18 | Eventos e feedback visual | Planejada | — |

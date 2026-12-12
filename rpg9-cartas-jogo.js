@@ -1,4 +1,4 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=41';
+import { visualDaCarta } from './rpg9-fichas.js?v=42';
 import { imprimirCartas } from './rpg9-impressao.js?v=7';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
@@ -19,9 +19,10 @@ function cartaDisponivel(mesa, id, { reveladaPor, ficha, modelo, personagem } = 
     if (reveladaPor) return e.cartas_em_jogo?.find(c => c.carta_id === id && c.ficha_id === reveladaPor);
     if (personagem || modelo || ficha) {
         const atual = e.fichas.find(f => f.id === (personagem || ficha) && (e.mestre || f.dono_id === e.eu));
-        if (!atual) return null;
         if (personagem) return atual;
-        const estruturas = e.estruturas?.filter(m => m.id === atual.raca_id || m.id === atual.arquetipo_id);
+        const vinculos = atual ?? (!e.mestre && e.consultas?.[ficha]);
+        if (!vinculos) return null;
+        const estruturas = e.estruturas?.filter(m => m.id === vinculos.raca_id || m.id === vinculos.arquetipo_id);
         if (modelo) return estruturas?.find(m => m.id === id);
         return estruturas?.flatMap(m => m.habilidades).find(h => h.id === id);
     }
@@ -137,7 +138,8 @@ async function abrirNaMesa(mesa, id, controle, origem) {
     const chave = contexto(mesa);
     const autorizada = () => {
         const atual = cartaDisponivel(mesa, id, origem);
-        return contexto(mesa) === chave && atual && atual.revisao === carta.revisao;
+        return contexto(mesa) === chave && atual && atual.revisao === carta.revisao
+            && (!origem.modelo || JSON.stringify(atual) === JSON.stringify(carta));
     };
     fecharCartaDeJogo(mesa);
     const painel = no('aside', null, 'rpg9-consulta-carta rpg9-pilha');
