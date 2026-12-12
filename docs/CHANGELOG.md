@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Planejamento · GPT-6.3 Astra
+
+- Nas etapas atribuídas ao Astra, o GPT-6.3 passa a ser a primeira opção com os esforços High e Extra High já definidos. As etapas Sol Medium e Sol High conservam suas recomendações.
+- A revisão considera a franquia incluída no Work e no Codex em velocidade Padrão. A alteração é documental e mantém o escopo, a ordem e o estado das 51 etapas. [Plano Diretor](PLANO_DIRETOR_RPG9.md#recomendações-de-modelos--12122026).
+
 ## 11/12/2026 — Etapa 14 · Miniaturas e visualização das cartas
 
 - Ficha, cena e chat abrem cartas autorizadas em um painel HTML que mantém o mapa e o chat disponíveis. Personagem, raça e arquétipo ganham ampliação própria. As regras completas e os controles de jogo permanecem na ficha.

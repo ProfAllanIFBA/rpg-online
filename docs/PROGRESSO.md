@@ -4,6 +4,8 @@ Atualização inicial: 02/12/2026. Fonte do escopo: [Plano diretor](PLANO_DIRETO
 
 Revisão documental de 11/12/2026: o plano passa a ter 51 etapas, mantendo 01–49 e as 14 fases. A nova Etapa 50 é dedicada à documentação enciclopédica para mestres e IAs; a antiga Etapa 50 (consolidação e lançamento) passa a ser a Etapa 51. Ambas recomendam Astra Extra High. Os registros históricos das revisões anteriores conservam a numeração original. Nenhuma implementação ou teste funcional decorre desta revisão.
 
+Revisão documental de 12/12/2026: GPT-6.3 Astra passa a ser a recomendação para as etapas Astra, com o esforço já definido. As etapas Sol seguem a tabela do [AGENTS.md](../AGENTS.md#modelos-recomendados). Os estados das etapas seguem conforme os registros abaixo.
+
 Estados permitidos: **Planejada**, **Em desenvolvimento**, **Implementada** (código incorporado), **Em validação** (testes práticos pendentes), **Aprovada** (aprovação explícita do proprietário). Registrar bloqueios e trabalho parcial nas notas, sem declarar aprovação por inferência.
 
 Etapa 00: documentação preparada para incorporação à main; nenhuma modificação funcional. Após merge, a documentação é considerada incorporada. Aprovação do proprietário ainda não registrada.
@@ -313,7 +315,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 14 | Miniaturas e visualização das cartas | Em validação | Miniaturas autorizadas na ficha, na cena e no chat. Ampliação HTML, PA compacto e anexo de impressão para regras extensas. Piloto no Laboratório de Testes. |
 | 15 | Visibilidade dinâmica das informações | Planejada | Consulta de cartas reveladas, condições públicas e estado geral por avatar. Reservas exatas e atributos de outras fichas dependem de liberação do mestre. |
 | 16 | Mapa com indicadores de jogo | Planejada | — |
-| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta; Astra High. |
+| 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta. GPT-6.3 Astra High. |
 | 18 | Eventos e feedback visual | Planejada | — |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
@@ -346,8 +348,8 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 47 | Conjuntos de cartas e expansões | Planejada | — |
 | 48 | Simulador de regras e balanceamento | Planejada | — |
 | 49 | Integração entre RPG físico e digital | Planejada | — |
-| 50 | Documentação enciclopédica e referência para IAs | Planejada | Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. Astra Extra High. |
-| 51 | Consolidação e lançamento da Primeira Edição | Planejada | Escopo integral da antiga Etapa 50, com revisão final da documentação enciclopédica conforme a versão lançada. Astra Extra High. |
+| 50 | Documentação enciclopédica e referência para IAs | Planejada | Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. GPT-6.3 Astra Extra High. |
+| 51 | Consolidação e lançamento da Primeira Edição | Planejada | Escopo integral da antiga Etapa 50, com revisão final da documentação enciclopédica conforme a versão lançada. GPT-6.3 Astra Extra High. |
 
 ## Linha de base anterior à Etapa 00
 
