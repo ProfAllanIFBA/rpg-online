@@ -200,11 +200,12 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="rpg9-preferencias.css?v=1" media="screen">
 </head>
 
 <body>
 
-    <a href="salas.html">← Sair da mesa (voltar às salas)</a>
+    <a class="mesa-voltar" href="salas.html">← Sair da mesa (voltar às salas)</a>
 
     <h1 id="tituloMesa">Mesa privada</h1>
 
@@ -276,6 +277,7 @@
                         <div id="cabecalhoTituloChat">
                             <h2 id="tituloChat" hidden>Chat da mesa</h2>
                         </div>
+                        <button id="alternarHistoricoChat" type="button" hidden aria-controls="historicoChat"></button>
                         <div class="fonte-chat">
                             <label for="tamanhoChat">Fonte do chat</label>
                             <select id="tamanhoChat">
@@ -287,16 +289,18 @@
                         </div>
                     </div>
                     <section id="dadosCena" aria-label="Dados da cena" hidden></section>
-                    <button type="button" id="voltarChatAtual" hidden>Voltar ao chat atual</button>
-                    <div class="acoes-historico" role="group" aria-label="Histórico do chat">
-                        <button type="button" id="verArquivoChat" hidden>Ver arquivo</button>
-                        <button type="button" id="arquivarChat" hidden>Arquivar chat</button>
-                        <button type="button" id="apagarChat" hidden>Apagar chat</button>
-                    </div>
-                    <button type="button" id="chatAnterior" hidden>Carregar mensagens anteriores</button>
                     <p id="avisoChatRpg9" role="status" hidden></p>
                     <section id="testesChat" aria-label="Pendências da cena" hidden></section>
-                    <div id="chat" aria-label="Histórico da mesa"></div>
+                    <div id="historicoChat">
+                        <button type="button" id="voltarChatAtual" hidden>Voltar ao chat atual</button>
+                        <div class="acoes-historico" role="group" aria-label="Histórico do chat">
+                            <button type="button" id="verArquivoChat" hidden>Ver arquivo</button>
+                            <button type="button" id="arquivarChat" hidden>Arquivar chat</button>
+                            <button type="button" id="apagarChat" hidden>Apagar chat</button>
+                        </div>
+                        <button type="button" id="chatAnterior" hidden>Carregar mensagens anteriores</button>
+                        <div id="chat" aria-label="Histórico da mesa"></div>
+                    </div>
 
                     <input id="mensagem"
                            placeholder="Digite sua mensagem..."
@@ -343,6 +347,7 @@
         let carregandoParticipantes = false;
         let modoRpg9 = false;
         let mesaComoVisitante = true;
+        let usuarioMesa;
         let campanhaAtual = null;
         let sessaoDoChat;
         let chatEmConsulta = false;
@@ -370,26 +375,6 @@
             aplicarTamanhoChat();
             try { localStorage.setItem('rpg-online-fonte-chat', tamanhoChat.value); } catch {}
         });
-
-        function configurarPainelParticipantes(usuario) {
-            const chave = 'rpg9-painel-participantes:' + usuario;
-            const botao = el('alternarParticipantes');
-            const layout = botao.closest('.layout-mesa');
-            const aplicar = recolhido => {
-                layout.classList.toggle('participantes-recolhidos', recolhido);
-                botao.setAttribute('aria-expanded', String(!recolhido));
-                const acao = recolhido ? 'Expandir participantes' : 'Recolher participantes';
-                botao.setAttribute('aria-label', acao);
-                botao.title = acao;
-            };
-            botao.hidden = false;
-            try { aplicar(localStorage.getItem(chave) === 'recolhido'); } catch { aplicar(false); }
-            botao.addEventListener('click', () => {
-                const recolhido = botao.getAttribute('aria-expanded') === 'true';
-                aplicar(recolhido);
-                try { localStorage.setItem(chave, recolhido ? 'recolhido' : 'aberto'); } catch {}
-            });
-        }
 
         function mudarCena(ativa, dados) {
             document.body.classList.toggle('mesa-vendo-cena', ativa);
@@ -455,7 +440,7 @@
         function status(texto, cor = '#aaaaaa') {
 
             el('status').textContent = texto;
-            el('status').style.color = cor;
+            el('status').style.color = ({ '#aaaaaa': 'var(--mesa-suave, #aaaaaa)', '#4ade80': 'var(--mesa-sucesso, #4ade80)', '#ff7777': 'var(--mesa-erro, #ff7777)' })[cor] ?? cor;
         }
 
         // =============================================
@@ -691,7 +676,7 @@
 
                 nome.textContent = item.jogador + ': ';
 
-                nome.style.color = '#d4af37';
+                nome.style.color = 'var(--mesa-destaque, #d4af37)';
 
                 linha.style.whiteSpace = 'pre-wrap';
                 linha.append(nome);
@@ -967,6 +952,7 @@
                     throw new Error('Sessão não encontrada.');
                 }
 
+                usuarioMesa = data.session.user.id;
                 mesaComoVisitante = data.session.user.is_anonymous === true;
                 const acesso = await banco.rpc(
                     'estado_da_mesa',
@@ -978,7 +964,7 @@
                 modoRpg9 = acesso.data.modo === 'rpg9';
                 if (modoRpg9) {
                     document.body.classList.add('mesa-rpg9');
-                    configurarPainelParticipantes(data.session.user.id);
+                    tamanhoChat.closest('.fonte-chat').hidden = true;
                 }
                 const modoGurps = acesso.data.modo === 'gurps';
                 el('painelDadosGenericos').hidden = modoRpg9;
@@ -989,15 +975,15 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=34'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=51').then(m => m.sistema)
+                    import('./rpg9.js?v=35'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=52').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');
                 elemento.setAttribute('aria-label', nome);
                 campanhaAtual = new MesaCampanha({ banco, sala, elemento, estado: acesso.data, mostrar,
                     mudarChat: mudarChatDaSessao, mudarCena, atualizarAtalhos, testesChat: el('testesChat'),
-                    feedbackChat: el('cabecalhoTituloChat'), sistema });
+                    feedbackChat: el('cabecalhoTituloChat'), usuario: usuarioMesa, sistema });
 
                 // Canal de chat separado do canal de presenca.
 
@@ -1062,8 +1048,9 @@
             }
         }
 
-        banco.auth.onAuthStateChange(evento => {
+        banco.auth.onAuthStateChange((evento, sessao) => {
             if (evento === 'SIGNED_OUT') window.location.replace('salas.html');
+            else if (modoRpg9 && sessao?.user.id && sessao.user.id !== usuarioMesa) window.location.reload();
         });
 
         el('voltarChatAtual').addEventListener('click', () => campanhaAtual?.verSessao());

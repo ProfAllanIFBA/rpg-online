@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
-import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=1';
+import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=2';
 import { DialogosRpg9 } from './rpg9-dialogos.js?v=1';
 import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 
@@ -82,12 +82,13 @@ export class CenaRpg9 {
         this.diminuir.setAttribute('aria-label', 'Diminuir zoom');
         this.aumentar = botao('+', () => this.mudarZoom(this.zoom + 1));
         this.aumentar.setAttribute('aria-label', 'Aumentar zoom');
-        this.telaCheia = botao('Tela cheia', () => this.alternarTelaCheia());
+        this.telaCheia = botao('Tela cheia do mapa', () => this.alternarTelaCheia());
         const navegacao = grupo('rpg9-acoes rpg9-cena-navegacao', this.diminuir, this.aumentar, this.telaCheia);
         this.palco = grupo('rpg9-cena-palco', this.area, navegacao);
         document.addEventListener('fullscreenchange', () => this.atualizarTelaCheia());
         this.palco.addEventListener('keydown', evento => {
             if (evento.key === 'Escape' && this.palco.classList.contains('rpg9-cena-expandida')) {
+                evento.preventDefault();
                 this.atualizarTelaCheia(false);
             }
         });
@@ -103,14 +104,16 @@ export class CenaRpg9 {
         this.abrirFicha.hidden = true;
         navegacao.prepend(this.abrirFicha);
         if (mesa.sistema.opcoesDoAvatar) {
-            const chaveIndicadores = 'rpg9-indicadores:' + mesa.estado.eu;
+            const preferencias = mesa.preferencias;
             this.indicadores = botao('Mostrar indicadores', () => {
-                this.mostrarIndicadores(this.quadro.dataset.indicadores === 'ocultos');
-                try { localStorage.setItem(chaveIndicadores, this.quadro.dataset.indicadores); } catch {}
+                preferencias.definir('indicadores', !preferencias.valores.indicadores);
             });
-            let preferencia;
-            try { preferencia = localStorage.getItem(chaveIndicadores); } catch {}
-            this.mostrarIndicadores(preferencia !== 'ocultos');
+            preferencias.addEventListener('change', () => {
+                if (preferencias.valores.indicadores !== (this.quadro.dataset.indicadores === 'visiveis')) {
+                    this.mostrarIndicadores(preferencias.valores.indicadores);
+                }
+            });
+            this.mostrarIndicadores(preferencias.valores.indicadores);
             this.enquadrar = botao('Enquadrar mapa', () => this.mudarZoom(zoomInicial));
             this.escala = no('output');
             this.escala.setAttribute('aria-label', 'Escala do mapa');
@@ -684,7 +687,7 @@ export class CenaRpg9 {
 
     atualizarTelaCheia(expandida = false) {
         this.palco.classList.toggle('rpg9-cena-expandida', expandida);
-        this.telaCheia.textContent = expandida || document.fullscreenElement === this.palco ? 'Sair da tela cheia' : 'Tela cheia';
+        this.telaCheia.textContent = expandida || document.fullscreenElement === this.palco ? 'Sair da tela cheia do mapa' : 'Tela cheia do mapa';
     }
 
     escolherImagem() {

@@ -1,4 +1,5 @@
-import { FeedbackRpg9 } from './rpg9-feedback.js?v=18';
+import { FeedbackRpg9 } from './rpg9-feedback.js?v=22';
+import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
 import { atualizarBarra } from './rpg9-combate.js?v=18';
 import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=18';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=17';
@@ -28,6 +29,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 
 
 export const sistema = {
+    criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
     atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
     miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo,
