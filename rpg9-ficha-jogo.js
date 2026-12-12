@@ -1,13 +1,14 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=43';
-import { estruturasDaFicha } from './rpg9-estruturas.js?v=19';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=42';
+import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=44';
+import { habilidades } from './rpg9-disponibilidade.js?v=17';
+import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=20';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=43';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
-import { situacaoFicha } from './rpg9-aventura.js?v=23';
-import { mostrarDefesas } from './rpg9-defesas.js?v=18';
-import { testesNoChat } from './rpg9-testes-direcionados.js?v=14';
+import { situacaoFicha } from './rpg9-aventura.js?v=24';
+import { mostrarDefesas } from './rpg9-defesas.js?v=19';
+import { testesNoChat } from './rpg9-testes-direcionados.js?v=17';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
@@ -142,17 +143,20 @@ export function fecharFichaDeJogo(mesa) {
     mesa.cena.atualizarAlvosPreparados();
 }
 
-export function abrirFichaDeJogo(mesa, id, secao = 'personagem') {
+export function abrirFichaDeJogo(mesa, id, secao = 'personagem', preparo) {
     const ficha = fichaAutorizada(mesa, id);
     const pino = mesa.cena.estado?.pinos.find(p => p.id === id);
     if (!ficha && (!pino || !mesa.estado.consultas?.[id])) return;
     if (mesa.dialogo.open) mesa.dialogo.close();
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) secao = 'condicoes';
-    const mesma = mesa.consultaFichaJogo?.id === id && mesa.consultaFichaJogo.cena === mesa.cenaId;
+    if (ficha?.na_cena) mesa.sistema.atualizarBarra(mesa, id);
+    if (secao === 'preparo' && !preparo?.length) secao = 'acoes';
+    const mesma = !preparo && mesa.consultaFichaJogo?.id === id && mesa.consultaFichaJogo.cena === mesa.cenaId;
     if (!mesma) mesa.consultaFichaJogo = { id, cena: mesa.cenaId };
     const consulta = mesa.consultaFichaJogo;
     const anterior = consulta.secao;
     consulta.secao = secao;
+    consulta.preparo = preparo;
     atualizarFichaDeJogo(mesa);
     if (!mesma || anterior !== secao) {
         const titulo = mesa.fichaJogo.querySelector('h2');
@@ -229,6 +233,17 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
         })
     }), resumo(mesa, ficha),
         estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
+    if (secao === 'preparo') {
+        const config = consulta.preparo;
+        const h = habilidades(e, ficha).find(h => h.id === config[0].id);
+        corpo.append(grupo('rpg9-linha', no('h3', 'Revisar ação'),
+            botao('Cancelar preparo', () => fecharFichaDeJogo(mesa))),
+            no('small', e.turnos_ativos ? saldoPa(ficha) + '/' + paPorTurno(ficha) + ' PA' : 'Sem contagem de PA'),
+            h ? habilidade(mesa, ficha, h, c => regrasDaCarta(c, e), true, config[0])
+                : acoesDaFicha(mesa, ficha, () => {
+                    if (mesa.consultaFichaJogo === consulta) fecharFichaDeJogo(mesa);
+                }, config));
+    }
     if (secao === 'acoes') corpo.append(acoesDaFicha(mesa, ficha, () => {
         if (mesa.consultaFichaJogo === consulta) atualizarFichaDeJogo(mesa, true);
     }), estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
@@ -290,13 +305,25 @@ function pendenciasDoAvatar(mesa, id) {
     const defesas = (e.defesas_pendentes ?? []).filter(p => relacionado(p, p.alvo_id, p.atacante_id)
         && (p.minha || e.mestre)).map(p => ({
         p, mostrar: mostrarDefesas,
-        rotulo: 'Defesa · ' + p.atacante + ' → ' + p.alvo + ' · ' + p.carta + ' (acerto ' + p.acerto + ')'
+        rotulo: 'Defesa #' + p.id.slice(0, 6) + ' · ' + p.atacante + ' → ' + p.alvo + ' · ' + p.carta + ' (acerto ' + p.acerto + ')'
     }));
     const resistencias = (e.testes_pendentes ?? []).filter(p => (p.resistencia || p.avulsa)
-        && relacionado(p, p.ficha_id, p.origem_id) && (p.pode_rolar || (e.mestre && p.avulsa))).map(p => ({
-        p, mostrar: testesNoChat, rotulo: (p.origem_nome ?? 'Mestre') + ' → ' + p.personagem + ' · ' + p.titulo
+        && relacionado(p, p.ficha_id, p.origem_id) && (p.pode_rolar || e.mestre)).map(p => ({
+        p, mostrar: testesNoChat, rotulo: (p.secundaria ? 'Secundária' : 'Resistência') + ' #' + p.id.slice(0, 6) + ' · ' + (p.origem_nome ?? 'Origem reservada') + ' → ' + p.personagem + ' · ' + p.titulo
     }));
     return [...defesas, ...resistencias];
+}
+
+export function respostasDaBarra(mesa, id) {
+    const lista = grupo('rpg9-acoes');
+    for (const { p, rotulo } of pendenciasDoAvatar(mesa, id)) {
+        lista.append(botao('Responder · ' + rotulo, () => abrirResposta(mesa, id, p.id)));
+    }
+    lista.hidden = !lista.childElementCount;
+    if (lista.childElementCount < 2) return lista;
+    const painel = no('details', null, 'rpg9-pendencias-barra');
+    painel.append(no('summary', 'Responder · ' + lista.childElementCount + ' pendências'), lista);
+    return painel;
 }
 
 function abrirResposta(mesa, fichaId, id) {
@@ -335,9 +362,14 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     }
     const pendencias = pendenciasDoAvatar(mesa, pino.id);
     if (pendencias.length) menu.append(no('strong', 'Responder jogada pendente'));
-    for (const [indice, { p, rotulo }] of pendencias.entries()) {
+    for (const [indice, { p, rotulo, mostrar }] of pendencias.entries()) {
         const texto = pendencias.length > 1 ? 'Pendência ' + (indice + 1) + ' · ' + rotulo : rotulo;
-        menu.append(botao(texto, () => abrirFicha(null, () => abrirResposta(mesa, pino.id, p.id))));
+        const respostas = no('details', null, 'rpg9-categoria');
+        const opcoes = grupo('rpg9-pilha');
+        mostrar(mesa, opcoes, false, [p]);
+        respostas.append(no('summary', texto), opcoes);
+        respostas.open = pendencias.length === 1;
+        menu.append(respostas);
     }
     return menu;
 }

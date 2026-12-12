@@ -107,7 +107,8 @@ export function reacaoDaCarta(carta) {
         const base = a.pa ?? 0;
         const custo = a.progressivo ? (base === 0 ? '0, 1, 2, 4… PA por defesa com carta no turno'
             : base+' PA base, dobra a cada defesa com carta no turno') : base+' PA';
-        return linhaComSimbolo('↪', 'Aparar · 1d + '+a.atributo+
+        const modo = (a.bloqueio ?? carta.tipo === 'Proteção') ? 'Bloquear' : 'Aparar';
+        return linhaComSimbolo('↪', modo + ' · 1d + '+a.atributo+
             (a.bonus ? ' '+(a.bonus<0?'−':'+')+' '+Math.abs(a.bonus) : '')+' · ◆ '+custo);
     }
     if (u.reacao) return linhaComSimbolo('↪','Com autorização do mestre');

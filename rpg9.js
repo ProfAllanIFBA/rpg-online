@@ -188,6 +188,7 @@ export class MesaCampanha {
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
         this.cena.exibir(emCena);
+        if (emCena) this.sistema.atualizarBarra?.(this);
         this.sistema.atualizarCartaDeJogo?.(this);
         this.sistema.atualizarFichaDeJogo?.(this);
         this.cena.atualizarControles();

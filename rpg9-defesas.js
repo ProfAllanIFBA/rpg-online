@@ -1,36 +1,46 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=14';
-import { botao, campo, grupo, no, seletor, saldoPa } from './rpg9-ui.js?v=8';
-import { custoDeAparo } from './rpg9-aventura.js?v=23';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=17';
+import { botao, grupo, no, saldoPa, sinal } from './rpg9-ui.js?v=8';
+import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=17';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
-function abrirDefesa(mesa, pendencia) {
-    const ficha = mesa.estado.fichas.find(f => f.id === pendencia.alvo_id);
-    if (!ficha) return;
-    const equipadas = new Set([...ficha.cartas, ...(ficha.acoes_basicas ?? [])]);
-    const defesas = mesa.estado.cartas.filter(c => c.uso?.aparar && equipadas.has(c.id) &&
-        (!c.uso.empunhar || ficha.estoque?.[c.id]?.empunhada) && (ficha.estoque?.[c.id]?.quantidade ?? 1)>0 &&
-        (ficha.estoque?.[c.id]?.estrutura ?? c.uso.estrutura ?? 1)>0);
-    const atributo = pendencia.atributo_defesa;
-    const base = atributo ? ficha.atuais?.[atributo] ?? ficha.atributos?.[atributo] : 0;
-    const faces = pendencia.faces_dado ?? 10;
-    const rolagem = 'Rolar 1d' + (atributo ? ' + ' + atributo : '') + ' (d' + faces + ')';
-    const opcoes = [...(!ficha.condicao?.fora && (!mesa.estado.dados_bloqueados || mesa.estado.mestre) ? [
-        ...(base == null ? [] : [['rolar', rolagem, motivoRestricao(ficha, 'defender')]]),
-        ...defesas.map(c => [c.id, c.nome + ' · ' + custoDeAparo(c.uso.aparar, ficha, mesa.estado.turnos_ativos) + ' PA', motivoRestricao(ficha, 'defender', c, true)])
-    ] : []), ['receber','Receber sem defesa']];
-    const defesa = seletor(opcoes.map(([id, nome, motivo]) => [id, nome + (motivo ? ' · ' + motivo : '')]));
-    opcoes.forEach(([, , motivo], i) => { defesa.options[i].disabled = Boolean(motivo); });
-    defesa.value = opcoes.find(([, , motivo]) => !motivo)[0];
-    const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
-    mesa.abrirFormulario('Defesa · ' + pendencia.alvo, [
-        no('p', pendencia.atacante + ' · ' + pendencia.carta + ' · Acerto ' + pendencia.acerto),
-        campo('Resposta', defesa, 'Defesas deste ataque usam d' + faces + '.'),
-        ...(mesa.estado.turnos_ativos === false ? [] : [no('small', 'PA disponíveis · ' + saldoPa(ficha))])
-    ], 'Confirmar defesa', () => mesa.operar('responder_ataque', {
-        ...local, id: pendencia.id, resposta: ['rolar','receber'].includes(defesa.value) ? defesa.value : 'aparar',
-        carta_id: ['rolar','receber'].includes(defesa.value) ? null : defesa.value
-    }));
+function opcoesDefesa(mesa, p, ficha, local) {
+    const e = mesa.estado;
+    const opcoes = grupo('rpg9-pilha rpg9-respostas-combate');
+    function oferecer(rotulo, resposta, motivo, carta) {
+        const confirmar = botao(rotulo, () => {
+            const dados = { ...local, id: p.id, resposta, carta_id: carta?.id ?? null };
+            mesa.abrirFormulario('Defesa · ' + p.alvo, [
+                no('p', p.atacante + ' → ' + p.alvo + ' · ' + p.carta + ' · Acerto ' + p.acerto),
+                no('strong', rotulo), no('small', 'Dado da jogada · d' + p.faces_dado)
+            ], 'Confirmar defesa', () => mesa.operar('responder_ataque', dados));
+        });
+        confirmar.disabled = Boolean(motivo);
+        opcoes.append(confirmar);
+        if (motivo && !rotulo.includes(motivo)) opcoes.append(no('small', motivo));
+    }
+    const atributo = p.atributo_defesa;
+    const impedimento = ficha.condicao?.fora ? 'Fora de jogo' : !e.mestre && e.dados_bloqueados ? 'Dados bloqueados' : '';
+    const ausente = k => k && (ficha.atuais?.[k] ?? ficha.atributos?.[k]) == null ? 'Falta preencher ' + k : '';
+    oferecer((atributo === 'A' ? 'Esquivar' : 'Defender') + ' · 1d' + (atributo ? ' + ' + atributo : '') + ' · 0 PA',
+        'rolar', impedimento || motivoRestricao(ficha, 'defender') || ausente(atributo));
+    let quantidade = 0;
+    for (const c of acervo(e, ficha)) {
+        const regra = c.uso?.aparar;
+        if (!regra || p.respostas === 'atributo') continue;
+        const bloqueio = regra.bloqueio ?? c.tipo === 'Proteção';
+        if (!bloqueio && p.respostas === 'bloqueio') continue;
+        const info = disponibilidade(e, ficha, c, 'defesa');
+        const bonus = c.uso.desgaste === 'defesa'
+            ? Math.max(0, (regra.bonus ?? 0) - (ficha.estoque?.[c.id]?.desgaste ?? 0)) : regra.bonus;
+        const motivo = info.motivo || ausente(regra.atributo);
+        oferecer((bloqueio ? 'Bloquear' : 'Aparar') + ' · ' + c.nome + ' · 1d + ' + regra.atributo
+            + (bonus ? ' ' + sinal(bonus) : '') + ' · ' + info.texto, 'aparar', motivo, c);
+        if (!motivo) quantidade++;
+    }
+    if (!quantidade) opcoes.append(no('small', 'Sem carta de defesa compatível disponível.'));
+    oferecer('Receber sem defesa', 'receber');
+    return opcoes;
 }
 
 export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.defesas_pendentes ?? []) {
@@ -44,7 +54,7 @@ export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.
     const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
     destino.replaceChildren(no('h3','Defesas pendentes'), aviso, ...pendentes.map(p => {
         const linha = grupo('rpg9-bloco', no('strong',p.atacante + ' → ' + p.alvo),
-            no('small',p.carta + ' · Acerto ' + p.acerto));
+            no('small', 'Defesa contra acerto #' + p.id.slice(0, 6) + ' · ' + p.carta + ' · Acerto ' + p.acerto + ' · d' + p.faces_dado));
         const acoes = grupo('rpg9-acoes');
         const ficha = mesa.estado.fichas.find(f => f.id === p.alvo_id);
         if (p.avulsa) {
@@ -58,10 +68,11 @@ export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.
             acoes.append(botao('Confirmar defesa sugerida' + (p.atributo_defesa ? ' · 1d + ' + p.atributo_defesa : ' · 1d'),
                 b => mesa.executar(b, () => mesa.operar('defesa_npc',dados))));
         }
-        if (p.minha && p.na_cena) {
+        if (p.minha && p.na_cena && ficha) {
+            if (mesa.estado.turnos_ativos) linha.append(no('small', saldoPa(ficha) + ' PA disponíveis'));
+            linha.append(opcoesDefesa(mesa, p, ficha, local));
             acoes.append(
                 iniciarResistencia(mesa, p, 'defesa'),
-                botao('Defender', () => abrirDefesa(mesa,p), 'rpg9-primario'),
                 botao('Abrir ficha para equipar', () => mesa.sistema.abrirMao(mesa,p.alvo_id))
             );
         }

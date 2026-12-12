@@ -122,12 +122,17 @@ export function editorUso(carta, basica, estrutural = false, estado) {
     const vinculo = seletor([['', 'Sem vínculo obrigatório'], ...Object.entries(modosVinculoObrigatorio)], uso.vinculo_obrigatorio ?? '');
     const reacao = marcar('Permitir como reação autorizada', 'sim', uso.reacao);
     const aparar = marcar('Oferecer uma defesa separada com esta carta', 'sim', Boolean(uso.aparar));
+    const respostas = seletor([['', 'Atributo, aparo ou bloqueio'], ['bloqueio', 'Atributo ou bloqueio'],
+        ['atributo', 'Só o atributo']], uso.respostas ?? '');
+    const atributoAlvo = seletor([['', 'Escolher na jogada'], ...atributos], uso.defesa_alvo ?? '');
+    const bloqueio = seletor([['', 'Padrão pelo tipo'], ['sim', 'Bloquear'], ['nao', 'Aparar']],
+        uso.aparar?.bloqueio == null ? '' : uso.aparar.bloqueio ? 'sim' : 'nao');
     const defesa = seletor(atributos, uso.aparar?.atributo ?? 'F');
     const pa = entrada('number', uso.aparar?.pa ?? 0, { min: 0, max: 9999 });
     const bonus = entrada('number', uso.aparar?.bonus ?? 0, { min: -9999, max: 9999 });
     const progressivo = marcar('Aumentar PA ao repetir defesas com carta no turno', 'sim', uso.aparar?.progressivo);
     const painelDefesa = grupo('rpg9-grade', campo('Atributo da defesa', defesa), campo('PA base da defesa', pa),
-        campo('Bônus da defesa', bonus), progressivo);
+        campo('Bônus da defesa', bonus), campo('Modalidade', bloqueio, 'Por padrão, Proteção bloqueia e as demais cartas aparam.'), progressivo);
     const destino = seletor([['mao','Ficar na Mão'],['monte','Voltar ao Monte'],['descarte','Ir ao Descarte'],['consumir','Consumir uma dose']], uso.destino ?? 'mao');
     const estrutura = entrada('number',uso.estrutura,{min:1,max:9999,placeholder:'Sem estrutura'});
     const desgaste = seletor([['','Sem desgaste'],['faixas','Reduzir as três faixas da arma'],['defesa','Reduzir o bônus de defesa']],uso.desgaste ?? '');
@@ -182,7 +187,9 @@ export function editorUso(carta, basica, estrutural = false, estado) {
         grupo('rpg9-grade', ...custos.map(([k,i]) => campo(k, i))), campo('Frequência pelo relógio narrativo', recarga),
         ...(!basica ? [empunhar, ...(equipamento ? [equipamento.painel] : []),
             campo('Ativação do vínculo obrigatório', vinculo, 'Enquanto vinculada, a carta fica com o personagem até o mestre liberar este exemplar. Equipar, usar e gastar cargas seguem as regras da carta.'),
-            campo('Após o uso', destino), cargas, campo('Doses ou cargas por uso', consumo), campo('Ao esgotar', esgotamento), campo('Estrutura máxima',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao, aparar, painelDefesa]),
+            campo('Após o uso', destino), cargas, campo('Doses ou cargas por uso', consumo), campo('Ao esgotar', esgotamento), campo('Estrutura máxima',estrutura),campo('Ao tirar 1 natural aparando', desgaste), ...(afinidades ? [afinidades.painel] : [])] : []), ...(estrutural ? [] : [reacao]), aparar, painelDefesa,
+        no('h3', 'Defesa contra o acerto desta ação'), campo('Respostas automáticas', respostas),
+        ...(estrutural ? [] : [campo('Atributo do alvo', atributoAlvo)]),
         no('h3','Consequência confirmada pelo mestre'), resistencia, painelRes, campo('Aplicar o dano da rolagem em', dano), tiposDano.painel, tiposEfeito.painel,
         campo('Nome da condição', titulo), campo('Descrição', texto), tempo.ativacao, tempo.vigencia,
         ajustes.painel, campo('Ao reaplicar a condição com esta carta',repetir), publico, extras.painel, gatilhos.painel);
@@ -222,7 +229,10 @@ export function editorUso(carta, basica, estrutural = false, estado) {
             ...(!basica && numero(estrutura) && {estrutura:numero(estrutura)}), ...(!basica && checado(aparar) && desgaste.value && {desgaste:desgaste.value}), ...(!basica && checado(cargas) && { cargas: true }),
             ...(!basica && !estrutural && consumo.value && { consumo: numero(consumo) }),
             ...(!basica && !estrutural && !esgotamento.disabled && esgotamento.value && { destino_esgotado: esgotamento.value }), ...(!basica && destino.value !== 'mao' && { destino: destino.value }),
+            ...(respostas.value && { respostas: respostas.value }),
+            ...(!estrutural && atributoAlvo.value && { defesa_alvo: atributoAlvo.value }),
             ...(checado(reacao) && { reacao: true }), ...(checado(aparar) && { aparar: {
+                ...(bloqueio.value && { bloqueio: bloqueio.value === 'sim' }),
                 atributo: defesa.value, bonus: numero(bonus) ?? 0, pa: numero(pa) ?? 0,
                 ...(checado(progressivo) && { progressivo: true })
             } }),
@@ -239,7 +249,7 @@ export function resumoUso(carta, estado) {
     if (u.estrutura) lista.push('Estrutura · ' + u.estrutura);
     if (u.desgaste) lista.push('1 natural ao aparar · reduz ' + (u.desgaste==='faixas' ? 'cada faixa em 1' : 'o bônus de defesa em 1'));
     if (u.reacao) lista.push('Reação autorizada');
-    if (u.aparar) lista.push('Aparar · 1d + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA' + (u.aparar.progressivo ? ' base, progressivo' : ''));
+    if (u.aparar) lista.push(((u.aparar.bloqueio ?? carta.tipo === 'Proteção') ? 'Bloquear' : 'Aparar') + ' · 1d + ' + u.aparar.atributo + (u.aparar.bonus ? ' ' + sinal(u.aparar.bonus) : '') + ' · ' + (u.aparar.pa ?? 0) + ' PA' + (u.aparar.progressivo ? ' base, progressivo' : ''));
     if (c.resistencia) lista.push('Resistência do alvo · 1d + ' + c.resistencia.atributo + (c.resistencia.bonus ? ' ' + sinal(c.resistencia.bonus) : '') + ' ≥ ' + c.resistencia.nd + ' · ajustes somente na falha');
     if (c.reserva_dano) lista.push('Dano à ' + c.reserva_dano);
     if (c.titulo || c.texto) lista.push([c.titulo,c.texto].filter(Boolean).join(' · '));
