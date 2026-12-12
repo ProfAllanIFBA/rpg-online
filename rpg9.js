@@ -96,6 +96,7 @@ export class MesaCampanha {
         if (this.dialogo.open) this.dialogo.close();
         const anterior = this.cenaId;
         this.trocaPendente = true;
+        this.menuCenas.inert = true;
         this.sistema.fecharCartaDeJogo?.(this);
         this.sistema.fecharFichaDeJogo?.(this);
         try {
@@ -115,7 +116,10 @@ export class MesaCampanha {
             this.cenaId = anterior;
             this.renderizar();
             this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
-        } finally { this.trocaPendente = false; }
+        } finally {
+            this.trocaPendente = false;
+            this.menuCenas.inert = false;
+        }
     }
 
     abrirAba(indice) {

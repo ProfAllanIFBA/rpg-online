@@ -989,7 +989,7 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=31'),
+                    import('./rpg9.js?v=32'),
                     modoRpg9 ? import('./rpg9-modo.js?v=51').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
