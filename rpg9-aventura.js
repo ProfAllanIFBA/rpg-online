@@ -285,6 +285,9 @@ export function painelResolucao(mesa) {
     for (const a of [...pendentes,...lista.filter(a => a.situacao !== 'pendente')]) {
         const linha = grupo('rpg9-bloco', no('strong', a.personagem + ' · ' + a.nome),
             no('small', 'Turno ' + a.turno + ' · ' + ({pendente:'Aguardando o mestre',aplicada:a.dados?.resistencia_liberada ? 'Teste de resistência liberado' : 'Consequência confirmada',dispensada:'Sem consequência',registrada:'Uso registrado'})[a.situacao]));
+        for (const i of a.interacoes ?? []) {
+            linha.append(no('small', [i.alvo, 'Reação ' + i.passo, i.nome, i.bloqueio].filter(Boolean).join(' · ')));
+        }
         if (a.situacao === 'pendente' && a.alvejado_id && !a.defesa) linha.append(no('small', 'Aguardando defesa de ' + a.dados.alvo_direcionado));
         if (a.situacao === 'pendente' && (!a.dados.alvo_direcionado || (a.alvejado_id && a.defesa?.acertou)) && mesa.estado.mestre && mesa.estado.pode_agir_cena !== false) {
             linha.append(botao('Resolver', () => {
@@ -326,11 +329,18 @@ export function painelResolucao(mesa) {
                     escolhas.set(indice + 1,controle);
                 }
                 const precisa = a.consequencia.reserva_dano && a.dados.potencia == null;
+                const pedido = () => ({
+                    id: a.id, decisao: 'aplicar', alvos: alvoFixo ? [alvoFixo] : selecionadas(alvos),
+                    alvos_independentes: Object.fromEntries([...escolhas].map(([i,c]) => [i,selecionadas(c)])),
+                    valor_manual: numero(manual), protecao: escudo.value || null
+                });
+                const elemental = mesa.sistema.revisaoElemental?.(mesa, a, pedido);
                 mesa.abrirFormulario(a.nome, [no('p', a.dados.texto ?? 'Resultado narrado à mesa.'),
                     ...resumoUso({uso:{consequencia:a.consequencia}}, mesa.estado).map(s => no('small',s)), alvos, campoEscudo, ...escolhas.values(),
                     ...(precisa ? [campo('Dano informado pelo mestre',manual)] : []),
+                    ...(elemental ? [elemental.painel] : []),
                     botao(a.consequencia.resistencia ? 'Cancelar exposição' : 'Errou ou resistiu', b => mesa.executar(b, async () => { await mesa.operar('resolver_acao',{id:a.id,decisao:'dispensar'});mesa.dialogo.close(); }))
-                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao',{id:a.id,decisao:'aplicar',alvos:alvoFixo ? [alvoFixo] : selecionadas(alvos),alvos_independentes:Object.fromEntries([...escolhas].map(([i,c]) => [i,selecionadas(c)])),valor_manual:numero(manual),protecao:escudo.value || null}));
+                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao', elemental ? elemental.confirmar() : pedido()));
             }));
         }
         painel.append(linha);

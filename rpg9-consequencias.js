@@ -8,7 +8,7 @@ import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=5';
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };
 
-export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
+export function editorDesfecho(rotulo, efeito = {}, estado = {}, elemental = false) {
     const titulo = entrada('text', efeito.titulo, { maxLength: 80 });
     const texto = entrada('textarea', efeito.texto, { maxLength: 2000, rows: 2 });
     const tempo = editorTempo(efeito);
@@ -19,7 +19,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     const restricoes = editorRestricoes(estado, efeito.restricoes);
     const remocao = marcar('Remover uma condição compatível', 'sim', Boolean(efeito.remover_condicao));
     const tipo = entrada('text', efeito.remover_condicao, { maxLength: 60, required: true, pattern: '[a-z0-9\\-]+' });
-    const campoTipo = campo('Tipo de condição a remover', tipo, 'Encerra a condição compatível mais antiga de cada alvo, inclusive se estiver pendente.');
+    const campoTipo = campo('Tipo de condição a remover', tipo, elemental ? 'Encerra a condição ativa mais antiga deste tipo na cena.' : 'Encerra a condição compatível mais antiga de cada alvo, inclusive se estiver pendente.');
     const aplicacao = no('fieldset');
     aplicacao.append(tempo.vigencia, ajustes.painel, restricoes.painel, tipos.painel, publico);
     const painel = no('fieldset');
@@ -28,6 +28,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     function atualizar() {
         aplicacao.hidden = aplicacao.disabled = remocao.querySelector('input').checked;
         campoTipo.hidden = tipo.disabled = !aplicacao.disabled;
+        if (elemental) tempo.ativacao.hidden = aplicacao.disabled;
     }
     remocao.addEventListener('change', atualizar);
     atualizar();
@@ -35,7 +36,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
         const tempos = tempo.ler();
         if (aplicacao.disabled) {
             if (!previa && (!titulo.value.trim() || !tipo.validity.valid)) throw new Error('Informe o nome e o tipo de condição a remover.');
-            return { titulo: titulo.value.trim(), remover_condicao: tipo.value.trim(), ...(tempos.latencia && { latencia: tempos.latencia }),
+            return { titulo: titulo.value.trim(), remover_condicao: tipo.value.trim(), ...(!elemental && tempos.latencia && { latencia: tempos.latencia }),
                 ...(texto.value.trim() && { texto: texto.value.trim() }) };
         }
         const valores = ajustes.ler({ previa });
@@ -51,7 +52,7 @@ export function editorDesfecho(rotulo, efeito = {}, estado = {}) {
     return { painel, ler };
 }
 
-export function editorIndependentes(iniciais = [], estado) {
+export function editorIndependentes(iniciais = [], estado, elemental = false) {
     const lista = grupo('rpg9-pilha');
     const regras = new Map();
     function adicionar(item = {}) {
@@ -61,9 +62,9 @@ export function editorIndependentes(iniciais = [], estado) {
         const nd = entrada('number',item.resistencia?.nd ?? 11,{ min: 1, max: 9999, required: true });
         const bonus = entrada('number',item.resistencia?.bonus ?? 0,{ min: -9999, max: 9999 });
         const tiposTeste = editorEtiquetas('Etiquetas da resistência', item.resistencia?.etiquetas);
-        const direto = editorDesfecho('Efeito direto',item.efeito,estado);
-        const sucesso = editorDesfecho('Se resistir',item.sucesso,estado);
-        const falha = editorDesfecho('Se falhar',item.falha,estado);
+        const direto = editorDesfecho('Efeito direto',item.efeito,estado,elemental);
+        const sucesso = editorDesfecho('Se resistir',item.sucesso,estado,elemental);
+        const falha = editorDesfecho('Se falhar',item.falha,estado,elemental);
         const teste = no('fieldset');
         teste.append(no('legend','Resistência'),grupo('rpg9-grade',campo('Atributo',atributo),campo('ND',nd),campo('Bônus',bonus)),
             tiposTeste.painel, no('small','Deixe um desfecho vazio quando ele não causar efeito adicional.'),sucesso.painel,falha.painel);
@@ -73,8 +74,11 @@ export function editorIndependentes(iniciais = [], estado) {
         };
         modo.addEventListener('change',atualizar);
         atualizar();
-        const bloco = grupo('rpg9-bloco',campo('Alvo da consequência',alvo),campo('Como resolver',modo),direto.painel,teste,
-            botao('Remover consequência',() => { regras.delete(bloco); bloco.remove(); }));
+        const bloco = grupo('rpg9-bloco',campo('Como resolver',modo),direto.painel,teste);
+        if (!elemental) {
+            bloco.prepend(campo('Alvo da consequência',alvo));
+            bloco.append(botao('Remover consequência',() => { regras.delete(bloco); bloco.remove(); }));
+        }
         regras.set(bloco,previa => {
             const regra = { alvo: alvo.value };
             if (modo.value === 'teste') {
@@ -95,7 +99,7 @@ export function editorIndependentes(iniciais = [], estado) {
         lista.append(bloco);
     }
     iniciais.forEach(adicionar);
-    return { painel: grupo('rpg9-pilha',lista,botao('Adicionar consequência independente',() => adicionar())),
+    return { painel: elemental ? lista : grupo('rpg9-pilha',lista,botao('Adicionar consequência independente',() => adicionar())),
         ler: previa => Array.from(regras.values(),ler => ler(previa)) };
 }
 

@@ -1,3 +1,4 @@
+import { montarElementos, revisaoElemental } from './rpg9-elementos.js?v=1';
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=22';
 import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
 import { atualizarBarra } from './rpg9-combate.js?v=18';
@@ -8,12 +9,12 @@ import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
 import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=20';
 import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=47';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=46';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=47';
 import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=12';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=14';
 import { grupo, no, botao, campo, entrada, textoVazio } from './rpg9-ui.js?v=8';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=25';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=26';
 
 import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=17';
 
@@ -33,7 +34,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 export const sistema = {
     criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
-    atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
+    montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
     miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo,
     abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar, personagensDaCena,
     testesNoChat: pendenciasNoChat,

@@ -1298,3 +1298,19 @@ body.mesa-com-painel {
     border: 1px solid white; font: bold 13px/1 system-ui; color: white; text-shadow: 0 1px 3px black;
 }
 .rpg9-tatica-marca:last-child { width: 32px; height: 32px; border: 2px solid #ffd066; color: #ffd066; font-size: 0; }
+
+/* Propriedades da cena. A camada nunca intercepta a seleção dos pinos. */
+.rpg9-regioes-elementais { position: absolute; inset: 0; pointer-events: none; }
+.rpg9-regiao-elemental {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2px dashed #72d8dc;
+    background: rgb(33 164 171 / 16%);
+    color: white;
+    text-shadow: 0 1px 4px black, 0 0 3px black;
+    font-size: .84rem;
+    overflow: hidden;
+    pointer-events: none;
+}
+.rpg9-editor-regiao { cursor: crosshair; touch-action: manipulation; }
+.rpg9-editor-regiao img { pointer-events: none; }
