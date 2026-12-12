@@ -462,7 +462,11 @@ As escolhas são guardadas no navegador por conta do Supabase e valem nas cenas 
 
 **Evidências antes da publicação.** O Supabase retornou as projeções de mestre e convidado do Laboratório. Em Chromium desktop (1440 × 1000), com autenticação e transporte simulados a partir dessas projeções, passaram os três temas, migração e restauração de preferências, personalização diferente no mesmo armazenamento, recarga e troca de cena, larguras, alturas, tela cheia, MP3 local, consulta integral de uma habilidade estrutural de teste e diário. No Chromium com toque e viewport 390 × 844, passaram compactação, painéis, recarga, mapa, ilustração, consulta integral, tela cheia, movimento reduzido e desligado. Também passaram os controles de fonte do chat e dados nos modos genérico e GURPS com respostas simuladas.
 
-**Pendências.** Conferir os arquivos servidos pelo Pages após a incorporação. Repetir o roteiro em sessão autenticada do mestre e do convidado. A validação em aparelho físico e a aprovação do proprietário estão pendentes.
+**Publicação e ensaio autenticado.** A [PR 45](https://github.com/ProfAllanIFBA/rpg-online/pull/45) entrou na main em `560a6d4`. O [GitHub Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/49008154106) serviu `mesa.html`, `rpg9.js`, `rpg9-modo.js`, `rpg9-cena.js`, `rpg9-ambientacao.js`, `rpg9-feedback.js`, `rpg9-preferencias.js` e `rpg9-preferencias.css` com hashes iguais aos da main. No Chrome desktop, a conta convidada do Laboratório ajustou tema Medieval, fonte da interface grande (18 px), fonte do chat de 19 px, cartas pequenas, modo compacto, tela cheia, painéis recolhidos, sons desativados e feedback reduzido. Após passar pela Mesa principal, retornar ao pátio e recarregar, conservou o perfil. Consultou a regra integral de **Golpe desarmado**, a ficha visual e o diário. Com o histórico recolhido, rolou d20 avulso na cena e conferiu o resultado 5 no chat ao expandi-lo.
+
+**Testes em aparelho físico.** Pendentes. Os testes de celular acima foram realizados por emulação de viewport e toque no Chromium.
+
+**Demais pendências.** Repetir o roteiro no Pages com uma sessão autenticada do mestre e conferir a reprodução de mídia publicada em aparelho físico. A projeção do mestre foi utilizada na emulação. Aprovação do proprietário pendente.
 
 ## Quadro de etapas
 
