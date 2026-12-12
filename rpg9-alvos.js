@@ -1,6 +1,6 @@
 import { no } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { pinosNoPonto, seletorDePinos } from './rpg9-pinos.js?v=1';
+import { pinosNoPonto, seletorDePinos } from './rpg9-pinos.js?v=2';
 
 // Reutiliza as posições e a imagem já abertas na cena, inclusive no celular.
 export function mapaDeAlvos(mesa, selecao, acao) {

@@ -12,7 +12,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=21';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=22';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -600,6 +600,8 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
         : null;
     const recuperar = mestre && Object.keys(importada?.posicoes ?? {}).length ? marcar('Restaurar as zonas, o preparo e as quantidades do Excel', 'sim', !ficha) : null;
     const nome = entrada('text', base?.nome, { required: true, maxLength: 80 });
+    const nomeMapa = mestre && (ficha?.tipo ?? tipo) === 'npc'
+        ? entrada('text', ficha?.nome_mapa, { maxLength: 18 }) : null;
     const afinidades = mestre && !jogador && (ficha?.tipo ?? tipo) === 'npc'
         ? editorAfinidades(ficha?.afinidades ?? modelo?.afinidades, 'Estas regras fazem parte da criatura e se somam às fontes vinculadas e equipadas.') : null;
     const modeloEmEdicao = (ficha?.tipo ?? tipo) === 'modelo';
@@ -698,6 +700,8 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
             : tipo === 'npc' ? (incluirNaCena ? 'Cadastrar NPC nesta cena' : 'Cadastrar NPC') : 'Criar personagem';
     mesa.abrirFormulario(titulo, [
         campo(modeloEmEdicao ? 'Nome do modelo' : 'Nome do personagem', nome),
+        ...(nomeMapa ? [campo('Nome curto no mapa', nomeMapa,
+            'Opcional. Aparece na vista compacta para quem já pode ver o pino. Em branco, o mapa abrevia quando necessário.')] : []),
         ...(tipoModelo ? [campo('Modelo de', tipoModelo)] : []), ...(estruturas ? [estruturas.painel] : []),
         grupo('rpg9-grade', campo('Nível', nivel), campo('PA por turno', paTurno), campo('PA atual', pa, 'Saldo antes de descontar as proteções equipadas.')),
         no('h3', 'Forças'), painelForcas, ...(podeAjustarBase ? [ajustes] : []),
@@ -719,6 +723,7 @@ export function editarFicha(mesa, { ficha, modelo, tipo = 'jogador', importada, 
             cartas.painel, ...(recuperar ? [recuperar] : [])] : [])
     ], evoluir ? 'Aplicar pontos de evolução' : rascunho ? 'Salvar rascunho' : 'Salvar ficha', () => mesa.operar('ficha', {
         id: ficha?.id, revisao: ficha?.revisao, tipo, nome: nome.value, evoluir, incluir_na_cena: incluirNaCena,
+        ...(nomeMapa && { nome_mapa: nomeMapa.value }),
         modelo_id: modelo?.id, ...(tipoModelo && { modelo_tipo: tipoModelo.value }), ...(anatomia && { anatomia: anatomia.ler() }),
         nivel: numero(nivel), pa: paEditado ? numero(pa) : null, pa_turno: numero(paManual),
         notas: notas.value, itens_livres: itens.value, ...(afinidades && { afinidades: afinidades.ler() }), ...cartasDoFormulario(), ...(estruturas && { estruturas: estruturas.ler() }),

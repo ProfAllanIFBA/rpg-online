@@ -578,6 +578,48 @@ body.mesa-com-painel {
     line-height: 1.25;
 }
 
+.rpg9-cena-nome.rpg9-cena-nome-curto,
+.rpg9-iniciais-curtas { display: none; }
+
+#rpg9 .rpg9-cena-quadro[data-escala="75"] { --pino-compacto: clamp(28px, 4vw, 36px); }
+#rpg9 .rpg9-cena-quadro[data-escala="50"] { --pino-compacto: clamp(24px, 3vw, 29px); }
+
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"]) button.rpg9-cena-pino {
+    --pino-lado: var(--pino-compacto);
+    align-content: start;
+    min-width: 36px;
+    min-height: 40px;
+}
+
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"]) .rpg9-cena-pino > .rpg9-avatar {
+    font-size: .6875rem;
+}
+
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"]) .rpg9-cena-nome-curto {
+    display: block;
+    max-width: 6.5rem;
+    padding: 1px 3px;
+    font-size: .6875rem;
+}
+
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"]) .rpg9-iniciais-curtas {
+    display: inline;
+}
+
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"])
+    :is(.rpg9-cena-nome:not(.rpg9-cena-nome-curto), .rpg9-iniciais-completas),
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"])
+    .rpg9-cena-pino:not(.rpg9-pino-selecionado) :is(.rpg9-pino-indicadores, .rpg9-pino-alvo) {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    #rpg9 .rpg9-cena-quadro:is([data-escala="75"], [data-escala="50"]) button.rpg9-cena-pino {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
 #rpg9 .rpg9-cena-quadro:not([data-indicadores="ocultos"]) .rpg9-pino-da-vez .rpg9-avatar {
     box-shadow: 0 0 0 3px #8ee0ae;
 }

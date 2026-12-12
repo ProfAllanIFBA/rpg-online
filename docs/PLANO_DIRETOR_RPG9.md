@@ -335,6 +335,8 @@ Entre a Auditoria Geral 1 e a Etapa 19, adicionar acesso ao editor de ficha exis
 
 Estender o zoom do RPG 9 a 75% e 50%, com retorno ao enquadramento de 100%. Manter fundo, objetos e pinos alinhados. Em caso de sobreposição, oferecer escolha nominal e confirmar o alvo pelo nome, conforme o achado AG1-01.
 
+Nos níveis de 75% e 50%, reduzir o tamanho dos pinos e usar rótulos curtos, com reservas e condições do personagem selecionado quando os indicadores estiverem ligados. O mestre pode cadastrar um nome curto para NPCs e criaturas. Abreviar automaticamente quando o campo estiver vazio e conservar o nome completo autorizado nas consultas e confirmações. Manter opções de seleção em caso de sobreposição.
+
 ## Fase VI — Apresentação da aventura
 
 ### Etapa 19 — Cenários e ambientação
