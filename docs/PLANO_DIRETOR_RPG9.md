@@ -6,6 +6,10 @@ Este documento consolida as 51 etapas e 14 fases do planejamento. A Etapa 00 é 
 
 A branch `main` do GitHub é a fonte oficial. Este plano define escopo, prioridades e ordem das etapas. [AGENTS.md](../AGENTS.md) reúne o procedimento de trabalho e os modelos sugeridos. Conversas, páginas de planejamento e cópias locais fornecem contexto complementar. Registre mudanças aprovadas nos documentos canônicos.
 
+## Recomendações de modelos — 12/12/2026
+
+O GPT-6.3 Astra passa a ser a primeira opção nas etapas atribuídas ao Astra, com os mesmos níveis High e Extra High. A distribuição das etapas Sol Medium e Sol High segue a tabela do [AGENTS.md](../AGENTS.md#modelos-recomendados). A escolha leva em conta a franquia do Work e do Codex em velocidade Padrão. A OpenAI informa cerca de três vezes mais uso incluído para o Astra 6.3 que para o Astra 6.2 no Plus. A tabela oficial de estimativas para mensagens locais ainda coloca o Sol 6.2 em uma faixa comparável à do Astra 6.3. [Franquia do Work e Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex) · [Estimativas de uso](https://learn.chatgpt.com/docs/pricing?codex-pricing-plans=individual).
+
 ## Revisão da base — dX
 
 Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.

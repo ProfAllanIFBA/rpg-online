@@ -46,5 +46,7 @@ Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribui
 |---|---|
 | GPT-6.2 Sol Medium | 14, 18, 19 |
 | GPT-6.2 Sol High | 01-B, 04, 05, 06, 07, 08, 09, 13, 16, 20, 21, 22, 23, 25, 26, 31, 32, 33, 34, 35, 36, 37, 41, 43, 45, 46, 47, 48, 49 |
-| GPT-6.2 Astra High | 01-A, 02, 10, 11, 12, 15, 17, 24, 27, 29, 30, 38, 40 |
-| GPT-6.2 Astra Extra High | 03, 28, 39, 42, 44, 50, 51 |
+| GPT-6.3 Astra High | 01-A, 02, 10, 11, 12, 15, 17, 24, 27, 29, 30, 38, 40 |
+| GPT-6.3 Astra Extra High | 03, 28, 39, 42, 44, 50, 51 |
+
+Para aproveitar a franquia incluída, prefira a velocidade Padrão. No Plus, a OpenAI informa cerca de três vezes mais uso incluído no GPT-6.3 Astra que no GPT-6.2 Astra em velocidade Padrão. Nos créditos comprados, ambos têm o mesmo preço por token nessa velocidade. O consumo varia conforme a tarefa e o esforço de raciocínio. Se o Astra 6.3 ainda não estiver disponível no seletor, use o Astra 6.2 com o esforço indicado. [Uso no Work e Codex](https://help.openai.com/en/articles/20001275-chatgpt-work-and-codex).
