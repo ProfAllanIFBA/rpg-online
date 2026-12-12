@@ -362,6 +362,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 16 | Mapa com indicadores de jogo | Em validação | Pinos com autorização por consulta, alvo preparado, vez, condições e posição final persistida. Roteiro no Pátio de treino. |
 | 17 | Interface de combate e barra de habilidades | Planejada | Repetir ação preparada; menu contextual de respostas conforme ataque/magia/efeito, com atributos, cartas, custos e Resposta aberta arbitrada pelo mestre. Reutilizar a Etapa 12 e validar resolução única. Complexidade alta. GPT-6.3 Astra High. |
 | 18 | Eventos e feedback visual | Planejada | — |
+| — | [Auditoria Geral 1](PLANO_DIRETOR_RPG9.md#auditoria-geral-1) | Planejada | Após a Etapa 18 e antes da 19. Revisões da base e Etapas 01–18, com foco na partida de ponta a ponta. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Planejada | — |
 | 20 | Diálogos e decisões interativas | Planejada | — |
 | 21 | Diário da aventura e missões | Planejada | — |
@@ -375,6 +376,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 29 | Técnicas combinadas entre personagens | Planejada | — |
 | 30 | Invocações, familiares e companheiros | Planejada | — |
 | 31 | Chefes com fases de combate | Planejada | — |
+| — | [Auditoria Geral 2](PLANO_DIRETOR_RPG9.md#auditoria-geral-2) | Planejada | Após a Etapa 31 e antes da 32. Revisão cumulativa até a 31, com foco nas integrações das Etapas 19–31 e nas regressões da primeira auditoria. GPT-6.3 Astra Extra High. |
 | 32 | Árvores de habilidades | Planejada | — |
 | 33 | Experiência e progressão automática | Planejada | PE progressivos antecipados nas revisões 00-B/00-C; XP e demais itens pendentes. |
 | 34 | Comércio e mercadores | Planejada | — |

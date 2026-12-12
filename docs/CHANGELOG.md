@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Planejamento · Auditorias Gerais 1 e 2
+
+- Inserida a **Auditoria Geral 1** entre as Etapas 18 e 19, com revisão cumulativa da base e das Etapas 01–18.
+- Inserida a **Auditoria Geral 2** entre as Etapas 31 e 32, com revisão cumulativa até a Etapa 31, incluindo regressões e verificação das correções da primeira auditoria.
+- Ambas estão planejadas como marcos de revisão com GPT-6.3 Astra Extra High em velocidade Padrão. O registro conserva as 51 etapas, as 14 fases e a revisão final da Etapa 51. [Escopo e entregas](PLANO_DIRETOR_RPG9.md#auditorias-gerais-do-projeto).
+
 ## 12/12/2026 — Etapa 16 · Mapa com indicadores de jogo
 
 - Os pinos mostram retrato, seleção, alvo preparado, personagem da vez, condições autorizadas e indicação de fora de combate. As barras de FV, FM e FE usam as permissões da ficha. Terceiros podem ver o estado geral permitido e as condições públicas.
