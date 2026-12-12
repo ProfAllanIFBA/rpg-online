@@ -4,7 +4,7 @@
 
 - **Diário** reúne objetivos principais e secundários, histórico de progresso, descobertas, locais visitados e recompensas autorizadas.
 - O mestre prepara entradas ocultas, revela, oculta, atualiza progresso ou vincula a confirmação de um desfecho de objeto ou diálogo. A conclusão pode revelar o próximo objetivo e entregar cartas no inventário.
-- Migração `20261212174342` e entrada `rpg9.js?v=34`. Passaram as suítes 11, 20 e 21 no Supabase. [Controles, piloto, evidências e pendências](PROGRESSO.md#21--diário-da-aventura-e-missões--em-validação--12122026).
+- Migração `20261212174342` e entrada `rpg9.js?v=34`. Passaram as suítes 11, 20 e 21 no Supabase. A [PR 44](https://github.com/ProfAllanIFBA/rpg-online/pull/44) foi publicada no GitHub Pages. O convidado concluiu os dois objetivos e recebeu uma unidade da recompensa. A troca de cena e a recarga foram verificadas no site em desktop e celular emulado. [Controles, piloto, evidências e pendências](PROGRESSO.md#21--diário-da-aventura-e-missões--em-validação--12122026).
 
 ## 12/12/2026 — Etapa 20 · Diálogos e decisões interativas
 
