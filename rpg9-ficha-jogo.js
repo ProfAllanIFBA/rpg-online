@@ -1,9 +1,9 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=44';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=45';
 import { habilidades } from './rpg9-disponibilidade.js?v=17';
-import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=20';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=43';
+import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=21';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=44';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
 import { situacaoFicha } from './rpg9-aventura.js?v=24';
@@ -13,6 +13,21 @@ import { testesNoChat } from './rpg9-testes-direcionados.js?v=17';
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
     return fichas.find(f => f.id === id && f.tipo !== 'modelo' && (mestre || f.dono_id === eu));
+}
+
+function podeEditarNaCena(mesa, ficha) {
+    return Boolean(ficha?.na_cena && mesa.estado.pode_agir_cena !== false && !mesa.trocaPendente);
+}
+
+function abrirEditorDaFicha(mesa, id) {
+    const ficha = fichaAutorizada(mesa, id);
+    if (!podeEditarNaCena(mesa, ficha)) return;
+    const pino = mesa.cena.botoes.get(id);
+    if (pino) {
+        mesa.cena.selecionar(id);
+        pino.focus({ preventScroll: true });
+    }
+    editarFicha(mesa, { ficha });
 }
 
 function barra(sigla, nome, atual, total) {
@@ -223,6 +238,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const chat = no('a', 'Ir ao chat');
     chat.href = '#tituloChat';
     const atalhos = grupo('rpg9-acoes', ...(mesa.cena.ativo ? [mapa] : []), chat);
+    if (podeEditarNaCena(mesa, ficha)) atalhos.prepend(botao('Editar ficha', () => abrirEditorDaFicha(mesa, id)));
     const corpo = grupo('rpg9-pilha');
     corpo.dataset.secao = secao;
     consulta.body = corpo;
@@ -344,6 +360,9 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     const menu = grupo('rpg9-pilha');
     const ficha = fichaAutorizada(mesa, pino.id);
     if (ficha) menu.append(botao('Ver ficha completa', () => abrirFicha('personagem')));
+    if (podeEditarNaCena(mesa, ficha)) {
+        menu.append(botao('Editar ficha', () => abrirFicha(null, () => abrirEditorDaFicha(mesa, pino.id))));
+    }
     menu.append(botao('Ver cartas reveladas', () => abrirFicha('cartas')),
         botao('Ver condição atual', () => abrirFicha('condicoes')));
     if (ficha?.na_cena && mesa.estado.pode_agir_cena !== false) {
