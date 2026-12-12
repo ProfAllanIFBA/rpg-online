@@ -4,7 +4,7 @@
 
 - **Mapa-múndi** reúne posição do grupo, localidades e rotas com duração narrativa. O mestre prepara, revela, oculta e ajusta a posição. As consultas do jogador filtram localidades e rotas no servidor, incluindo as duas pontas da rota.
 - **Revisar viagem** mostra o horário de chegada, os recursos e o encontro preparado. Em uma única transação, **Confirmar viagem** revalida e consome o estoque, avança o relógio e registra a posição e o deslocamento no chat. A cena associada usa a ambientação e a liberação já disponíveis ao mestre.
-- Migração `20261212182424` e entrada da mesa `rpg9.js?v=36`. No Laboratório, a viagem de 30 minutos à fortaleza debitou uma provisão e registrou uma mensagem mesmo com requisições repetidas. A suíte reversível cobriu os demais cenários e o Chromium cobriu desktop e toque emulado. Conferência do Pages, ensaio de mestre no navegador autenticado e aparelho físico pendentes. [Controles, padrões, roteiro e evidências](PROGRESSO.md#23--mapa-múndi-e-viagens--em-validação--12122026).
+- Migrações `20261212182424` e `20261212183329`, com entrada da mesa `rpg9.js?v=36`. No Laboratório, a viagem de 30 minutos à fortaleza debitou uma provisão e registrou uma mensagem mesmo com requisições repetidas. O Pages serviu os arquivos da main e o convidado autenticado viu o mapa e o resumo autorizado no chat após recarregar. O Chromium cobriu desktop e toque emulado. Ensaio de mestre no navegador autenticado e aparelho físico pendentes. [Controles, padrões, roteiro e evidências](PROGRESSO.md#23--mapa-múndi-e-viagens--em-validação--12122026).
 
 ## 12/12/2026 — Etapa 22 · Personalização e refinamento geral
 
