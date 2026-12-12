@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Auditoria Geral 1 · Revisões da base e Etapas 01–18
+
+- [Relatório da auditoria](AUDITORIA_GERAL_1.md) da versão `435d4d1`, conferida no Pages e no Supabase. Inclui partida de ponta a ponta, regressões, concorrência, sigilo, Etapa 18, medições em desktop e limites da emulação de celular.
+- Registrados dois achados médios e dois baixos no [progresso](PROGRESSO.md). Correções reservadas a trabalhos próprios. Nenhuma alteração funcional, migração ou instalação de piloto.
+
 ## 12/12/2026 — Etapa 18 · Eventos e feedback visual
 
 - Feedback local para variações autorizadas de reservas, condições e estado do avatar, mudança de turno ou vez e novas rolagens do chat. **Feedback visual** oferece **Completo**, **Reduzido** e **Desligado**, com preferência por conta e respeito à redução de movimento do sistema.
