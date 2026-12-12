@@ -4,7 +4,7 @@
 
 - **Cena** alterna entre mapa tático e ilustração. O mestre prepara e revela descrição, ilustração, até seis retratos e um áudio MP3 opcional. Cada participante controla reprodução e volume. Chat, rolagem avulsa, ficha, barra de combate e feedback permanecem disponíveis.
 - Arquivos narrativos têm leitura autenticada pela função de mídia. A projeção e o download respeitam sessão, elenco, apresentação e revelação. O tabuleiro e suas posições voltam ao alternar.
-- Migração `20261212164747`, função `rpg9-imagens` v6 e entrada da mesa `rpg9.js?v=30`. Suíte 19 e regressões 13 e 15–18 passaram no Supabase. Chromium verificou desktop e toque emulado. [Controles, piloto, evidências e pendências](PROGRESSO.md#19--cenários-e-ambientação--em-validação--12122026).
+- Migração `20261212164747`, função `rpg9-imagens` v6 e entrada da mesa `rpg9.js?v=30`. Suíte 19 e regressões 13 e 15–18 passaram no Supabase. Chromium verificou desktop e toque emulado. O GitHub Pages publicou a [PR 40](https://github.com/ProfAllanIFBA/rpg-online/pull/40) e o convidado deixou uma jogada avulsa real no chat do piloto. [Controles, piloto, evidências e pendências](PROGRESSO.md#19--cenários-e-ambientação--em-validação--12122026).
 
 ## 12/12/2026 — Cena do RPG 9 · Visão compacta
 
