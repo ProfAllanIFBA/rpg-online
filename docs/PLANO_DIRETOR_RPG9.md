@@ -23,6 +23,8 @@ Em cada auditoria, identifique o commit da `main` e o estado correspondente do S
 
 Entregue um relatório por gravidade com evidência, passos de reprodução, impacto e correções priorizadas. Registre no progresso a versão auditada, a conclusão e as pendências. Trate as correções em trabalho separado e use os resultados verificados como fonte para a Etapa 50 e para a consolidação da Etapa 51.
 
+O roteiro também prevê uma [revisão focal condicional](#revisão-focal-após-a-etapa-45) antes da construção de conteúdo, se a integração das ferramentas do mestre apresentar falhas.
+
 ## Revisão da base — dX
 
 Em 02/12/2026, o proprietário autorizou dX com X=20. O dado do RPG 9 é centralizado no motor; as três faixas de dano/efeito mantêm 30%/40%/30% (1–6, 7–14, 15–20). Esta revisão não renumera nem amplia as 50 etapas. O balanceamento das NDs existentes continua sujeito à revisão do mestre.
@@ -564,6 +566,12 @@ Percorra uma aventura que passe por ambientação, diálogo, descoberta, viagem,
 **Ampliação da Resposta aberta.** Reaproveitar o menu contextual e a resposta aberta das Etapas 13 e 17 para ações e reações não previstas, com descrição narrativa, ator, alvos, atributo, ND ou disputa, modificadores, carta/habilidade opcional, PA, demais custos e tempo/esforço quando pertinentes. O mestre pode definir ou ajustar consequências estruturadas de sucesso e falha, inclusive efeito, condição, dano, recuperação e interação com cenário, conforme os motores existentes; arbitrar resolução puramente narrativa ou manual continua possível. Distinguir uma reação que substitui a resposta à pendência original de uma ação independente que exige autorização e custos próprios; não resolver a mesma consequência duas vezes. Permitir salvar a regra aprovada para a cena ou convertê-la em carta/evento reutilizável, sem impor a existência de carta para improvisar. Usar o dado fundamental e preservar permissões, sigilo, confirmação do mestre, histórico e idempotência. Não automatizar interpretação irrestrita de texto livre nem exigir IA ou subsistema novo para toda improvisação.
 
 **Critério de conclusão:** Derrubar lustre mediante teste; efeito automático de sucesso/falha; arrombar porta sem carta de gazuas com tempo/esforço definidos; converter ação em carta reutilizável sem perder opção narrativa. Demonstrar uma reação improvisada proposta pelo avatar durante uma jogada pendente, com arbitragem, custos e consequências definidos pelo mestre, resolução única e histórico; salvar a regra aprovada e reutilizá-la em nova jogada com nova validação. Demonstrar também uma resposta narrativa sem carta e sem criação obrigatória de regra.
+
+### Revisão focal após a Etapa 45
+
+Entre as Etapas 45 e 46, acione esta revisão se os testes revelarem falhas na integração entre automação, intervenções do mestre, histórico, desfazer e ações improvisadas (Etapas 39–45). Se os fluxos integrados passarem, prossiga para a Etapa 46. Quando acionada, use **GPT-6.3 Astra High**, em velocidade **Padrão**.
+
+No Laboratório de Testes, reproduza os fluxos afetados. Conforme a falha, exercite uma ação improvisada arbitrada pelo mestre, a aplicação de custos e consequências, o registro no histórico, a correção ou reversão com operações posteriores e a reutilização da ação como regra, carta ou evento. Verifique as permissões e a preservação do histórico. Registre as evidências e as correções prioritárias antes de usar esses fluxos no bestiário e nos conjuntos de cartas.
 
 ## Fase XIII — Construção de conteúdo
 
