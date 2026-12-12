@@ -939,3 +939,53 @@ body.mesa-com-painel {
         inset: auto .5rem .5rem;
     }
 }
+
+/* Combate · a consulta da miniatura independe do botão de uso. */
+#rpg9 .rpg9-combate {
+    min-width: 0;
+    padding: .65rem;
+    border: 1px solid #80663c;
+    border-radius: .8rem;
+    background: #1d1a17;
+}
+#rpg9 .rpg9-combate > .rpg9-acoes { margin-bottom: .5rem; }
+#rpg9 .rpg9-combate select { width: auto; max-width: 100%; flex: 1 1 10rem; }
+#rpg9 .rpg9-combate [role=status] { color: var(--rpg9-dourado); white-space: nowrap; }
+#rpg9 .rpg9-trilho {
+    display: flex;
+    gap: .55rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: .4rem;
+    scrollbar-color: #a58753 #302a22;
+}
+#rpg9 .rpg9-atalho {
+    display: grid;
+    flex: 0 0 min(15rem, 94%);
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1fr);
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem;
+    background: var(--rpg9-bloco);
+    border: 1px solid var(--rpg9-borda);
+    border-radius: .6rem;
+    box-sizing: border-box;
+    scroll-snap-align: start;
+    overflow-wrap: anywhere;
+}
+#rpg9 .rpg9-atalho .rpg9-miniatura-carta { width: 100%; min-width: 0; }
+#rpg9 .rpg9-atalho .rpg9-pilha { gap: .35rem; }
+#rpg9 .rpg9-atalho strong { font-size: .82rem; }
+#rpg9 .rpg9-atalho button { padding-inline: .3rem; }
+#rpg9 .rpg9-atalho:has(button:disabled) small { color: #f8c88f; }
+#rpg9 .rpg9-menu-avatar button,
+.rpg9-respostas-combate button,
+#rpg9 .rpg9-combate button { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+#rpg9 .rpg9-menu-avatar .rpg9-bloco { padding: .4rem; }
+
+#rpg9 .rpg9-pendencias-barra { margin-bottom: .5rem; }
+#rpg9 .rpg9-pendencias-barra summary { color: var(--rpg9-dourado); padding-block: .5rem; cursor: pointer; }
+#rpg9 .rpg9-combate button[aria-label$="cartas"], #rpg9 .rpg9-combate button[aria-label="Cartas anteriores"] {
+    min-width: 2.5rem;
+    font-size: 1.2rem;
+}

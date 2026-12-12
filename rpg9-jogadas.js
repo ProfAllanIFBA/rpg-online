@@ -1,8 +1,10 @@
-import { consumoPorUso, custoDaCarta, detalhesComSimbolos, paDaCarta, tetosDaCarta } from './rpg9-simbolos.js?v=6';
+import { lembrarAcao } from './rpg9-combate.js?v=17';
+import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=17';
+import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=16';
 import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
@@ -16,7 +18,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=23';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=24';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -216,30 +218,6 @@ function guardarSelecao(chave, ids) {
     }
 }
 
-export function calcularUso(contaTurnos, carta, usos, usosCena, usosCategoria) {
-    const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');
-    const { maxTurno: tetoTurno, maxCena } = tetosDaCarta(carta);
-    const maxTurno = contaTurnos ? tetoTurno : null;
-    const limite = (maxTurno != null && usos >= maxTurno ? 'neste turno' : '')
-        || (maxCena != null && usosCena >= maxCena ? 'nesta cena' : '');
-    const multiplicador = contaTurnos && modo !== 'livre' && usosCategoria > 0 ? 2n ** BigInt(Math.min(usosCategoria, 31)) : 1n;
-    const custo = contaTurnos
-        ? (multiplicador > 1n ? BigInt(Math.max(1, carta.pa ?? 0)) * multiplicador : BigInt(carta.pa ?? 0))
-        : 0n;
-    return { custo, limite, maxTurno, maxCena, multiplicador };
-}
-
-function estadoDoExemplar(carta, estoque) {
-    const consumo = consumoPorUso(carta);
-    const estrutura = carta.uso?.estrutura;
-    const estoqueCompacto = consumo && estoque ? paDaCarta(carta, estoque) : '';
-    return [
-        estoqueCompacto.endsWith('!)') && estoqueCompacto + ' neste exemplar',
-        consumo && (estoque?.quantidade ?? 0) + ' dose(s) ou carga(s) · ' + consumo + ' por uso',
-        estrutura && 'Estrutura ' + (estoque?.estrutura ?? estrutura) + '/' + estrutura
-    ].filter(Boolean).join(' · ');
-}
-
 function regraDaAcao(mesa, carta) {
     const regras = no('details', null, 'rpg9-categoria');
     regras.append(no('summary', 'Regra completa · ' + carta.nome), no('p', carta.texto, 'rpg9-texto'),
@@ -247,7 +225,7 @@ function regraDaAcao(mesa, carta) {
     return grupo('rpg9-pilha', mesa.sistema.miniaturaCarta(mesa, carta), regras);
 }
 
-export function acoesDaFicha(mesa, fichaInicial, aposUso) {
+export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
     const { turno, sessao_ativa_id: sessao = null, cena_acoes } = mesa.estado;
     const cena = mesa.cenaId;
     const contaTurnos = mesa.estado.turnos_ativos !== false;
@@ -269,6 +247,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
     formulario.append(equipamentos, lista, painelBasicas, sequencia, lembrar, resumo, enviar);
     let escolhas = [];
     let ordem = [];
+    lembrar.hidden = Boolean(preparo);
 
 
     function mostrarOrdem(passos) {
@@ -318,33 +297,15 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         const categorias = new Map(Object.entries(ficha?.usos_categorias_turno ?? {}));
         const usosNaCena = (id, usos) => cenas.get(id) === true ? Math.max(1, usos) : cenas.get(id) ?? 0;
 
-        for (const { carta, rotulo, usar, atualizarRolagem, pessoa, estoqueTexto } of escolhas) {
-            const estoque = ficha?.estoque?.[carta.id];
-            const consumo = consumoPorUso(carta);
-            const minutos = carta.recargas?.[carta.uso?.recarga === 'pessoa_dia' ? pessoa?.value : ficha?.id];
-            const motivo = motivoRestricao(ficha, 'usar', carta)
-                || (consumo > (estoque?.quantidade ?? 0) ? 'Doses ou cargas insuficientes.' : '')
-                || (estoque?.estrutura === 0 ? 'Sem Estrutura.' : '')
-                || (ficha?.tipo === 'jogador' && ficha.nivel < (carta.uso?.nivel_minimo ?? 1) ? 'Nível insuficiente.' : '');
-            usar.disabled = Boolean(motivo || (!pessoa && minutos > 0)) || (contaTurnos && carta.pa == null);
+        for (const { carta, rotulo, usar, atualizarRolagem, pessoa } of escolhas) {
+            const info = ficha && disponibilidade(estado, ficha, carta, 'usar', pessoa?.value);
+            // Uma recarga por alvo deve permitir a troca da pessoa atendida.
+            usar.disabled = !info || Boolean(pessoa ? disponibilidade(estado, ficha, carta).motivo : info.motivo);
             if (usar.disabled && usar.checked) {
                 usar.checked = false;
                 atualizarRolagem();
             }
-            const usos = turnos.get(carta.id) ?? 0;
-            const usosCena = usosNaCena(carta.id, usos);
-            const { custo, limite, maxTurno, maxCena } = calcularUso(contaTurnos, carta, usos, usosCena,
-                categorias.get(carta.categoria_id ?? carta.tipo) ?? 0);
-            if (estoqueTexto) estoqueTexto.textContent = estadoDoExemplar(carta, estoque);
-            const semReserva = Object.entries(carta.uso?.custo ?? {}).find(([k,v]) => (ficha?.forcas?.[k]?.atual ?? -1) < v);
-            const contagem = [
-                maxTurno != null && usos + '/' + maxTurno + ' no turno',
-                maxCena != null && usosCena + '/' + maxCena + ' na cena'
-            ].filter(Boolean).join(' · ');
-            rotulo.textContent = carta.nome + (contaTurnos ? ' · ' + (carta.pa == null ? 'PA a definir' : custo + ' PA') : '')
-                + (minutos > 0 ? ' · Recarga em ' + minutos + ' min de jogo' : '')
-                + (custo > (ficha ? saldoPa(ficha) : 0) ? ' · PA insuficientes' : '')
-                + (motivo ? ' · ' + motivo : '') + (semReserva ? ' · ' + semReserva[0] + ' insuficiente' : '') + (limite ? ' · Limite atingido ' + limite : '') + (contagem ? ' · ' + contagem : '');
+            rotulo.textContent = carta.nome + ' · ' + (info?.texto ?? 'Ficha indisponível');
         }
 
         const marcadas = escolhas.filter(a => !a.usar.disabled && a.selecionada());
@@ -353,7 +314,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         for (const id of porId.keys()) if (!ordem.includes(id)) ordem.push(id);
         const selecionadas = ordem.map(id => porId.get(id));
         const passos = selecionadas.map(({ carta }) => {
-            const categoria = carta.categoria_id ?? carta.tipo;
+            const categoria = categoriaDaCarta(carta);
             const usos = turnos.get(carta.id) ?? 0;
             const usosCena = usosNaCena(carta.id, usos);
             const usosCategoria = categorias.get(categoria) ?? 0;
@@ -368,6 +329,11 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         const esgotada = passos.find(passo => passo.limite);
         const disponivel = ficha ? saldoPa(ficha) : 0;
         const falta = custo - BigInt(disponivel);
+        const consumos = new Map();
+        for (const { carta } of selecionadas) {
+            consumos.set(carta.id, (consumos.get(carta.id) ?? 0) + consumoPorUso(carta));
+        }
+        const semDoses = [...consumos].some(([id, gasto]) => gasto > (ficha?.estoque?.[id]?.quantidade ?? 0));
         const custos = {};
         for (const { carta } of selecionadas) for (const [k,v] of Object.entries(carta.uso?.custo ?? {})) custos[k]=(custos[k] ?? 0)+v;
         const semSaldo = Object.entries(custos).find(([k,v]) => (ficha?.forcas?.[k]?.atual ?? -1)<v);
@@ -383,6 +349,11 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
                 : ficha?.formacao_confirmada === false ? 'Confirme a formação antes de agir.'
                 : ficha?.na_cena === false || estado.pode_agir_cena === false ? 'Ações indisponíveis nesta cena.'
                 : 'Aguarde o mestre liberar a ação para esta ficha.';
+        } else if (preparo?.some(a => !porId.has(a.id))) {
+            erro = 'A configuração está incompleta. Confira a disponibilidade de todas as cartas.';
+        } else if (selecionadas.some(a => preparo?.some(p => p.id === a.carta.id && p.alvo_id)
+            && a.rolar?.checked && !a.alvo?.value)) {
+            erro = 'Escolha um alvo atual para repetir a ação.';
         } else if (selecionadas.some(({ carta }) => !(carta.basica ? ficha.acoes_basicas : ficha.cartas)?.includes(carta.id)
             || cartas.get(carta.id)?.revisao !== carta.revisao)) {
             erro = 'Uma carta selecionada mudou. Abra o seletor novamente.';
@@ -398,6 +369,8 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
             erro = 'Escolha a mesma pessoa no alvo do ataque e no limite por pessoa.';
         } else if (selecionadas.length > 100) {
             erro = 'Selecione até 100 ações por envio.';
+        } else if (semDoses) {
+            erro = 'Doses ou cargas insuficientes para todos os usos.';
         } else if (semSaldo) {
             erro = semSaldo[0] + ' insuficiente para esta ação.';
         } else if (esgotada) {
@@ -433,8 +406,6 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         if (usar.disabled) usar.checked = false;
         if (contaTurnos && carta.pa == null) marcarUso.title = 'Defina o custo em PA na carta ou use a ação manualmente.';
         item.append(marcarUso, regraDaAcao(mesa, carta));
-        const estoqueTexto = consumo || carta.uso?.estrutura ? no('small') : null;
-        if (estoqueTexto) item.append(estoqueTexto);
         const selecionada = () => usar.checked;
         const recarga = carta.uso?.recarga;
         if (recarga) item.append(no('small', frequenciasNarrativas[recarga]));
@@ -459,7 +430,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
             if (carta.rolar_acerto && Object.keys(carta.uso?.consequencia ?? {}).length) {
                 const pessoas = (mesa.estado.alvos_ataque ?? []).filter(f => f.id !== id);
                 alvo = seletor([['','Escolher em Resultados das cartas'], ...pessoas.map(f => [f.id, f.nome + (f.tipo==='npc' ? ' · NPC' : '')])]);
-                atributoDefesa = seletorAtributo('A', true);
+                atributoDefesa = seletorAtributo(carta.uso?.defesa_alvo ?? 'A', true);
                 campoAtributo = campo('Atributo da defesa', atributoDefesa);
                 detalhe.append(campo('Alvo do ataque', alvo), mapaDeAlvos(mesa, alvo, carta.nome), campoAtributo);
                 alvo.setAttribute('aria-label','Alvo do ataque · '+carta.nome);
@@ -478,13 +449,13 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
                     alvo.disabled = !escolhida || !rolar.checked;
                     alvo.dataset.rpg9AlvoPreparado = String(!alvo.disabled);
                     campoAtributo.hidden = alvo.disabled || !alvo.value;
-                    atributoDefesa.disabled = campoAtributo.hidden;
+                    atributoDefesa.disabled = campoAtributo.hidden || Boolean(carta.uso?.defesa_alvo);
                 }
             }
         }
         item.addEventListener('change', atualizarRolagem);
         destino.append(item);
-        return { carta, selecionada, usar, rolar, bonus, rotulo, atualizarRolagem, alvo, atributoDefesa, pessoa, estoqueTexto };
+        return { carta, selecionada, usar, rolar, bonus, rotulo, atualizarRolagem, alvo, atributoDefesa, pessoa };
     }
 
     function linhaDoExemplar(carta, estoque) {
@@ -495,7 +466,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
     function atualizarCartas() {
         const { cartas, fichas: atuais } = mesa.estado;
         const ficha = atuais.find(f => f.id === id);
-        const salvas = lerSelecao(chaveSelecao(mesa, id));
+        const salvas = preparo?.map(a => a.id) ?? lerSelecao(chaveSelecao(mesa, id));
         preferencia.checked = salvas !== null;
         ordem = [...(salvas ?? [])];
         detalhesBasicas.replaceChildren();
@@ -503,6 +474,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         equipamentos.replaceChildren(no('legend', 'Equipamentos'));
         escolhas = [];
         for (const carta of cartas) {
+            if (preparo && !salvas.includes(carta.id)) continue;
             if (carta.basica && ficha?.acoes_basicas?.includes(carta.id)) {
                 escolhas.push(montarAcao(carta, salvas, detalhesBasicas));
             } else if (!carta.basica && ficha?.cartas.includes(carta.id) && (!carta.uso?.empunhar || ficha.estoque?.[carta.id]?.empunhada) && (ficha.estoque?.[carta.id]?.quantidade ?? 1)>0) {
@@ -526,6 +498,18 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         equipamentos.hidden = equipamentos.childElementCount === 1;
         painelBasicas.hidden = detalhesBasicas.childElementCount === 0;
         lista.hidden = lista.childElementCount === 1;
+        if (preparo) {
+            painelBasicas.open = true;
+            for (const a of escolhas) {
+                const config = preparo.find(p => p.id === a.carta.id);
+                if (a.rolar && config.rolar != null) a.rolar.checked = config.rolar;
+                if (a.bonus && config.bonus != null) a.bonus.value = config.bonus;
+                if (a.alvo && config.alvo_id) a.alvo.value = config.alvo_id;
+                if (a.pessoa && config.pessoa_recarga) a.pessoa.value = config.pessoa_recarga;
+                if (a.atributoDefesa && !a.carta.uso?.defesa_alvo && 'atributo_defesa' in config)
+                    a.atributoDefesa.value = config.atributo_defesa ?? '';
+            }
+        }
         escolhas.forEach(a => a.atualizarRolagem());
         validar();
     }
@@ -542,7 +526,8 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso) {
         const chave = chaveSelecao(mesa, dados.ficha_id);
         const ids = preferencia.checked ? dados.acoes.map(acao => acao.id) : null;
         if (await mesa.executar(enviar, () => mesa.operar('usar_cartas', dados))) {
-            guardarSelecao(chave, ids);
+            if (!preparo) guardarSelecao(chave, ids);
+            lembrarAcao(mesa, id, dados.acoes);
             aposUso();
         } else validar();
     });

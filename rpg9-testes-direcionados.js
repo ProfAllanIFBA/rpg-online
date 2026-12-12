@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=14';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=17';
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
@@ -135,13 +135,15 @@ export function testesNoChat(mesa, destino, consulta, pendentes = mesa.estado.te
         const acoes = grupo('rpg9-acoes');
         const impedimento = !t.na_cena ? 'Personagem saiu da cena'
             : ficha?.condicao?.fora ? 'Fora de jogo' : motivoRestricao(ficha, 'teste');
-        if (t.avulsa) return grupo('rpg9-bloco', no('strong', t.titulo + ' · ' + t.personagem),
+        const titulo = t.resistencia ? (t.secundaria ? 'Resistência secundária' : 'Resistência') + ' #' + t.id.slice(0,6)
+            + ' · ' + (t.origem_nome ?? 'Origem reservada') + ' → ' + t.personagem + ' · ' + t.titulo : t.titulo + ' · ' + t.personagem;
+        if (t.avulsa) return grupo('rpg9-bloco', no('strong', titulo), no('small', descricao(t)),
             no('p', 'Resistência Avulsa · Total ' + t.avulsa.total), controlesDaTentativa(mesa, t, 'resistencia'));
         if (t.pode_rolar) {
             if (t.resistencia) acoes.append(iniciarResistencia(mesa, t, 'resistencia'));
-            const rolar = botao('Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
+            const rolar = botao(t.resistencia ? 'Resistir · 1d + ' + t.atributo + ' · 0 PA' : 'Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);
-            rolar.setAttribute('aria-label', 'Realizar ' + t.titulo + ' · ' + t.personagem + ' · ' + descricao(t));
+            rolar.setAttribute('aria-label', rolar.textContent + ' · ' + t.titulo + ' · ' + t.personagem + ' · ' + descricao(t));
             acoes.append(rolar, botao('Abrir ficha', () => mesa.sistema.abrirFichaDeJogo(mesa, t.ficha_id)));
         }
         if (mesa.estado.mestre) {
@@ -149,7 +151,7 @@ export function testesNoChat(mesa, destino, consulta, pendentes = mesa.estado.te
             cancelar.setAttribute('aria-label', 'Cancelar teste · ' + t.titulo + ' · ' + t.personagem);
             acoes.append(cancelar);
         }
-        return grupo('rpg9-bloco', no('strong', t.titulo + ' · ' + t.personagem), no('p', t.atributo + ' contra ND ' + t.nd + (t.bonus ? ' · Bônus ' + sinal(t.bonus) : '')),
+        return grupo('rpg9-bloco', no('strong', titulo), no('p', descricao(t)),
             ...(t.instrucao ? [no('p', t.instrucao, 'rpg9-texto')] : []),
             ...(impedimento ? [no('small', impedimento)] : []), acoes);
     });

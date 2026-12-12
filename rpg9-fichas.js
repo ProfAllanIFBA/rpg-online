@@ -12,7 +12,7 @@ import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=12';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=19';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=20';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
 
@@ -25,8 +25,8 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=23';
-import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=6';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=24';
+import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=7';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=7';
 
 function agruparCartas(mesa, cartas) {
@@ -822,6 +822,9 @@ export function regrasDaCarta(carta, estado) {
     }
     if (cons.latencia?.quantidade) corpo.push(no('small', 'Ativa após ' + intervalo(cons.latencia.quantidade, cons.latencia.unidade)));
     if (carta.uso?.recarga) corpo.push(no('small', frequenciasNarrativas[carta.uso.recarga]));
+    if (carta.uso?.defesa_alvo) corpo.push(no('small', 'Defesa do alvo · 1d + ' + carta.uso.defesa_alvo));
+    if (carta.uso?.respostas) corpo.push(no('small', carta.uso.respostas === 'atributo'
+        ? 'Contra o acerto · somente atributo' : 'Contra o acerto · atributo ou bloqueio'));
     if (carta.defesa_estrutural) corpo.push(no('small', 'Defesa do alvo · 1d + ' + carta.defesa_estrutural));
     if (carta.pa != null && !(carta.tipo === 'Proteção' && carta.pa > 0)) {
         const modo = carta.limite_uso ?? (carta.pa === 0 ? 'livre' : 'repetir');

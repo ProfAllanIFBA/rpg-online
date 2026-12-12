@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 17 · Interface de combate e barra de habilidades
+
+- Barra na cena com seleção de ficha, miniaturas, custos atuais, recursos, bloqueios e encerramento de turno pelo mestre. Preparo e repetição reutilizam a ficha visual e os alvos do mapa.
+- Avatar, barra e chat usam a mesma defesa ou resistência, com identificação da origem e do alvo, custo e Resposta aberta. O mestre pode ajustar ou pedir nova rolagem. Habilidades estruturais podem oferecer defesa.
+- A migração `20261212133738` preserva as opções de defesa do acerto original, valida a compatibilidade no servidor e integra a descrição à Resistência Avulsa. Cartas antigas mantêm as opções anteriores.
+- Demonstrações no Pátio de treino, testes SQL e concorrência no Supabase e interface em Chromium local. [Roteiro, evidências e limites](PROGRESSO.md#17--interface-de-combate-e-barra-de-habilidades--em-validação--12122026). Em validação.
+
 ## 12/12/2026 — Planejamento · Revisão focal após a Etapa 45
 
 - Registrada uma revisão focal entre as Etapas 45 e 46, acionada se os testes revelarem falhas de integração entre automação, histórico, desfazer e ações improvisadas. A recomendação é GPT-6.3 Astra High em velocidade Padrão. [Critérios e escopo](PLANO_DIRETOR_RPG9.md#revisão-focal-após-a-etapa-45)

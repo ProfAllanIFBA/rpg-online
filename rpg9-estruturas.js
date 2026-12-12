@@ -2,13 +2,13 @@ import { mapaDeAlvos } from './rpg9-alvos.js?v=16';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
-import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js?v=8';
+import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
-import { calcularUso } from './rpg9-jogadas.js?v=42';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
+import { lembrarAcao } from './rpg9-combate.js?v=17';
+import { disponibilidade } from './rpg9-disponibilidade.js?v=17';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
@@ -60,46 +60,28 @@ export function catalogoEstrutural(mesa, editarHabilidade) {
     mesa.abrirDialogo('Cartas estruturais', painel);
 }
 
-function motivoBloqueio(estado, ficha, h, custo, limite, alvos) {
-    if (ficha.tipo === 'modelo') return 'Ficha de exemplo.';
-    if (ficha.formacao_confirmada === false) return 'Confirme a formação.';
-    if (ficha.condicao?.fora) return 'Personagem fora de ação.';
-    if (ficha.na_cena === false || estado.pode_agir_cena === false) return 'Abra a cena do personagem.';
-    if (!estado.mestre && estado.vez && estado.vez !== estado.eu) return 'Aguarde a sua vez.';
-    if (!estado.mestre && !estado.dado_livre) return 'Ação bloqueada pelo mestre.';
-    if (ficha.tipo === 'jogador' && ficha.nivel < (h.uso?.nivel_minimo ?? 1)) return 'Nível insuficiente.';
-    if ((h.rolar_acerto || h.faixas) && testeDirecionadoPendente(estado)) return 'Realize o teste pendente no chat.';
-    const motivo = motivoRestricao(ficha, 'usar', h);
-    if (motivo) return motivo;
-    if (limite) return 'Limite de usos atingido ' + limite + '.';
-    if (custo > saldoPa(ficha)) return 'PA insuficiente.';
-    for (const [k, v] of Object.entries(h.uso?.custo ?? {})) {
-        if ((ficha.forcas[k]?.atual ?? -1) < v) return k + ' insuficiente.';
-    }
-    if (h.defesa_estrutural && !alvos.length) return 'Nenhum alvo disponível nesta cena.';
-    return '';
-}
-
-function habilidade(mesa, ficha, h, regrasDaCarta, emJogo) {
+export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
     const e = mesa.estado;
-    const categoria = h.categoria_id ?? h.tipo.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const usos = ficha.usos_cartas_turno?.[h.id] ?? 0;
-    const usosCena = ficha.usos_cartas_cena?.[h.id] ?? 0;
-    const { custo, limite } = calcularUso(e.turnos_ativos, h, usos, usosCena === true ? Math.max(1, usos) : usosCena,
-        ficha.usos_categorias_turno?.[categoria] ?? 0);
+    const info = disponibilidade(e, ficha, h);
     const alvos = (e.alvos_ataque ?? []).filter(a => a.id !== ficha.id);
     const alvo = seletor([['', 'Escolha o alvo'], ...alvos.map(a => [a.id, a.nome])]);
     const direcionavel = h.rolar_acerto && Object.keys(h.uso?.consequencia ?? {}).length > 0;
     const cena = mesa.cenaId ?? null;
     const pessoa = h.uso?.recarga === 'pessoa_dia' ? seletorPessoaAtendida(e) : null;
-    const usar = botao('Usar ' + h.nome, b => mesa.executar(b, async () => {
-        await mesa.operar('usar_cartas', {
+    if (config?.alvo_id) alvo.value = config.alvo_id;
+    if (pessoa && config?.pessoa_recarga) pessoa.value = config.pessoa_recarga;
+    if (config && direcionavel) alvo.dataset.rpg9AlvoPreparado = 'true';
+    const usar = botao((config ? 'Confirmar · ' : 'Usar ') + h.nome, b => mesa.executar(b, async () => {
+        const dados = {
             ficha_id: ficha.id, revisao: ficha.revisao, turno: e.turno, sessao_id: e.sessao_ativa_id,
             cena_id: cena, cena_acoes: e.cena_acoes, turnos_ativos: e.turnos_ativos,
             acoes: [{ id: h.id, revisao: h.revisao, rolar: Boolean(h.rolar_acerto || h.faixas),
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
-        });
+        };
+        await mesa.operar('usar_cartas', dados);
+        lembrarAcao(mesa, ficha.id, dados.acoes);
+        if (config) return mesa.sistema.fecharFichaDeJogo(mesa);
         if (!emJogo) mesa.sistema.abrirMao(mesa, ficha.id);
         else if (mesa.consultaFichaJogo?.id === ficha.id) mesa.sistema.atualizarFichaDeJogo(mesa, true);
     }), 'rpg9-primario');
@@ -111,15 +93,16 @@ function habilidade(mesa, ficha, h, regrasDaCarta, emJogo) {
     if (e.mestre || ficha.dono_id === e.eu) {
         if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
-        const motivo = motivoBloqueio(e, ficha, h, custo, limite, alvos);
+        const motivo = info.motivo || ((h.rolar_acerto || h.faixas) && testeDirecionadoPendente(e)
+            ? 'Realize o teste pendente no chat.' : '');
         const status = no('small');
         function atualizar() {
             const minutos = h.recargas?.[pessoa ? pessoa.value : ficha.id];
-            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || (h.defesa_estrutural && !alvo.value ? 'Escolha um alvo.' : '')
+            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || ((h.defesa_estrutural || config?.alvo_id) && !alvo.value ? 'Escolha um alvo.' : '')
                 || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
                 || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
             usar.disabled = Boolean(bloqueio);
-            status.textContent = (e.turnos_ativos ? 'Este uso custa ' + custo + ' PA.' : 'Modo narrativo · sem cobrança de PA.') + ' ' + bloqueio;
+            status.textContent = (e.turnos_ativos ? 'Este uso custa ' + info.pa + ' PA.' : 'Modo narrativo · sem cobrança de PA.') + ' ' + bloqueio;
         }
         alvo.addEventListener('change', atualizar);
         pessoa?.addEventListener('change', atualizar);
