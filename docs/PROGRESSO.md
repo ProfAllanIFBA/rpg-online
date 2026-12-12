@@ -430,6 +430,20 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 
 **Versão.** Migrações [20261212171214](../supabase/migrations/20261212171214_rpg9_dialogos.sql) e [20261212171516](../supabase/migrations/20261212171516_rpg9_dialogos_chat.sql), com entrada de mesa `rpg9.js?v=33`. Aparelho físico e aprovação do proprietário pendentes.
 
+### 21 · Diário da aventura e missões · Em validação — 12/12/2026
+
+**Mestre.** Abra **Diário → Preparar objetivo**. Escolha **Principal** ou **Secundário**, escreva a descrição para os jogadores e defina a **Meta de progresso** (padrão 1). A entrada começa oculta. Abra o objetivo para usar **Revelar**, **Ocultar**, **Atualizar progresso** ou **Concluir objetivo**. Use **Preparar anotação** para registrar uma **Descoberta** ou um **Local visitado**. Os jogadores consultam as entradas reveladas e o histórico de progresso da campanha, inclusive ao trocar de cena. Chat e dado avulso continuam acessíveis.
+
+**Automação.** Em **Editar entrada**, use **Vincular a objeto ou diálogo**, selecione **Sucesso** ou **Falha** em **Desfecho confirmado** e, para diálogos, escolha qualquer decisão, uma opção específica ou uma ação livre arbitrada. Cada objetivo pode receber um único avanço do desfecho vinculado. Deixe **Quanto avançar** vazio para concluir. **Revelar objetivo ao concluir** apresenta o próximo objetivo preparado. Um objetivo oculto pode progredir em segredo. Se for concluído, sua recompensa e a revelação do próximo objetivo aguardam **Revelar**.
+
+**Recompensas.** Configure cartas e quantidades em **Recompensa de conclusão**, com um destinatário fixo ou o personagem que resolver o desfecho. Quando faltar uma ficha na conclusão manual ou o inventário recusar o recebimento, use **Entregar recompensa pendente**. O diário registra a entrega e exibe os nomes das cartas autorizadas. Os requisitos reservados, os vínculos de automação e os objetivos futuros ficam na consulta do mestre. A exportação da campanha preserva a projeção de cada perfil.
+
+**Laboratório de Testes.** Na cena **Etapa 19 · Pátio ao anoitecer**, abra **Diário** e confira **Negociar a passagem com Lia** e **Registrar a ronda do pátio**. O mestre registrou a ronda em 1 de 2. Em **Cena → Diálogos**, com **Explorador · Etapa 11**, use **Negociar salvo-conduto** e role o teste de C. Em caso de sucesso, o diário conclui a negociação, registra uma unidade da carta **Conjunto de três tochas** no Monte e revela **Conferir a caixa de registros**. No mapa, abra **Caixa de registros · Etapa 21** e use **Conferir a anotação de passagem**. Confira as duas conclusões após recarregar e voltar da Mesa principal. Se o piloto já estiver concluído, o histórico permanece para consulta e a suíte reversível permite executar novamente o fluxo.
+
+**Validação.** A [suíte 21](../supabase/tests/rpg9_21.sql), com o mestre e o convidado existentes, verificou recusa de leitura por ID, consulta de outra sala, acesso direto às tabelas e tentativa de escrita pelo convidado. Exercitou diálogo com teste, interação de cenário, falha sem avanço, histórico, previsão oculta sem saída no chat, revelação encadeada, exportação filtrada, atualização manual e reenvios. Passaram as suítes 11 e 20. A suíte 11 isolou o elenco na transação revertida.
+
+**Versão.** Migração [20261212174342](../supabase/migrations/20261212174342_rpg9_diario_aventura.sql) aplicada no Supabase. Entrada de mesa `rpg9.js?v=34`. A verificação em aparelho físico e a aprovação do proprietário seguem pendentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -455,7 +469,7 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 | — | [Auditoria Geral 1](AUDITORIA_GERAL_1.md) | Em validação | Executada em 12/12/2026 sobre `435d4d1`. Dois achados médios e dois baixos. Correções e validações complementares pendentes. GPT-6.3 Astra Extra High. |
 | 19 | Cenários e ambientação | Em validação | Piloto no Laboratório de Testes, com controles e evidências acima. |
 | 20 | Diálogos e decisões interativas | Em validação | Dois ensaios e verificação de concorrência no Laboratório de Testes. |
-| 21 | Diário da aventura e missões | Planejada | — |
+| 21 | Diário da aventura e missões | Em validação | Piloto no Laboratório, com conclusões ligadas a diálogo e objeto e progresso manual. |
 | 22 | Personalização e refinamento geral | Planejada | — |
 | 23 | Mapa-múndi e viagens | Planejada | — |
 | 24 | Exploração em primeira pessoa | Planejada | — |
