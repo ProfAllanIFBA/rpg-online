@@ -3,7 +3,7 @@ import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
 import { atualizarBarra } from './rpg9-combate.js?v=18';
 import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=18';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=17';
-import { objetosDaCena } from './rpg9-objetos.js?v=4';
+import { objetosDaCena } from './rpg9-objetos.js?v=5';
 import { painelNpcs } from './rpg9-npcs.js?v=1';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
 import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=19';
@@ -20,11 +20,13 @@ import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcion
 import { mostrarDefesas } from './rpg9-defesas.js?v=19';
 
 function pendenciasNoChat(mesa, destino, consulta) {
-    if (!destino.firstElementChild) destino.append(no('section'), no('section'));
-    const [testes, defesas] = destino.children;
+    if (!destino.firstElementChild) destino.append(no('section'), no('section'), no('section'));
+    const [testes, defesas, investigacoes] = destino.children;
     testesNoChat(mesa,testes,consulta);
     mostrarDefesas(mesa,defesas,consulta);
-    destino.hidden = testes.hidden && defesas.hidden;
+    if (mesa.cena.segredos) mesa.cena.segredos.noChat(investigacoes, consulta);
+    else investigacoes.hidden = true;
+    destino.hidden = testes.hidden && defesas.hidden && investigacoes.hidden;
 }
 
 

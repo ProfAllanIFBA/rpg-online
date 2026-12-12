@@ -1,4 +1,4 @@
-import { ExploracaoRpg9 } from './rpg9-exploracao.js?v=1';
+import { ExploracaoRpg9 } from './rpg9-exploracao.js?v=2';
 import { botao, campo, entrada, grupo, marcar, no, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem } from './rpg9-midia.js?v=4';
 

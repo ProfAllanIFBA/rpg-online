@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 25 · Exploração, segredos e descobertas
+
+- **Procurar** e **Investigar** estão na Cena e no chat. O mestre configura portas, saídas, objetos, pontos e informações ocultas. As regras aceitam revelação manual, teste com atributo e ND, carta exigida ou combinação de teste e carta.
+- **Segredos da cena** permite liberar testes direcionados, arbitrar propostas e revelar a uma ficha ou ao grupo. A saída conhecida individualmente só libera o deslocamento após o compartilhamento. O dado avulso e os demais modos permanecem disponíveis.
+- Migração `20261212193014` e entrada `rpg9.js?v=38`. No Laboratório, a segunda identidade não recebeu segredos nem partes do histórico reservado. Três chamadas concorrentes resolveram um único teste e gravaram uma única descoberta. [Controles, piloto, evidências e pendências](PROGRESSO.md#25--exploração-segredos-e-descobertas--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 24 · Exploração em primeira pessoa
 
 - **Cena → Configurar exploração** prepara ambientes, imagens privadas, saídas direcionais e pontos de inspeção ligados aos objetos da Etapa 11. O mestre revela caminhos e redireciona o grupo. Os participantes autorizados exploram juntos e abrem fichas pelos retratos.
