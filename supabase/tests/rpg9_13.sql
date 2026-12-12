@@ -124,7 +124,9 @@ begin
     assert exists(select from jsonb_array_elements(estado->'fichas') f where f->>'id'=convidado.id::text);
     assert not exists(select from jsonb_array_elements(estado->'fichas') f where (f->>'id')::uuid=any(array[npc,criatura,aliado.id]));
     assert (select count(*)=4 from jsonb_array_elements(mapa->'pinos') p where (p->>'id')::uuid=any(array[npc,criatura,convidado.id,aliado.id]));
-    assert not exists(select from jsonb_array_elements(mapa->'pinos') p where p ?| array['forcas','atributos','notas']);
+    assert exists(select from jsonb_array_elements(mapa->'pinos') p where p->>'id'=convidado.id::text and p ? 'forcas');
+    assert not exists(select from jsonb_array_elements(mapa->'pinos') p where p ?| array['atributos','notas']
+        or (p->>'id'<>convidado.id::text and p ? 'forcas'));
     assert (select count(*)=2 from jsonb_array_elements(estado->'defesas_pendentes') p
         where p->>'atacante_id'=npc::text and p->>'alvo_id'=convidado.id::text and (p->>'minha')::boolean);
     assert not exists(select from jsonb_array_elements(estado->'testes_pendentes') p where p->>'id'=teste::text);

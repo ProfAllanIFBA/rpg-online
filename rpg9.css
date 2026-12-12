@@ -576,6 +576,51 @@ body.mesa-com-painel {
     line-height: 1.25;
 }
 
+#rpg9 .rpg9-cena-pino.rpg9-pino-da-vez .rpg9-avatar {
+    box-shadow: 0 0 0 3px #8ee0ae;
+}
+
+#rpg9 .rpg9-pino-alvo-preparado .rpg9-avatar {
+    outline: 2px dashed #ffc0bf;
+    outline-offset: 4px;
+}
+
+.rpg9-pino-indicadores {
+    display: grid;
+    gap: 1px;
+    justify-items: center;
+    width: 6rem;
+    pointer-events: none;
+}
+
+.rpg9-pino-estado, .rpg9-pino-alvo, .rpg9-pino-reserva {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    padding: 1px 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 3px;
+    background: #201c18;
+    color: #fff5df;
+    font-size: .6875rem;
+    line-height: 1.2;
+}
+
+.rpg9-pino-alvo { background: #732f36; }
+.rpg9-pino-reserva {
+    display: grid;
+    grid-template-columns: 1fr 1.7rem;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    text-align: left;
+}
+.rpg9-pino-reserva progress { width: 100%; height: .4rem; accent-color: #eb7772; }
+.rpg9-pino-reserva[data-reserva="FM"] progress { accent-color: #82c7f2; }
+.rpg9-pino-reserva[data-reserva="FE"] progress { accent-color: #a1dc9d; }
+
 /* Evita que a área transparente ao lado do ícone cubra outro pino. */
 #rpg9 button.rpg9-objeto-cena { pointer-events: none; }
 #rpg9 .rpg9-objeto-cena > span { pointer-events: auto; cursor: pointer; }
@@ -761,8 +806,11 @@ body.mesa-com-painel {
 #testesChat > section:not([hidden]) + section:not([hidden]) { margin-top:.85rem; }
 
 .rpg9-mapa-alvos { position: relative; width: 100%; background: #292726; overflow: hidden; }
-.rpg9-mapa-alvos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rpg9-mapa-alvos > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rpg9-mapa-alvos button { position: absolute; transform: translate(-50%, -50%); max-width: 45%; overflow-wrap: anywhere; }
+.rpg9-mapa-alvos .rpg9-alvo-no-mapa { display: grid; justify-items: center; gap: 2px; padding: 3px; font-size: .6875rem; }
+.rpg9-alvo-no-mapa .rpg9-avatar { --pino-lado: 22px; }
+.rpg9-alvo-no-mapa[aria-pressed="true"] { outline: 2px solid #ffc0bf; }
 .rpg9-mapa-alvos small { position: relative; }
 
 .rpg9-area-jogo { display: grid; gap: 12px; min-width: 0; }

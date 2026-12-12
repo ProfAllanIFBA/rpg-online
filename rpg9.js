@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=12';
+import { CenaRpg9 } from './rpg9-cena.js?v=16';
 import { MidiasRpg9 } from './rpg9-midia.js?v=3';
 
 const mostrarCena = mesa => mesa.cena.painel;
@@ -70,6 +70,7 @@ export class MesaCampanha {
         this.dialogo = no('dialog', null, 'rpg9-dialogo');
         if (estado.modo === 'gurps') this.dialogo.classList.add('gurps-dialogo');
         this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
+        if (sistema.opcoesDoAvatar) this.dialogo.addEventListener('close', () => this.cena.atualizarAlvosPreparados());
         this.dialogo.addEventListener('cancel', evento => {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
         });
@@ -238,7 +239,7 @@ export class MesaCampanha {
                         this.informar(estado.mestre ? 'Você assumiu a mestria desta mesa.' : 'Você agora participa como jogador.');
                     }
                 }
-                if (this.cena.ativo && estado.modo === 'rpg9') this.cena.carregar();
+                if (this.cena.ativo && estado.modo === 'rpg9') this.cena.carregar(true);
                 if (this.aviso.dataset.erro === 'sincronizacao') this.informar('');
             } catch (erro) {
                 if (this.cenaId && erro.code === 'P0002') { await this.trocarCena(null); continue; }

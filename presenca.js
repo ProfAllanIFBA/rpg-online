@@ -193,7 +193,7 @@ async function iniciarPresenca(nomeJogador) {
                 if (jaAssinou && conectado && !saindoDaMesa) reiniciarHistorico();
                 jaAssinou = true;
                 await sincronizarParticipantes();
-                campanhaAtual?.cena.carregar();
+                campanhaAtual?.cena.carregar(true);
             
                 if (saindoDaMesa) return;
             

@@ -1,4 +1,4 @@
-import { mapaDeAlvos } from './rpg9-alvos.js?v=13';
+import { mapaDeAlvos } from './rpg9-alvos.js?v=16';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
@@ -6,7 +6,7 @@ import { botao, campo, entrada, grupo, no, saldoPa, seletor } from './rpg9-ui.js
 import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=14';
-import { calcularUso } from './rpg9-jogadas.js?v=40';
+import { calcularUso } from './rpg9-jogadas.js?v=42';
 
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 
