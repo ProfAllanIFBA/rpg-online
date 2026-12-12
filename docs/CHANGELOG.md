@@ -1,5 +1,9 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Planejamento · Revisão focal após a Etapa 45
+
+- Registrada uma revisão focal entre as Etapas 45 e 46, acionada se os testes revelarem falhas de integração entre automação, histórico, desfazer e ações improvisadas. A recomendação é GPT-6.3 Astra High em velocidade Padrão. [Critérios e escopo](PLANO_DIRETOR_RPG9.md#revisão-focal-após-a-etapa-45)
+
 ## 12/12/2026 — Planejamento · Auditorias Gerais 1 e 2
 
 - Inserida a **Auditoria Geral 1** entre as Etapas 18 e 19, com revisão cumulativa da base e das Etapas 01–18.

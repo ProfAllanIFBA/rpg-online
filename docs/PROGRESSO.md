@@ -391,6 +391,7 @@ O jogador toca no pino ou escolhe o objeto na lista. Ao entrar no alcance com se
 | 43 | Modo de intervenção rápida do mestre | Planejada | Aplicação/remoção direta de condições sem débito de PA ou contador do alvo; uso normal de cartas conserva custos. |
 | 44 | Histórico de operações, correção e desfazer | Planejada | — |
 | 45 | Ações improvisadas transformadas em regras | Planejada | Ampliar a Resposta aberta da Etapa 17 para ações e reações improvisadas com custos, testes e consequências estruturadas sob arbitragem; reutilização opcional como regra, carta ou evento. |
+| — | [Revisão focal após a Etapa 45](PLANO_DIRETOR_RPG9.md#revisão-focal-após-a-etapa-45) | Planejada | Condicional a falhas nos testes de integração das Etapas 39–45. Revisão antes da Etapa 46 com GPT-6.3 Astra High em velocidade Padrão. |
 | 46 | Bestiário e biblioteca de personagens | Planejada | Expandir o núcleo de modelos entregue em 01-A. |
 | 47 | Conjuntos de cartas e expansões | Planejada | — |
 | 48 | Simulador de regras e balanceamento | Planejada | — |
