@@ -182,7 +182,7 @@ export class CenaRpg9 {
             this.ambientacao = new AmbientacaoRpg9(this);
             this.dialogos = new DialogosRpg9(this);
             this.segredos = new SegredosRpg9(this);
-            this.controlesMestre.append(this.segredos.editar);
+            this.controlesMestre.append(this.segredos.editar, mesa.encontros.atalho());
             this.controlesMestre.prepend(this.ambientacao.modo, this.ambientacao.exploracao.modo, this.ambientacao.exploracao.editar, this.ambientacao.editar);
             this.palco.after(this.ambientacao.painel);
             this.palco.before(this.segredos.painel, this.dialogos.painel);

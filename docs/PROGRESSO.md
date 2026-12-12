@@ -532,6 +532,22 @@ Use **Revisar viagem** na posição atual. O formulário mostra origem, destino,
 
 **Pendências.** O perfil do mestre e a segunda identidade foram verificados por identidade no servidor e na interface com transporte simulado. Faltam as sessões desses perfis no site publicado, o teste em aparelho físico e a aprovação do proprietário.
 
+### 26 · Encontros aleatórios e eventos preparados · Em validação — 12/12/2026
+
+No RPG 9, o mestre abre **Cena → Encontros e eventos** ou **Mapa-múndi → Encontros e eventos**. O painel reúne **Resultados pendentes**, **Eventos preparados**, **Tabelas de encontros** e, após uma decisão, **Histórico reservado**. Os registros ficam no servidor e reaparecem ao recarregar na mesma sessão. O painel mostra origem, horário narrativo, cena de destino, resultado natural e número de faces quando houve sorteio.
+
+Em **Novo evento preparado**, preencha **Nome reservado**, **Notas do mestre** e, quando pertinente, **Relato público**. Use **Adicionar NPC ou criatura** para selecionar até 30 fichas distintas existentes na mesa. O evento começa ativo, com elenco opcional e **Revelar na confirmação** desmarcado para cada ficha. Uma ficha já participante conserva a visibilidade e a posição que tinha na cena. O relato público pode ser revisto antes de confirmar. Campo vazio permite conduzir sem mensagem automática. **Evento ativo** controla a disponibilidade para novos sorteios e escolhas.
+
+Em **Nova tabela**, use uma localidade do Mapa-múndi como **Região**. **Horário inicial** é inclusivo e **Horário final** é exclusivo. Ambos vazios permitem qualquer horário. A janela pode atravessar a meia-noite. **Intervalo mínimo em minutos** começa em 0 e é contado desde a criação ou a última verificação automática da tabela na região. **Verificar ao avançar o relógio** e **Verificar ao concluir viagem** começam desmarcados. A tabela começa ativa. Cada entrada de **De** a **Até** inclui as duas pontas e precisa caber no dado da mesa no momento da edição. Os intervalos não se sobrepõem. Lacunas, a entrada **Sem encontro** e a indisponibilidade de um evento desativado resultam em **Sem encontro**. Uma mudança no número de faces vale para novos sorteios e preserva os resultados já guardados.
+
+**Sortear encontro** verifica a região e o horário atuais. A verificação automática usa o horário final do avanço, com até um sorteio por tabela no mesmo marco. Na viagem, usa a região de chegada. Se a rota tiver uma cena fixa disponível na sessão, usa seu elenco preparado com as visibilidades originais e prioriza o encontro fixo. O Mapa-múndi conserva **Abrir cena do encontro** para condução manual. **Preparar escolha manual** propõe um evento diretamente. **Escolher outro evento** substitui o desfecho preservando o sorteio original para consulta. **Ignorar** encerra a proposta. **Revisar confirmação → Confirmar encontro** insere o elenco na cena aberta, com o sigilo configurado, e publica apenas o relato autorizado. A cena de destino fica vinculada à proposta. A confirmação verifica região, sessão e cena e rejeita fichas que participam de outra cena aberta na mesma sessão.
+
+**Laboratório de Testes.** Na **Fortaleza do Vale**, entre em **Etapa 24 · Sob a fortaleza**. Abra **Encontros e eventos**, selecione **Etapa 26 · Átrio tranquilo**, sorteie e ignore. Repita o sorteio e use **Escolher outro evento → Etapa 26 · Sino na muralha**. Recarregue para conferir a pendência e confirme com o relato da muralha. Para exercitar elenco, use **Etapa 26 · Patrulha da Fortaleza**. A patrulha seleciona **Personagem Etapa 23** para revelação e **Personagem Etapa 10** para participação oculta. Confira o chat e os retratos com a ficha convidada **Explorador · Etapa 11**. Para testar o relógio, marque **Verificar ao avançar o relógio** na tabela tranquila e avance em **Turnos e efeitos**. Para o encontro fixo, use **Revisar viagem** na **Estrada da Guarda** e depois **Revisar encontros** no mapa. O roteiro de viagem consome a provisão configurada e avança 30 minutos.
+
+**Supabase.** A [migração 20261212200428](../supabase/migrations/20261212200428_rpg9_encontros.sql) foi aplicada. A [suíte 26](../supabase/tests/rpg9_26.sql) exercitou mestre e conta convidada, d7, intervalos inválidos, horário, sigilo por consulta direta, elenco visível e oculto, escolha manual, substituição, descarte e reenvios. A suíte também cobriu relógio sem encontro, intervalo mínimo, reenvio do avanço, viagem com encontro fixo e viagem com sorteio na chegada. Voltaram a passar as suítes 23, 24 e 25, incluindo a recarga narrativa e os controles de exploração e descoberta. Os ensaios das suítes foram revertidos. O [cadastro do piloto](../supabase/tests/rpg9_26_laboratorio.sql) mantém os gatilhos automáticos desligados.
+
+**Validação pendente.** Aparelho físico e aprovação do proprietário.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -562,7 +578,7 @@ Use **Revisar viagem** na posição atual. O formulário mostra origem, destino,
 | 23 | Mapa-múndi e viagens | Em validação | Piloto no Laboratório. Sigilo, relógio, consumo e reenvio verificados no servidor. |
 | 24 | Exploração em primeira pessoa | Em validação | Masmorra de três ambientes no Laboratório. Posição, sigilo, interação e concorrência verificados. |
 | 25 | Exploração, segredos e descobertas | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
-| 26 | Encontros aleatórios e eventos preparados | Planejada | — |
+| 26 | Encontros aleatórios e eventos preparados | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
 | 27 | Posicionamento, alcance e áreas de efeito | Planejada | — |
 | 28 | Interações elementais e ambientais | Planejada | — |
 | 29 | Técnicas combinadas entre personagens | Planejada | — |
