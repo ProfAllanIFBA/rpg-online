@@ -5,6 +5,7 @@
 - Feedback local para variações autorizadas de reservas, condições e estado do avatar, mudança de turno ou vez e novas rolagens do chat. **Feedback visual** oferece **Completo**, **Reduzido** e **Desligado**, com preferência por conta e respeito à redução de movimento do sistema.
 - No desktop, o painel compacto de participantes pode ser recolhido pela alça e libera 184 px para a área principal. O navegador guarda a escolha por conta. Contagem, presença, lista de NPCs e controles da mesa continuam disponíveis.
 - Verificados os perfis de mestre e jogador no Supabase e no Chromium, com testes de desktop e celular emulado, sigilo, reconexão, deduplicação, preferências e regressão em genérico e GURPS. A orientação e a rolagem avulsa estão no chat do Pátio de treino do Laboratório. [Roteiro, evidências e limites](PROGRESSO.md#18--eventos-e-feedback-visual--em-validação--12122026).
+- [Publicação verificada](https://github.com/ProfAllanIFBA/rpg-online/pull/36). A conta convidada, no site publicado em desktop, conferiu o recolhimento e a expansão da lateral e a persistência das duas preferências após recarga.
 
 ## 12/12/2026 — Planejamento · Painel lateral de participantes na Etapa 18
 
