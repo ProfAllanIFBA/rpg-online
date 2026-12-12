@@ -4,7 +4,7 @@
 
 - Os pinos mostram retrato, seleção, alvo preparado, personagem da vez, condições autorizadas e indicação de fora de combate. As barras de FV, FM e FE usam as permissões da ficha. Terceiros podem ver o estado geral permitido e as condições públicas.
 - O Supabase valida o controle e a posição na sala e na cena. A vez liberada controla o movimento dos jogadores. O arraste envia a posição final. A sincronização do RPG 9 pede a cada cliente a visão autorizada do mapa.
-- As suítes 05 e 12–16 passaram. O mapa e a ficha foram exercitados em Chromium local com mouse e toque emulado, usando as respostas do Supabase. [Roteiro, testes e limites](PROGRESSO.md#16--mapa-com-indicadores-de-jogo--em-validação--12122026).
+- As suítes 05 e 12–16 passaram. O mapa e a ficha foram exercitados em Chromium local com mouse e toque emulado, usando as respostas do Supabase. A sessão convidada no site publicado confirmou a atualização em tempo real, o arraste, a recarga e o alvo preparado. A demonstração está no chat do Pátio de treino. [Roteiro, testes e limites](PROGRESSO.md#16--mapa-com-indicadores-de-jogo--em-validação--12122026).
 
 ## 12/12/2026 — Etapa 15 · Visibilidade dinâmica das informações
 
