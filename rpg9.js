@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=22';
+import { CenaRpg9 } from './rpg9-cena.js?v=23';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { DiarioRpg9 } from './rpg9-diario.js?v=1';
@@ -9,7 +9,7 @@ const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
 export class MesaCampanha {
-    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, testesChat, feedbackChat, sistema }) {
+    constructor({ banco, sala, elemento, estado, mostrar, mudarChat, mudarCena, atualizarAtalhos, testesChat, feedbackChat, usuario, sistema }) {
         this.sistema = sistema;
         this.atualizarAtalhos = atualizarAtalhos;
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
@@ -22,6 +22,7 @@ export class MesaCampanha {
         this.sala = sala;
         this.raiz = elemento;
         this.estado = estado;
+        this.preferencias = sistema.criarPreferencias?.(usuario ?? estado.eu);
         this.mostrarEvento = mostrar;
         this.mudarChat = mudarChat;
         this.testesChat = testesChat;
@@ -42,7 +43,6 @@ export class MesaCampanha {
         irAoChat.href = '#tituloChat';
         const cabecalho = grupo('rpg9-linha rpg9-cabecalho', this.tituloTurno, irAoChat);
         this.feedback = sistema.criarFeedback?.(this, feedbackChat);
-        if (this.feedback) cabecalho.append(this.feedback.controle);
         const menu = no('div', null, 'rpg9-abas');
         menu.setAttribute('role', 'tablist');
         menu.setAttribute('aria-label', 'Menu da campanha');
@@ -84,6 +84,7 @@ export class MesaCampanha {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();
         });
         this.raiz.replaceChildren(cabecalho, this.menuCenas, menu, this.aviso, areaJogo, this.dialogo);
+        if (this.preferencias) cabecalho.append(this.preferencias.montar(this));
         this.raiz.hidden = false;
         this.renderizar();
         if (sistema.menuCenas) {

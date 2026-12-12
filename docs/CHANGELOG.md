@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 22 · Personalização e refinamento geral
+
+- **Preferências** reúne temas Escuro, Claro e Medieval, fontes da interface e do chat, tamanho das cartas, modo compacto e tela cheia da mesa. As escolhas ficam por conta no navegador e podem ser restauradas aos padrões.
+- A alça de participantes libera espaço para cena e chat. Largura da lateral e altura do histórico são ajustáveis. O chat mantém o envio de mensagens, as pendências e o dado avulso acessíveis na cena com o histórico recolhido.
+- Áudio ambiente, volume, indicadores do mapa e feedback visual usam as preferências locais. A redução de movimento do sistema mantém os avisos estáticos.
+- Entrada da mesa `rpg9.js?v=35`, sem migração. Passaram ensaios desktop e com toque emulado usando as projeções do mestre e do convidado do Laboratório. [Controles, padrões, roteiro e pendências](PROGRESSO.md#22--personalização-e-refinamento-geral--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 21 · Diário da aventura e missões
 
 - **Diário** reúne objetivos principais e secundários, histórico de progresso, descobertas, locais visitados e recompensas autorizadas.

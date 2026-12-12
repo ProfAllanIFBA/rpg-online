@@ -448,6 +448,22 @@ A [PR 44](https://github.com/ProfAllanIFBA/rpg-online/pull/44) entrou na main em
 
 **Versão.** Migração [20261212174342](../supabase/migrations/20261212174342_rpg9_diario_aventura.sql) aplicada no Supabase. Entrada de mesa `rpg9.js?v=34`. A verificação em aparelho físico e a aprovação do proprietário seguem pendentes.
 
+### 22 · Personalização e refinamento geral · Em validação — 12/12/2026
+
+Abra **Preferências** no cabeçalho do RPG 9. Em **Aparência**, escolha **Escuro** (padrão), **Claro** ou **Medieval**. A **Fonte da interface** tem três tamanhos (94%, 100% e 113% da referência do navegador, arredondados). A **Fonte do chat** tem quatro tamanhos (13, 16, 19 e 22 px, com 16 px como padrão). **Tamanho das cartas** altera a largura das cartas e as miniaturas em três níveis. **Modo compacto** reduz os espaços entre controles e fica desligado por padrão. **Mostrar indicadores no mapa** também pode ser alternado no mapa e vem ligado.
+
+Em **Painéis**, use **Recolher participantes** ou a alça da lateral. No desktop, **Largura dos participantes** oferece 180, 220 (padrão), 270 e 320 px. O painel recolhido ocupa 36 px. Em telas estreitas a alça fica acima da lista. **Recolher histórico do chat** também está disponível junto ao título do chat. O histórico começa aberto, com altura **Automática**, ou pode usar 180, 350 e 520 px, com limite conforme a altura da tela. Dado avulso, pendências e envio de mensagens continuam acessíveis na cena com o histórico recolhido. **Tela cheia da mesa** mantém os controles da mesa no quadro. A tela cheia nativa exige um clique. Em recargas e em navegadores sem esse recurso, a preferência reaplica o layout ampliado. A tela cheia do mapa continua disponível no próprio tabuleiro.
+
+Em **Áudio e movimento**, **Sons do ambiente** começa ligado, com volume de 50%. A reprodução é iniciada pelo participante na ilustração da cena. Desligar os sons pausa a reprodução local. O controle de volume na cena usa a mesma preferência. **Feedback visual** inicia em **Completo**, oferece **Reduzido** e **Desligado**, e usa apresentação estática se o sistema solicitar movimento reduzido. Use **Restaurar padrões** para redefinir as opções dessa conta.
+
+As escolhas são guardadas no navegador por conta do Supabase e valem nas cenas e salas de RPG 9 desse navegador. No primeiro acesso são aproveitados os valores anteriores de feedback, indicadores e painel de participantes. A antiga fonte do chat, antes compartilhada no navegador, é usada como ponto de partida de cada conta. Os modos genérico e GURPS conservam o controle de fonte do chat anterior. Entrada de mesa `rpg9.js?v=35`. A etapa usa a projeção existente e dispensa migração.
+
+**Laboratório de Testes.** Em **Etapa 19 · Pátio ao anoitecer**, abra **Cena → Preferências** com o mestre e a conta convidada. Use temas, tamanhos e opções de feedback diferentes. Recolha os painéis e abra uma miniatura na barra de combate para ler a regra integral. Abra **Ficha → Personagem** ou **Cartas e habilidades** para consultar os vínculos estruturais autorizados. Abra **Diário** e confira os objetivos da Etapa 21. Volte à **Mesa principal**, confira o mapa e retorne ao pátio para conferir a ilustração. Recarregue e compare os dois perfis. Em uma cena com MP3 liberado, pause a trilha por **Sons do ambiente**, reative e confirme o volume antes de reproduzir novamente.
+
+**Evidências antes da publicação.** O Supabase retornou as projeções de mestre e convidado do Laboratório. Em Chromium desktop (1440 × 1000), com autenticação e transporte simulados a partir dessas projeções, passaram os três temas, migração e restauração de preferências, personalização diferente no mesmo armazenamento, recarga e troca de cena, larguras, alturas, tela cheia, MP3 local, consulta integral de uma habilidade estrutural de teste e diário. No Chromium com toque e viewport 390 × 844, passaram compactação, painéis, recarga, mapa, ilustração, consulta integral, tela cheia, movimento reduzido e desligado. Também passaram os controles de fonte do chat e dados nos modos genérico e GURPS com respostas simuladas.
+
+**Pendências.** Conferir os arquivos servidos pelo Pages após a incorporação. Repetir o roteiro em sessão autenticada do mestre e do convidado. A validação em aparelho físico e a aprovação do proprietário estão pendentes.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -474,7 +490,7 @@ A [PR 44](https://github.com/ProfAllanIFBA/rpg-online/pull/44) entrou na main em
 | 19 | Cenários e ambientação | Em validação | Piloto no Laboratório de Testes, com controles e evidências acima. |
 | 20 | Diálogos e decisões interativas | Em validação | Dois ensaios e verificação de concorrência no Laboratório de Testes. |
 | 21 | Diário da aventura e missões | Em validação | Piloto no Laboratório, com conclusões ligadas a diálogo e objeto e progresso manual. |
-| 22 | Personalização e refinamento geral | Planejada | — |
+| 22 | Personalização e refinamento geral | Em validação | Preferências por conta. Ensaios desktop e toque emulado com as projeções do Laboratório. |
 | 23 | Mapa-múndi e viagens | Planejada | — |
 | 24 | Exploração em primeira pessoa | Planejada | — |
 | 25 | Exploração, segredos e descobertas | Planejada | — |

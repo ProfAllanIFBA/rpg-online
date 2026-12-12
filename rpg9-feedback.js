@@ -1,10 +1,4 @@
-import { campo, no, reservas, seletor } from './rpg9-ui.js?v=8';
-
-const modos = [
-    ['completo', 'Completo'],
-    ['reduzido', 'Reduzido'],
-    ['desligado', 'Desligado']
-];
+import { no, reservas } from './rpg9-ui.js?v=8';
 
 const duracao = 1050;
 
@@ -15,23 +9,12 @@ export class FeedbackRpg9 {
         this.selos = new Map();
         this.pinos = new Map();
         this.turno = null;
+    }
 
-        const chave = 'rpg9-feedback:' + mesa.estado.eu;
-        let modo;
-        try { modo = localStorage.getItem(chave); } catch {}
-        const escolha = seletor(modos, modos.some(([valor]) => valor === modo) ? modo : 'completo');
-        const aplicar = () => {
-            mesa.raiz.dataset.feedback = escolha.value;
-            if (chat) chat.dataset.feedback = escolha.value;
-            if (escolha.value === 'desligado') this.limparSelos();
-        };
-        aplicar();
-        escolha.addEventListener('change', () => {
-            aplicar();
-            try { localStorage.setItem(chave, escolha.value); } catch {}
-        });
-        this.controle = campo('Feedback visual', escolha);
-        this.controle.classList.add('rpg9-controle-feedback');
+    configurar(modo) {
+        this.mesa.raiz.dataset.feedback = modo;
+        if (this.chat) this.chat.dataset.feedback = modo;
+        if (modo === 'desligado') this.limparSelos();
     }
 
     limparSelo(destino) {

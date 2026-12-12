@@ -9,7 +9,8 @@ export class AmbientacaoRpg9 {
         this.cena = cena;
         this.mesa = cena.mesa;
         this.elementos = new Map();
-        this.volume = 0.5;
+        this.preferencias = this.mesa.preferencias;
+        this.preferencias.addEventListener('change', () => this.aplicarSom(this.elementos.get('audio')));
         this.modo = botao('Ilustração da cena', b => this.mesa.executar(b, () =>
             this.alterar(this.mesa.cenaId, { acao: 'modo', modo: this.ativa ? 'mapa' : 'ilustracao' })));
         this.editar = botao('Configurar ambientação', () => this.configurar());
@@ -122,35 +123,53 @@ export class AmbientacaoRpg9 {
         return item;
     }
 
+    aplicarSom(item) {
+        if (!item) return;
+        const { som, volume } = this.preferencias.valores;
+        item.audio.muted = !som;
+        item.audio.volume = volume / 100;
+        item.volume.value = String(volume);
+        item.volume.setAttribute('aria-valuetext', volume + '%');
+        item.volume.disabled = !som;
+        item.tocar.setAttribute('aria-disabled', String(!som));
+        if (!som) item.audio.pause();
+        item.silenciado.hidden = som;
+    }
+
     prepararAudio({ id }) {
         const cena = this.mesa.cenaId;
         const audio = no('audio');
         audio.loop = true;
         audio.preload = 'none';
-        audio.volume = this.volume;
         const aviso = no('small');
         aviso.setAttribute('role', 'status');
-        const tocar = botao('Reproduzir áudio ambiente', b => this.mesa.executar(b, async () => {
-            if (!audio.paused) { audio.pause(); return; }
-            aviso.textContent = '';
-            try {
-                if (!item.url) {
-                    const url = await this.carregar('audio', item, cena);
-                    if (!url) return;
-                    audio.src = url;
+        const silenciado = no('small', 'Sons do ambiente desligados nas Preferências.');
+        const tocar = botao('Reproduzir áudio ambiente', b => {
+            if (!this.preferencias.valores.som) return;
+            return this.mesa.executar(b, async () => {
+                if (!audio.paused) { audio.pause(); return; }
+                aviso.textContent = '';
+                try {
+                    if (!item.url) {
+                        const url = await this.carregar('audio', item, cena);
+                        if (!url) return;
+                        audio.src = url;
+                    }
+                    if (this.preferencias.valores.som) await audio.play();
+                } catch {
+                    if (this.preferencias.valores.som && this.elementos.get('audio') === item) {
+                        aviso.textContent = 'Não foi possível reproduzir o áudio.';
+                    }
                 }
-                await audio.play();
-            } catch {
-                aviso.textContent = 'Não foi possível reproduzir o áudio.';
-            }
-        }));
+            });
+        });
         audio.addEventListener('play', () => { tocar.textContent = 'Pausar áudio ambiente'; });
         audio.addEventListener('pause', () => { tocar.textContent = 'Reproduzir áudio ambiente'; });
-        const volume = entrada('range', '', { min: '0', max: '1', step: '0.05' });
-        volume.value = String(this.volume);
-        volume.addEventListener('input', () => { audio.volume = this.volume = volume.valueAsNumber; });
-        const elemento = grupo('rpg9-acoes', tocar, campo('Volume do ambiente', volume), aviso, audio);
-        const item = { id, elemento, audio };
+        const volume = entrada('range', '', { min: '0', max: '100', step: '5' });
+        volume.addEventListener('input', () => this.preferencias.definir('volume', volume.valueAsNumber));
+        const elemento = grupo('rpg9-acoes', tocar, campo('Volume do ambiente', volume), silenciado, aviso, audio);
+        const item = { id, elemento, audio, tocar, volume, silenciado };
+        this.aplicarSom(item);
         return item;
     }
 
