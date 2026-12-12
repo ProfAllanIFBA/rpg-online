@@ -2,6 +2,9 @@ import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from '.
 import { CenaRpg9 } from './rpg9-cena.js?v=22';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
+import { DiarioRpg9 } from './rpg9-diario.js?v=1';
+
+const mostrarDiario = mesa => mesa.diario.abrir();
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
@@ -10,6 +13,10 @@ export class MesaCampanha {
         this.sistema = sistema;
         this.atualizarAtalhos = atualizarAtalhos;
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
+        if (estado.modo === 'rpg9') {
+            this.diario = new DiarioRpg9(this);
+            this.abas.push(['Diário', mostrarDiario]);
+        }
         const abas = this.abas;
         this.banco = banco;
         this.sala = sala;
@@ -113,6 +120,7 @@ export class MesaCampanha {
             this.feedback?.limparSelos();
             this.cena.limparContexto();
             this.renderizar();
+            this.diario?.atualizar();
             if (this.cena.ativo) await this.cena.carregar();
         } catch (e) {
             this.cenaId = anterior;
@@ -194,9 +202,11 @@ export class MesaCampanha {
         this.conteudo.setAttribute('aria-labelledby', this.botoes[this.aba].id);
         const mostrarAba = this.abas[this.aba][1];
         const emCena = mostrarAba === mostrarCena;
-        if (!emCena || this.conteudo.firstElementChild !== this.cena.painel) {
+        const painelPermanente = emCena ? this.cena.painel
+            : mostrarAba === mostrarDiario ? mostrarDiario(this) : null;
+        if (!painelPermanente || this.conteudo.firstElementChild !== painelPermanente) {
             const faltamFichas = this.aba === 0 && this.estado.fichas_completas === false;
-            this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : mostrarAba(this));
+            this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : painelPermanente ?? mostrarAba(this));
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
         this.cena.exibir(emCena);
