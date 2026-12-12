@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 21 · Diário da aventura e missões
+
+- **Diário** reúne objetivos principais e secundários, histórico de progresso, descobertas, locais visitados e recompensas autorizadas.
+- O mestre prepara entradas ocultas, revela, oculta, atualiza progresso ou vincula a confirmação de um desfecho de objeto ou diálogo. A conclusão pode revelar o próximo objetivo e entregar cartas no inventário.
+- Migração `20261212174342` e entrada `rpg9.js?v=34`. Passaram as suítes 11, 20 e 21 no Supabase. [Controles, piloto, evidências e pendências](PROGRESSO.md#21--diário-da-aventura-e-missões--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 20 · Diálogos e decisões interativas
 
 - **Cena → Diálogos** permite preparar e liberar um diálogo de NPC com opções diretas ou testes com atributo e ND. Cada opção pode ter custo fixo em PA, requisitos conhecidos e desfechos próprios.
