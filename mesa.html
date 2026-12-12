@@ -316,7 +316,7 @@
 
     <!-- MODULO DE PRESENCA -->
 
-    <script src="presenca.js?v=8"></script>
+    <script src="presenca.js?v=9"></script>
     <script src="gerenciamento.js"></script>
     <script src="controle-mesa.js?v=9"></script>
     <script src="dados-privado.js?v=5"></script>
@@ -989,7 +989,7 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=33'),
+                    import('./rpg9.js?v=34'),
                     modoRpg9 ? import('./rpg9-modo.js?v=51').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
