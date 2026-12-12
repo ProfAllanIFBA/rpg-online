@@ -6,6 +6,7 @@
 - Avatar, barra e chat usam a mesma defesa ou resistência, com identificação da origem e do alvo, custo e Resposta aberta. O mestre pode ajustar ou pedir nova rolagem. Habilidades estruturais podem oferecer defesa.
 - A migração `20261212133738` preserva as opções de defesa do acerto original, valida a compatibilidade no servidor e integra a descrição à Resistência Avulsa. Cartas antigas mantêm as opções anteriores.
 - Demonstrações no Pátio de treino, testes SQL e concorrência no Supabase e interface em Chromium local. [Roteiro, evidências e limites](PROGRESSO.md#17--interface-de-combate-e-barra-de-habilidades--em-validação--12122026). Em validação.
+- [Publicação verificada](https://github.com/ProfAllanIFBA/rpg-online/pull/35). A conta convidada no site confirmou duas defesas simultâneas, recarga, arbitragem recebida, seleção pelo mapa e cancelamento sem gasto. Participação temporária revertida.
 
 ## 12/12/2026 — Planejamento · Revisão focal após a Etapa 45
 
