@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Etapa 24 · Exploração em primeira pessoa
+
+- **Cena → Configurar exploração** prepara ambientes, imagens privadas, saídas direcionais e pontos de inspeção ligados aos objetos da Etapa 11. O mestre revela caminhos e redireciona o grupo. Os participantes autorizados exploram juntos e abrem fichas pelos retratos.
+- **Explorar localidade** usa a cena vinculada ao destino atual. A posição interna persiste sem alterar viagem ou relógio. O servidor filtra o ambiente, as mídias e os objetos e recusa movimentos repetidos ou desatualizados.
+- Migração `20261212185139`, `rpg9-imagens` v7 e `rpg9.js?v=37`. No Laboratório, três pedidos concorrentes produziram um deslocamento. Passaram os testes SQL com mestre e convidado e a interface local em desktop e celular emulado. [Controles, roteiro, evidências e pendências](PROGRESSO.md#24--exploração-em-primeira-pessoa--em-validação--12122026).
+
 ## 12/12/2026 — Etapa 23 · Mapa-múndi e viagens
 
 - **Mapa-múndi** reúne posição do grupo, localidades e rotas com duração narrativa. O mestre prepara, revela, oculta e ajusta a posição. As consultas do jogador filtram localidades e rotas no servidor, incluindo as duas pontas da rota.

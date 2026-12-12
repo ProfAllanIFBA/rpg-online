@@ -1,9 +1,9 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=23';
+import { CenaRpg9 } from './rpg9-cena.js?v=24';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { DiarioRpg9 } from './rpg9-diario.js?v=1';
-import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=1';
+import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=2';
 
 const mostrarDiario = mesa => mesa.diario.abrir();
 const mostrarMapaMundi = mesa => mesa.mapaMundi.abrir();
@@ -223,7 +223,7 @@ export class MesaCampanha {
     }
 
     async rpc(nome, dados = {}) {
-        const contextual = this.estado.modo === 'rpg9' && this.cenaId && ['estado_da_mesa','rpg9_operar','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena','rpg9_ambientar'].includes(nome);
+        const contextual = this.estado.modo === 'rpg9' && this.cenaId && ['estado_da_mesa','rpg9_operar','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena','rpg9_ambientar','rpg9_explorar'].includes(nome);
         const { data, error } = contextual ? await this.banco.rpc('rpg9_na_cena', {p_sala:this.sala,p_cena:this.cenaId,p_pedido:nome,p_dados:dados})
             : await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
         if (error) throw error;

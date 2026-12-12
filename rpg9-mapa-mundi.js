@@ -198,6 +198,8 @@ export class MapaMundiRpg9 {
             if (!atual) posicao.textContent = 'Localização do grupo · Sem localização definida';
         }
         this.painel.replaceChildren(cabecalho, posicao);
+        if (mapa.exploracao_id) this.painel.append(grupo("rpg9-acoes",
+            this.acao("Explorar localidade", () => this.abrirCena(mapa.exploracao_id))));
         if (mapa.encontro_ultima_viagem) {
             const encontro = mapa.encontro_ultima_viagem;
             this.painel.append(grupo('rpg9-bloco rpg9-linha', no('p', 'Encontro da última viagem · ' + encontro.nome),
