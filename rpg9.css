@@ -1178,3 +1178,67 @@ body.mesa-com-painel {
     30% { box-shadow: 0 0 0 3px #efcf8070; }
     to { box-shadow: 0 0 0 1px #efcf8000; }
 }
+
+.rpg9-mundi-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+.rpg9-mundi-quadro {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--rpg9-borda);
+    border-radius: .6rem;
+    background: var(--rpg9-bloco);
+}
+.rpg9-mundi-grafico { position: absolute; inset: 24px; }
+.rpg9-mundi-conexao {
+    position: absolute;
+    height: 0;
+    border-top: 2px solid currentColor;
+    opacity: .55;
+    transform: translate(-50%, -50%) rotate(var(--rpg9-mundi-angulo));
+}
+.rpg9-mundi-conexao.rpg9-mundi-oculto { border-top-style: dashed; }
+#rpg9 .rpg9-mundi-pino {
+    position: absolute;
+    display: flex;
+    gap: .3rem;
+    align-items: center;
+    width: max-content;
+    max-width: min(10rem, 43%);
+    min-height: 44px;
+    padding: .25rem .45rem;
+    transform: translate(-12px, -50%);
+    text-align: start;
+    overflow-wrap: anywhere;
+    line-height: 1.15;
+}
+#rpg9 .rpg9-mundi-pino::before {
+    content: '';
+    width: .65rem;
+    height: .65rem;
+    flex: none;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+#rpg9 .rpg9-mundi-pino.rpg9-mundi-atual::before { background: currentColor; }
+#rpg9 .rpg9-mundi-pino.rpg9-mundi-oculto { border-style: dashed; }
+#rpg9 .rpg9-mundi-rotulo-esquerda {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 12px), -50%);
+}
+#rpg9 .rpg9-mundi-pino:focus-visible { z-index: 1; }
+.rpg9-mundi-rota {
+    display: grid;
+    gap: .35rem;
+    border-top: 1px solid var(--rpg9-borda);
+    padding-top: .55rem;
+}
+@media (max-width: 820px) {
+    .rpg9-mundi-grade { grid-template-columns: minmax(0, 1fr); }
+    .rpg9-mundi-quadro { max-width: 24rem; margin-inline: auto; }
+}

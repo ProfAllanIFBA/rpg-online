@@ -191,6 +191,11 @@ async function iniciarPresenca(nomeJogador) {
             { event: 'rpg9_diario_alterado' },
             () => campanhaAtual?.diario?.atualizar()
         )
+        .on(
+            'broadcast',
+            { event: 'rpg9_mapa_mundi_alterado' },
+            () => campanhaAtual?.mapaMundi?.atualizar()
+        )
         .subscribe(async estado => {
 
             if (estado === 'SUBSCRIBED') {
@@ -200,6 +205,7 @@ async function iniciarPresenca(nomeJogador) {
                 await sincronizarParticipantes();
                 campanhaAtual?.cena.carregar(true);
                 campanhaAtual?.diario?.atualizar();
+                campanhaAtual?.mapaMundi?.atualizar();
             
                 if (saindoDaMesa) return;
             

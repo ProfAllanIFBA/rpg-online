@@ -468,6 +468,24 @@ As escolhas são guardadas no navegador por conta do Supabase e valem nas cenas 
 
 **Demais pendências.** Repetir o roteiro no Pages com uma sessão autenticada do mestre e conferir a reprodução de mídia publicada em aparelho físico. A projeção do mestre foi utilizada na emulação. Aprovação do proprietário pendente.
 
+### 23 · Mapa-múndi e viagens · Em validação — 12/12/2026
+
+Abra **Mapa-múndi** no menu da campanha. Em **Nova localidade**, preencha **Nome**, **Descrição da localidade** e a posição horizontal e vertical, de 5% a 95%. O padrão é o centro, em 50% × 50%. Use **Cena de ambientação** para vincular a apresentação narrativa de uma cena existente. O mestre pode consultá-la pelo mapa e usar os controles de cena para definir a apresentação, o elenco e a liberação. Os marcadores abrem os detalhes das localidades e os traços mostram as conexões. Em telas estreitas, a lista fica abaixo do mapa.
+
+Em **Nova rota**, escolha **Origem**, **Destino**, **Duração** e **Unidade de tempo**. O padrão é uma hora, com **Permitir ida e volta** marcado. O intervalo aceito é de 1 a 9.999 minutos, horas ou dias. Localidades e rotas novas começam ocultas. Use **Revelar localidade** e **Revelar rota** para mostrar as descobertas. Uma rota revelada aparece aos jogadores quando as duas pontas também estiverem reveladas. A posição inicial de uma campanha é indefinida. **Ajustar localização** permite escolher qualquer localidade ou limpar a posição, conservando horário e estoque. Ao mover o grupo para uma localidade oculta, o jogador vê apenas **Sem localização revelada**.
+
+**Recursos da viagem** é opcional. Escolha a ficha e até 20 cartas comuns distintas sem Estrutura, com quantidades de 1 a 9.999. O servidor usa o estoque do inventário, respeita bloqueios e vínculos obrigatórios e recusa a viagem inteira se qualquer recurso estiver indisponível. **Cena do encontro preparado** é opcional. Após a viagem, o mestre pode usar **Abrir cena do encontro** e decidir se libera e conduz a cena. A Etapa 26 trata do sorteio de encontros.
+
+Use **Revisar viagem** na posição atual. O formulário mostra origem, destino, duração, horário previsto de chegada, custos, saldo e encontro associado. **Cancelar viagem** fecha a prévia. **Confirmar viagem** atualiza a posição e usa o relógio da Etapa 07 para processar os marcos da viagem. O chat da cena aberta que estiver em uso, ou o da sessão ativa, registra o deslocamento com os dados revelados. Recursos e detalhes do encontro ficam reservados ao mestre. O mesmo pedido pode ser reenviado após falha de conexão. Uma prévia vencida por mudança de posição, mapa, sessão ou relógio deve ser reaberta.
+
+**Laboratório de Testes.** O piloto liga **Vila do Cedro** a **Fortaleza do Vale**. A **Estrada da Guarda** leva 30 minutos, custa uma **Provisão de viagem** do **Personagem Etapa 23** e oferece a cena preparada **Etapa 23 · Portão da fortaleza**. O **Caminho do Riacho** leva 45 minutos e é gratuito. Há uma terceira localidade e uma passagem ocultas. Para repetir, ajuste a posição para a vila, confira e cancele uma prévia, revise e confirme uma das viagens. Compare a posição, o relógio, o estoque e o chat. Com o convidado, recarregue e confira os destinos revelados. Os ajustes de posição não devolvem tempo nem provisões.
+
+**Supabase.** A [suíte 23](../supabase/tests/rpg9_23.sql) usou as identidades do mestre e do convidado do Laboratório e reverteu as mudanças do ensaio. Passaram as viagens com e sem custo, cancelamento da prévia, saldo insuficiente, replay, prévia obsoleta, mão única, revelação, ocultação, ajuste manual, recusa de leitura direta e confirmação pelo convidado, chat filtrado, vencimento e recarga únicos. A cena de encontro permaneceu preparada. Em outro ensaio, três solicitações foram disparadas em conexões separadas para a Estrada da Guarda. As duas com o mesmo identificador retornaram sucesso e a terceira, com a mesma prévia e identificador distinto, foi recusada. O minuto passou de 123 a 153, o estoque de 3 a 2 e o chat registrou uma única viagem à fortaleza.
+
+**Navegador.** Em Chromium desktop a 1280 px e em celular emulado a 390 px com toque, passaram a navegação do mapa, a prévia, o cancelamento, a proteção dos controles de mestre no perfil jogador, a consulta ao destino e a recarga com as projeções do Laboratório e transporte simulado. Também passaram o duplo clique na confirmação, a indicação de saldo insuficiente, o atalho para a cena vinculada e a ausência da aba nos modos genérico e GURPS.
+
+**Versão e pendências.** Migração [20261212182424](../supabase/migrations/20261212182424_rpg9_mapa_mundi.sql) aplicada. Entrada de mesa `rpg9.js?v=36`. A conferência do Pages, o roteiro com sessão de mestre autenticada no navegador e o teste em aparelho físico seguem pendentes. Aprovação do proprietário pendente.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -495,7 +513,7 @@ As escolhas são guardadas no navegador por conta do Supabase e valem nas cenas 
 | 20 | Diálogos e decisões interativas | Em validação | Dois ensaios e verificação de concorrência no Laboratório de Testes. |
 | 21 | Diário da aventura e missões | Em validação | Piloto no Laboratório, com conclusões ligadas a diálogo e objeto e progresso manual. |
 | 22 | Personalização e refinamento geral | Em validação | Preferências por conta. Ensaios desktop e toque emulado com as projeções do Laboratório. |
-| 23 | Mapa-múndi e viagens | Planejada | — |
+| 23 | Mapa-múndi e viagens | Em validação | Piloto no Laboratório. Sigilo, relógio, consumo e reenvio verificados no servidor. |
 | 24 | Exploração em primeira pessoa | Planejada | — |
 | 25 | Exploração, segredos e descobertas | Planejada | — |
 | 26 | Encontros aleatórios e eventos preparados | Planejada | — |

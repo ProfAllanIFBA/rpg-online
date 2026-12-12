@@ -3,8 +3,10 @@ import { CenaRpg9 } from './rpg9-cena.js?v=23';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { DiarioRpg9 } from './rpg9-diario.js?v=1';
+import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=1';
 
 const mostrarDiario = mesa => mesa.diario.abrir();
+const mostrarMapaMundi = mesa => mesa.mapaMundi.abrir();
 const mostrarCena = mesa => mesa.cena.painel;
 const sessaoInicial = { id: null, titulo: 'Sessão inicial' };
 
@@ -15,7 +17,8 @@ export class MesaCampanha {
         this.abas = [...sistema.abas, ['Turnos e efeitos', mostrarTurnos], ['Jogadas', sistema.jogadas], ['Sessões', mostrarSessoes], ['Cena', mostrarCena]];
         if (estado.modo === 'rpg9') {
             this.diario = new DiarioRpg9(this);
-            this.abas.push(['Diário', mostrarDiario]);
+            this.mapaMundi = new MapaMundiRpg9(this);
+            this.abas.push(['Diário', mostrarDiario], ['Mapa-múndi', mostrarMapaMundi]);
         }
         const abas = this.abas;
         this.banco = banco;
@@ -204,7 +207,7 @@ export class MesaCampanha {
         const mostrarAba = this.abas[this.aba][1];
         const emCena = mostrarAba === mostrarCena;
         const painelPermanente = emCena ? this.cena.painel
-            : mostrarAba === mostrarDiario ? mostrarDiario(this) : null;
+            : mostrarAba === mostrarDiario || mostrarAba === mostrarMapaMundi ? mostrarAba(this) : null;
         if (!painelPermanente || this.conteudo.firstElementChild !== painelPermanente) {
             const faltamFichas = this.aba === 0 && this.estado.fichas_completas === false;
             this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : painelPermanente ?? mostrarAba(this));
