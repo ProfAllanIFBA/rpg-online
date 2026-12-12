@@ -1,5 +1,9 @@
 # Histórico de alterações do RPG 9
 
+## 12/12/2026 — Planejamento · Painel lateral de participantes na Etapa 18
+
+- Incluído no escopo da Etapa 18 o painel compacto e recolhível no desktop, com preferência local individual, liberação de espaço para a cena e preservação das funcionalidades e da responsividade. Acrescentados critérios de validação no [Plano Diretor](PLANO_DIRETOR_RPG9.md#etapa-18--eventos-e-feedback-visual). Ajuste exclusivamente documental; implementação pendente, sem mudança de numeração, complexidade ou modelo recomendado.
+
 ## 12/12/2026 — Etapa 17 · Interface de combate e barra de habilidades
 
 - Barra na cena com seleção de ficha, miniaturas, custos atuais, recursos, bloqueios e encerramento de turno pelo mestre. Preparo e repetição reutilizam a ficha visual e os alvos do mapa.
