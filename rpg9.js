@@ -92,11 +92,13 @@ export class MesaCampanha {
     chaveDaCena() { return 'rpg9-cena:' + this.sala + ':' + this.estado.eu; }
 
     async trocarCena(id) {
-        if (this.trocaPendente) return;
+        if (this.trocaPendente) {
+            this.proximaCena = id;
+            return;
+        }
         if (this.dialogo.open) this.dialogo.close();
         const anterior = this.cenaId;
         this.trocaPendente = true;
-        this.menuCenas.inert = true;
         this.sistema.fecharCartaDeJogo?.(this);
         this.sistema.fecharFichaDeJogo?.(this);
         try {
@@ -118,7 +120,9 @@ export class MesaCampanha {
             this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
         } finally {
             this.trocaPendente = false;
-            this.menuCenas.inert = false;
+            const proxima = this.proximaCena;
+            this.proximaCena = undefined;
+            if (proxima !== undefined && proxima !== this.cenaId) await this.trocarCena(proxima);
         }
     }
 

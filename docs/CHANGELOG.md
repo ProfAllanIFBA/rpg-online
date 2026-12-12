@@ -4,7 +4,7 @@
 
 - **Cena → Diálogos** permite preparar e liberar um diálogo de NPC com opções diretas ou testes com atributo e ND. Cada opção pode ter custo fixo em PA, requisitos conhecidos e desfechos próprios.
 - **Propor ação livre** encaminha a alternativa ao mestre, que resolve narrativamente ou pede um teste. Os resultados autorizados ficam no chat e a decisão reaparece ao retornar à cena. O dado avulso permanece acessível nos dois modos de apresentação.
-- Migrações `20261212171214` e `20261212171516`, com entrada `rpg9.js?v=32`. A suíte 20, as regressões de cena e a concorrência passaram no Supabase. No Pages, o convidado concluiu a negociação e enviou a proposta livre. A arbitragem por RPC apareceu no chat. A troca de cena conserva o estado da decisão e aguarda a conclusão antes de aceitar outra seleção. [Controles, piloto e pendências](PROGRESSO.md#20--diálogos-e-decisões-interativas--em-validação--12122026).
+- Migrações `20261212171214` e `20261212171516`, com entrada `rpg9.js?v=33`. A suíte 20, as regressões de cena e a concorrência passaram no Supabase. No Pages, o convidado concluiu a negociação e enviou a proposta livre. A arbitragem por RPC apareceu no chat. A troca de cena conserva o estado da decisão e aplica a seleção mais recente ao concluir o carregamento em andamento. [Controles, piloto e pendências](PROGRESSO.md#20--diálogos-e-decisões-interativas--em-validação--12122026).
 
 ## 12/12/2026 — Etapa 19 · Cenários e ambientação
 
