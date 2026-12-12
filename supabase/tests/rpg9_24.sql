@@ -45,7 +45,8 @@ begin
     select id into strict oculta from rpg9.saidas where cena_id=c.id and origem=b and destino=z;
     update rpg9.exploracoes set atual=null where cena_id=c.id;
     update rpg9.saidas set visivel=false where cena_id=c.id and id=oculta;
-    update rpg9.objetos_cena set resolvido=false where cena_id=c.id and nome='Baú do vigia';
+    -- Isolar o ensaio do resultado anterior já registrado no chat do piloto.
+    update rpg9.objetos_cena set sucesso=jsonb_build_object('narrativa','Selo do ensaio 24'),resolvido=false where cena_id=c.id and nome='Baú do vigia';
     select jsonb_build_object('p_acao','interagir_objeto','p_dados',jsonb_build_object('cena_id',c.id,
         'sessao_id',c.sessao_id,'id',id,'revisao',revisao,'ficha_id',ficha,'solucao',0))
         into strict interacao from rpg9.objetos_cena where cena_id=c.id and nome='Baú do vigia';
@@ -86,6 +87,7 @@ begin
     begin perform pg_temp.acao24(s.id,c.id,jsonb_build_object('acao','revelar','id',oculta,'visivel',true)); raise assert_failure;
     exception when insufficient_privilege then null; end;
     perform public.rpg9_na_cena(s.id,c.id,'rpg9_operar',interacao);
+    assert (public.mesa_historico_chat(s.id,c.id,false)->'eventos')::text like '%Selo do ensaio 24%';
     assert (pg_temp.cena24(s.id,c.id)#>>'{objetos,0,resolvido}')::boolean;
     reset role;
     assert public.rpg9_arquivo_ambientacao(convidado,s.id,c.id,null,'ler',midia,null) is null;
@@ -110,6 +112,13 @@ begin
     assert jsonb_array_length(pg_temp.cena24(s.id,c.id)#>'{exploracao,saidas}')=2;
     perform pg_temp.acao24(s.id,c.id,jsonb_build_object('acao','seguir','id',oculta));
     assert pg_temp.cena24(s.id,c.id)#>>'{exploracao,atual}'=z::text;
+    -- Uma segunda conta da sala que se juntar à cena recebe só o resumo.
+    insert into rpg9.elenco(sala_id,cena_id,ficha_id,x,y)
+        select s.id,c.id,id,1500,2000 from rpg9.fichas where sala_id=s.id and nome='Allan1';
+    perform set_config('request.jwt.claim.sub',outro::text,true);
+    assert (public.mesa_historico_chat(s.id,c.id,false)->'eventos')::text like '%Interação bem-sucedida%';
+    assert (public.mesa_historico_chat(s.id,c.id,false)->'eventos')::text not like '%Selo do ensaio 24%';
+    perform set_config('request.jwt.claim.sub',convidado::text,true);
     update rpg9.elenco set participa=false where cena_id=c.id and ficha_id=ficha;
     begin perform public.rpg9_na_cena(s.id,c.id,'rpg9_explorar',mov); raise assert_failure;
     exception when no_data_found then null; end;
