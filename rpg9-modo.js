@@ -1,5 +1,5 @@
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=18';
-import { atualizarBarra } from './rpg9-combate.js?v=17';
+import { atualizarBarra } from './rpg9-combate.js?v=18';
 import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=18';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=17';
 import { objetosDaCena } from './rpg9-objetos.js?v=3';

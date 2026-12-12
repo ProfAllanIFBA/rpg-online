@@ -36,7 +36,7 @@ export function atualizarBarra(mesa, id) {
     const e = mesa.estado;
     const painel = mesa.barraCombate ??= no('section', null, 'rpg9-combate');
     if (!painel.parentNode) {
-        mesa.cena.palco.after(painel);
+        (mesa.cena.ambientacao?.painel ?? mesa.cena.palco).after(painel);
         painel.setAttribute('aria-label', 'Barra de combate');
     }
     const fichas = e.fichas.filter(f => f.na_cena && f.tipo !== 'modelo' && (e.mestre || f.dono_id === e.eu));

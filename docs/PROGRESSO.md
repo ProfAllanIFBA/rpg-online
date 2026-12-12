@@ -400,6 +400,20 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 
 **Versão.** Entrada de mesa com `rpg9.js?v=29`, `rpg9-modo.js?v=50` e `rpg9.css?v=24`.
 
+### 19 · Cenários e ambientação · Em validação — 12/12/2026
+
+**Como usar.** Abra uma cena da campanha e, na aba **Cena**, clique em **Ilustração da cena** para mudar a apresentação do grupo. **Mapa tático** volta ao tabuleiro com o fundo, os pinos, os objetos e o zoom em uso. Em **Configurar ambientação**, preencha **Descrição da cena**, marque ou desmarque **Revelar descrição** e salve. Envie uma ilustração, até seis retratos com nome e, opcionalmente, um MP3 de até 8 MB. Imagens aceitam JPG, PNG e WebP. **Salvar arquivo oculto** permite preparar material antes da partida. Use **Revelar** ou **Ocultar** em cada arquivo. Trocar um arquivo começa com a nova versão oculta. Cenas anteriores abrem no mapa. A Mesa principal continua sendo o tabuleiro da campanha.
+
+**Participantes.** O jogador acompanha a apresentação da cena autorizada. Descrição e mídias reveladas aparecem na ilustração. **Reproduzir áudio ambiente**, **Pausar áudio ambiente** e **Volume do ambiente** são individuais. A faixa para quando a pessoa sai da apresentação ou perde acesso à mídia. **Fichas da cena**, barra de combate, chat, feedback e dado avulso continuam acessíveis. O seletor de alvos em uma jogada continua podendo abrir seu próprio mapa.
+
+**Permissões.** A projeção da cena só inclui a ambientação que o jogador pode ver. A função de mídia verifica sala, elenco, sessão, estado da cena, apresentação e revelação antes de entregar um arquivo ao jogador. O bucket privado bloqueia leitura direta e emissão de endereços assinados por participantes. **Ocultar** encerra novos acessos ao arquivo, inclusive com o identificador anterior. O mestre pode consultar a própria preparação e organizar a revelação sem mover personagens. O backup JSON atual exporta as mídias anteriores da campanha. A inclusão da ambientação nesse formato permanece pendente.
+
+**Laboratório de Testes.** O piloto **Etapa 19 · Pátio ao anoitecer** usa a ficha **Explorador · Etapa 11**, a **Porta do pátio** e uma descrição preparada. Para repetir com mídia, envie uma ilustração e um retrato de teste. Abra a cena com mestre e convidado, revele e oculte, recarregue o convidado e retorne ao mapa para comparar o Explorador e a porta. O piloto fica na sala existente.
+
+**Validação.** A [suíte 19](../supabase/tests/rpg9_19.sql) passou no Supabase com reversão. Exercitou mestre, jogador do Pátio de treino, membro de fora do elenco, cena preparada, revogação com identificador conhecido, substituição, bloqueio de envio concorrente para o mesmo arquivo, preservação do fundo e das posições de personagens/objeto e jogada avulsa registrada no histórico. As suítes 13 e 15–18 passaram. Chromium a 1440 × 1000 e a 390 × 844 com toque emulado usou projeções do Laboratório e transporte reproduzido. Conferidos envio local de imagens e MP3 de teste, revelação, ocultação, recarga, pausa, volume, ficha, barra, rolagem com feedback e retorno ao mapa em 50%. A resposta da função de mídia sem sessão foi 401. Uma sessão convidada fora do elenco recebeu 404 ao consultar uma referência indisponível. Aparelho físico, envio e leitura de mídias com duas sessões reais no site e aprovação do proprietário seguem pendentes.
+
+**Versão.** Migração [`20261212164747`](../supabase/migrations/20261212164747_rpg9_ambientacao.sql), função `rpg9-imagens` v6, `rpg9.js?v=30`, `rpg9-modo.js?v=51` e `rpg9.css?v=25`.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -423,7 +437,7 @@ No editor de NPCs e criaturas, o mestre pode preencher **Nome curto no mapa**, c
 | 17 | Interface de combate e barra de habilidades | Em validação | Barra por ficha, preparo e repetição, respostas compatíveis, Resposta aberta e demonstração no Pátio de treino. |
 | 18 | Eventos e feedback visual | Em validação | Feedback local opcional e painel de participantes compacto e recolhível no desktop. Demonstração no chat do Pátio de treino. |
 | — | [Auditoria Geral 1](AUDITORIA_GERAL_1.md) | Em validação | Executada em 12/12/2026 sobre `435d4d1`. Dois achados médios e dois baixos. Correções e validações complementares pendentes. GPT-6.3 Astra Extra High. |
-| 19 | Cenários e ambientação | Planejada | — |
+| 19 | Cenários e ambientação | Em validação | Piloto no Laboratório de Testes, com controles e evidências acima. |
 | 20 | Diálogos e decisões interativas | Planejada | — |
 | 21 | Diário da aventura e missões | Planejada | — |
 | 22 | Personalização e refinamento geral | Planejada | — |

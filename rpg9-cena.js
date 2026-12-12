@@ -1,5 +1,6 @@
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
-import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=3';
+import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
+import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=1';
 import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 
 const limite = 10000;
@@ -172,6 +173,11 @@ export class CenaRpg9 {
             this.resultados = no('section');
             this.painel.append(this.resultados);
         }
+        if (mesa.estado.modo === 'rpg9') {
+            this.ambientacao = new AmbientacaoRpg9(this);
+            this.controlesMestre.prepend(this.ambientacao.modo, this.ambientacao.editar);
+            this.palco.after(this.ambientacao.painel);
+        }
         this.atualizarControles();
     }
 
@@ -193,6 +199,7 @@ export class CenaRpg9 {
         this.ativo = ativo;
         if (ativo) this.carregar();
         else {
+            this.ambientacao?.mostrar(null);
             this.mesa.feedback?.limparMapa();
             this.seletorPinos?.fechar();
             this.soltarSemMover();
@@ -211,7 +218,9 @@ export class CenaRpg9 {
             if (geracao === this.geracao && !this.recarregar
                 && estado.revisao >= (this.estado?.revisao ?? -1)) this.mostrar(estado);
         }).catch(erro => {
-            if (geracao === this.geracao) this.avisar('Não foi possível carregar a cena. ' + erro.message, true);
+            if (geracao !== this.geracao) return;
+            if (erro.code === 'P0002') this.ambientacao?.mostrar(null);
+            this.avisar('Não foi possível carregar a cena. ' + erro.message, true);
         }).finally(() => {
             if (geracao !== this.geracao) return;
             const novamente = this.recarregar;
@@ -272,6 +281,7 @@ export class CenaRpg9 {
         }
         for (const pino of estado.pinos) this.mostrarPino(pino);
         this.mesa.feedback?.atualizarPinos(estado.pinos);
+        this.ambientacao?.mostrar(estado.ambientacao);
         if (!ids.has(this.selecionado)) this.selecionar(null);
         this.mesa.sistema.atualizarFichaDeJogo?.(this.mesa);
         this.atualizarAlvosPreparados();
@@ -629,6 +639,7 @@ export class CenaRpg9 {
             this.escala.value = escalas[this.zoom] * 100 + '%';
             this.quadro.dataset.escala = escalas[this.zoom] * 100;
         }
+        this.ambientacao?.controles();
     }
 
     dimensionar() {

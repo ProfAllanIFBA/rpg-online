@@ -30,6 +30,38 @@ export class MidiasRpg9 {
         this.cache.delete(caminho);
     }
 
+    async arquivoDaCena(sala, cena, id, slot) {
+        const dados = await this.enviarAmbientacao({ sala, cena, id, acao: 'ler' });
+        return URL.createObjectURL(dados.slice(0, dados.size, slot === 'audio' ? 'audio/mpeg' : 'image/jpeg'));
+    }
+
+    async salvarArquivoDaCena(sala, cena, slot, atual, arquivo, titulo) {
+        const dados = { sala, cena, slot, id: atual?.id, titulo, acao: arquivo ? 'enviar' : 'remover' };
+        if (slot === 'audio' && arquivo) {
+            if (!arquivo.size || arquivo.size > 8 * mb || !/\.mp3$/i.test(arquivo.name)) {
+                throw new Error('Escolha um arquivo MP3 de até 8 MB.');
+            }
+            dados.arquivo = arquivo.slice(0, arquivo.size, 'audio/mpeg');
+        } else if (arquivo) {
+            dados.arquivo = await compactarImagem(arquivo, false);
+        }
+        return this.enviarAmbientacao(dados);
+    }
+
+    async enviarAmbientacao(dados) {
+        const corpo = new FormData();
+        corpo.append('colecao', 'ambientacao');
+        for (const [chave, valor] of Object.entries(dados)) {
+            if (valor != null) corpo.append(chave, valor);
+        }
+        const { data, error } = await this.banco.functions.invoke('rpg9-imagens', { body: corpo });
+        if (error) {
+            const resposta = await error.context?.json?.().catch(() => null);
+            throw new Error(resposta?.erro ?? 'Não foi possível acessar a mídia da cena.');
+        }
+        return data;
+    }
+
     async salvar(sala, ficha, arquivo, cena = null) {
         const corpo = new FormData();
         corpo.append('sala', sala);
