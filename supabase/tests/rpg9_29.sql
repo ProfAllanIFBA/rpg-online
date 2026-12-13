@@ -139,6 +139,15 @@ begin
             perform public.rpg9_na_cena(s.id,c.id,'rpg9_operar',jsonb_build_object('p_acao','resolver_acao','p_dados',resposta));
             assert (select situacao='aplicada' from rpg9.acoes_cartas where id=ac.id);
             assert (select (forcas#>>'{FV,atual}')::int=dano-(ac.dados->>'potencia')::int from rpg9.fichas where id=alvo);
+            perform set_config('request.jwt.claim.sub',f.dono_id::text,true);
+            set local role authenticated;
+            w:=public.mesa_historico_chat(s.id,c.id,false);
+            assert exists(select from jsonb_array_elements(w->'eventos') j
+                where j->>'conteudo'=t.nome||' · Consequência confirmada');
+            assert exists(select from jsonb_array_elements(w->'eventos') j
+                where j->>'conteudo' like t.nome||' · % · d7');
+            assert position('Personagem Etapa 10' in w::text)=0;
+            reset role;
             raise sqlstate 'Z0029';
         exception when sqlstate 'Z0029' then null; end;
         perform pg_temp.dupla(s.id,c.id,'cancelar',d);

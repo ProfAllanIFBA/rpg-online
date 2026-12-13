@@ -640,6 +640,39 @@ No Pages autenticado, o convidado viu uma região de água (34% a 41% na horizon
 
 **Pendências.** Ensaio do mestre autenticado no Pages, toque em aparelho físico e aprovação do proprietário. Os controles do mestre foram exercitados localmente e as operações reais do mestre pelo servidor. Não houve teste de carga em campanhas grandes.
 
+## 29 · Técnicas combinadas entre personagens · Em validação — 13/12/2026
+
+Em **Cena → Técnicas combinadas**, o mestre usa **Cadastrar técnica** ou **Editar**. A técnica pertence à campanha. **Disponível aos jogadores** libera a proposta nas cenas abertas da sessão. Preencha o nome, o desfecho previsto que os participantes podem conhecer, uma carta comum, básica ou habilidade estrutural para **Condução** e outra para **Apoio**. As duas fichas devem ser distintas. Os valores dos pilotos são experimentais e editáveis.
+
+**Regras e custos.** A condução fornece o acerto, a potência e a defesa. Em **Consequências e área**, o mestre pode usar a própria condução ou escolher uma carta de referência com consequências configuradas. Essa referência fornece as consequências independentes, resistências e etiquetas, sem consumir um terceiro uso. A área da referência parte da ficha que conduz. Nas cenas com tática, as regras configuradas das contribuições partem das respectivas fichas. Valem o alcance e a interseção das áreas. Nas cenas sem escala, usa-se o alvo escolhido. O piloto usa duas fichas e pelo menos um terceiro pino visível e elegível como alvo.
+
+Cada ficha paga **um uso normal** da sua contribuição, incluindo progressão de PA por categoria, limites por turno e cena, reservas, recargas, doses e destino do exemplar. O mestre pode **somar** PA, FV, FM ou FE por ficha, de 0 a 999. O adicional de PA é fixo depois da progressão e vale com a contagem de turnos ativa. A configuração inicial usa zero adicional. O apoio dispara o gatilho de uso e participa do desfecho comum. O controle anterior **Combinar cartas**, na barra de combate, continua ordenando ações de uma única ficha.
+
+**Roteiro e ordem de resolução**
+
+1. Na Cena, abra **Técnicas combinadas → Propor técnica**. Escolha quem conduz, quem apoia e o alvo ou centro da área. **Enviar proposta** grava o dado da mesa naquele instante. A proposta continua acessível na mesma cena após recarregar.
+2. Cada controlador abre **Revisar · Condução** ou **Revisar · Apoio**, confere a própria carta ou habilidade, PA, reservas, alvos, dado e desfecho, e usa **Confirmar minha contribuição**. Fora da vez, **Revisar como reação** exige uma reação válida e autorizada. O mestre responde pelos NPCs. **Retirar aceite**, **Recusar** e **Cancelar proposta** ficam disponíveis antes da execução. Até aqui os saldos permanecem integrais.
+3. O mestre abre **Arbitrar proposta**. **Alterar participantes ou alvos → Solicitar novos aceites** permite trocar as fichas, a técnica, a mira ou a seleção de alvos. Editar a técnica invalida os aceites anteriores. Mudanças relevantes de custo, controle, revisão das cartas ou geometria exigem nova conferência. A proposta conserva o dado inicial. Se o turno ou a cena mudou, cancele a proposta antiga e prepare outra.
+4. Com dois aceites, **Executar técnica** revalida sala, sessão, cena, vez ou reação, controle das duas fichas, condições, disponibilidade das contribuições, alvos e saldos. Na mesma transação o servidor processa apoio, condução, usos, custos, criação da ação e uma mensagem conjunta. Uma falha reverte o conjunto. A defesa de cada alvo, a resistência, as afinidades e as interações elementais seguem pelos controles existentes de **Resultados das cartas**. O mestre conserva a opção de dispensar a consequência.
+5. No histórico autorizado, a ação identifica técnica, participantes, alvos confirmados e dado. O resumo da resolução informa a confirmação ou dispensa. Custos individuais, detalhes de dano, proteções e efeitos reservados seguem suas permissões. As tabelas internas recusam leitura direta pelo papel de jogador. Dados avulsos, arbitragem narrativa e modos genérico/GURPS conservam seus caminhos anteriores.
+
+**Demonstrações gravadas na sala Laboratório de Testes**
+
+| Cena e técnica | Participação e custo observado | Resultado no chat da cena |
+|---|---|---|
+| Etapa 12 · Pátio de treino — **Golpe em dupla** | Allan1 e Allan2, dois jogadores com controladores distintos, usaram Golpe desarmado. PA de 2 para 1 e de 1 para 0. | Uma ação, um registro de defesa e um de consequência. A contagem passou de 68 a 71. O Guardião passou de 14 para 10 FV. |
+| Etapa 24 · Sob a fortaleza — **Chama em dupla** | O mestre confirmou Bola de Fogo pelo NPC Personagem Etapa 24. O convidado confirmou Golpe desarmado pelo Explorador · Etapa 11. NPC de 2 para 1 PA e de 14 para 13 FE. Explorador de 1 para 0 PA. | Uma ação, um registro de defesa e um de consequência. A contagem passou de 13 a 16. O Personagem Etapa 23 passou de 11 para 5 FV. |
+
+As duas demonstrações usaram d20 e acerto assumido pelo mestre. As consultas diretas ao histórico do convidado e dos dois jogadores retornaram uma mensagem de ação e uma de consequência autorizada por demonstração. Para repetir, confira o saldo da nova tentativa ou avance normalmente ao turno seguinte. O elenco permaneceu nas cenas anteriores.
+
+**Evidências técnicas.** Os dois aceites do Pátio foram enviados por conexões PostgreSQL distintas com as identidades existentes e o papel `authenticated`. Duas execuções concorrentes retornaram o mesmo resultado, com uma ação e um débito por ficha. Em outra proposta, o cancelamento após o primeiro aceite venceu a corrida com o segundo aceite. Na Fortaleza, o cancelamento também venceu a corrida com a execução. Ambas terminaram sem ação ou cobrança.
+
+A suíte reversível `supabase/tests/rpg9_29.sql` cobre os dois tipos de dupla, a ficha convidada, retirada, recusa, configuração editada, troca de custo e alvos, PA e reserva insuficientes após aceite, turno alterado, outra cena, saída do elenco, alvo oculto, controle de terceiros, leitura direta, estrutura com reação, desfecho de referência, chat e contagem de usos. Um ensaio começou em d7, mudou a mesa para d20 e resolveu em d7. Passaram também as suítes 12, 17, 27 e 28. O preparo idempotente das duas técnicas está em `supabase/tests/rpg9_29_laboratorio.sql`.
+
+**Interface e publicação.** O ensaio de componentes em Chromium usou desktop de 1366 × 900 para o mestre e toque emulado de 390 × 844 para o convidado. Os controles de Cena acionaram o RPC real do Laboratório com as identidades de teste. O convidado propôs e recarregou a página, os dois revisaram custos e alvos e o mestre executou. O Pages serviu `mesa.html`, `rpg9.js?v=42`, `rpg9-cena.js?v=29` e `rpg9-duplas.js?v=1` idênticos à versão incorporada no [PR 54](https://github.com/ProfAllanIFBA/rpg-online/pull/54). O Supabase recebeu as migrações `20261213140152`, `20261213141026` e `20261213142510`.
+
+**Pendências.** Ensaio de ponta a ponta com login interativo no Pages, toque em aparelho físico e aprovação explícita do proprietário.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -673,7 +706,7 @@ No Pages autenticado, o convidado viu uma região de água (34% a 41% na horizon
 | 26 | Encontros aleatórios e eventos preparados | Em validação | Piloto e suíte no Laboratório. Aguarda aprovação do proprietário. |
 | 27 | Posicionamento, alcance e áreas de efeito | Em validação | Bola de Fogo no Laboratório. Aguarda aprovação do proprietário. |
 | 28 | Interações elementais e ambientais | Em validação | Cinco pilotos, área com dois NPCs e concorrência no Laboratório. Aguarda aprovação do proprietário. |
-| 29 | Técnicas combinadas entre personagens | Planejada | — |
+| 29 | Técnicas combinadas entre personagens | Em validação | Dois jogadores e jogador com NPC demonstrados no Laboratório. Aguarda aprovação do proprietário. |
 | 30 | Invocações, familiares e companheiros | Planejada | — |
 | 31 | Chefes com fases de combate | Planejada | — |
 | — | [Auditoria Geral 2](PLANO_DIRETOR_RPG9.md#auditoria-geral-2) | Planejada | Após a Etapa 31 e antes da 32. Revisão cumulativa até a 31, com foco nas integrações das Etapas 19–31 e nas regressões da primeira auditoria. GPT-6.3 Astra Extra High. |

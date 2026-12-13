@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 13/12/2026 — Etapa 29 · Técnicas combinadas entre personagens
+
+- **Cena → Técnicas combinadas** permite cadastrar por campanha as contribuições de condução e apoio, os custos adicionais individuais e as consequências da técnica. Propostas guardam o dado original, aceites por controlador e alvos. O mestre arbitra e executa.
+- A cobrança dos dois usos ocorre junto com a criação da ação. Falta de saldo reverte toda a operação. O histórico projeta a ação e o estado da consequência conforme as permissões da cena.
+- **Golpe em dupla** e **Chama em dupla** estão nos chats do Laboratório. Duas execuções concorrentes produziram uma única ação. O Pages serviu a interface do [PR 54](https://github.com/ProfAllanIFBA/rpg-online/pull/54). A etapa está em validação. [Controles, custos, roteiro, evidências e pendências](PROGRESSO.md#29--técnicas-combinadas-entre-personagens--em-validação--13122026).
+
 ## 12/12/2026 — Etapa 28 · Interações elementais e ambientais
 
 - **Cena → Interações elementais** permite ativar a automação por campanha, editar regras e atribuir propriedades à cena, aos objetos e às regiões retangulares do mapa. A automação começa desligada.
