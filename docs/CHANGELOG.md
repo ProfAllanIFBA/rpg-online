@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 14/12/2026 — Etapa 30 · Invocações, familiares e companheiros
+
+- Em uma cena aberta, o mestre pode usar **Configurar invocação** na carta ou **Cena → Invocações** para vincular um modelo de NPC ou criatura e definir espécie, controle e duração. Cada desfecho elegível cria uma ficha independente. Defesa, resistência principal, dado original e custos continuam no motor de cartas.
+- A mesma tela permite assumir ou transferir o controle e encerrar a entidade. A expiração por turnos ou minutos retira o pino e cancela pendências vinculadas. O histórico projeta as entradas e saídas autorizadas para o grupo.
+- **Laboratório de Testes → Etapa 24 · Sob a fortaleza** recebeu Chamar o lume e Clarão do lume. O convidado moveu e usou um dos dois espíritos. Um saiu manualmente e outro no turno 4. Concorrência, saldos, isolamento, reversão de falha e chat conferidos.
+- [Código da interface e do motor](https://github.com/ProfAllanIFBA/rpg-online/commit/88b8b166e6a95e84cc3e39995afb96fbccfb2658) e [resumos do chat](../supabase/migrations/20261215022445_rpg9_invocacoes_chat.sql). Pages conferido com `rpg9.js?v=43`. [Regras, controles, roteiro, testes e pendências](PROGRESSO.md#30--invocações-familiares-e-companheiros--em-validação--14122026). Em validação, sem aprovação registrada.
+
 ## 13/12/2026 — Etapa 29 · Técnicas combinadas entre personagens
 
 - **Cena → Técnicas combinadas** permite cadastrar por campanha as contribuições de condução e apoio, os custos adicionais individuais e as consequências da técnica. Propostas guardam o dado original, aceites por controlador e alvos. O mestre arbitra e executa.
