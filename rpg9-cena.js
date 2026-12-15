@@ -1,3 +1,4 @@
+import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
 import { montarDuplas } from './rpg9-duplas.js?v=1';
 import { montarTatica } from './rpg9-tatica.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
@@ -181,6 +182,7 @@ export class CenaRpg9 {
             this.painel.append(this.resultados);
         }
         if (mesa.estado.modo === 'rpg9') {
+            this.atualizarInvocacoes = montarInvocacoes(this);
             this.atualizarDuplas = montarDuplas(this);
             this.atualizarTatica = montarTatica(this);
             this.atualizarElementos = mesa.sistema.montarElementos?.(this);
@@ -622,6 +624,7 @@ export class CenaRpg9 {
     }
 
     atualizarControles() {
+        this.atualizarInvocacoes?.();
         this.atualizarDuplas?.();
         this.atualizarTatica?.();
         this.atualizarElementos?.();

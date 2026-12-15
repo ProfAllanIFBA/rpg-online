@@ -142,7 +142,7 @@ export function ajudaNaCondicao(mesa, efeito) {
     const { mestre, eu, fichas, turnos_ativos, testes_pendentes } = mesa.estado;
     if (!mestre && !efeito.visivel_na_cena) return null;
     const alvos = efeito.alvos.filter(a => (a.ativo || (efeito.pendente && !a.encerrado)) && !a.recuperacao_agendada);
-    const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.dono_id === eu)
+    const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.delegada || f.dono_id === eu)
         && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, 0)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
     if (!candidatos.length) return null;

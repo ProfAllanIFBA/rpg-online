@@ -1,5 +1,5 @@
 import { prepararTatica } from './rpg9-tatica.js?v=1';
-import { lembrarAcao } from './rpg9-combate.js?v=17';
+import { lembrarAcao } from './rpg9-combate.js?v=19';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=17';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
@@ -7,7 +7,7 @@ import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=
 import { motivoRestricao } from './rpg9-condicoes.js?v=6';
 import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=12';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=13';
 
 const modos = {
     nd: ['Teste contra ND', 'Igualar ou superar o ND basta.'],
@@ -19,7 +19,7 @@ const modos = {
 const nomesDecisao = { continuar: 'Continua', concluido: 'Concluído', encerrado: 'Encerrado' };
 const ehDisputa = modo => modo === 'disputa' || modo === 'disputa_acumulada';
 const temMeta = modo => modo === 'nd_acumulado' || modo === 'disputa_acumulada';
-import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=26';
+import { botaoReacao, painelResolucao } from './rpg9-aventura.js?v=27';
 const dadosEtapa = teste => ({ teste_id: teste.id, etapa: teste.etapa });
 
 export function resumirTeste(teste) {
@@ -101,7 +101,7 @@ export function dadosAvulsos(mesa) {
     const estado = mesa.estado;
     const { fichas } = estado;
     const bloqueado = cartasBloqueadas(estado);
-    const presentes = fichas.filter(f => f.tipo !== 'modelo' && f.na_cena && (estado.mestre || f.dono_id === estado.eu));
+    const presentes = fichas.filter(f => f.tipo !== 'modelo' && f.na_cena && (estado.mestre || f.delegada || f.dono_id === estado.eu));
     const rolar = botao('Rolar d' + (estado.faces_dado ?? 20) + ' avulso', () => abrirDXAvulso(mesa));
     const usar = botao(estado.mestre ? 'Personagens da cena' : 'Usar carta', () => personagensDaCena(mesa));
     const testePendente = testeDirecionadoPendente(estado);
@@ -118,7 +118,7 @@ export function dadosAvulsos(mesa) {
 export function personagensDaCena(mesa) {
     const presentes = () => {
         const e = mesa.estado;
-        return e.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena && (e.mestre || f.dono_id === e.eu));
+        return e.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena && (e.mestre || f.delegada || f.dono_id === e.eu));
     };
     const fichas = presentes();
     if (!mesa.estado.mestre && fichas.length === 1) return mesa.sistema.abrirFichaDeJogo(mesa, fichas[0].id);
@@ -194,7 +194,7 @@ function cartasBloqueadas({ mestre, dado_livre, vez, eu, pode_agir_cena }) {
 
 function fichaAcionavel({ mestre, eu }, ficha) {
     return !ficha.condicao?.fora && ficha.na_cena !== false && ficha.tipo !== 'modelo' && (ficha.tipo !== 'jogador' || ficha.formacao_confirmada !== false)
-        && (mestre || ficha.dono_id === eu);
+        && (mestre || ficha.delegada || ficha.dono_id === eu);
 }
 
 function chaveSelecao(mesa, ficha) {
@@ -439,7 +439,7 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
             ].filter(Boolean);
             detalhe = grupo('rpg9-pilha', no('small', formulas.join('  |  ')), marcarRolagem,
                 campo(carta.rolar_acerto && !carta.faixas ? 'Ajuste de acerto' : 'Ajuste de ' + rotuloEfeito, bonus));
-            if (carta.rolar_acerto && Object.keys(carta.uso?.consequencia ?? {}).length) {
+            if (carta.rolar_acerto && (carta.invocacao || Object.keys(carta.uso?.consequencia ?? {}).length)) {
                 const pessoas = (mesa.estado.alvos_ataque ?? []).filter(f => f.id !== id);
                 alvo = seletor([['','Escolher em Resultados das cartas'], ...pessoas.map(f => [f.id, f.nome + (f.tipo==='npc' ? ' · NPC' : '')])]);
                 atributoDefesa = seletorAtributo(carta.uso?.defesa_alvo ?? 'A', true);

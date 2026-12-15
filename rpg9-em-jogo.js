@@ -1,7 +1,7 @@
 import { botao, campo, grupo, no, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
 import { painelEscapes } from './rpg9-condicoes.js?v=6';
-import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
+import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=13';
 
 export function painelCartasEmJogo(mesa) {
     const conteudo = grupo('rpg9-pilha');
@@ -43,7 +43,7 @@ export function painelCartasEmJogo(mesa) {
         const e = mesa.estado;
         condicoesDoJogador.hidden = e.mestre;
         if (e.mestre) return;
-        const fichas = e.fichas.filter(f => f.tipo === 'jogador' && f.na_cena && f.dono_id === e.eu);
+        const fichas = e.fichas.filter(f => f.na_cena && (f.delegada || (f.tipo === 'jogador' && f.dono_id === e.eu)));
         const linhas = [];
         for (const efeito of e.efeitos.filter(x => x.ativo)) {
             const propria = fichas.some(f => f.efeitos_ativos?.includes(efeito.numero));

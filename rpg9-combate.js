@@ -39,7 +39,7 @@ export function atualizarBarra(mesa, id) {
         (mesa.cena.ambientacao?.painel ?? mesa.cena.palco).after(painel);
         painel.setAttribute('aria-label', 'Barra de combate');
     }
-    const fichas = e.fichas.filter(f => f.na_cena && f.tipo !== 'modelo' && (e.mestre || f.dono_id === e.eu));
+    const fichas = e.fichas.filter(f => f.na_cena && f.tipo !== 'modelo' && (e.mestre || f.delegada || f.dono_id === e.eu));
     const ficha = fichas.find(f => f.id === (id ?? painel.dataset.ficha)) ?? fichas[0];
     painel.hidden = !ficha || mesa.sessaoConsultada !== undefined || e.pode_agir_cena === false;
     if (painel.hidden) {

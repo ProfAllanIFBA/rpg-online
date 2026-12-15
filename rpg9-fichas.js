@@ -1,3 +1,4 @@
+import { configurarInvocacao } from './rpg9-invocacoes.js?v=1';
 import { regraTatica } from './rpg9-tatica.js?v=1';
 import { editorAnatomia, ocupacaoDoEquipamento, painelRecompensas, requisitosDoItem, tiposModelo } from './rpg9-inventario.js?v=1';
 import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
@@ -11,7 +12,7 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=12';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=13';
 
 import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=23';
 
@@ -26,7 +27,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=25';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=27';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=7';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=7';
 
@@ -814,6 +815,13 @@ export function regrasDaCarta(carta, estado) {
     const corpo = requisitosDoItem(carta.uso).map(requisito => no('strong', requisito));
     if (carta.tatica) corpo.push(no('strong', regraTatica(carta.tatica)));
     if (!carta.basica && nivelCarta(carta) > 1) corpo.push(no('small', 'Nível mínimo · ' + nivelCarta(carta)));
+    const r = carta.invocacao ?? estado?.cartas?.find(k => k.id === carta.id)?.invocacao;
+    if (r) {
+        const unidade = r.quantidade === 1 ? r.unidade.slice(0,-1) : r.unidade;
+        corpo.push(no('strong', 'Invoca ' + r.especie + ' · ' + r.quantidade + ' ' + unidade),
+            no('small', 'Controle inicial do ' + (r.controle === 'mestre' ? 'mestre' : 'controlador da origem') +
+                '. Começa ao confirmar o desfecho na cena aberta. Se houver resistência principal, exige falha. Termina também ao encerrar a cena ou trocar de sessão.'));
+    }
     const cons = carta.uso?.consequencia ?? {};
     if (carta.rolar_acerto) corpo.push(no('strong','Acerto · '+formulaDeAcerto(carta),'rpg9-carta-visual-faixas'));
     if (carta.faixas) {
@@ -939,6 +947,9 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false, revelad
         });
         opcoes.append(alternar,botao('Imprimir / PDF',b => mesa.executar(b,() => imprimirCartas([carta], c => visualDaCarta(c, mesa.estado)))));
         if (mesa.estado.mestre && !carta.estrutural) opcoes.append(botao('Editar carta e acesso', () => editarCarta(mesa, carta)));
+        if (mesa.estado.mestre && !carta.basica && !carta.estrutural && mesa.estado.invocacoes && mesa.estado.pode_agir_cena) {
+            opcoes.append(botao('Configurar invocação', b => mesa.executar(b, () => configurarInvocacao(mesa, id))));
+        }
         if (mesa.estado.mestre && !carta.estrutural && carta.autor) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
         const conteudo = grupo('rpg9-pilha', opcoes, dados, visual, legendaDaCarta());

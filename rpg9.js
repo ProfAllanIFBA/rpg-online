@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=29';
+import { CenaRpg9 } from './rpg9-cena.js?v=30';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -225,7 +225,7 @@ export class MesaCampanha {
     }
 
     async rpc(nome, dados = {}) {
-        const contextual = this.estado.modo === 'rpg9' && (this.cenaId || nome === 'rpg9_elementos') && ['rpg9_dupla','rpg9_elementos','estado_da_mesa','rpg9_operar','rpg9_tatica','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena','rpg9_ambientar','rpg9_explorar','rpg9_investigar'].includes(nome);
+        const contextual = this.estado.modo === 'rpg9' && (this.cenaId || nome === 'rpg9_elementos') && ['rpg9_invocacao','rpg9_dupla','rpg9_elementos','estado_da_mesa','rpg9_operar','rpg9_tatica','rpg9_alterar_cena','rpg9_cena','rpg9_carta','rpg9_consultar_efeito','rpg9_miniaturas_cena','rpg9_ambientar','rpg9_explorar','rpg9_investigar'].includes(nome);
         const { data, error } = contextual ? await this.banco.rpc('rpg9_na_cena', {p_sala:this.sala,p_cena:this.cenaId ?? null,p_pedido:nome,p_dados:dados})
             : await this.banco.rpc(nome, { p_sala: this.sala, ...dados });
         if (error) throw error;

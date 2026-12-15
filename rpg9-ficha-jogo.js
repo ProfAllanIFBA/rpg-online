@@ -1,22 +1,22 @@
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=47';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=48';
 import { habilidades } from './rpg9-disponibilidade.js?v=17';
 import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=23';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=46';
-import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=12';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=48';
+import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=13';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
-import { situacaoFicha } from './rpg9-aventura.js?v=25';
+import { situacaoFicha } from './rpg9-aventura.js?v=27';
 import { mostrarDefesas } from './rpg9-defesas.js?v=19';
 import { testesNoChat } from './rpg9-testes-direcionados.js?v=17';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
-    return fichas.find(f => f.id === id && f.tipo !== 'modelo' && (mestre || f.dono_id === eu));
+    return fichas.find(f => f.id === id && f.tipo !== 'modelo' && (mestre || f.delegada || f.dono_id === eu));
 }
 
 function podeEditarNaCena(mesa, ficha) {
-    return Boolean(ficha?.na_cena && mesa.estado.pode_agir_cena !== false && !mesa.trocaPendente);
+    return Boolean(!ficha?.delegada && ficha?.na_cena && mesa.estado.pode_agir_cena !== false && !mesa.trocaPendente);
 }
 
 function abrirEditorDaFicha(mesa, id) {

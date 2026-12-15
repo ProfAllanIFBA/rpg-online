@@ -53,13 +53,17 @@ export function gerenciarCenas(mesa) {
     mesa.abrirDialogo('Cenas da campanha', painel);
 }
 
+function invocada(mesa, id) {
+    return mesa.estado.invocacoes?.ativas.some(i => i.ficha_id === id);
+}
+
 function moverElenco(mesa,cenas) {
     const opcoes=cenas.map(c => [c.id,c.nome]);
     const origem=seletor(opcoes,mesa.cenaId ?? cenas[0].id), destino=seletor([]), lista=no('fieldset',null,'rpg9-fichas-destino');
     function mostrar() {
         const de=cenas.find(c => c.id===origem.value);
         destino.replaceChildren(...cenas.filter(c => c.id!==de.id).map(c => new Option(c.nome,c.id)));
-        lista.replaceChildren(no('legend','Personagens que vão mudar'), ...mesa.personagens.filter(f => de.fichas.includes(f.id)).map(f => marcarFicha(f,[])));
+        lista.replaceChildren(no('legend','Personagens que vão mudar'), ...mesa.personagens.filter(f => de.fichas.includes(f.id) && !invocada(mesa, f.id)).map(f => marcarFicha(f,[])));
     }
     origem.addEventListener('change',mostrar); mostrar();
     mesa.abrirFormulario('Mover personagens entre cenas', [campo('Cena de origem',origem),campo('Cena de destino',destino),lista], 'Mover personagens', async () => {
@@ -78,7 +82,11 @@ export function editarCena(mesa, cena) {
     const outrasCenas = (mesa.estado.cenas ?? []).filter(c => c.id !== cena?.id && c.estado === 'aberta' && c.sessao_id === sessao);
     const indisponiveis = new Map();
     lista.append(no('legend', 'Quem participa'));
-    for (const ficha of mesa.personagens) {
+    // Preservar também as entidades de outras cenas, ausentes da consulta atual.
+    const editaveis = mesa.personagens.filter(f => !invocada(mesa, f.id));
+    const vinculadas = (cena?.fichas ?? []).filter(id => !editaveis.some(f => f.id === id));
+    if (vinculadas.length) lista.append(no('small', 'As invocações ficam na cena de origem até o encerramento.'));
+    for (const ficha of editaveis) {
         const outra = outrasCenas.find(c => c.fichas.includes(ficha.id));
         const rotulo = marcarFicha(ficha, cena?.fichas ?? []);
         if (outra) {
@@ -99,7 +107,7 @@ export function editarCena(mesa, cena) {
         campo('Nome da cena', nome), campo('Situação', estado, 'Prepare o mapa e o elenco. Ao liberar, os integrantes podem agir e os demais podem assistir.'), lista
     ], 'Salvar cena', async () => {
         const r = await mesa.operar(cena ? 'editar_cena' : 'criar_cena', { nome: nome.value, estado: estado.value,
-            id: cena?.id, revisao: cena?.revisao, fichas: selecionadas(lista) });
+            id: cena?.id, revisao: cena?.revisao, fichas: [...selecionadas(lista), ...vinculadas] });
         if (mesa.cenaId !== r.id) await mesa.trocarCena(r.id);
         else await mesa.cena.carregar();
     });
@@ -293,7 +301,9 @@ export function painelResolucao(mesa) {
             linha.append(botao('Resolver', () => {
                 const alvos = no('fieldset', null, 'rpg9-fichas-destino');
                 const taticos = a.dados.alvos_taticos;
-                const alvoFixo = a.alvejado_id ?? a.dados.pessoa_recarga;
+                const invocar = a.consequencia.invocacao;
+                const somenteInvocar = invocar && !taticos && Object.keys(a.consequencia).length === 1;
+                const alvoFixo = a.alvejado_id ?? a.dados.pessoa_recarga ?? (somenteInvocar ? a.ficha_id : null);
                 alvos.append(no('legend', a.dados.pessoa_recarga ? 'Pessoa atendida' : a.consequencia.resistencia ? 'Alvos expostos' : 'Alvos atingidos'),
                     ...mesa.estado.fichas.filter(f => f.tipo !== 'modelo' && f.na_cena !== false && (!taticos || taticos.includes(f.id)) && (!alvoFixo || alvoFixo === f.id))
                         .map(f => marcarFicha(f, taticos ?? (alvoFixo ? [alvoFixo] : []))));
@@ -301,7 +311,7 @@ export function painelResolucao(mesa) {
                 if (taticos) alvos.disabled = true;
                 if (alvoFixo && alvoSelecionado) alvoSelecionado.disabled = true;
                 const independentes = a.consequencia.independentes ?? [];
-                alvos.hidden = !alvoFixo && Object.keys(a.consequencia).every(k => k === 'independentes')
+                alvos.hidden = (somenteInvocar && alvoFixo === a.ficha_id) || !alvoFixo && Object.keys(a.consequencia).every(k => k === 'independentes')
                     && independentes.length > 0 && independentes.every(item => item.alvo !== 'atingidos');
                 const manual = entrada('number', '', { min:0, max:9999 });
                 const escudo = seletor([['','Aplicar diretamente à FV']]);
@@ -336,11 +346,12 @@ export function painelResolucao(mesa) {
                 });
                 const elemental = mesa.sistema.revisaoElemental?.(mesa, a, pedido);
                 mesa.abrirFormulario(a.nome, [no('p', a.dados.texto ?? 'Resultado narrado à mesa.'),
+                    ...(invocar ? [no('strong', a.consequencia.resistencia ? 'A primeira falha de resistência cria uma entidade.' : 'A confirmação cria uma entidade na cena.')] : []),
                     ...resumoUso({uso:{consequencia:a.consequencia}}, mesa.estado).map(s => no('small',s)), alvos, campoEscudo, ...escolhas.values(),
                     ...(precisa ? [campo('Dano informado pelo mestre',manual)] : []),
                     ...(elemental ? [elemental.painel] : []),
                     botao(a.consequencia.resistencia ? 'Cancelar exposição' : 'Errou ou resistiu', b => mesa.executar(b, async () => { await mesa.operar('resolver_acao',{id:a.id,decisao:'dispensar'});mesa.dialogo.close(); }))
-                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao', elemental ? elemental.confirmar() : pedido()));
+                ], a.consequencia.resistencia ? 'Confirmar exposição e liberar teste' : invocar ? 'Confirmar invocação' : 'Aplicar aos alvos', () => mesa.operar('resolver_acao', elemental ? elemental.confirmar() : pedido()));
             }));
         }
         painel.append(linha);
