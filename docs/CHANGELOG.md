@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 21/12/2026 — Auditoria Geral 2 · Etapas 01–31
+
+- [Relatório da auditoria](AUDITORIA_GERAL_2.md) com a aventura integrada do Explorador, saldos por trecho, reenvios concorrentes no Supabase, regressões da primeira auditoria e medições de sincronização.
+- Dois achados médios, relativos ao dado exibido e ao custo de atualização, e dois baixos, relativos ao destaque de rolagens e à preparação dos testes. A seleção nominal passou com mouse e toque emulado. Aparelho físico pendente.
+- Somente documentação. Auditoria em validação, sem aprovação ou correções funcionais. Etapa 32 mantida no planejamento.
+
 ## 21/12/2026 — Etapa 31 · Chefes com fases de combate
 
 - **Cena → Chefes** cadastra fases de uma instância de NPC, com limiares de FV/FM/FE, eventos confirmados, cartas liberadas, bônus de atributos, sugestões e selo visual autorizado. Correção manual desativa automação e não estorna custos.

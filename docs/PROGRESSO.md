@@ -732,6 +732,14 @@ Demonstração persistente: um efeito confirmado reduziu FV de 12 a 8; fase 2. O
 
 **Limites da verificação.** Duas confirmações enviadas de forma concorrente pelo conector foram executadas sequencialmente no banco, com PIDs distintos e apenas uma entrada de fase. Não comprovam sobreposição transacional; a concorrência real permanece pendente. Sintaxe JS conferida. Tentativa de executar Chromium no ambiente de teste falhou devido ao binário indisponível; desktop autenticado, toque emulado e aparelho físico não foram validados. Recarga de página efetiva, teste visual dos modos legados e aprovação explícita do proprietário permanecem pendentes. Nenhuma etapa posterior foi iniciada.
 
+### Auditoria Geral 2 · Etapas 01–31 · Em validação — 21/12/2026
+
+[Relatório e reprodução](AUDITORIA_GERAL_2.md). Conferidos a main `30cc0c8`, a Etapa 31 incorporada, o Pages e o Supabase. No Laboratório, a conta convidada abriu a fortaleza, conferiu a identificação da ficha, a fase pública, diário e mapa-múndi, preparou Bola de Fogo e cancelou com 2/2 PA. A recarga recuperou a cena e o turno. A aventura por RPCs, com o Explorador existente e preparos temporários, passou por Lia, missões, viagens, encontros, descoberta, área, ambiente, dupla, invocação e chefe. As três cenas abertas chegaram ao minuto 235. A reversão preservou o estado inicial da partida.
+
+Dos 34 roteiros de regressão, 21 passaram diretamente e 13 após preparo temporário. Duas conexões reais se sobrepuseram na correção de fase e no reenvio do Brado já aplicado. Não houve cobrança adicional. A seleção nominal de pinos passou em desktop isolado e toque emulado. Persistem o rótulo antigo do dado, a falta de destaque de algumas rolagens e a dependência dos pilotos. O relatório mede o custo das consultas de mesa e cena.
+
+Faltam primeira confirmação concorrente com gravação definitiva, dois perfis simultâneos no site, reconexão real, celular físico e campanhas completas nos modos legados. Nenhuma correção funcional, alteração de regra, início da Etapa 32 ou aprovação do proprietário.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -768,7 +776,7 @@ Demonstração persistente: um efeito confirmado reduziu FV de 12 a 8; fase 2. O
 | 29 | Técnicas combinadas entre personagens | Em validação | Dois jogadores e jogador com NPC demonstrados no Laboratório. Aguarda aprovação do proprietário. |
 | 30 | Invocações, familiares e companheiros | Em validação | Espírito do lume demonstrado na Fortaleza. Controle delegado, concorrência, expiração e isolamento verificados. |
 | 31 | Chefes com fases de combate | Em validação | Migração aplicada, piloto no Laboratório e Pages conferido. Aprovação e testes práticos pendentes. |
-| — | [Auditoria Geral 2](PLANO_DIRETOR_RPG9.md#auditoria-geral-2) | Planejada | Após a Etapa 31 e antes da 32. Revisão cumulativa até a 31, com foco nas integrações das Etapas 19–31 e nas regressões da primeira auditoria. GPT-6.3 Astra Extra High. |
+| — | [Auditoria Geral 2](AUDITORIA_GERAL_2.md) | Em validação | Etapas 01–31 auditadas. Dois achados médios e dois baixos. Pendências, cobertura e próximos ensaios no relatório. |
 | 32 | Árvores de habilidades | Planejada | — |
 | 33 | Experiência e progressão automática | Planejada | PE progressivos antecipados nas revisões 00-B/00-C; XP e demais itens pendentes. |
 | 34 | Comércio e mercadores | Planejada | — |
