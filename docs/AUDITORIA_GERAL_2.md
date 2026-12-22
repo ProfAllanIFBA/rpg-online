@@ -2,13 +2,25 @@
 
 **21/12/2026 · Etapas 01–31 · Em validação pelo proprietário**
 
-A aventura chegou à última fase do Guardião de Bronze. O relógio, o inventário e os custos puderam ser acompanhados entre os trechos da partida. Nos casos exercitados, repetir a confirmação não duplicou os prêmios, o dano, o custo da técnica, a entidade nem a entrada de fase. **A pendência de maior impacto na decisão do jogador continua sendo o dado desatualizado no formulário aberto.** O servidor usou o dado correto. A leitura do estado completo também merece investigação antes de ampliar a campanha.
+## Diagnóstico inicial de 21/12/2026
 
-Não reproduzi problema crítico ou alto nesta amostra. Há dois achados médios e dois baixos, um deles restrito aos testes. A seleção de alvos sobrepostos passou na repetição isolada. Faltam a disputa pela primeira confirmação com gravação definitiva, a sessão simultânea de mestre e jogador no site e o celular físico. Nenhuma aprovação registrada. A entrega altera apenas o relatório, o progresso e o histórico.
+A aventura chegou à última fase do Guardião de Bronze. O relógio, o inventário e os custos puderam ser acompanhados entre os trechos da partida. Nos casos exercitados, repetir a confirmação não duplicou os prêmios, o dano, o custo da técnica, a entidade nem a entrada de fase. **A pendência de maior impacto na decisão do jogador era o dado desatualizado no formulário aberto.** O servidor usou o dado correto. A leitura do estado completo também merecia investigação antes de ampliar a campanha.
+
+Não reproduzi problema crítico ou alto nesta amostra. Há dois achados médios e dois baixos, um deles restrito aos testes. A seleção de alvos sobrepostos passou na repetição isolada. Faltam a disputa pela primeira confirmação com gravação definitiva, a sessão simultânea de mestre e jogador no site e o celular físico. Nenhuma aprovação registrada. A entrega inicial alterou apenas o relatório, o progresso e o histórico.
 
 ## Correções de 22/12/2026
 
 O [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) trata os quatro achados. A [migração 20261222135637](../supabase/migrations/20261222135637_rpg9_auditoria_geral_2.sql) foi aplicada no Supabase. As seções seguintes descrevem o diagnóstico de 21/12, anterior às correções.
+
+### Repetição da Etapa 25 e conferência visual · 22/12/2026
+
+**Resultado acumulado após a correção.** Os 34 roteiros anteriores tiveram resultado positivo, além de [rpg9_ag2.sql](../supabase/tests/rpg9_ag2.sql). A contagem inclui os preparos alternativos de 16, 19 e 30 descritos abaixo. O [roteiro 25](../supabase/tests/rpg9_25.sql) agora preserva o histórico das três regras ao vincular suas descobertas e avaliações a três registros temporários na Galeria do vigia dentro da transação. Executar o arquivo inteiro, incluindo o ROLLBACK. As asserções originais passaram duas vezes no Supabase com a migração 20261222135637. Cobrem sigilo individual e de grupo, acesso direto, mídia, reenvio, teste iniciado com d20 antes da mudança para d7 e entrada na cripta. Depois da reversão, a fortaleza conservava três descobertas, três avaliações e duas investigações. A sala continuava com três cenas abertas, 251 eventos, d20 e minuto 153.
+
+**Interface.** Conferi 64 URLs do Pages com a base do [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56). No Chromium 158, abri uma cópia local de mesa.html com os módulos da aplicação e respostas simuladas de sessão, RPC e chat. Em 1440 × 1000 com mouse e 390 × 844 com toque emulado, usei Cena → Rolar d20 avulso com Agilidade e bônus −3. A troca para d7 exigiu confirmação. Uma recusa P9001 durante o envio trouxe d9 e exigiu outra confirmação, preservando os campos. Houve um único aceite. Dez avisos juntos provocaram uma leitura de estado e nenhuma da cena idêntica. Uma nova revisão pediu a cena.
+
+**Ajuste AG2-03.** O selo de rolagem sobrepunha parte de Recolher histórico do chat. O CSS v31 reserva espaço ao lado do título somente com feedback completo ou reduzido no RPG 9. Conferi Esquivar, Aparar, Bloquear, Resposta aberta e Receber sem defesa nos três modos, nos dois tamanhos. As quatro rolagens mostraram um selo cada com feedback ativo. A resposta sem dado, o reenvio, o resumo sem rolagem e o modo desligado não geraram selo. Em nove larguras de 320 a 1920 px, com duas fontes, dois títulos e uma ou cem rolagens, as 72 combinações mantiveram o botão no lugar, sem sobreposição nem rolagem horizontal da página.
+
+A verificação no navegador isolado não comprova a entrega de eventos entre dois perfis autenticados. Permanecem pendentes essa partida simultânea, queda e reconexão reais, aparelho físico, primeira confirmação concorrente com gravação definitiva e restauração de legado. A auditoria segue em validação.
 
 ### Como conferir na mesa
 
@@ -17,7 +29,7 @@ O [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) trata os quatro a
 - **AG2-03.** Usar Esquivar, Aparar ou Bloquear e Resposta aberta. A RPC identifica a rolagem e o relato completo recebe 🎲. Conferir o destaque no chat com feedback completo e reduzido e sua ausência no modo desligado. Receber sem defender, validar sem novo dado e ler o resumo reservado a terceiros não geram o destaque. O cliente guarda até 256 identificadores recentes para suprimir repetições.
 - **AG2-04.** Executar os roteiros 02–11, 21, 27 e 28 separadamente com o ROLLBACK final. Os preparos são locais à transação. O 04 envia os campos aceitos na edição da ficha. Os roteiros de área verificam os alvos pelos IDs e a exclusão do oculto, mesmo com NPCs adicionais. O 17 verifica rolagens e respostas sem dado. O [novo roteiro](../supabase/tests/rpg9_ag2.sql) cobre mudança entre abertura e envio, ausência de evento quando a rolagem é recusada, cliente legado e revisão da cena.
 
-### Medições e limites
+### Medições e limites da primeira execução das correções
 
 Repetição em Sob a fortaleza com o papel authenticated de cada perfil. Para cada consulta, uma execução de aquecimento e média das cinco seguintes em ms no servidor, antes e com a migração em transação reversível. As respostas agregadas tiveram a mesma assinatura após excluir a nova chave `cena_revisao`. O estado cresceu 21 bytes em cada perfil. A amostra não mede rede nem renderização.
 
@@ -28,7 +40,7 @@ Repetição em Sob a fortaleza com o papel authenticated de cada perfil. Para ca
 
 No banco atualizado, **33 dos 34 roteiros anteriores tiveram êxito confirmado**. A execução de 25 foi interrompida sem resultado. Três cópias tiveram preparo alternativo durante a execução. Em 16, opções vazias com revisão inicial 1 e revisões seguintes correspondentes. Em 19, confirmação de que a ambientação e os arquivos já estavam ausentes. Em 30, reversão do vínculo experimental em subtransação. O teste específico AG2 também passou. Ao fim foram verificadas três cenas abertas e d20 no Laboratório.
 
-Em JavaScript com elementos de interface e RPCs simulados, foram verificadas duas trocas de dado (d20 → d7 → d9), bônus −3 preservado, uma única rolagem aceita, dez avisos simultâneos com uma leitura de estado e nenhuma da cena idêntica, aviso durante a leitura, revisão pendente, mudança de permissão, servidor legado, deduplicação e os três modos de feedback. A nova interface ainda requer validação visual com mouse e toque. Permanecem pendentes dois perfis simultâneos no site, reconexão real, dispositivo físico, primeira confirmação concorrente com gravação definitiva e restauração de legado. Sem aprovação registrada.
+Em JavaScript com elementos de interface e RPCs simulados, foram verificadas duas trocas de dado (d20 → d7 → d9), bônus −3 preservado, uma única rolagem aceita, dez avisos simultâneos com uma leitura de estado e nenhuma da cena idêntica, aviso durante a leitura, revisão pendente, mudança de permissão, servidor legado, deduplicação e os três modos de feedback. A validação visual posterior está descrita acima. Permanecem pendentes dois perfis simultâneos no site, reconexão real, dispositivo físico, primeira confirmação concorrente com gravação definitiva e restauração de legado. Sem aprovação registrada.
 
 ## Base verificada antes dos ensaios
 

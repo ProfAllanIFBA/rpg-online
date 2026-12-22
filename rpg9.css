@@ -1148,8 +1148,21 @@ body.mesa-com-painel {
 
 .rpg9-feedback-selo[data-tipo="dano"] { --feedback-cor: #ffb09d; }
 .rpg9-feedback-selo[data-tipo="cura"] { --feedback-cor: #b3edb5; }
-.rpg9-cabecalho > .rpg9-feedback-selo,
-#cabecalhoTituloChat > .rpg9-feedback-selo { inset: 100% auto auto 0; transform: none; }
+.rpg9-cabecalho > .rpg9-feedback-selo { inset: 100% auto auto 0; transform: none; }
+
+/* Manter o botão do histórico no mesmo lugar durante a rolagem. */
+.mesa-rpg9 #cabecalhoTituloChat:is([data-feedback="completo"], [data-feedback="reduzido"]) {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline-end: 9.5rem;
+    overflow-wrap: anywhere;
+}
+#cabecalhoTituloChat > .rpg9-feedback-selo {
+    inset: 50% 0 auto auto;
+    transform: translateY(-50%);
+    box-sizing: border-box;
+    max-width: 9rem;
+}
 .rpg9-cena-quadro:not([data-indicadores="ocultos"]) .rpg9-cena-pino:has(> .rpg9-feedback-selo) .rpg9-avatar {
     outline: 2px solid #efcf80;
     outline-offset: 2px;

@@ -45,6 +45,8 @@ declare
     caminho jsonb;
     campos jsonb;
     tab text;
+    anterior uuid;
+    reserva uuid;
     minuto bigint;
     localidade uuid;
 begin
@@ -66,8 +68,15 @@ begin
 
     insert into rpg9.elenco(sala_id,cena_id,ficha_id,x,y) values (s.id,c.id,outro.id,1500,2000)
         on conflict (cena_id,ficha_id) do update set participa=true;
-    delete from rpg9.descobertas where cena_id=c.id and segredo_id in (porta.id,cofre.id,sinal.id);
-    delete from rpg9.avaliacoes_segredo where cena_id=c.id and segredo_id in (porta.id,cofre.id,sinal.id);
+    -- Isolar o histórico das três regras sob identificadores temporários.
+    -- As linhas originais voltam aos respectivos segredos com o ROLLBACK.
+    foreach anterior in array array[porta.id,cofre.id,sinal.id] loop
+        reserva:=gen_random_uuid();
+        insert into rpg9.segredos(cena_id,id,tipo,nome,descricao,metodo,publico,ambiente_id)
+            values(c.id,reserva,'informacao','Ensaio 25','Registro temporário','manual','individual',galeria);
+        update rpg9.descobertas set segredo_id=reserva where cena_id=c.id and segredo_id=anterior;
+        update rpg9.avaliacoes_segredo set segredo_id=reserva where cena_id=c.id and segredo_id=anterior;
+    end loop;
     update rpg9.exploracoes set atual=atrio where cena_id=c.id;
     update rpg9.ambientacoes set modo='exploracao' where cena_id=c.id;
 
