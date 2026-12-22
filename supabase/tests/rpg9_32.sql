@@ -14,6 +14,14 @@ begin
  select n.* into strict comum from rpg9.arvore_nos n join rpg9.cartas k on k.id=n.carta_id where n.sala_id=s.id and k.nome='Manobra de erudição e espada · 32';
  select n.* into strict segredo from rpg9.arvore_nos n join rpg9.cartas k on k.id=n.carta_id where n.sala_id=s.id and k.nome='Disciplina reservada · 32';
  select * into strict h from rpg9.cartas where origem_estrutural=golpe.carta_id;
+ -- Reproduz o piloto inicial mesmo após as aquisições reais; o ROLLBACK restaura tudo.
+ -- Limita a preparação às aquisições experimentais destas duas fichas.
+ delete from rpg9.vinculos vx where vx.ficha_id in (f.id,outro.id) and vx.carta_id=comum.carta_id
+    and exists(select from rpg9.arvore_aquisicoes a where a.ficha_id=vx.ficha_id and a.no_id=comum.id);
+ delete from rpg9.destinos_carta dx where dx.ficha_id in (f.id,outro.id) and dx.carta_id=comum.carta_id
+    and exists(select from rpg9.arvore_aquisicoes a where a.ficha_id=dx.ficha_id and a.no_id=comum.id);
+ delete from rpg9.arvore_aquisicoes a where a.ficha_id in (f.id,outro.id)
+    and a.no_id in (postura.id,golpe.id,estudo.id,comum.id,segredo.id);
  select a.delta into delta from rpg9.ajuste_por_efeitos(s.id,f.id,'D') a;
  pp:=f.pa; pe:=f.pontos_evolucao;
  -- Preparação reversível: F Atual elevado não substitui F Base.
