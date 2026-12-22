@@ -59,6 +59,8 @@ declare
     pinos uuid[];
 begin
     select * into strict sala from public.salas where nome='Laboratório de Testes' and modo='rpg9';
+    -- Esta suíte usa a mesa principal. O isolamento termina no ROLLBACK.
+    update rpg9.cenas aberta set estado='encerrada' where aberta.sala_id=sala.id and aberta.estado='aberta';
     select id into strict npc from rpg9.fichas where sala_id=sala.id and nome='Personagem Etapa 05';
     select id,dono_id into strict ficha,jogador from rpg9.fichas where sala_id=sala.id and nome='Allan1';
     select id into strict carta from rpg9.cartas where sala_id=sala.id and codigo='rpg9-lab05-soltar';

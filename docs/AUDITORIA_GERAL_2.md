@@ -6,6 +6,30 @@ A aventura chegou à última fase do Guardião de Bronze. O relógio, o inventá
 
 Não reproduzi problema crítico ou alto nesta amostra. Há dois achados médios e dois baixos, um deles restrito aos testes. A seleção de alvos sobrepostos passou na repetição isolada. Faltam a disputa pela primeira confirmação com gravação definitiva, a sessão simultânea de mestre e jogador no site e o celular físico. Nenhuma aprovação registrada. A entrega altera apenas o relatório, o progresso e o histórico.
 
+## Correções de 22/12/2026
+
+O [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) trata os quatro achados. A [migração 20261222135637](../supabase/migrations/20261222135637_rpg9_auditoria_geral_2.sql) foi aplicada no Supabase. As seções seguintes descrevem o diagnóstico de 21/12, anterior às correções.
+
+### Como conferir na mesa
+
+- **AG2-01.** Em Cena, abrir **Rolar d20 avulso**, preencher o bônus e manter a janela aberta enquanto o mestre muda para d7. Conferir o título, o botão e a caixa de confirmação. Uma segunda troca desmarca a caixa. A RPC recusa o valor antigo com `P9001` antes do sorteio. O cliente recarrega a mesa sem reenviar. Clientes antigos podem omitir `faces_esperadas`. O dado usado continua sendo o do servidor. Ações iniciadas conservam o dado de origem.
+- **AG2-02.** Avisos no mesmo ciclo compartilham uma consulta. Se houver aviso durante a leitura, a fila consulta de novo. A cena ativa é relida se o estado mudou, se falta a revisão ou se o mapa está desatualizado. Os avisos do mapa e a recarga na reconexão permanecem independentes. Oito funções internas passaram a reutilizar planos de consulta em PL/pgSQL. Cada chamada reavalia o usuário e a cena.
+- **AG2-03.** Usar Esquivar, Aparar ou Bloquear e Resposta aberta. A RPC identifica a rolagem e o relato completo recebe 🎲. Conferir o destaque no chat com feedback completo e reduzido e sua ausência no modo desligado. Receber sem defender, validar sem novo dado e ler o resumo reservado a terceiros não geram o destaque. O cliente guarda até 256 identificadores recentes para suprimir repetições.
+- **AG2-04.** Executar os roteiros 02–11, 21, 27 e 28 separadamente com o ROLLBACK final. Os preparos são locais à transação. O 04 envia os campos aceitos na edição da ficha. Os roteiros de área verificam os alvos pelos IDs e a exclusão do oculto, mesmo com NPCs adicionais. O 17 verifica rolagens e respostas sem dado. O [novo roteiro](../supabase/tests/rpg9_ag2.sql) cobre mudança entre abertura e envio, ausência de evento quando a rolagem é recusada, cliente legado e revisão da cena.
+
+### Medições e limites
+
+Repetição em Sob a fortaleza com o papel authenticated de cada perfil. Para cada consulta, uma execução de aquecimento e média das cinco seguintes em ms no servidor, antes e com a migração em transação reversível. As respostas agregadas tiveram a mesma assinatura após excluir a nova chave `cena_revisao`. O estado cresceu 21 bytes em cada perfil. A amostra não mede rede nem renderização.
+
+| Perfil | Estado antes | Estado depois | Cena antes | Cena depois |
+|---|---:|---:|---:|---:|
+| Convidado | 367,55 | 96,84 | 94,01 | 29,08 |
+| Mestre | 246,48 | 140,71 | 26,66 | 14,33 |
+
+No banco atualizado, **33 dos 34 roteiros anteriores tiveram êxito confirmado**. A execução de 25 foi interrompida sem resultado. Três cópias tiveram preparo alternativo durante a execução. Em 16, opções vazias com revisão inicial 1 e revisões seguintes correspondentes. Em 19, confirmação de que a ambientação e os arquivos já estavam ausentes. Em 30, reversão do vínculo experimental em subtransação. O teste específico AG2 também passou. Ao fim foram verificadas três cenas abertas e d20 no Laboratório.
+
+Em JavaScript com elementos de interface e RPCs simulados, foram verificadas duas trocas de dado (d20 → d7 → d9), bônus −3 preservado, uma única rolagem aceita, dez avisos simultâneos com uma leitura de estado e nenhuma da cena idêntica, aviso durante a leitura, revisão pendente, mudança de permissão, servidor legado, deduplicação e os três modos de feedback. A nova interface ainda requer validação visual com mouse e toque. Permanecem pendentes dois perfis simultâneos no site, reconexão real, dispositivo físico, primeira confirmação concorrente com gravação definitiva e restauração de legado. Sem aprovação registrada.
+
 ## Base verificada antes dos ensaios
 
 | Fonte | Conferência |

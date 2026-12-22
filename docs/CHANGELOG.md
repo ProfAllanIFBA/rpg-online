@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 22/12/2026 — Correções da Auditoria Geral 2
+
+- [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) e migração `20261222135637`. Reconfirmação de dado avulso, revisão da cena, otimização das consultas, destaque de rolagens em defesas e isolamento dos roteiros.
+- [Resultados e limites](AUDITORIA_GERAL_2.md#correções-de-22122026). Confirmados 33 roteiros anteriores e o novo AG2. Etapa 25 sem resultado nesta repetição. Validação visual pendente. Regras centrais preservadas.
+
 ## 21/12/2026 — Auditoria Geral 2 · Etapas 01–31
 
 - [Relatório da auditoria](AUDITORIA_GERAL_2.md) com a aventura integrada do Explorador, saldos por trecho, reenvios concorrentes no Supabase, regressões da primeira auditoria e medições de sincronização.

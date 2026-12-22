@@ -1,6 +1,7 @@
 -- Execute após a migração. Por padrão, reverta pilotos e histórico.
--- Para registrar a demonstração uma vez, substitua o ROLLBACK final por COMMIT.
+-- Para registrar a demonstração uma vez, use SET LOCAL rpg9.piloto09='registrar' após BEGIN e COMMIT no fim.
 begin;
+set local plpgsql.check_asserts=on;
 
 create function pg_temp.recusa_09(sala uuid, acao text, dados jsonb, mensagem text) returns void
 language plpgsql as $$
@@ -53,6 +54,12 @@ declare
 begin
     select * into strict sala from public.salas where nome='Laboratório de Testes' and modo='rpg9';
     select * into strict convidado from rpg9.fichas where sala_id=sala.id and nome='Allan1' and tipo='jogador' and formacao_confirmada;
+    -- Somente a regressão reversível retira o convidado de outra cena aberta.
+    if current_setting('rpg9.piloto09',true) is distinct from 'registrar' then
+        update rpg9.elenco e set participa=false,visivel=false from rpg9.cenas aberta
+        where aberta.id=e.cena_id and aberta.sala_id=sala.id and aberta.estado='aberta'
+            and e.ficha_id=convidado.id and e.participa;
+    end if;
     select * into strict original from rpg9.mesas where sala_id=sala.id;
     perform pg_advisory_xact_lock(hashtextextended(sala.id::text,704));
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);

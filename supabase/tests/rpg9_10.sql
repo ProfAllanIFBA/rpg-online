@@ -2,6 +2,7 @@
 -- Para instalar o piloto uma vez, trocar rollback por commit e definir
 -- set local rpg9.registrar_10='sim' logo após begin.
 begin;
+set local plpgsql.check_asserts=on;
 create function pg_temp.npc10(s uuid, cena uuid, acao text, dados jsonb) returns jsonb language sql as $$
     select public.rpg9_na_cena(s,cena,'rpg9_operar',jsonb_build_object('p_acao',acao,'p_dados',dados))
 $$;
@@ -38,6 +39,12 @@ begin
         raise exception 'O piloto já existe.';
     end if;
     select * into strict convidado from rpg9.fichas where sala_id=s.id and nome='Allan1' and tipo='jogador';
+    -- Somente a regressão reversível retira o convidado de outra cena aberta.
+    if current_setting('rpg9.registrar_10',true) is distinct from 'sim' then
+        update rpg9.elenco membro set participa=false,visivel=false from rpg9.cenas aberta
+        where aberta.id=membro.cena_id and aberta.sala_id=s.id and aberta.estado='aberta'
+            and membro.ficha_id=convidado.id and membro.participa;
+    end if;
     select * into strict postura from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab04-postura';
     select * into strict golpe from rpg9.cartas where sala_id=s.id and basica and nome='Golpe desarmado (soco ou chute)';
     perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);

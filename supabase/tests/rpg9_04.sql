@@ -132,7 +132,8 @@ begin
     perform public.rpg9_operar(sala.id,'efeito',jsonb_build_object('titulo','Dano SQL','alvos',jsonb_build_array(npc),'ajustes','{"imediato":{"FV":-2}}'::jsonb));
     assert (select (forcas->'FV'->>'atual')::int=fv-2 from rpg9.fichas where id=npc);
     perform set_config('request.jwt.claim.sub',jogador::text,true);
-    select to_jsonb(f)||'{"forcas":{"FV":{"atual":2},"FM":{"atual":2},"FE":{"atual":2}}}' into estado from rpg9.fichas f where id=ficha_jogador;
+    select jsonb_build_object('id',f.id,'tipo',f.tipo,'nome',f.nome,'nivel',f.nivel,
+        'revisao',f.revisao,'atributos',f.atributos,'atuais',f.atuais)||'{"forcas":{"FV":{"atual":2},"FM":{"atual":2},"FE":{"atual":2}}}' into estado from rpg9.fichas f where id=ficha_jogador;
     perform pg_temp.recusar(sala.id,'ficha',estado,'Recuperação bloqueada');
     perform set_config('request.jwt.claim.sub',mestre::text,true);
     perform public.rpg9_operar(sala.id,'autorizar_excecao',jsonb_build_object('ficha_id',npc,'acao','recuperacao',

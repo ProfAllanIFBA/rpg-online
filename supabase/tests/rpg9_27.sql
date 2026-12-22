@@ -43,7 +43,10 @@ begin
             perform public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',d||jsonb_build_object('id',outro,'uso',evento));
             perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
             v:=public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',jsonb_build_object('op','revisar','id',outro));
-            assert jsonb_array_length(v->'opcoes')=2 and not exists(select from jsonb_array_elements(v->'opcoes') i where i->'dentro'='false');
+            -- Outros NPCs podem estar na cena. Confira os dois alvos e o sigilo pelo ID.
+            assert v->'opcoes' @> jsonb_build_array(jsonb_build_object('id',um,'dentro',true),
+                jsonb_build_object('id',dois,'dentro',true));
+            assert not exists(select from jsonb_array_elements(v->'opcoes') i where i->>'id'=oculto::text);
             if forma='linha' then
                 perform public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',jsonb_build_object('op','cancelar','id',outro));
             else
@@ -111,7 +114,10 @@ begin
     exception when raise_exception then assert sqlerrm like '%mestre%'; end;
     perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
     rev:=public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',jsonb_build_object('op','revisar','id',proposta));
-    assert jsonb_array_length(rev->'opcoes')=2 and not exists(select from jsonb_array_elements(rev->'opcoes') i where i->'dentro'='false');
+    -- Outros NPCs podem estar na cena. Confira os dois alvos e o sigilo pelo ID.
+    assert rev->'opcoes' @> jsonb_build_array(jsonb_build_object('id',um,'dentro',true),
+        jsonb_build_object('id',dois,'dentro',true));
+    assert not exists(select from jsonb_array_elements(rev->'opcoes') i where i->>'id'=oculto::text);
     assert position(oculto::text in rev::text)=0;
     lista:=jsonb_build_array(um,dois);
     d:=jsonb_build_object('op','confirmar','id',proposta,'revisao',rev->>'revisao','alvos',lista);
@@ -121,7 +127,7 @@ begin
     exception when raise_exception then assert sqlerrm like '%elegíveis%'; end;
     update rpg9.elenco set x=3800 where cena_id=c.id and ficha_id=dois;
     rev:=public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',d);
-    assert rev->'rever'='true' and exists(select from jsonb_array_elements(rev->'opcoes') i where i->'dentro'='false');
+    assert rev->'rever'='true' and exists(select from jsonb_array_elements(rev->'opcoes') i where i->>'id'=dois::text and i->'dentro'='false');
     assert (select j.pa=f.pa and forcas=f.forcas from rpg9.fichas j where id=f.id);
     d:=d||jsonb_build_object('revisao',rev->>'revisao');
     begin

@@ -41,6 +41,12 @@ begin
     select * into strict s from public.salas where nome='Laboratório de Testes' and modo='rpg9';
     select * into strict c from rpg9.cenas where sala_id=s.id and nome='Etapa 19 · Pátio ao anoitecer';
     select * into strict f from rpg9.fichas where sala_id=s.id and nome='Explorador · Etapa 11';
+    -- A ficha pode ter seguido para a fortaleza depois da instalação do piloto.
+    update rpg9.elenco e set participa=false,visivel=false from rpg9.cenas aberta
+    where aberta.id=e.cena_id and aberta.sala_id=s.id and aberta.estado='aberta'
+        and e.ficha_id=f.id and e.cena_id<>c.id and e.participa;
+    insert into rpg9.elenco(sala_id,cena_id,ficha_id,x,y,participa,visivel) values(s.id,c.id,f.id,5000,5000,true,true)
+        on conflict (cena_id,ficha_id) do update set participa=true,visivel=true;
     select id into strict npc from rpg9.fichas where sala_id=s.id and nome='Mercadora Lia · Etapa 20';
     select id into strict carta from rpg9.cartas where sala_id=s.id and nome='Chave de bronze · Etapa 11';
     select id into strict forasteira from public.salas x where x.modo='rpg9' and x.id<>s.id
