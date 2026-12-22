@@ -4,7 +4,7 @@
 
 - **Cena → Chefes** cadastra fases de uma instância de NPC, com limiares de FV/FM/FE, eventos confirmados, cartas liberadas, bônus de atributos, sugestões e selo visual autorizado. Correção manual desativa automação e não estorna custos.
 - Migração `20261222003936` aplicada. No Laboratório, Guardião de Bronze entrou em Fúria (12 → 8 FV) e Último ímpeto após o Brado. Três entradas de fase, três relatos e um gasto de 1 PA/1 FE; modificador final +3 F, sem acumular os anteriores.
-- Ensaios reversíveis e regressões documentados no [progresso](PROGRESSO.md#31--chefes-com-fases-de-combate--em-validação--21122026). Reenvio verificado; concorrência sobreposta, recarga em navegador autenticado, desktop/toque emulado e aparelho físico pendentes. Em validação, sem aprovação; conferência do Pages pendente.
+- Ensaios reversíveis e regressões documentados no [progresso](PROGRESSO.md#31--chefes-com-fases-de-combate--em-validação--21122026). Reenvio verificado; concorrência sobreposta, recarga em navegador autenticado, desktop/toque emulado e aparelho físico pendentes. [PR #55](https://github.com/ProfAllanIFBA/rpg-online/pull/55) incorporado; Pages conferido com `rpg9.js?v=44` e os sete arquivos da interface idênticos aos do commit publicado. Em validação, sem aprovação.
 
 ## 14/12/2026 — Etapa 30 · Invocações, familiares e companheiros
 
