@@ -71,7 +71,10 @@ begin
     perform public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',d);
     perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
     v:=public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',jsonb_build_object('op','revisar','id',proposta));
-    assert jsonb_array_length(v->'opcoes')=2;
+    -- Outros NPCs podem estar na cena. Confira os dois alvos e o sigilo pelo ID.
+    assert v->'opcoes' @> jsonb_build_array(jsonb_build_object('id',um,'dentro',true),
+        jsonb_build_object('id',dois,'dentro',true));
+    assert not exists(select from jsonb_array_elements(v->'opcoes') i where i->>'id'=oculto::text);
     update rpg9.mesas set faces_dado=20 where sala_id=s.id;
     d:=jsonb_build_object('op','confirmar','id',proposta,'revisao',v->>'revisao','alvos',jsonb_build_array(um,dois));
     perform public.rpg9_na_cena(s.id,c.id,'rpg9_tatica',d);

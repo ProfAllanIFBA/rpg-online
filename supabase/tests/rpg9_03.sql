@@ -51,6 +51,8 @@ declare
 begin
     select s.* into strict sala from public.salas s join rpg9.cartas c on c.sala_id=s.id
         where c.codigo='rpg9-lab03-escudo' and s.modo='rpg9';
+    -- Esta suíte usa a mesa principal. O isolamento termina no ROLLBACK.
+    update rpg9.cenas aberta set estado='encerrada' where aberta.sala_id=sala.id and aberta.estado='aberta';
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     select id into strict npc from rpg9.fichas where sala_id=sala.id and nome='Personagem Etapa 03';
     select id into strict atacante from rpg9.fichas where sala_id=sala.id and nome='Espadachim';

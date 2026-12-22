@@ -94,7 +94,9 @@ begin
     set local role authenticated;
     perform pg_temp.negar17(s.id,c.id,'avancar',jsonb_build_object('turno',c.turno),'mestre');
     perform pg_temp.negar17(s.id,c.id,'rolar_avulsa',resposta||jsonb_build_object('id',outra),'controla');
-    perform pg_temp.jogar17(s.id,c.id,'rolar_avulsa',resposta);
+    estado:=pg_temp.jogar17(s.id,c.id,'rolar_avulsa',resposta);
+    assert (estado#>>'{evento,rolagem}')::boolean is true;
+    assert (estado#>>'{evento,conteudo}' like '🎲 %') is true;
     perform pg_temp.negar17(s.id,c.id,'rolar_avulsa',resposta,'mudou');
     perform pg_temp.negar17(s.id,c.id,'responder_ataque',resposta||'{"resposta":"receber"}','aguarda');
     reset role;
@@ -103,7 +105,9 @@ begin
     resposta:=resposta||jsonb_build_object('versao',tentativa->'versao','ajuste',-50);
     perform pg_temp.negar17(s.id,c.id,'validar_avulsa',resposta,'mestre');
     perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
-    perform pg_temp.jogar17(s.id,c.id,'validar_avulsa',resposta);
+    estado:=pg_temp.jogar17(s.id,c.id,'validar_avulsa',resposta);
+    assert (estado#>>'{evento,rolagem}')::boolean is false;
+    assert (estado#>>'{evento,conteudo}' like '🎲 %') is false;
     perform pg_temp.negar17(s.id,c.id,'validar_avulsa',resposta,'encerrada');
     perform pg_temp.jogar17(s.id,c.id,'resolver_acao',resposta||jsonb_build_object('decisao','aplicar','alvos',jsonb_build_array(convidado.id)));
     select * into strict teste from rpg9.testes_direcionados where regra->>'acao_origem'=ataque.id::text;
@@ -134,19 +138,25 @@ begin
             perform pg_temp.negar17(s.id,c.id,'responder_ataque',resposta,'incompatível');
             dados:=jsonb_set(dados,'{revisao}',to_jsonb((select revisao from rpg9.fichas where id=rival.id)));
             perform pg_temp.negar17(s.id,c.id,'usar_cartas',dados,'recarga');
-            perform pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta||'{"resposta":"receber"}');
+            estado:=pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta||'{"resposta":"receber"}');
+            assert (estado#>>'{evento,rolagem}')::boolean is false;
+            assert (estado#>>'{evento,conteudo}' like '🎲 %') is false;
             perform pg_temp.jogar17(s.id,c.id,'resolver_acao',resposta||jsonb_build_object('decisao','aplicar','alvos',jsonb_build_array(f.id)));
             select * into strict teste from rpg9.testes_direcionados where lote=ataque.id;
             assert teste.regra->>'atributo'='I';
             perform pg_temp.jogar17(s.id,c.id,'rolar_teste_direcionado',local_cena||jsonb_build_object('id',teste.id));
         elsif not exists(select from rpg9.acoes_cartas where ficha_id=f.id and carta_id=escudo) then
-            perform pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta);
+            estado:=pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta);
+            assert (estado#>>'{evento,rolagem}')::boolean is true;
+            assert (estado#>>'{evento,conteudo}' like '🎲 %') is true;
             perform pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta);
             assert (select count(*)=1 from rpg9.acoes_cartas where ficha_id=f.id and carta_id=escudo);
             assert (select pa=0 from rpg9.fichas where id=f.id);
         elsif (select pa=0 from rpg9.fichas where id=f.id) then
             perform pg_temp.negar17(s.id,c.id,'responder_ataque',resposta,'PA insuficiente');
-            perform pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta||'{"resposta":"rolar"}');
+            estado:=pg_temp.jogar17(s.id,c.id,'responder_ataque',resposta||'{"resposta":"rolar"}');
+            assert (estado#>>'{evento,rolagem}')::boolean is true;
+            assert (estado#>>'{evento,conteudo}' like '🎲 %') is true;
             assert (select defesa->>'atributo'='A' from rpg9.acoes_cartas where id=ataque.id);
             update rpg9.fichas set pa=4 where id=f.id;
         else

@@ -1,5 +1,6 @@
 -- Executar no laboratório 02. Todos os usos, efeitos, fichas e mensagens de teste são revertidos.
 begin;
+set local plpgsql.check_asserts=on;
 do $teste$
 declare
     sala public.salas;
@@ -24,6 +25,8 @@ begin
     select s.* into strict sala
     from public.salas s join rpg9.cartas c on c.sala_id=s.id
     where s.modo='rpg9' and c.codigo='rpg9-lab02-espada';
+    -- Esta suíte usa a mesa principal. O isolamento termina no ROLLBACK.
+    update rpg9.cenas aberta set estado='encerrada' where aberta.sala_id=sala.id and aberta.estado='aberta';
     perform set_config('request.jwt.claim.sub',sala.mestre_id::text,true);
     select * into strict autor from rpg9.fichas where sala_id=sala.id and nome='Espadachim';
     select * into strict alvo from rpg9.fichas where sala_id=sala.id and nome='Alvo de treino';

@@ -1,5 +1,6 @@
 -- Executar no Laboratório após cadastrar o piloto. Os estados e mensagens do teste são revertidos.
 begin;
+set local plpgsql.check_asserts=on;
 
 create function pg_temp.trabalho_08(ficha uuid, receita uuid, alvo uuid default null)
 returns jsonb language sql as $$
@@ -59,6 +60,8 @@ declare
     acao uuid;
 begin
     select * into strict sala from public.salas where nome='Laboratório de Testes' and modo='rpg9';
+    -- Esta suíte usa a mesa principal. O isolamento termina no ROLLBACK.
+    update rpg9.cenas aberta set estado='encerrada' where aberta.sala_id=sala.id and aberta.estado='aberta';
     select * into strict jogador from rpg9.fichas where sala_id=sala.id and nome='Allan1';
     select * into strict npc from rpg9.fichas where sala_id=sala.id and nome='Personagem Etapa 08';
     select * into strict fabricar from rpg9.receitas where sala_id=sala.id and nome='Veneno do Vau';

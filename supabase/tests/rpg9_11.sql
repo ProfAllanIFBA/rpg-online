@@ -2,6 +2,7 @@
 -- Para instalar a demonstração, usar SET LOCAL rpg9.piloto11='sim' após BEGIN
 -- e COMMIT no fim. O baú da chave fica reservado para duas conexões concorrentes.
 begin;
+set local plpgsql.check_asserts=on;
 create function pg_temp.obj11(s uuid,c uuid,a text,d jsonb) returns jsonb language sql as $$
     select public.rpg9_na_cena(s,c,'rpg9_operar',jsonb_build_object('p_acao',a,'p_dados',d))
 $$;
@@ -26,6 +27,12 @@ declare
 begin
     select * into strict s from public.salas where nome='Laboratório de Testes' and modo='rpg9';
     select * into strict f from rpg9.fichas where sala_id=s.id and nome='Allan1' and tipo='jogador' and formacao_confirmada;
+    -- Somente a regressão reversível retira o convidado de outra cena aberta.
+    if not piloto then
+        update rpg9.elenco e set participa=false,visivel=false from rpg9.cenas aberta
+        where aberta.id=e.cena_id and aberta.sala_id=s.id and aberta.estado='aberta'
+            and e.ficha_id=f.id and e.participa;
+    end if;
     if piloto and exists(select from rpg9.cenas where sala_id=s.id and nome=cena_nome) then raise exception 'Piloto já cadastrado.'; end if;
     -- Libera a ficha apenas dentro desta transação revertida se o piloto ainda estiver em exibição.
     if not piloto then
