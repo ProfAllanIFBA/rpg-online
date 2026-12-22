@@ -1,3 +1,4 @@
+import { montarChefes } from './rpg9-chefes.js?v=1';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
 import { montarDuplas } from './rpg9-duplas.js?v=1';
 import { montarTatica } from './rpg9-tatica.js?v=1';
@@ -183,6 +184,7 @@ export class CenaRpg9 {
         }
         if (mesa.estado.modo === 'rpg9') {
             this.atualizarInvocacoes = montarInvocacoes(this);
+            this.atualizarChefes = montarChefes(this);
             this.atualizarDuplas = montarDuplas(this);
             this.atualizarTatica = montarTatica(this);
             this.atualizarElementos = mesa.sistema.montarElementos?.(this);
@@ -625,6 +627,7 @@ export class CenaRpg9 {
 
     atualizarControles() {
         this.atualizarInvocacoes?.();
+        this.atualizarChefes?.();
         this.atualizarDuplas?.();
         this.atualizarTatica?.();
         this.atualizarElementos?.();

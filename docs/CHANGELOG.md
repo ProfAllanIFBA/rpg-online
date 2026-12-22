@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 21/12/2026 — Etapa 31 · Chefes com fases de combate
+
+- **Cena → Chefes** cadastra fases de uma instância de NPC, com limiares de FV/FM/FE, eventos confirmados, cartas liberadas, bônus de atributos, sugestões e selo visual autorizado. Correção manual desativa automação e não estorna custos.
+- Migração `20261222003936` aplicada. No Laboratório, Guardião de Bronze entrou em Fúria (12 → 8 FV) e Último ímpeto após o Brado. Três entradas de fase, três relatos e um gasto de 1 PA/1 FE; modificador final +3 F, sem acumular os anteriores.
+- Ensaios reversíveis e regressões documentados no [progresso](PROGRESSO.md#31--chefes-com-fases-de-combate--em-validação--21122026). Reenvio verificado; concorrência sobreposta, recarga em navegador autenticado, desktop/toque emulado e aparelho físico pendentes. Em validação, sem aprovação; conferência do Pages pendente.
+
 ## 14/12/2026 — Etapa 30 · Invocações, familiares e companheiros
 
 - Em uma cena aberta, o mestre pode usar **Configurar invocação** na carta ou **Cena → Invocações** para vincular um modelo de NPC ou criatura e definir espécie, controle e duração. Cada desfecho elegível cria uma ficha independente. Defesa, resistência principal, dado original e custos continuam no motor de cartas.

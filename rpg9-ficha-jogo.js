@@ -1,3 +1,4 @@
+import { seloFase } from './rpg9-chefes.js?v=1';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
 import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=48';
@@ -201,7 +202,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const mesmosControles = consulta.contexto === JSON.stringify(contexto) && consulta.body?.dataset.secao === secao;
     const acervo = new Set([...(ficha?.mao ?? ficha?.cartas ?? []), ...(ficha?.acoes_basicas ?? [])]);
     const assinatura = JSON.stringify([contexto, secao, nome, retrato, ficha, dados, pino?.fora, mesa.cena.ativo, e.dado_livre, e.vez,
-        e.pode_agir_cena, e.alvos_ataque, e.testes_pendentes?.map(t => t.pode_rolar),
+        e.chefes?.find(h => h.ficha_id===id), e.pode_agir_cena, e.alvos_ataque, e.testes_pendentes?.map(t => t.pode_rolar),
         e.cartas_em_jogo?.filter(c => c.ficha_id === id),
         e.efeitos?.filter(efeito => efeito.alvos.some(a => a.id === id)),
         ficha && e.cartas.filter(c => acervo.has(c.id)),
@@ -216,6 +217,8 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     titulo.tabIndex = -1;
     const fechar = botao('Fechar ficha', () => fecharFichaDeJogo(mesa));
     const cabecalho = grupo('rpg9-ficha-visual-cabecalho', mostrarAvatar(mesa.midias, nome, retrato), titulo, fechar);
+    const fase = seloFase(mesa,id);
+    if (fase) cabecalho.append(fase);
     const links = [];
     if (ficha) links.push(['personagem', 'Personagem'], ['acoes', 'Cartas e habilidades']);
     links.push(['condicoes', 'Condição atual'], ['cartas', 'Cartas reveladas']);

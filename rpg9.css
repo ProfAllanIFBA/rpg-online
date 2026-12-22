@@ -1314,3 +1314,18 @@ body.mesa-com-painel {
 }
 .rpg9-editor-regiao { cursor: crosshair; touch-action: manipulation; }
 .rpg9-editor-regiao img { pointer-events: none; }
+
+/* Etapa 31: rótulo autorizado, sem ocupar o avatar nem ocultar a seleção. */
+.rpg9-chefe-fase {
+    display:inline-block; max-width:12rem; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; font-weight:650; font-size:.78rem; color:#fff;
+    background:#495564; border-radius:.35rem; padding:.14rem .35rem;
+}
+.rpg9-chefe-fase[data-cor="ouro"] { background:#80580b }
+.rpg9-chefe-fase[data-cor="vermelho"] { background:#9d3035 }
+.rpg9-chefe-fase[data-cor="azul"] { background:#225d9a }
+.rpg9-chefe-fase[data-cor="roxo"] { background:#6c4091 }
+.rpg9-chefe-fase[data-cor="verde"] { background:#286944 }
+#rpg9 .rpg9-cena-pino > .rpg9-chefe-fase { max-width:8rem; font-size:.68rem; pointer-events:none }
+#rpg9 [data-indicadores="ocultos"] .rpg9-cena-pino > .rpg9-chefe-fase,
+#rpg9 .rpg9-cena-quadro:is([data-escala="75"],[data-escala="50"]) .rpg9-cena-pino:not(.rpg9-pino-selecionado) > .rpg9-chefe-fase { display:none }
