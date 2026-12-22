@@ -170,22 +170,53 @@ function abrirDXAvulso(mesa) {
     atualizarAtributos();
     const campoAtributo = campo('Atributo', atributo);
     campoAtributo.append(valorNaFicha);
-    mesa.abrirFormulario('Rolar 1d' + (mesa.estado.faces_dado ?? 20), [
+    let faces = mesa.estado.faces_dado ?? 20;
+    const confirmar = entrada('checkbox');
+    const mensagem = no('span');
+    const aviso = no('label', null, 'rpg9-checkbox');
+    aviso.setAttribute('aria-live', 'polite');
+    aviso.append(confirmar, mensagem);
+    aviso.hidden = true;
+    const { formulario, enviar, cabecalho } = mesa.abrirFormulario('Rolar 1d' + faces, [
         ...(personagem ? [campo('Personagem', personagem)] : []),
-        campoAtributo, campo('Bônus ou redutor', bonus)
-    ], 'Rolar d' + (mesa.estado.faces_dado ?? 20), () => {
+        campoAtributo, campo('Bônus ou redutor', bonus), aviso
+    ], 'Rolar d' + faces, async () => {
+        atualizarDado();
+        if (!aviso.hidden && !confirmar.checked) throw new Error('Confirme o novo dado antes de rolar.');
         if (testeDirecionadoPendente(mesa.estado)) throw new Error('Realize o teste pendente no chat.');
         const ficha = obterFicha();
         if (atributo.value && valorAtributo(ficha, atributo.value) == null) {
             throw new Error('O atributo escolhido está indisponível na ficha.');
         }
-        return mesa.operar('rolar', {
-            sessao_id, bonus: numero(bonus) ?? 0,
-            ficha_id: personagem ? personagem.value || undefined : ficha?.id,
-            atributo: atributo.value || undefined
-        });
+        try {
+            return await mesa.operar('rolar', {
+                sessao_id, faces_esperadas: faces, bonus: numero(bonus) ?? 0,
+                ficha_id: personagem ? personagem.value || undefined : ficha?.id,
+                atributo: atributo.value || undefined
+            });
+        } catch (erro) {
+            if (erro.code === 'P9001') {
+                await mesa.atualizar();
+                atualizarDado(true);
+            }
+            throw erro;
+        }
     });
-    mesa.dialogo.querySelector('form')?.addEventListener('mesa:estado', () => atualizarAtributos());
+    function atualizarDado(reconfirmar = false) {
+        const atual = mesa.estado.faces_dado ?? 20;
+        if (faces === atual && !reconfirmar) return;
+        faces = atual;
+        cabecalho.textContent = 'Rolar 1d' + faces;
+        enviar.textContent = 'Rolar d' + faces;
+        mensagem.textContent = ' O dado da mesa mudou. Confirmo a rolagem com d' + faces + '.';
+        aviso.hidden = false;
+        confirmar.checked = false;
+        confirmar.required = true;
+    }
+    formulario.addEventListener('mesa:estado', () => {
+        atualizarAtributos();
+        atualizarDado();
+    });
 }
 
 function cartasBloqueadas({ mestre, dado_livre, vez, eu, pode_agir_cena }) {

@@ -235,7 +235,11 @@ export class MesaCampanha {
     atualizar() {
         this.pendente = true;
         if (!this.atualizacao) {
-            this.atualizacao = this.carregarEstado().finally(() => { this.atualizacao = null; });
+            // Agrupar apenas avisos do mesmo ciclo. Um aviso durante a RPC pede nova leitura.
+            this.atualizacao = Promise.resolve().then(() => this.carregarEstado()).finally(() => {
+                this.atualizacao = null;
+                if (this.pendente) return this.atualizar();
+            });
         }
         return this.atualizacao;
     }
@@ -249,7 +253,8 @@ export class MesaCampanha {
                 const estado = await this.rpc(resumir ? 'mesa_resumo' : 'estado_da_mesa');
                 if (this.trocaPendente || cenaPedida !== this.cenaId) continue;
                 if (resumir && this.aba === 0) { this.pendente = true; continue; }
-                if (JSON.stringify(estado) !== JSON.stringify(this.estado)) {
+                const mudou = JSON.stringify(estado) !== JSON.stringify(this.estado);
+                if (mudou) {
                     const mudouMestre = this.estado.mestre !== estado.mestre;
                     if (mudouMestre || estado.pode_agir_cena !== this.estado.pode_agir_cena) {
                         this.feedback?.limparSelos();
@@ -273,7 +278,15 @@ export class MesaCampanha {
                         this.informar(estado.mestre ? 'Você assumiu a mestria desta mesa.' : 'Você agora participa como jogador.');
                     }
                 }
-                if (this.cena.ativo && estado.modo === 'rpg9') this.cena.carregar(true);
+                // A cena recebe também avisos próprios, inclusive de movimento.
+                // Sem revisão conhecida, preservar a leitura completa.
+                if (this.cena.ativo && estado.modo === 'rpg9') {
+                    const revisao = this.cena.estado?.revisao;
+                    if (mudou || !Number.isInteger(estado.cena_revisao) || revisao !== estado.cena_revisao ||
+                        revisao < this.cena.revisaoRecebida) {
+                        this.cena.carregar(true);
+                    }
+                }
                 if (this.aviso.dataset.erro === 'sincronizacao') this.informar('');
             } catch (erro) {
                 if (this.cenaId && erro.code === 'P0002') { await this.trocarCena(null); continue; }
@@ -349,6 +362,7 @@ export class MesaCampanha {
             if (await this.executar(enviar, salvar)) this.dialogo.close();
         });
         this.abrirDialogo(titulo, formulario);
+        return { formulario, enviar, cabecalho: this.dialogo.querySelector('#rpg9-dialogo-titulo') };
     }
 }
 

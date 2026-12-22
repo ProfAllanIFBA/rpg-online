@@ -9,6 +9,7 @@ export class FeedbackRpg9 {
         this.selos = new Map();
         this.pinos = new Map();
         this.turno = null;
+        this.rolagensVistas = new Set();
     }
 
     configurar(modo) {
@@ -101,9 +102,18 @@ export class FeedbackRpg9 {
     }
 
     rolagens(eventos) {
-        // O chat já recebeu a versão autorizada. Usamos somente o marcador
-        // de rolagem, sem exibir resultado ou associá-lo a uma ficha.
-        const total = eventos.filter(e => e.tipo === 'dado' && e.conteudo.startsWith('🎲 ')).length;
+        // Apenas o relato autorizado pelo servidor. A RPC traz o indicador,
+        // o histórico e o Realtime preservam a marca no relato completo.
+        let total = 0;
+        for (const evento of eventos) {
+            if (evento.tipo !== 'dado' || !(evento.rolagem ?? evento.conteudo?.startsWith('🎲 '))) continue;
+            if (evento.id) {
+                if (this.rolagensVistas.has(evento.id)) continue;
+                this.rolagensVistas.add(evento.id);
+                if (this.rolagensVistas.size > 256) this.rolagensVistas.delete(this.rolagensVistas.values().next().value);
+            }
+            total++;
+        }
         if (total) this.mostrar(this.chat, [total === 1 ? 'Rolagem no chat' : total + ' rolagens no chat'], 'teste');
     }
 }
