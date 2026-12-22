@@ -742,7 +742,7 @@ Faltam primeira confirmação concorrente com gravação definitiva, dois perfis
 
 ### Correções da Auditoria Geral 2 · Em validação — 22/12/2026
 
-[PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) e [reprodução e medições](AUDITORIA_GERAL_2.md#correções-de-22122026). Migração `20261222135637` aplicada. O dado avulso pede nova confirmação após troca. A atualização agrupa avisos e usa a revisão do mapa. Defesas com dado recebem destaque no relato autorizado. Roteiros isolados no Laboratório. Confirmados 33 dos 34 anteriores e o novo teste AG2. A repetição de 25 foi interrompida. Interface testada por simulação. Faltam validação visual e as verificações de campo indicadas no relatório. Etapa 32 planejada, sem aprovação inferida.
+[PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) e [reprodução e medições](AUDITORIA_GERAL_2.md#correções-de-22122026). Migração `20261222135637` aplicada. O dado avulso pede nova confirmação após troca. A atualização agrupa avisos e usa a revisão do mapa. Defesas com dado recebem destaque no relato autorizado. Roteiros isolados no Laboratório. Confirmados os 34 roteiros anteriores e o novo AG2, com preparos alternativos em 16, 19 e 30. A Etapa 25 passou duas vezes com isolamento do histórico e reversão. No Chromium, a interface foi conferida com mouse e toque emulado, usando respostas simuladas. O CSS v31 evita sobreposição do selo com o controle do histórico. Verificações de campo pendentes no relatório. Etapa 32 planejada, sem aprovação inferida.
 
 ## Quadro de etapas
 

@@ -3,7 +3,8 @@
 ## 22/12/2026 — Correções da Auditoria Geral 2
 
 - [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) e migração `20261222135637`. Reconfirmação de dado avulso, revisão da cena, otimização das consultas, destaque de rolagens em defesas e isolamento dos roteiros.
-- [Resultados e limites](AUDITORIA_GERAL_2.md#correções-de-22122026). Confirmados 33 roteiros anteriores e o novo AG2. Etapa 25 sem resultado nesta repetição. Validação visual pendente. Regras centrais preservadas.
+- [Resultados e limites](AUDITORIA_GERAL_2.md#correções-de-22122026). Confirmados 34 roteiros anteriores e o novo AG2, incluindo três preparos alternativos. A Etapa 25 passou após isolar as descobertas e avaliações em transação reversível. Regras centrais preservadas.
+- O CSS v31 separa o aviso de rolagem do botão do histórico. Interface conferida no Chromium com mouse e toque emulado, em sessão simulada. Pendências de campo no relatório.
 
 ## 21/12/2026 — Auditoria Geral 2 · Etapas 01–31
 
