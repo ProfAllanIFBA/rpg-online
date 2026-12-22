@@ -145,10 +145,13 @@ begin
         perform set_config('request.jwt.claim.sub',f.dono_id::text,true);
         pedido:=local_cena||jsonb_build_object('id',copia,'ficha_id',f.id,'revisao',1,'solucao',0);
         -- Uma recompensa bloqueada deve reverter inclusive o estado da abertura.
-        insert into rpg9.bloqueios_cartas(sala_id,ficha_id,carta_id) values(s.id,f.id,moeda);
-        perform pg_temp.recusa11(s.id,c,'interagir_objeto',pedido,'não pode receber');
-        assert (select not resolvido and revisao=1 from rpg9.objetos_cena where id=copia);
-        delete from rpg9.bloqueios_cartas where ficha_id=f.id and carta_id=moeda;
+        begin
+            insert into rpg9.bloqueios_cartas(sala_id,ficha_id,carta_id) values(s.id,f.id,moeda);
+            perform pg_temp.recusa11(s.id,c,'interagir_objeto',pedido,'não pode receber');
+            assert (select not resolvido and revisao=1 from rpg9.objetos_cena where id=copia);
+            raise sqlstate 'P9111' using message='Reverter somente o bloqueio de teste';
+        exception when sqlstate 'P9111' then null;
+        end;
         perform pg_temp.obj11(s.id,c,'interagir_objeto',pedido);
         perform pg_temp.recusa11(s.id,c,'interagir_objeto',pedido,'mudou');
         assert (select quantidade=2 from rpg9.vinculos where carta_id=moeda and ficha_id=f.id);

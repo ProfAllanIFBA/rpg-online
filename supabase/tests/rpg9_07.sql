@@ -80,7 +80,8 @@ begin
     update public.salas set turno_usuario=null,dado_modo='livre' where id=sala.id;
     update rpg9.mesas set turnos_ativos=true where sala_id=sala.id;
     update rpg9.fichas set pa=pa_turno,usos_cartas_turno='{}',usos_categorias_turno='{}' where id in (piloto.id,convidado.id);
-    delete from rpg9.recargas_narrativas where sala_id=sala.id and carta_id in (ampola,socorros);
+    -- O ensaio usa apenas as recargas de suas cartas.
+    update rpg9.recargas_narrativas set libera_minuto=0 where sala_id=sala.id and carta_id in (ampola,socorros);
     assert not has_function_privilege('authenticated','rpg9.avancar_relogio(uuid,jsonb)','EXECUTE');
     assert not has_table_privilege('authenticated','rpg9.recargas_narrativas','SELECT');
 
