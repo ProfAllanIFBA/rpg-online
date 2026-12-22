@@ -1,15 +1,15 @@
-import { seloFase } from './rpg9-chefes.js?v=1';
+import { seloFase } from './rpg9-chefes.js?v=2';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=48';
-import { habilidades } from './rpg9-disponibilidade.js?v=17';
-import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=23';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=49';
-import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=13';
-import { condicoesNaFicha } from './rpg9-condicoes.js?v=6';
-import { situacaoFicha } from './rpg9-aventura.js?v=27';
-import { mostrarDefesas } from './rpg9-defesas.js?v=19';
-import { testesNoChat } from './rpg9-testes-direcionados.js?v=17';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=49';
+import { habilidades } from './rpg9-disponibilidade.js?v=18';
+import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=24';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=50';
+import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
+import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
+import { situacaoFicha } from './rpg9-aventura.js?v=28';
+import { mostrarDefesas } from './rpg9-defesas.js?v=20';
+import { testesNoChat } from './rpg9-testes-direcionados.js?v=18';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
@@ -206,7 +206,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
         e.cartas_em_jogo?.filter(c => c.ficha_id === id),
         e.efeitos?.filter(efeito => efeito.alvos.some(a => a.id === id)),
         ficha && e.cartas.filter(c => acervo.has(c.id)),
-        e.estruturas?.filter(m => m.id === (ficha ?? dados).raca_id || m.id === (ficha ?? dados).arquetipo_id)]);
+        e.estruturas?.filter(m => [(ficha ?? dados).raca_id, (ficha ?? dados).arquetipo_id, ...((ficha ?? dados).modelos_adquiridos ?? [])].includes(m.id))]);
     if (!concluiu && assinatura === consulta.assinatura) return;
     consulta.assinatura = assinatura;
     consulta.contexto = JSON.stringify(contexto);
@@ -270,7 +270,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     if (secao === 'visibilidade') corpo.append(visibilidade(mesa, ficha, dados));
     if (secao === 'cartas') {
         corpo.append(cartasReveladas(mesa, id));
-        if (!ficha && (dados.raca_id || dados.arquetipo_id)) {
+        if (!ficha && (dados.raca_id || dados.arquetipo_id || dados.modelos_adquiridos?.length)) {
             corpo.append(estruturasDaFicha(mesa, dados, h => regrasDaCarta(h, e), true));
         }
     }

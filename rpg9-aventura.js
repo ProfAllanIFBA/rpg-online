@@ -2,11 +2,11 @@ import { consumoPorUso } from './rpg9-simbolos.js?v=6';
 import { editorLocalEquipamento, requisitosDoItem } from './rpg9-inventario.js?v=1';
 import { editorTempo, frequenciasNarrativas, resumoTempo, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, editorEtiquetas, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
-import { motivoRestricao } from './rpg9-condicoes.js?v=5';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
-import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=10';
+import { motivoRestricao } from './rpg9-condicoes.js?v=7';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=7';
+import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=12';
 import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=10';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=14';
 
 const siglas = reservas.map(([k]) => k);
 const estados = [['preparada', 'Em preparação'], ['aberta', 'Liberada'], ['encerrada', 'Encerrada']];

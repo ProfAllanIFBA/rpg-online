@@ -2,20 +2,22 @@ import { prepararTatica } from './rpg9-tatica.js?v=1';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
-import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=6';
+import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=7';
 import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
-import { lembrarAcao } from './rpg9-combate.js?v=17';
-import { disponibilidade } from './rpg9-disponibilidade.js?v=17';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
+import { lembrarAcao } from './rpg9-combate.js?v=20';
+import { disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
+
+import { abrirArvore } from './rpg9-arvores.js?v=2';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
 export function seletoresEstruturais(estado, ficha) {
     const escolhas = tipos.map(([tipo, rotulo]) => {
-        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo);
+        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo && !m.em_arvore);
         const chave = tipo + '_id';
         const controle = seletor([['', 'Sem ' + rotulo.toLowerCase()], ...modelos.map(m => [m.id, m.nome])], ficha?.[chave] ?? '');
         return { chave, controle, elemento: campo(rotulo, controle) };
@@ -52,7 +54,7 @@ function editarModelo(mesa, modelo) {
 export function catalogoEstrutural(mesa, editarHabilidade) {
     const painel = grupo('rpg9-pilha', botao('Cadastrar raça ou arquétipo', () => editarModelo(mesa)));
     for (const m of mesa.estado.estruturas ?? []) {
-        const linha = grupo('rpg9-bloco', no('strong', m.nome),
+        const linha = grupo('rpg9-bloco', no('strong', m.nome + (m.em_arvore ? ' · Nó de árvore' : '')),
             grupo('rpg9-acoes', botao('Editar modelo', () => editarModelo(mesa, m)),
                 botao('Adicionar habilidade ativa', () => editarHabilidade(m, null))));
         for (const h of m.habilidades) linha.append(botao('Editar ' + h.nome, () => editarHabilidade(m, h)));
@@ -119,8 +121,11 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
 
 export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas estruturais'));
-    for (const [tipo, rotulo] of tipos) {
-        const m = mesa.estado.estruturas?.find(m => m.id === ficha[tipo + '_id']);
+    const extras = (mesa.estado.estruturas ?? []).filter(m => ficha.modelos_adquiridos?.includes(m.id));
+    if (mesa.estado.mestre || ficha.dono_id === mesa.estado.eu) painel.append(botao('Árvore de habilidades', () => abrirArvore(mesa, ficha.id)));
+    const blocos = [...tipos.map(([tipo, rotulo]) => [rotulo, mesa.estado.estruturas?.find(m => m.id === ficha[tipo + '_id'])]),
+        ...extras.map(m => ['Habilidade desbloqueada', m])];
+    for (const [rotulo, m] of blocos) {
         if (!m) { painel.append(no('small', rotulo + ' · sem vínculo')); continue; }
         const regras = modelo => {
             const modificador = ajustesComSinal(modelo.efeito_equipado);

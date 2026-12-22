@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=8';
 import { editorEtiquetas } from './rpg9-afinidades.js?v=1';
-import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=11';
+import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=12';
 
 const escopos = [['cena', 'Cena'], ['objeto', 'Objeto'], ['regiao', 'Região do mapa']];
 const marcado = label => label.querySelector('input').checked;

@@ -1,7 +1,7 @@
 import { botao, campo, grupo, no, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { painelEscapes } from './rpg9-condicoes.js?v=6';
-import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=13';
+import { painelEscapes } from './rpg9-condicoes.js?v=7';
+import { abrirEfeito, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 
 export function painelCartasEmJogo(mesa) {
     const conteudo = grupo('rpg9-pilha');

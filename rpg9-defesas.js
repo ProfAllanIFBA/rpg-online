@@ -1,8 +1,8 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=17';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=18';
 import { botao, grupo, no, saldoPa, sinal } from './rpg9-ui.js?v=8';
-import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=17';
+import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
-import { motivoRestricao } from './rpg9-condicoes.js?v=6';
+import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 
 function opcoesDefesa(mesa, p, ficha, local) {
     const e = mesa.estado;

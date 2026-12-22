@@ -5,7 +5,7 @@ import { atributos, botao, campo, entrada, grupo, marcar, no, numero, reservas, 
 const campos = [...atributos, ...reservas].map(([sigla, nome]) => [sigla, sigla + ' · ' + nome]);
 const momentos = [['modificador', 'Enquanto ativo'], ['imediato', 'Uma vez'], ['por_turno', 'A cada avanço de turno']];
 
-import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=6';
+import { editorRecuperacao, editorRestricoes, motivoAcaoRecuperacao, motivoRestricao, pedidoRecuperacao, resumoAjuda, resumoRestricoes } from './rpg9-condicoes.js?v=7';
 
 const exemplos = {
     fraqueza: { titulo: 'Fraqueza', duracao: 3, ajustes: { modificador: { F: -1 } } },

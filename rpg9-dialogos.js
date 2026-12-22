@@ -1,4 +1,4 @@
-import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 import { botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, textoVazio } from './rpg9-ui.js?v=8';
 
 const situacoes = {

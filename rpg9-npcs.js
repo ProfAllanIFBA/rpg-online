@@ -13,7 +13,7 @@ function configurar(mesa, ficha) {
     const cartas = mesa.estado.cartas.filter(c => disponiveis.has(c.id))
         .map(c => [c.id, c.nome]);
     for (const m of mesa.estado.estruturas ?? []) {
-        if ([ficha.raca_id, ficha.arquetipo_id].includes(m.id)) {
+        if ([ficha.raca_id, ficha.arquetipo_id, ...(ficha.modelos_adquiridos ?? [])].includes(m.id)) {
             cartas.push(...m.habilidades.map(h => [h.id, h.nome + ' · ' + m.nome]));
         }
     }

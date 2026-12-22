@@ -3,8 +3,8 @@ import { regraTatica } from './rpg9-tatica.js?v=1';
 import { editorAnatomia, ocupacaoDoEquipamento, painelRecompensas, requisitosDoItem, tiposModelo } from './rpg9-inventario.js?v=1';
 import { frequenciasNarrativas, intervalo } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades, resumoTipos } from './rpg9-afinidades.js?v=1';
-import { resumoGatilhos } from './rpg9-gatilhos.js?v=6';
-import { resumoIndependentes } from './rpg9-consequencias.js?v=10';
+import { resumoGatilhos } from './rpg9-gatilhos.js?v=7';
+import { resumoIndependentes } from './rpg9-consequencias.js?v=12';
 import {
     atributos, botao, campo, limitesDeUso, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, rotuloDoEfeito, reservas, reservaPa, saldoPa, paPorTurno, seletor, seletorAtributo, textoVazio
 } from './rpg9-ui.js?v=8';
@@ -12,11 +12,12 @@ import {
 import { codigoValido, exportarFichaExcel, lerFichaExcel, maxCartas, modeloRpg9, normalizarCodigo } from './rpg9-excel.js?v=5';
 import { abrirBanco, guardarNoBanco } from './rpg9-banco.js?v=1';
 import { fotoDaFicha } from './rpg9-midia.js?v=3';
-import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=13';
+import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=14';
 
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=23';
+import { abrirArvore } from './rpg9-arvores.js?v=2';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=24';
 
-import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=6';
+import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=7';
 
 const regraPE = estado => ({modo:estado.pe_modo ?? 'proporcional', minimo:estado.pe_minimo ?? 2, divisor:estado.pe_divisor ?? 2});
 const ganhoPE = (n,r) => r.modo === 'fixo' ? r.minimo : Math.max(r.minimo,Math.floor(n/r.divisor));
@@ -27,7 +28,7 @@ const tiposCarta = ['Arma', 'Proteção', 'Magia', 'Armadilha', 'Item', 'Técnic
 
 const categoriasAbertas = new WeakMap();
 
-import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=27';
+import { editorUso, modosVinculoObrigatorio, resumoConsumo, situacaoFicha } from './rpg9-aventura.js?v=28';
 import { ajustesComSinal, custoDaCarta, legendaDaCarta, detalhesComSimbolos, linhaComSimbolo, limitesDaCarta, reacaoDaCarta } from './rpg9-simbolos.js?v=7';
 import { imprimirCartas, escolherImpressao } from './rpg9-impressao.js?v=7';
 
@@ -122,11 +123,12 @@ export function mostrarFichas(mesa) {
     if (!minha) painel.append(botao('Importar ficha Excel', () => importarFicha(mesa)));
     painel.append(pessoais);
     if (mestre) painel.append(grupo('rpg9-acoes',
+        botao('Árvores de habilidades', () => abrirArvore(mesa)),
         botao('Cartas estruturais', () => catalogoEstrutural(mesa,
             (origem, habilidade) => editarCarta(mesa, habilidade, { origem }))),
         botao('Regras de formação', () => abrirRegrasFormacao(mesa)),
         botao('Regras da Mão', () => abrirRegrasMao(mesa))));
-    if (minha) painel.append(cardFicha(mesa, minha));
+    if (minha) painel.append(cardFicha(mesa, minha), botao('Minha árvore de habilidades', () => abrirArvore(mesa, minha.id)));
     else if (modelosPersonagem.length) painel.append(grupo('rpg9-acoes', ...modelosPersonagem.map(modelo =>
         botao('Criar a partir de ' + modelo.nome, () => editarFicha(mesa, { modelo })))));
 

@@ -1,6 +1,7 @@
 import { botao, campo, grupo, no, paPorTurno, saldoPa, seletor } from './rpg9-ui.js?v=8';
-import { acervo, disponibilidade, habilidades } from './rpg9-disponibilidade.js?v=17';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=17';
+import { abrirArvore } from './rpg9-arvores.js?v=2';
+import { acervo, disponibilidade, habilidades } from './rpg9-disponibilidade.js?v=18';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
 
 function chave(mesa, id) {
     const e = mesa.estado;
@@ -61,6 +62,7 @@ export function atualizarBarra(mesa, id) {
     saldo.setAttribute('role', 'status');
     const topo = grupo('rpg9-acoes', escolher, saldo, botao('Ficha', () => abrir('personagem')),
         botao('Combinar cartas', () => abrir('acoes')));
+    if (e.mestre || ficha.dono_id === e.eu) topo.append(botao('Árvore', () => abrirArvore(mesa, ficha.id)));
     if (e.mestre && e.turnos_ativos) topo.append(botao('Encerrar turno', () => encerrar(mesa)));
     const trilho = grupo('rpg9-trilho');
     const estruturais = new Set(habilidades(e, ficha).map(h => h.id));

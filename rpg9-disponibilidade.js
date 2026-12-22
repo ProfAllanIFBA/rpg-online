@@ -1,7 +1,7 @@
 import { consumoPorUso, paDaCarta, tetosDaCarta } from './rpg9-simbolos.js?v=6';
 import { saldoPa, reservaPa } from './rpg9-ui.js?v=8';
-import { motivoRestricao } from './rpg9-condicoes.js?v=6';
-import { custoDeAparo } from './rpg9-aventura.js?v=24';
+import { motivoRestricao } from './rpg9-condicoes.js?v=7';
+import { custoDeAparo } from './rpg9-aventura.js?v=28';
 
 export function categoria(c) {
     return c.categoria_id ?? ({ Arma: 'arma', 'Proteção': 'protecao', Magia: 'magia',
@@ -9,7 +9,7 @@ export function categoria(c) {
 }
 
 export function habilidades(e, f) {
-    return (e.estruturas ?? []).filter(m => m.id === f.raca_id || m.id === f.arquetipo_id).flatMap(m => m.habilidades);
+    return (e.estruturas ?? []).filter(m => [f.raca_id, f.arquetipo_id, ...(f.modelos_adquiridos ?? [])].includes(m.id)).flatMap(m => m.habilidades);
 }
 
 export function acervo(e, f) {

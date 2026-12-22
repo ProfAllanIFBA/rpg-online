@@ -1,4 +1,4 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=48';
+import { visualDaCarta } from './rpg9-fichas.js?v=49';
 import { imprimirCartas } from './rpg9-impressao.js?v=7';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
@@ -22,7 +22,7 @@ function cartaDisponivel(mesa, id, { reveladaPor, ficha, modelo, personagem } = 
         if (personagem) return atual;
         const vinculos = atual ?? (!e.mestre && e.consultas?.[ficha]);
         if (!vinculos) return null;
-        const estruturas = e.estruturas?.filter(m => m.id === vinculos.raca_id || m.id === vinculos.arquetipo_id);
+        const estruturas = e.estruturas?.filter(m => [vinculos.raca_id, vinculos.arquetipo_id, ...(vinculos.modelos_adquiridos ?? [])].includes(m.id));
         if (modelo) return estruturas?.find(m => m.id === id);
         return estruturas?.flatMap(m => m.habilidades).find(h => h.id === id);
     }

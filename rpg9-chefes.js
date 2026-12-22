@@ -46,7 +46,7 @@ function editar(mesa, ficha, estado) {
         if (c && !reservaveis.some(k=>k.id===id)) reservaveis.push(c);
     }
     const opcoes = e.cartas.filter(c => [...(ficha.mao??[]),...(ficha.monte??[]),...(ficha.acoes_basicas??[])].includes(c.id));
-    for (const m of e.estruturas ?? []) if ([ficha.raca_id,ficha.arquetipo_id].includes(m.id)) opcoes.push(...m.habilidades);
+    for (const m of e.estruturas ?? []) if ([ficha.raca_id,ficha.arquetipo_id,...(ficha.modelos_adquiridos ?? [])].includes(m.id)) opcoes.push(...m.habilidades);
     const lista = grupo('rpg9-pilha');
     const linhas = [];
     function escolhas(cartas, ids, texto) {

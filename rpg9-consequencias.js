@@ -1,9 +1,9 @@
 import { editorTempo, resumoTempo } from './rpg9-tempo.js?v=1';
 import { editorEtiquetas, textoEtiquetas } from './rpg9-afinidades.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal } from './rpg9-ui.js?v=8';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=10';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=14';
 
-import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=5';
+import { editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=7';
 
 const alvos = { atingidos: 'Alvos atingidos', usuario: 'Quem usou a carta', escolher: 'Alvos escolhidos pelo mestre' };
 const momentos = { imediato: 'Uma vez', por_turno: 'A cada turno', modificador: 'Enquanto ativo' };

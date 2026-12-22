@@ -218,7 +218,7 @@ export function condicoesNaFicha(mesa, ficha, voltar) {
     }
     if (!estado.mestre || estado.pode_agir_cena === false || ficha.na_cena === false) return painel;
     const ids = new Set([...ficha.cartas, ...(ficha.acoes_basicas ?? []),
-        ...(estado.estruturas ?? []).filter(m => [ficha.raca_id, ficha.arquetipo_id].includes(m.id)).flatMap(m => m.habilidades.map(h => h.id))]);
+        ...(estado.estruturas ?? []).filter(m => [ficha.raca_id, ficha.arquetipo_id, ...(ficha.modelos_adquiridos ?? [])].includes(m.id)).flatMap(m => m.habilidades.map(h => h.id))]);
     const opcoes = [];
     function incluir(acao, carta, aparo) {
         const motivo = motivoRestricao(ficha, acao, carta, aparo);

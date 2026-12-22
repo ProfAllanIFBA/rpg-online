@@ -1,7 +1,7 @@
-import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=17';
+import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=18';
 import { atributos, botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
-import { motivoRestricao } from './rpg9-condicoes.js?v=6';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=12';
+import { motivoRestricao } from './rpg9-condicoes.js?v=7';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=14';
 
 function dados(mesa, p, origem) {
     return { origem, id: p.id, versao: p.avulsa?.versao ?? null,

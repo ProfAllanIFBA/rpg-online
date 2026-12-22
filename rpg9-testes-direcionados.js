@@ -1,7 +1,7 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=17';
-import { motivoRestricao } from './rpg9-condicoes.js?v=6';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=18';
+import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=11';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 
 function contexto(mesa) {
     return { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };

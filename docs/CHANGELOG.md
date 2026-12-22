@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 22/12/2026 — Etapa 32 · Árvores de habilidades
+
+- **Fichas → Árvores de habilidades**, ficha visual e barra de combate. Nós por árvore, ramo e ordem, dependências cumulativas por nível, atributos Base, nós anteriores e cartas; cadastro/editoração do mestre, revelação, desativação e concessão excepcional registrada. Aquisição sem PE ou PA, separada do uso.
+- Modelos estruturais exclusivos ficam permanentemente vinculados após desbloqueio; passivos reutilizam efeitos/afinidades e ativos a cobrança do motor. Carta comum entra no Monte. A aquisição permanece após alterações dos requisitos e não duplica exemplares. Sem imposição de classe ou mudança nas fichas anteriores.
+- Quatro migrações aplicadas, piloto experimental no Laboratório e suíte 32 reversível; dez regressões passaram. Duas conexões sucessivas com gravação produziram uma única aquisição. Sobreposição real, validação de campo e aprovação pendentes. [Controles, decisões, roteiro e evidências](PROGRESSO.md#32--árvores-de-habilidades--em-validação--22122026). Correções e pendências AG2 preservadas; Etapa 33 não iniciada.
+
 ## 22/12/2026 — Correções da Auditoria Geral 2
 
 - [PR 56](https://github.com/ProfAllanIFBA/rpg-online/pull/56) e migração `20261222135637`. Reconfirmação de dado avulso, revisão da cena, otimização das consultas, destaque de rolagens em defesas e isolamento dos roteiros.
