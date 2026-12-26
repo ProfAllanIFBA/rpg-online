@@ -1,0 +1,8 @@
+-- Mostrar os requisitos pelo nome aparente; não expor catálogo reservado.
+do $fix$
+declare d text:=pg_get_functiondef('rpg9.acampamento_consultar(uuid,uuid)'::regprocedure);
+begin
+ d:=replace(d,'''receitas'',coalesce((select jsonb_agg(jsonb_build_object(''id'',r.id,''nome'',r.nome,''regra'',r.regra) order by r.nome)', '''receitas'',coalesce((select jsonb_agg(jsonb_build_object(''id'',r.id,''nome'',r.nome,''regra'',r.regra,''ingredientes'',coalesce((select jsonb_agg(i.value||jsonb_build_object(''nome'',k.nome)) from jsonb_array_elements(r.regra->''ingredientes'') i left join rpg9.cartas k on k.sala_id=s and k.id=(i.value->>''carta_id'')::uuid),''[]''::jsonb)) order by r.nome)');
+ d:=replace(d,'''cartas'',case when mestre then coalesce((select jsonb_agg(jsonb_build_object(''id'',k.id,''nome'',k.nome) order by k.nome) from rpg9.cartas k where k.sala_id=s and not k.basica and k.estrutural is null),''[]'') else ''[]''::jsonb end', '''cartas'',coalesce((select jsonb_agg(jsonb_build_object(''id'',k.id,''nome'',k.nome) order by k.nome) from rpg9.cartas k where k.sala_id=s and not k.basica and k.estrutural is null and (mestre or (camp.aberto and exists(select from rpg9.acampamento_atividades a where a.cena_id=c and a.visivel and a.regra->>''carta_id''=k.id::text and (not a.regra?''receita_id'' or exists(select from rpg9.receitas r where r.id=(a.regra->>''receita_id'')::uuid and r.disponivel)))))),''[]'')');
+ execute d;
+end $fix$;
