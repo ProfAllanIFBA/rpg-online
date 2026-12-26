@@ -1,4 +1,4 @@
-import { abrirAcampamento } from './rpg9-acampamento.js?v=1';
+import { abrirAcampamento } from './rpg9-acampamento.js?v=2';
 import { abrirComercio } from './rpg9-comercio.js?v=2';
 import { montarElementos, revisaoElemental } from './rpg9-elementos.js?v=2';
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=23';
