@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=33';
+import { CenaRpg9 } from './rpg9-cena.js?v=34';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -222,6 +222,7 @@ export class MesaCampanha {
         this.cena.atualizarControles();
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-ficha]')?.dispatchEvent(new Event('mesa:estado'));
+        this.dialogo.querySelector('[data-rpg9-acampamento]')?.dispatchEvent(new Event('mesa:estado'));
     }
 
     async rpc(nome, dados = {}) {

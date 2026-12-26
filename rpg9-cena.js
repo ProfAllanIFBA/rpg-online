@@ -166,7 +166,7 @@ export class CenaRpg9 {
         if (this.elencoEmJogo) this.controlesMestre.prepend(this.elencoEmJogo);
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
-            grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre, ...(mesa.sistema.abrirComercio?[botao('Mercadores',()=>mesa.sistema.abrirComercio(mesa))]:[])),
+            grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre, ...(mesa.sistema.abrirAcampamento?[botao('Acampamento',()=>mesa.sistema.abrirAcampamento(mesa))]:[]), ...(mesa.sistema.abrirComercio?[botao('Mercadores',()=>mesa.sistema.abrirComercio(mesa))]:[])),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
             this.palco);
         this.objetos = mesa.sistema.objetosDaCena?.(this);

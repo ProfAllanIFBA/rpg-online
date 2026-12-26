@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 25/12/2026 — Etapa 36 · Acampamento e atividades entre aventuras
+
+- **Cena → Acampamento**: atividades configuráveis, duração narrativa, requisitos, custos, testes, recuperação, XP, fabricação/reparação e remoção de condição. Mestre gerencia início, interrupção, cancelamento, prazo e conclusão; transações e RLS, uma atividade por ficha, sem timers. Não fixa regras definitivas.
+- Quatro migrações aplicadas; suítes 36, 36_oficina e 36_condicoes reversíveis passaram. Regressões 07, 08, 23 e 33 passaram; 35 passou com ajuste temporário na seleção do item de teste por ID. Dois pedidos concorrentes produziram uma única tarefa. Piloto no Laboratório com conversa 25 min e descanso 10 min. JS v50/modo v64; verificação do Pages após merge e teste autenticado de interface/celular pendentes. [Controles, roteiro, decisões e pendências](PROGRESSO.md#36--acampamento-e-atividades-entre-aventuras--em-validação--25122026). Aprovação pendente.
+
 ## 25/12/2026 — Etapa 35 · Identificação e raridade de itens
 
 - **Fichas → Identificação e raridade**, ficha visual, inventário, consulta de carta e comércio. Raridades editáveis, aparência na carta comum, identidade verdadeira reservada, testes por atributo/ND com dado da mesa, revelação manual e conhecimento parcial/completo por ficha. Custo e regras conhecidas preservados, vínculo e passivo funcionam antes da identificação.

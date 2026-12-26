@@ -1,0 +1,53 @@
+begin;
+set local plpgsql.check_asserts=on;
+do $test$
+declare s public.salas; c uuid; f rpg9.fichas; n rpg9.fichas; a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid();
+ tid uuid:=gen_random_uuid(); nid uuid:=gen_random_uuid(); m bigint; fabricar uuid; reparar uuid; folhas uuid; seiva uuid; veneno uuid; escudo uuid; metal uuid; rev int; prazo1 bigint; prazo2 bigint;
+begin
+ select * into strict s from public.salas where nome='Laboratório de Testes' and modo='rpg9';
+ select id into strict c from rpg9.cenas where sala_id=s.id and nome='Etapa 24 · Sob a fortaleza';
+ select * into strict f from rpg9.fichas where sala_id=s.id and nome='Allan1';
+ select * into strict n from rpg9.fichas where sala_id=s.id and nome='Personagem Etapa 08';
+ select id into strict fabricar from rpg9.receitas where sala_id=s.id and nome='Veneno do Vau';
+ select id into strict reparar from rpg9.receitas where sala_id=s.id and nome='Reparo de oficina';
+ select id into strict folhas from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab08-folha';
+ select id into strict seiva from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab08-seiva';
+ select id into strict veneno from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab08-vau';
+ select id into strict escudo from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab08-escudo';
+ select id into strict metal from rpg9.cartas where sala_id=s.id and codigo='rpg9-lab08-metal';
+ perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
+ -- Alterações temporárias para isolar o ensaio.
+ update rpg9.elenco set participa=false where sala_id=s.id and ficha_id in (f.id,n.id);
+ insert into rpg9.elenco(sala_id,cena_id,ficha_id,participa,visivel,x,y) values(s.id,c,f.id,true,true,1000,1000),(s.id,c,n.id,true,true,2000,2000)
+ on conflict(cena_id,ficha_id) do update set participa=true;
+ update rpg9.vinculos set quantidade=4,descartada=false where ficha_id=f.id and carta_id=folhas;
+ update rpg9.vinculos set quantidade=1,descartada=false where ficha_id=f.id and carta_id=seiva;
+ update rpg9.vinculos set quantidade=0 where ficha_id=f.id and carta_id=veneno;
+ update rpg9.vinculos set quantidade=2,descartada=false where ficha_id=n.id and carta_id=metal;
+ update rpg9.vinculos set quantidade=1,descartada=false,estrutura_atual=4 where ficha_id=n.id and carta_id=escudo;
+ update rpg9.receitas set regra=regra-'teste' where id in (fabricar,reparar);
+ update rpg9.fichas set pa=5 where id in(f.id,n.id);
+ select coalesce((select revisao from rpg9.acampamentos where cena_id=c),0) into rev;
+ select * into f from rpg9.fichas where id=f.id; select * into n from rpg9.fichas where id=n.id;
+ m:=rpg9.minuto_da_mesa(s.id);
+ set local role authenticated;
+ perform public.rpg9_alterar_acampamento(s.id,c,'camp',jsonb_build_object('aberto',true,'revisao',rev));
+ perform public.rpg9_alterar_acampamento(s.id,c,'atividade',jsonb_build_object('id',a,'nome','Fabricação teste 36','tipo','fabricacao','visivel',true,'regra',jsonb_build_object('receita_id',fabricar)));
+ perform public.rpg9_alterar_acampamento(s.id,c,'atividade',jsonb_build_object('id',b,'nome','Reparação teste 36','tipo','reparacao','visivel',true,'regra',jsonb_build_object('receita_id',reparar)));
+ perform public.rpg9_alterar_acampamento(s.id,c,'iniciar',jsonb_build_object('id',tid,'ficha_id',f.id,'atividade_id',a,'revisao',1,'ficha_revisao',f.revisao));
+ perform public.rpg9_alterar_acampamento(s.id,c,'iniciar',jsonb_build_object('id',nid,'ficha_id',n.id,'atividade_id',b,'revisao',1,'ficha_revisao',n.revisao,'equipamento_id',escudo));
+ reset role;
+ assert (select quantidade=2 from rpg9.vinculos where ficha_id=f.id and carta_id=folhas);
+ assert (select quantidade=0 from rpg9.vinculos where ficha_id=f.id and carta_id=seiva);
+ select prazo into prazo1 from rpg9.acampamento_tarefas where id=tid;
+ select prazo into prazo2 from rpg9.acampamento_tarefas where id=nid;
+ set local role authenticated;
+ perform public.rpg9_na_cena(s.id,c,'rpg9_operar',jsonb_build_object('p_acao','avancar_relogio','p_dados',jsonb_build_object('minuto',m,'quantidade',greatest(prazo1,prazo2)-m,'unidade','minutos','cena_id',c,'sessao_id',null)));
+ reset role;
+ assert (select estado='concluida' from rpg9.acampamento_tarefas where id=tid);
+ assert (select estado='concluida' from rpg9.acampamento_tarefas where id=nid);
+ assert (select quantidade=1 from rpg9.vinculos where ficha_id=f.id and carta_id=veneno);
+ assert (select estrutura_atual=5 from rpg9.vinculos where ficha_id=n.id and carta_id=escudo);
+ assert (select count(*)=2 from rpg9.trabalhos where id in(tid,nid) and estado='concluido');
+end $test$;
+rollback;

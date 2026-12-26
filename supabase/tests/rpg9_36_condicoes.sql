@@ -1,0 +1,33 @@
+begin;
+set local plpgsql.check_asserts=on;
+do $test$
+declare s public.salas;c uuid; f rpg9.fichas; ef uuid:=gen_random_uuid(); a uuid:=gen_random_uuid(); b uuid:=gen_random_uuid(); t uuid:=gen_random_uuid(); h uuid:=gen_random_uuid(); rev int; m bigint; saldo int;
+begin
+ select * into strict s from public.salas where nome='Laboratório de Testes';
+ select id into strict c from rpg9.cenas where sala_id=s.id and nome='Etapa 24 · Sob a fortaleza';
+ select * into strict f from rpg9.fichas where sala_id=s.id and nome='Explorador · Etapa 11';
+ perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
+ update rpg9.acampamento_tarefas set estado='cancelada' where ficha_id=f.id and estado='andamento';
+ m:=rpg9.minuto_da_mesa(s.id); saldo:=(f.forcas#>>'{FM,atual}')::int;
+ select coalesce((select revisao from rpg9.acampamentos where cena_id=c),0) into rev;
+ set local role authenticated;
+ perform public.rpg9_alterar_acampamento(s.id,c,'camp',jsonb_build_object('aberto',true,'revisao',rev));
+ perform public.rpg9_na_cena(s.id,c,'rpg9_operar',jsonb_build_object('p_acao','efeito','p_dados',jsonb_build_object('id',ef,'titulo','Imobilização · ensaio 36','alvos',jsonb_build_array(f.id),'restricoes','{"movimento":true,"tipo_condicao":"imobilizacao"}'::jsonb,'cena_id',c,'sessao_id',null)));
+ perform public.rpg9_alterar_acampamento(s.id,c,'atividade',jsonb_build_object('id',a,'nome','Soltar condição','tipo','condicao','visivel',true,'regra','{"minutos":1,"condicao":"imobilizacao"}'::jsonb));
+ perform public.rpg9_alterar_acampamento(s.id,c,'atividade',jsonb_build_object('id',b,'nome','Falha programada','tipo','estudo','visivel',true,'regra','{"minutos":1,"teste":{"atributo":"I","nd":99999},"custos":{"FM":1},"recupera":{"FM":999}}'::jsonb));
+ reset role;
+ select * into f from rpg9.fichas where id=f.id;
+ set local role authenticated;
+ perform public.rpg9_alterar_acampamento(s.id,c,'iniciar',jsonb_build_object('id',t,'ficha_id',f.id,'ficha_revisao',f.revisao,'atividade_id',a,'revisao',1));
+ perform public.rpg9_alterar_acampamento(s.id,c,'concluir',jsonb_build_object('id',t,'revisao',1,'motivo','Ensaio manual'));
+ reset role;
+ assert (select encerrado from rpg9.efeitos_alvos where efeito_id=ef and ficha_id=f.id);
+ select * into f from rpg9.fichas where id=f.id;
+ set local role authenticated;
+ perform public.rpg9_alterar_acampamento(s.id,c,'iniciar',jsonb_build_object('id',h,'ficha_id',f.id,'ficha_revisao',f.revisao,'atividade_id',b,'revisao',1));
+ perform public.rpg9_na_cena(s.id,c,'rpg9_operar',jsonb_build_object('p_acao','avancar_relogio','p_dados',jsonb_build_object('minuto',m,'quantidade',1,'unidade','minutos','cena_id',c,'sessao_id',null)));
+ reset role;
+ assert (select estado='falhou' from rpg9.acampamento_tarefas where id=h);
+ assert (select (forcas#>>'{FM,atual}')::int=saldo-1 from rpg9.fichas where id=f.id);
+end $test$;
+rollback;

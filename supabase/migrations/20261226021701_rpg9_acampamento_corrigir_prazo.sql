@@ -1,0 +1,1 @@
+do $fix$ declare d text:=pg_get_functiondef('rpg9.acampamento_operar(uuid,uuid,text,jsonb)'::regprocedure); begin execute replace(d,'acampamento_operar.prazo','(agora+(d->>''restante'')::int)'); end $fix$;
