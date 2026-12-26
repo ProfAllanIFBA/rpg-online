@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 25/12/2026 — Etapa 34 · Comércio e mercadores
+
+- **Cena → Mercadores**, **Fichas → Comércio e mercadores** e ficha visual: recursos de troca, saldos, mercadores, preços/estoques, compra e venda unitárias, negociação com aprovação, ajustes e histórico autorizado. Sem economia definitiva; gancho de preço para futura Etapa 37.
+- Duas migrações aplicadas; transações com bloqueio de campanha, revisão de estoque e idempotência. Piloto experimental com três cartas no Laboratório. Concorrência: um Broche entregue, saldo 12 → 9, estoque 1 → 0, segunda compra rejeitada. Suíte 34 e sete regressões passaram, exportação e isolamento genérico conferidos. [Controles, decisões, evidências e pendências](PROGRESSO.md#34--comércio-e-mercadores--em-validação--25122026). Em validação, aprovação pendente.
+
 ## 25/12/2026 — Etapa 33 · Experiência e progressão automática
 
 - **Fichas → Experiência e progressão**, ficha visual, árvores e **Diário → XP de conclusão**. XP manual individual/coletiva, tabela acumulada optativa, recompensas únicas por conclusão, histórico e exportação autorizada. Avanço reutiliza PE 00-B/C, preserva níveis históricos, custos, atributos, reservas atuais e aquisição explícita. Correção de XP não estorna nível/PE; mestre mantém controle manual.

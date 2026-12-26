@@ -1,14 +1,15 @@
+import { abrirComercio } from './rpg9-comercio.js?v=1';
 import { montarElementos, revisaoElemental } from './rpg9-elementos.js?v=2';
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=23';
 import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
 import { atualizarBarra } from './rpg9-combate.js?v=21';
-import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=22';
+import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=23';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=18';
 import { objetosDaCena } from './rpg9-objetos.js?v=6';
 import { painelNpcs } from './rpg9-npcs.js?v=2';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
-import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=25';
-import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=50';
+import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=26';
+import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=51';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=51';
 import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=14';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=16';
@@ -34,7 +35,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 export const sistema = {
     criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
-    montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
+    abrirComercio, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
     miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo,
     abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar, personagensDaCena,
     testesNoChat: pendenciasNoChat,
