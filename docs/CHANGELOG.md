@@ -3,7 +3,7 @@
 ## 25/12/2026 — Etapa 35 · Identificação e raridade de itens
 
 - **Fichas → Identificação e raridade**, ficha visual, inventário, consulta de carta e comércio. Raridades editáveis, aparência na carta comum, identidade verdadeira reservada, testes por atributo/ND com dado da mesa, revelação manual e conhecimento parcial/completo por ficha. Custo e regras conhecidas preservados, vínculo e passivo funcionam antes da identificação.
-- Duas migrações aplicadas: `20261226015959` e `20261226020229`. Projeções de servidor, RLS, estágio/revisão e idempotência. Piloto experimental do anel no Laboratório; suíte 35 reversível e sete regressões passaram. Isolamento genérico conferido. [Controles, decisões, evidências e pendências](PROGRESSO.md#35--identificação-e-raridade-de-itens--em-validação--25122026). Publicação e teste prático a registrar; aprovação pendente.
+- Duas migrações aplicadas: `20261226015959` e `20261226020229`. Projeções de servidor, RLS, estágio/revisão e idempotência. Piloto experimental do anel no Laboratório; suíte 35 reversível e sete regressões passaram. Isolamento genérico conferido. [Controles, decisões, evidências e pendências](PROGRESSO.md#35--identificação-e-raridade-de-itens--em-validação--25122026). [PR 60](https://github.com/ProfAllanIFBA/rpg-online/pull/60), Pages JS v49/modo v63 (oito arquivos idênticos). Convidado autenticado: sucesso parcial d20=9, falha completa d20=1, comércio e recarga com sigilo; mestre revelou por RPC, e o convidado verificou o Monte e a carta completa. Piloto persiste identificado, não equipado, sem mudança de saldo ou PA. Administração no navegador do mestre e celular pendentes. Aprovação pendente.
 
 ## 25/12/2026 — Etapa 34 · Comércio e mercadores
 
