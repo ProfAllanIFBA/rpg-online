@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 25/12/2026 — Etapa 35 · Identificação e raridade de itens
+
+- **Fichas → Identificação e raridade**, ficha visual, inventário, consulta de carta e comércio. Raridades editáveis, aparência na carta comum, identidade verdadeira reservada, testes por atributo/ND com dado da mesa, revelação manual e conhecimento parcial/completo por ficha. Custo e regras conhecidas preservados, vínculo e passivo funcionam antes da identificação.
+- Duas migrações aplicadas: `20261226015959` e `20261226020229`. Projeções de servidor, RLS, estágio/revisão e idempotência. Piloto experimental do anel no Laboratório; suíte 35 reversível e sete regressões passaram. Isolamento genérico conferido. [Controles, decisões, evidências e pendências](PROGRESSO.md#35--identificação-e-raridade-de-itens--em-validação--25122026). Publicação e teste prático a registrar; aprovação pendente.
+
 ## 25/12/2026 — Etapa 34 · Comércio e mercadores
 
 - **Cena → Mercadores**, **Fichas → Comércio e mercadores** e ficha visual: recursos de troca, saldos, mercadores, preços/estoques, compra e venda unitárias, negociação com aprovação, ajustes e histórico autorizado. Sem economia definitiva; gancho de preço para futura Etapa 37.

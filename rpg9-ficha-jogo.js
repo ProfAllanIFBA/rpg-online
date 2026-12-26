@@ -1,9 +1,10 @@
-import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=1';
+import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
+import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { seloFase } from './rpg9-chefes.js?v=2';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=51';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=52';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
 import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=25';
 import { acoesDaFicha } from './rpg9-jogadas.js?v=51';
@@ -245,6 +246,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const chat = no('a', 'Ir ao chat');
     chat.href = '#tituloChat';
     const atalhos = grupo('rpg9-acoes', ...(mesa.cena.ativo ? [mapa] : []), chat);
+    if (ficha && (e.mestre || ficha.dono_id===e.eu || ficha.delegada)) atalhos.prepend(botao('Identificar itens',()=>abrirIdentificacao(mesa,ficha.id,null,c=>regrasDaCarta(c,e))));
     if (ficha?.comercio_saldos) atalhos.prepend(botao('Comércio',()=>abrirComercio(mesa,ficha.id)));
     if (ficha?.xp_progressao) atalhos.prepend(botao('Experiência',()=>abrirExperiencia(mesa,ficha.id)));
     if (podeEditarNaCena(mesa, ficha)) atalhos.prepend(botao('Editar ficha', () => abrirEditorDaFicha(mesa, id)));

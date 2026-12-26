@@ -1,4 +1,4 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=51';
+import { visualDaCarta } from './rpg9-fichas.js?v=52';
 import { imprimirCartas } from './rpg9-impressao.js?v=7';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
@@ -29,7 +29,7 @@ function cartaDisponivel(mesa, id, { reveladaPor, ficha, modelo, personagem } = 
     return e.cartas.find(c => c.id === id);
 }
 
-function chaveCarta(id, carta) { return id + ':' + carta.revisao; }
+function chaveCarta(id, carta) { return id + ':' + carta.revisao + ':' + (carta.identificacao?.nivel ?? '') + ':' + (carta.identificacao?.revisao ?? ''); }
 
 function podeLerImagem(mesa, id, revisao) {
     const e = mesa.estado;
@@ -95,7 +95,7 @@ export function miniaturaCarta(mesa, carta, origem = {}) {
         no('span', pa || abrir.dataset.tipo || 'Ver carta', 'rpg9-miniatura-tarja'));
     if (atual?.tem_foto && !origem.modelo && !origem.personagem) {
         solicitarMiniatura(mesa, id, atual, foto,
-            () => contexto(mesa) === chave && cartaDisponivel(mesa, id, origem)?.revisao === atual.revisao);
+            () => { const c=cartaDisponivel(mesa,id,origem); return contexto(mesa)===chave && c?.tem_foto && chaveCarta(id,c)===chaveCarta(id,atual); });
     }
     return abrir;
 }
@@ -121,7 +121,7 @@ async function dadosDaCarta(mesa, id, carta) {
     const chave = chaveCarta(id, carta);
     if (!cache.cartas.has(chave)) {
         const promessa = mesa.rpc('rpg9_carta', { p_carta: id }).then(dados => {
-            if (dados?.revisao !== carta.revisao) {
+            if (!dados || chaveCarta(id,dados) !== chave) {
                 cache.cartas.delete(chave);
                 throw new Error('A carta mudou. Atualize a mesa e abra novamente.');
             }
@@ -138,7 +138,7 @@ async function abrirNaMesa(mesa, id, controle, origem) {
     const chave = contexto(mesa);
     const autorizada = () => {
         const atual = cartaDisponivel(mesa, id, origem);
-        return contexto(mesa) === chave && atual && atual.revisao === carta.revisao
+        return contexto(mesa) === chave && atual && chaveCarta(id,atual) === chaveCarta(id,carta)
             && (!origem.modelo || JSON.stringify(atual) === JSON.stringify(carta));
     };
     fecharCartaDeJogo(mesa);
