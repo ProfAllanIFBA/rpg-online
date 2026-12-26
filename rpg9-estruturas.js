@@ -7,11 +7,11 @@ import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
-import { lembrarAcao } from './rpg9-combate.js?v=20';
+import { lembrarAcao } from './rpg9-combate.js?v=21';
 import { disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
 
-import { abrirArvore } from './rpg9-arvores.js?v=2';
+import { abrirArvore } from './rpg9-arvores.js?v=3';
 
 const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 

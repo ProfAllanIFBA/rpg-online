@@ -1,5 +1,5 @@
 import { botao, campo, grupo, no, paPorTurno, saldoPa, seletor } from './rpg9-ui.js?v=8';
-import { abrirArvore } from './rpg9-arvores.js?v=2';
+import { abrirArvore } from './rpg9-arvores.js?v=3';
 import { acervo, disponibilidade, habilidades } from './rpg9-disponibilidade.js?v=18';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
 

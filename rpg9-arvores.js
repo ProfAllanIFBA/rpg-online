@@ -1,3 +1,4 @@
+import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { atributos, botao, campo, entrada, grupo, marcar, no, seletor } from './rpg9-ui.js?v=8';
 import { ajustesComSinal } from './rpg9-simbolos.js?v=6';
 import { resumoAfinidades } from './rpg9-afinidades.js?v=1';
@@ -97,6 +98,8 @@ export async function abrirArvore(mesa,fichaId) {
         const grade=grupo('rpg9-pilha');
         painel.replaceChildren(grupo('rpg9-acoes',...(e.mestre?[campo('Ficha',escolher),botao('Cadastrar nó',()=>editar(mesa,nos,null,ficha?.id),'rpg9-primario')]:[]),
             campo('Árvore',filtro),botao('Atualizar',()=>abrirArvore(mesa,ficha?.id))),
+            ...(ficha?.xp_progressao?[grupo('rpg9-acoes',no('small','Nível '+ficha.nivel+' · '+resumoXP(ficha.xp_progressao)),botao('Experiência',()=>abrirExperiencia(mesa,ficha.id)))]:[]),
+            ...(ficha?[no('small',nos.filter(n=>n.ativa&&n.visivel&&!n.adquirida&&n.requisitos.every(r=>r.ok)).length+' habilidade(s) disponíveis para aquisição explícita.')]:[]),
             no('small','Aquisição: todos os requisitos devem ser cumpridos. O custo e os requisitos de uso estão na carta. Atributos Base, sem modificadores temporários.'),grade);
         function renderizar() {
             grade.replaceChildren();

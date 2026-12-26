@@ -3,7 +3,7 @@ import { CenaRpg9 } from './rpg9-cena.js?v=32';
 import { MidiasRpg9 } from './rpg9-midia.js?v=4';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
-import { DiarioRpg9 } from './rpg9-diario.js?v=1';
+import { DiarioRpg9 } from './rpg9-diario.js?v=2';
 import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=3';
 
 const mostrarDiario = mesa => mesa.diario.abrir();
