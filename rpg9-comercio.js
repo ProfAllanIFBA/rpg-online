@@ -57,7 +57,7 @@ function ajustar(mesa,d,f) {
     ],'Confirmar ajuste',()=>alterar(mesa,'ajuste',{id,ficha_id:f.id,moeda_id:r.value,delta:qtd.valueAsNumber,motivo:motivo.value}));
 }
 function negociar(mesa,m,p,f,tipo) {
-    const id=uuid(), base=p[tipo], oferta=marcar('Propor preço diferente (aprovação do mestre)','sim',false);
+    const id=uuid(), base=p[tipo+'_efetiva']??p[tipo], oferta=marcar('Propor preço diferente (aprovação do mestre)','sim',false);
     const preco=inteiro(base), motivo=entrada('textarea','',{rows:3,maxLength:500});
     const detalhe=grupo('rpg9-pilha',campo('Preço proposto · '+p.moeda,preco),campo('Motivo da proposta',motivo));
     detalhe.hidden=true;
@@ -69,7 +69,7 @@ function negociar(mesa,m,p,f,tipo) {
         ...(m.aprovar?[no('p','Todas as transações deste mercador precisam da aprovação do mestre.')]:[]),
         oferta,detalhe
     ],'Confirmar',()=>alterar(mesa,checked(oferta)?'negociar':tipo==='compra'?'comprar':'vender',{
-        id,ficha_id:f.id,mercador_id:m.id,carta_id:p.carta_id,revisao:p.revisao,revisao_mercador:m.revisao,
+        id,ficha_id:f.id,mercador_id:m.id,carta_id:p.carta_id,revisao:p.revisao,revisao_mercador:m.revisao,preco_cotado:base,
         ...(checked(oferta)?{tipo,preco:preco.valueAsNumber,motivo:motivo.value}:{})
     }));
 }
@@ -102,6 +102,7 @@ export async function abrirComercio(mesa,fichaId=null) {
         if(!painel.isConnected||!mesa.dialogo.open) return;
         const mestre=mesa.estado.mestre;
         const f=d.fichas.find(x=>x.id===fichaId)??(!mestre?d.fichas[0]:null);
+        if(f&&!fichaId)return abrirComercio(mesa,f.id);
         const escolha=seletor([['','Selecione uma ficha'],...d.fichas.map(x=>[x.id,x.nome])],f?.id??'');
         escolha.addEventListener('change',()=>abrirComercio(mesa,escolha.value||null));
         painel.replaceChildren(grupo('rpg9-acoes',botao('Atualizar',()=>abrirComercio(mesa,fichaId)),
@@ -130,7 +131,8 @@ export async function abrirComercio(mesa,fichaId=null) {
                 const ativo=m.visivel&&p.ativo&&p.moeda_ativa;
                 const cartao=grupo('rpg9-bloco rpg9-pilha',no('strong',p.nome),
                     no('small',p.tipo+' · Nível mínimo '+p.nivel+' · Estoque '+p.quantidade+(!p.ativo?' · Inativo':'')),
-                    ...(p.identificacao?[no('small',rotuloIdentificacao(p))]:[]),no('p',p.texto),no('p','Comprar: '+moeda(p.compra,p.moeda)+' · Vender: '+moeda(p.venda,p.moeda)));
+                    ...(p.identificacao?[no('small',rotuloIdentificacao(p))]:[]),no('p',p.texto),no('p','Comprar: '+moeda(p.compra_efetiva??p.compra,p.moeda)+' · Vender: '+moeda(p.venda_efetiva??p.venda,p.moeda)),
+                    ...(mestre&&f&&(p.compra_efetiva!==p.compra||p.venda_efetiva!==p.venda)?[no('small','Preços base: '+moeda(p.compra,p.moeda)+' / '+moeda(p.venda,p.moeda))]:[]));
                 const a=grupo('rpg9-acoes');
                 if(mestre) a.append(botao('Editar produto',()=>editarProduto(mesa,d,m,p)));
                 if(f&&ativo) {
