@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 25/12/2026 — Etapa 37 · Reputação, facções e relacionamentos
+
+- **Fichas → Reputação e facções / Meus relacionamentos**, **Cena → Reputação**: facções/NPCs/localidades, escalas e categorias opcionais, relações individuais/coletivas, ajustes, disposições e histórico autorizado. Critérios em diálogos, missões e comércio; alterações por desfechos confirmados. Maior prioridade de preço, cotação validada, exceções do mestre e RLS; sem escala definitiva.
+- Duas migrações aplicadas; suíte 37 reversível, concorrência em duas chamadas com único ajuste e oito regressões mais 35 com preparo por ID. Exportação autorizada, piloto Vigília do Portão no Laboratório. [Controles, testes, roteiro e pendências](PROGRESSO.md#37--reputação-facções-e-relacionamentos--em-validação--25122026). Validação em navegador/publicação em acompanhamento; aprovação pendente.
+
 ## 25/12/2026 — Etapa 36 · Acampamento e atividades entre aventuras
 
 - **Cena → Acampamento**: atividades configuráveis, duração narrativa, requisitos, custos, testes, recuperação, XP, fabricação/reparação e remoção de condição. Mestre gerencia início, interrupção, cancelamento, prazo e conclusão; transações e RLS, uma atividade por ficha, sem timers. Não fixa regras definitivas.
