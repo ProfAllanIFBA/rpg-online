@@ -1,5 +1,5 @@
 import { prepararTatica } from './rpg9-tatica.js?v=1';
-import { lembrarAcao } from './rpg9-combate.js?v=20';
+import { lembrarAcao } from './rpg9-combate.js?v=21';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=18';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';

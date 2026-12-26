@@ -1,3 +1,4 @@
+import { abrirExperiencia } from './rpg9-xp.js?v=1';
 import { editorRecompensas } from './rpg9-inventario.js?v=2';
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=8';
 
@@ -196,6 +197,7 @@ export class DiarioRpg9 {
             const acoes = grupo('rpg9-acoes',
                 acao('Editar entrada', () => this.editar(e, Boolean(e.meta))),
                 acao(e.visivel ? 'Ocultar' : 'Revelar', () => this.salvar('visibilidade', e, { visivel: !e.visivel })));
+            if (e.meta) acoes.append(botao('XP de conclusão',()=>abrirExperiencia(this.mesa,null,e.id)));
             if (e.meta && !e.concluido_em) acoes.append(botao('Atualizar progresso', () => this.progresso(e)),
                 acao('Concluir objetivo', () => this.salvar('progresso', e, { progresso: e.meta })));
             if (e.visivel && e.concluido_em && e.itens.length && !e.entregue_em) {
