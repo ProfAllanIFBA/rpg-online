@@ -1,3 +1,4 @@
+import { abrirComercio } from './rpg9-comercio.js?v=1';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { configurarInvocacao } from './rpg9-invocacoes.js?v=1';
 import { regraTatica } from './rpg9-tatica.js?v=1';
@@ -126,12 +127,13 @@ export function mostrarFichas(mesa) {
     if (mestre) painel.append(grupo('rpg9-acoes',
         botao('Árvores de habilidades', () => abrirArvore(mesa)),
         botao('Experiência e progressão', () => abrirExperiencia(mesa)),
+        botao('Comércio e mercadores', () => abrirComercio(mesa)),
         botao('Cartas estruturais', () => catalogoEstrutural(mesa,
             (origem, habilidade) => editarCarta(mesa, habilidade, { origem }))),
         botao('Regras de formação', () => abrirRegrasFormacao(mesa)),
         botao('Regras da Mão', () => abrirRegrasMao(mesa))));
     if (minha) painel.append(cardFicha(mesa, minha), botao('Minha árvore de habilidades', () => abrirArvore(mesa, minha.id)),
-        ...(minha.formacao_confirmada?[botao('Minha experiência', () => abrirExperiencia(mesa,minha.id))]:[]));
+        ...(minha.formacao_confirmada?[botao('Minha experiência', () => abrirExperiencia(mesa,minha.id)),botao('Comércio e mercadores', () => abrirComercio(mesa,minha.id))]:[]));
     else if (modelosPersonagem.length) painel.append(grupo('rpg9-acoes', ...modelosPersonagem.map(modelo =>
         botao('Criar a partir de ' + modelo.nome, () => editarFicha(mesa, { modelo })))));
 

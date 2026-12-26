@@ -1,8 +1,9 @@
+import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=1';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { seloFase } from './rpg9-chefes.js?v=2';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=50';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=51';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
 import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=25';
 import { acoesDaFicha } from './rpg9-jogadas.js?v=51';
@@ -59,6 +60,7 @@ function resumo(mesa, ficha) {
     }
     return grupo('rpg9-pilha', no('p', 'Nível ' + ficha.nivel + ' · ' + (ficha.pontos_evolucao ?? 0) + ' PE'),
         ...(ficha.xp_progressao?[no('small',resumoXP(ficha.xp_progressao))]:[]),
+        ...(ficha.comercio_saldos?.length?[no('small','Saldo: '+resumoComercio(ficha.comercio_saldos))]:[]),
         grupo('rpg9-reservas-visuais', ...barras), ...status.map(texto => no('small', texto)),
         no('h3', 'Atributos efetivos'), valores);
 }
@@ -243,6 +245,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const chat = no('a', 'Ir ao chat');
     chat.href = '#tituloChat';
     const atalhos = grupo('rpg9-acoes', ...(mesa.cena.ativo ? [mapa] : []), chat);
+    if (ficha?.comercio_saldos) atalhos.prepend(botao('Comércio',()=>abrirComercio(mesa,ficha.id)));
     if (ficha?.xp_progressao) atalhos.prepend(botao('Experiência',()=>abrirExperiencia(mesa,ficha.id)));
     if (podeEditarNaCena(mesa, ficha)) atalhos.prepend(botao('Editar ficha', () => abrirEditorDaFicha(mesa, id)));
     const corpo = grupo('rpg9-pilha');
