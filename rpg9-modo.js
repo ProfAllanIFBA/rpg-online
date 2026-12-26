@@ -1,3 +1,4 @@
+import { abrirAcampamento } from './rpg9-acampamento.js?v=1';
 import { abrirComercio } from './rpg9-comercio.js?v=2';
 import { montarElementos, revisaoElemental } from './rpg9-elementos.js?v=2';
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=23';
@@ -35,7 +36,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 export const sistema = {
     criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
-    abrirComercio, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
+    abrirAcampamento, abrirComercio, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
     miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo,
     abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar, personagensDaCena,
     testesNoChat: pendenciasNoChat,
