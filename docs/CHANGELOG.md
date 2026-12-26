@@ -3,7 +3,7 @@
 ## 25/12/2026 — Etapa 33 · Experiência e progressão automática
 
 - **Fichas → Experiência e progressão**, ficha visual, árvores e **Diário → XP de conclusão**. XP manual individual/coletiva, tabela acumulada optativa, recompensas únicas por conclusão, histórico e exportação autorizada. Avanço reutiliza PE 00-B/C, preserva níveis históricos, custos, atributos, reservas atuais e aquisição explícita. Correção de XP não estorna nível/PE; mestre mantém controle manual.
-- Duas migrações aplicadas. Suítes 33 e 33_eventos reversíveis, sete regressões e reenvio de 1 XP no Laboratório. Piloto experimental com XP 10/30/60/100; objetivo de 9 XP para o Explorador. [Controles, decisões, testes e pendências](PROGRESSO.md#33--experiência-e-progressão-automática--em-validação--25122026). Etapa em validação, sem aprovação.
+- Duas migrações aplicadas. Suítes 33 e 33_eventos reversíveis, sete regressões e reenvio de 1 XP no Laboratório. Piloto experimental com XP 10/30/60/100; objetivo de 9 XP concluído pela RPC do mestre e reenvio sem duplicação. [PR 58](https://github.com/ProfAllanIFBA/rpg-online/pull/58), Pages JS v47 e modo v61 (12 arquivos idênticos). Convidado autenticado conferiu nível 2, 10 XP e 2 PE na ficha, histórico e árvore após recarga. Suítes 32/33/33_eventos reexecutadas; ajuste apenas no preparo reversível de 32. Interface autenticada do mestre, celular e aprovação pendentes. [Controles, decisões, testes e pendências](PROGRESSO.md#33--experiência-e-progressão-automática--em-validação--25122026). Etapa em validação, sem aprovação.
 
 ## 22/12/2026 — Etapa 32 · Árvores de habilidades
 

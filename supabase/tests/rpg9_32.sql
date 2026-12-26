@@ -24,8 +24,9 @@ begin
     and a.no_id in (postura.id,golpe.id,estudo.id,comum.id,segredo.id);
  select a.delta into delta from rpg9.ajuste_por_efeitos(s.id,f.id,'D') a;
  pp:=f.pa; pe:=f.pontos_evolucao;
- -- Preparação reversível: F Atual elevado não substitui F Base.
- update rpg9.fichas set atributos=jsonb_set(atributos,'{F}','0'),atuais=jsonb_set(atuais,'{F}','99') where id=f.id;
+ -- Preparação reversível: após a Etapa 33, restaure também nível 1 só neste ensaio.
+ -- F Atual elevado não substitui F Base. O ROLLBACK preserva progressão real.
+ update rpg9.fichas set nivel=1,atributos=jsonb_set(atributos,'{F}','0'),atuais=jsonb_set(atuais,'{F}','99') where id=f.id;
  perform set_config('request.jwt.claim.sub',f.dono_id::text,true);
  set local role authenticated;
  v:=public.rpg9_arvore(s.id,f.id);
