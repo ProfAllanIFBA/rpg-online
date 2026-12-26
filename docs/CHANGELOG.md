@@ -3,7 +3,7 @@
 ## 25/12/2026 — Etapa 37 · Reputação, facções e relacionamentos
 
 - **Fichas → Reputação e facções / Meus relacionamentos**, **Cena → Reputação**: facções/NPCs/localidades, escalas e categorias opcionais, relações individuais/coletivas, ajustes, disposições e histórico autorizado. Critérios em diálogos, missões e comércio; alterações por desfechos confirmados. Maior prioridade de preço, cotação validada, exceções do mestre e RLS; sem escala definitiva.
-- Duas migrações aplicadas; suíte 37 reversível, concorrência em duas chamadas com único ajuste e oito regressões mais 35 com preparo por ID. Exportação autorizada, piloto Vigília do Portão no Laboratório. [Controles, testes, roteiro e pendências](PROGRESSO.md#37--reputação-facções-e-relacionamentos--em-validação--25122026). Validação em navegador/publicação em acompanhamento; aprovação pendente.
+- Duas migrações aplicadas; suíte 37 reversível, concorrência em duas chamadas com único ajuste e oito regressões mais 35 com preparo por ID. Exportação autorizada, piloto Vigília do Portão no Laboratório. [Controles, testes, roteiro e pendências](PROGRESSO.md#37--reputação-facções-e-relacionamentos--em-validação--25122026). [PR 63](https://github.com/ProfAllanIFBA/rpg-online/pull/63) e [Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/51885754581) conferidos. Convidado autenticado: 0→5, diálogo/diário liberados e preço 4/2→2/3; perda a −5/Hostil e preço 6/1. Mestre corrigiu por RPC a 5, e convidado verificou três registros após recarga; saldo/reservas intactos. Administração autenticada, celular, GURPS e aprovação pendentes.
 
 ## 25/12/2026 — Etapa 36 · Acampamento e atividades entre aventuras
 
