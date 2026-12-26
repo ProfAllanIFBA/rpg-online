@@ -3,7 +3,7 @@
 ## 25/12/2026 — Etapa 34 · Comércio e mercadores
 
 - **Cena → Mercadores**, **Fichas → Comércio e mercadores** e ficha visual: recursos de troca, saldos, mercadores, preços/estoques, compra e venda unitárias, negociação com aprovação, ajustes e histórico autorizado. Sem economia definitiva; gancho de preço para futura Etapa 37.
-- Duas migrações aplicadas; transações com bloqueio de campanha, revisão de estoque e idempotência. Piloto experimental com três cartas no Laboratório. Concorrência: um Broche entregue, saldo 12 → 9, estoque 1 → 0, segunda compra rejeitada. Suíte 34 e sete regressões passaram, exportação e isolamento genérico conferidos. [Controles, decisões, evidências e pendências](PROGRESSO.md#34--comércio-e-mercadores--em-validação--25122026). Em validação, aprovação pendente.
+- Duas migrações aplicadas; transações com bloqueio de campanha, revisão de estoque e idempotência. Piloto experimental com três cartas no Laboratório. Concorrência: um Broche entregue, saldo 12 → 9, estoque 1 → 0, segunda compra rejeitada. Suítes 34/34_negociacoes e sete regressões passaram, exportação e isolamento genérico conferidos. [PR 59](https://github.com/ProfAllanIFBA/rpg-online/pull/59), Pages JS v48/modo v62 (oito arquivos conferidos). Convidado autenticado fez compra, venda, recusa por saldo e proposta; mestre aprovou por RPC, e o convidado verificou saldo 5 e persistência. Administração na interface do mestre e celular pendentes. [Controles, decisões, evidências e pendências](PROGRESSO.md#34--comércio-e-mercadores--em-validação--25122026). Em validação, aprovação pendente.
 
 ## 25/12/2026 — Etapa 33 · Experiência e progressão automática
 
