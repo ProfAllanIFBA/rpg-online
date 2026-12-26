@@ -1,3 +1,4 @@
+import { rotuloIdentificacao } from './rpg9-identificacao.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=8';
 
 const fmt = n => Number(n).toLocaleString('pt-BR');
@@ -129,7 +130,7 @@ export async function abrirComercio(mesa,fichaId=null) {
                 const ativo=m.visivel&&p.ativo&&p.moeda_ativa;
                 const cartao=grupo('rpg9-bloco rpg9-pilha',no('strong',p.nome),
                     no('small',p.tipo+' · Nível mínimo '+p.nivel+' · Estoque '+p.quantidade+(!p.ativo?' · Inativo':'')),
-                    no('p',p.texto),no('p','Comprar: '+moeda(p.compra,p.moeda)+' · Vender: '+moeda(p.venda,p.moeda)));
+                    ...(p.identificacao?[no('small',rotuloIdentificacao(p))]:[]),no('p',p.texto),no('p','Comprar: '+moeda(p.compra,p.moeda)+' · Vender: '+moeda(p.venda,p.moeda)));
                 const a=grupo('rpg9-acoes');
                 if(mestre) a.append(botao('Editar produto',()=>editarProduto(mesa,d,m,p)));
                 if(f&&ativo) {

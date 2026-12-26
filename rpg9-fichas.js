@@ -1,4 +1,5 @@
-import { abrirComercio } from './rpg9-comercio.js?v=1';
+import { abrirIdentificacao, rotuloIdentificacao } from './rpg9-identificacao.js?v=1';
+import { abrirComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { configurarInvocacao } from './rpg9-invocacoes.js?v=1';
 import { regraTatica } from './rpg9-tatica.js?v=1';
@@ -128,12 +129,13 @@ export function mostrarFichas(mesa) {
         botao('Árvores de habilidades', () => abrirArvore(mesa)),
         botao('Experiência e progressão', () => abrirExperiencia(mesa)),
         botao('Comércio e mercadores', () => abrirComercio(mesa)),
+        botao('Identificação e raridade', () => abrirIdentificacao(mesa,null,null,c=>regrasDaCarta(c,mesa.estado))),
         botao('Cartas estruturais', () => catalogoEstrutural(mesa,
             (origem, habilidade) => editarCarta(mesa, habilidade, { origem }))),
         botao('Regras de formação', () => abrirRegrasFormacao(mesa)),
         botao('Regras da Mão', () => abrirRegrasMao(mesa))));
     if (minha) painel.append(cardFicha(mesa, minha), botao('Minha árvore de habilidades', () => abrirArvore(mesa, minha.id)),
-        ...(minha.formacao_confirmada?[botao('Minha experiência', () => abrirExperiencia(mesa,minha.id)),botao('Comércio e mercadores', () => abrirComercio(mesa,minha.id))]:[]));
+        ...(minha.formacao_confirmada?[botao('Minha experiência', () => abrirExperiencia(mesa,minha.id)),botao('Comércio e mercadores', () => abrirComercio(mesa,minha.id)),botao('Identificar itens', () => abrirIdentificacao(mesa,minha.id,null,c=>regrasDaCarta(c,mesa.estado)))]:[]));
     else if (modelosPersonagem.length) painel.append(grupo('rpg9-acoes', ...modelosPersonagem.map(modelo =>
         botao('Criar a partir de ' + modelo.nome, () => editarFicha(mesa, { modelo })))));
 
@@ -366,6 +368,7 @@ function cartasDaFicha(mesa, ficha, podeEditar) {
     const peca = (carta, naMao, descartada = false) => {
         const linha = no('li');
         linha.append(botao(carta.nome, b => abrirCarta(mesa, carta.id, b, { voltar: () => abrirFicha(mesa, id) }), 'rpg9-link'));
+        if (carta.identificacao) linha.append(no('small',rotuloIdentificacao(carta)),botao('Identificar',()=>abrirIdentificacao(mesa,id,carta.id,c=>regrasDaCarta(c,mesa.estado))));
         if (carta.pa != null) linha.append(no('small', carta.pa + ' PA'));
         if (!carta.basica) linha.append(no('small', 'Nv. ' + nivelCarta(carta) + (nivelOk(carta) ? '' : ' · Nível insuficiente')));
         if (naMao && !prontas.has(carta.id)) linha.append(no('small', 'Pronta no próximo turno'));
@@ -909,6 +912,7 @@ export function visualDaCarta(carta, estado, { formato = carta.estrutural, regra
     const rotulos = grupo('rpg9-carta-visual-custos', ...(custo ? [linhaComSimbolo('◆', custo, 'strong')] : []),
         ...(!carta.basica && (!formato || formato === 'habilidade') ? [no('small', 'Nv. ' + nivelCarta(carta))] : []));
     interior.append(grupo('rpg9-carta-visual-topo', no('h3', carta.nome), rotulos));
+    if(carta.identificacao) interior.append(no('small',rotuloIdentificacao(carta)));
 
     const moldura = grupo('rpg9-carta-visual-imagem');
     if (carta.imagem) {
@@ -944,6 +948,7 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false, revelad
             return;
         }
         const dados = conteudoCarta(carta, mesa.estado);
+        if(carta.identificacao) dados.prepend(no('small',rotuloIdentificacao(carta)));
         const visual = visualDaCarta(carta, mesa.estado);
         visual.hidden = true;
         const opcoes = grupo('rpg9-acoes');
@@ -954,10 +959,11 @@ export function abrirCarta(mesa, id, controle, { voltar, editar = false, revelad
         });
         opcoes.append(alternar,botao('Imprimir / PDF',b => mesa.executar(b,() => imprimirCartas([carta], c => visualDaCarta(c, mesa.estado)))));
         if (mesa.estado.mestre && !carta.estrutural) opcoes.append(botao('Editar carta e acesso', () => editarCarta(mesa, carta)));
+        if (!carta.basica && !carta.estrutural && (mesa.estado.mestre || carta.identificacao)) opcoes.append(botao('Identificação',()=>abrirIdentificacao(mesa,null,id,c=>regrasDaCarta(c,mesa.estado))));
         if (mesa.estado.mestre && !carta.basica && !carta.estrutural && mesa.estado.invocacoes && mesa.estado.pode_agir_cena) {
             opcoes.append(botao('Configurar invocação', b => mesa.executar(b, () => configurarInvocacao(mesa, id))));
         }
-        if (mesa.estado.mestre && !carta.estrutural && carta.autor) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
+        if (mesa.estado.mestre && !carta.estrutural && carta.autor && !carta.identificacao) opcoes.append(botao(carta.guardada ? 'Atualizar modelo no banco' : 'Guardar no banco',
             () => guardarNoBanco(mesa, carta)));
         const conteudo = grupo('rpg9-pilha', opcoes, dados, visual, legendaDaCarta());
         if (reveladaPor) {
