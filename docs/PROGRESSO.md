@@ -876,7 +876,9 @@ Base conferida: main `f0f9996`, Pages com `rpg9.js?v=45` e CSS v31 (mesa.html id
 
 **Publicação.** [PR 65](https://github.com/ProfAllanIFBA/rpg-online/pull/65) incorporada em [33d85a6](https://github.com/ProfAllanIFBA/rpg-online/commit/33d85a6c7d8f8400f0133e05fbe797aa6edd165f). [GitHub Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52106134645) concluído, bytes de mesa.html, rpg9.js v52, rpg9-cena.js v36, rpg9-modo.js v67 e rpg9-mundo.js v1 idênticos. Após recarga no navegador autenticado do convidado, o painel Mundo mostrou só o relato do governo, Reputação mostrou +5 e Aliada, o Armazém exibiu 2/3, o diário mostrou Proteger a muralha 0/1 e o átrio não ofereceu a passagem. Retorno à Cena preservou o relato. Sem compra ou gasto de PA.
 
-**Pendências.** Administração pelo navegador autenticado do mestre, celular físico, troca real de sessão e cena, GURPS em execução e aprovação do proprietário. O piloto foi exercitado por RPC e consultado no site com o convidado. A Etapa 39 permanece planejada.
+**Retomada.** O [ensaio reversível de retomada](../supabase/tests/rpg9_38_retomada.sql) consultou outra cena aberta, criou e ativou uma sessão temporária e voltou à sessão e cena originais por RPC. O estado completo do mestre permaneceu idêntico nas consultas, e o convidado manteve o relato correto. A transação foi revertida.
+
+**Pendências.** Administração e troca de sessão pelo navegador autenticado do mestre, celular físico, GURPS em execução e aprovação do proprietário. O piloto foi exercitado por RPC e consultado no site com o convidado. A Etapa 39 permanece planejada.
 
 
 ## Quadro de etapas
