@@ -3,7 +3,7 @@
 ## 27/12/2026 — Etapa 38 · Decisões que modificam o mundo
 
 - **Cena → Mundo** reúne decisões manuais ou por diálogo, interação e missão, requisitos, efeitos persistentes, intervenções e histórico do mestre. O jogador vê os relatos liberados. Integração com reputação, comércio, diário, mapa, exploração e encontros.
-- [PR 65](https://github.com/ProfAllanIFBA/rpg-online/pull/65), duas migrações aplicadas e [Pages v52](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52106134645) conferido. Piloto no Laboratório, dois ramos testados, correção para o governo e reenvios concorrentes sem duplicação. Convidado autenticado conferiu o estado após recarga. Duas suítes da etapa e nove regressões passaram. [Controles, roteiro, limites e pendências](PROGRESSO.md#38--decisões-que-modificam-o-mundo--em-validação--27122026). Aguarda aprovação.
+- [PR 65](https://github.com/ProfAllanIFBA/rpg-online/pull/65), duas migrações aplicadas e [Pages v52](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52106134645) conferido. Piloto no Laboratório, dois ramos testados, correção para o governo e reenvios concorrentes sem duplicação. Convidado autenticado conferiu o estado após recarga. Passaram as suítes de decisões, integração e retomada de sessão por RPC e nove regressões. [Controles, roteiro, limites e pendências](PROGRESSO.md#38--decisões-que-modificam-o-mundo--em-validação--27122026). Aguarda aprovação.
 
 ## 25/12/2026 — Etapa 37 · Reputação, facções e relacionamentos
 
