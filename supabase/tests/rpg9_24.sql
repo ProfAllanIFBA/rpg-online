@@ -38,7 +38,7 @@ begin
     minuto:=rpg9.minuto_da_mesa(s.id);
     select max(minuto_chegada) into chegada from rpg9.viagens_mundi where sala_id=s.id;
     select id into strict a from rpg9.ambientes where cena_id=c.id and fundo='arco';
-    select id into strict b from rpg9.ambientes where cena_id=c.id and fundo='galeria';
+    select id into strict b from rpg9.ambientes where cena_id=c.id and nome='Galeria do vigia' and fundo='galeria';
     select id into strict z from rpg9.ambientes where cena_id=c.id and fundo='cripta';
     select id into strict ida from rpg9.saidas where cena_id=c.id and origem=a and destino=b;
     select id into strict volta from rpg9.saidas where cena_id=c.id and origem=b and destino=a;
