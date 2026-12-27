@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etapa 39 · Teste isolado da interface</title>
+<link rel="stylesheet" href="../rpg9.css?v=33">
+<style>
+body { background:#191917; color:#fff; margin:0; font:16px system-ui; }
+button, input, select { font:inherit }
+iframe { border:0; max-width:100%; height:780px; }
+</style>
+<body>
+<section id="rpg9">
+    <h2>Editor de eventos · Ensaio sem conexão ao banco</h2>
+    <p id="resultado" role="status">Executando…</p>
+    <dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { abrirFluxos } from '../rpg9-fluxos.js?v=1';
+const resultado = document.querySelector('#resultado');
+const dialogo = document.querySelector('dialog');
+const m = {id:'modelo',nome:'A passagem',ativo:true,revisao:1,grafo:{formato:1,blocos:[
+    {id:'inicio',tipo:'inicio',fonte:'manual',sim:'chave'},
+    {id:'chave',tipo:'item',alvo:'anel',sim:'abrir',nao:'teste'},
+    {id:'teste',tipo:'teste',texto:'Fechadura',pa:1,atributo:'A',nd:12,sim:'abrir',nao:'fim'},
+    {id:'abrir',tipo:'mensagem',texto:'A passagem se abre.',sim:'fim'},
+    {id:'fim',tipo:'fim'}
+]}};
+const d = {modelos:[m],execucoes:[],fichas:{f:'Visitante'},cartas:{anel:'Anel'},alvos:{},fontes:{},segredos:{},cenas:{}};
+let salvo;
+const mesa = {
+    estado:{mestre:true}, cenaId:1, dialogo,
+    abrirDialogo(t,p) { dialogo.replaceChildren(p); dialogo.showModal(); },
+    async rpc(n,{p_acao,p_dados}) {
+        if (!this.estado.mestre) return {execucoes:[{id:'x',situacao:'aberta',retorno:{},pedido:m.grafo.blocos[3]}]};
+        if (p_acao==='salvar') salvo=p_dados;
+        if (p_acao==='iniciar') d.execucoes=[{...m,id:p_dados.pedido,versao:1,ficha:'f',criada:Date.now(),faces:20,
+            passos:[{id:'inicio',tipo:'inicio',ramo:'sim'},{id:'chave',tipo:'item',ramo:'nao'}],atual:'teste',situacao:'aberta',retorno:{}}];
+        return d;
+    }
+};
+const assert = (ok,motivo)=>{ if (!ok) throw Error(motivo); };
+const quadro = ()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const texto = s=>dialogo.textContent.includes(s);
+async function clicar(nome) {
+    const b = [...dialogo.querySelectorAll('button')].find(e=>e.textContent===nome && !e.disabled);
+    assert(b,'Controle ausente · '+nome);
+    b.click();
+    await quadro();
+    assert(dialogo.scrollWidth <= dialogo.clientWidth+2,'Largura excedida · '+nome);
+}
+if (window === window.top) {
+    resultado.textContent = 'Testes com transporte simulado em duas larguras';
+    for (const largura of [390, 1100]) {
+        const tela = document.createElement('iframe');
+        tela.src = location.href;
+        tela.title = largura+' px';
+        tela.width = largura;
+        document.body.append(tela);
+    }
+} else try {
+    await abrirFluxos(mesa);
+    await clicar('Editar');
+    assert(dialogo.querySelectorAll('path').length===6,'Conexões');
+    await clicar('Validar e testar');
+    for (const nome of ['Seguir','Não','Sucesso','Seguir']) {
+        const op = [...dialogo.querySelectorAll('button')].find(b=>b.textContent===nome&&!b.disabled);
+        assert(op,'Faltou saída '+nome);
+        await clicar(nome);
+    }
+    assert(texto('Encerrar evento'),'Ensaio');
+    await clicar('Voltar à edição');
+    await clicar('Voltar');
+    await clicar('Duplicar');
+    await clicar('Salvar rascunho');
+    assert(salvo.id!==m.id&&salvo.revisao===0,'Duplicação');
+    await clicar('Novo evento');
+    await clicar('Adicionar bloco');
+    await clicar('Salvar rascunho');
+    assert(salvo.grafo.blocos[2].sim==='fim','Inserção');
+    dialogo.querySelector('[aria-label=Personagem]').value='f';
+    await clicar('Iniciar');
+    assert(texto('Caminho percorrido')&&dialogo.querySelectorAll('.percorrido').length===2,'Execução');
+    mesa.estado.mestre=false;
+    await abrirFluxos(mesa);
+    assert(texto('Continuar')&&!texto('Modelos desta cena'),'Jogador');
+    mesa.estado.mestre=true;
+    await abrirFluxos(mesa);
+    await clicar('Editar');
+    resultado.textContent='Passou em '+innerWidth+' px · conexões, ensaio, duplicação, criação, execução e jogador.';
+    dialogo.prepend(resultado);
+} catch(e) {
+    resultado.textContent='Falhou em '+innerWidth+' px · '+e.message;
+    if (dialogo.open) dialogo.prepend(resultado);
+}
+</script>
+</body></html>

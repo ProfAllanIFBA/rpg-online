@@ -1353,3 +1353,46 @@ body.mesa-com-painel {
 .rpg9-arvore-no details { min-width:0; }
 .rpg9-arvore-no summary { cursor:pointer; }
 .rpg9-arvore-escolhas { display:grid; gap:.25rem; max-height:14rem; overflow:auto; border:1px solid currentColor; padding:.5rem; border-radius:.4rem; }
+
+/* Etapa 39 · Diagrama da autoria e da execução. O mapa rola dentro da janela. */
+#rpg9 .rpg9-dialogo:has(.fluxo-grade) { width:min(1160px,calc(100% - 16px)); }
+.fluxos, .fluxos .rpg9-pilha, .fluxos .rpg9-acoes, .fluxos .rpg9-campo { min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.fluxos select, .fluxos input, .fluxos textarea { width:100%; min-width:0; box-sizing:border-box; }
+.fluxos .rpg9-acoes { align-items:end; }
+.fluxos .rpg9-acoes .rpg9-campo { flex:1 1 180px; }
+.fluxos .rpg9-aviso:empty { display:none; }
+.fluxo-grade { display:grid; grid-template-columns:minmax(0,1fr) minmax(245px,34%); align-items:start; gap:16px; }
+.fluxo-tela {
+    height:clamp(300px,54dvh,690px); overflow:auto; overscroll-behavior:contain;
+    border:1px solid var(--rpg9-borda); border-radius:10px;
+    background:radial-gradient(var(--rpg9-borda) .9px,transparent 1px) center / 18px 18px;
+}
+.fluxo-folha { position:relative; margin:auto; overflow:hidden; }
+.fluxo-mapa { position:absolute; inset:0; transform-origin:0 0; }
+.fluxo-mapa svg { pointer-events:none; overflow:visible; }
+.fluxo-mapa path { stroke:var(--rpg9-suave); stroke-width:2; fill:none; stroke-linejoin:round; }
+.fluxo-mapa .nao { stroke-dasharray:6 4; }
+.fluxo-mapa .percorrido { stroke:#31ae94; stroke-width:4; }
+.fluxo-no {
+    position:absolute; width:216px; height:108px; box-sizing:border-box; border-radius:10px;
+    background:var(--rpg9-bloco); border:2px solid var(--rpg9-borda); overflow:hidden;
+}
+.fluxo-no.visitado { border-color:#31ae94; }
+.fluxo-no.atual { outline:3px solid var(--rpg9-dourado); outline-offset:2px; }
+#rpg9 .fluxo-no button {
+    background:var(--rpg9-bloco); color:var(--rpg9-texto); border:0; border-radius:0; padding:4px 9px;
+    opacity:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
+}
+#rpg9 .fluxo-no .fluxo-cab { display:grid; width:100%; height:66px; align-content:center; gap:4px; text-align:left; }
+.fluxo-cab > * { overflow:hidden; text-overflow:ellipsis; }
+.fluxo-cab span { color:var(--rpg9-suave); font-size:.86rem; }
+.fluxo-saidas { display:flex; border-top:1px solid var(--rpg9-borda); }
+#rpg9 .fluxo-no .fluxo-porta { flex:1; font-size:.85rem; color:var(--rpg9-dourado); }
+#rpg9 .fluxo-no .fluxo-porta + button { border-left:1px solid var(--rpg9-borda); }
+#rpg9 .fluxo-no .marcada { background:var(--rpg9-dourado); color:var(--rpg9-fundo); }
+#rpg9 .fluxo-no .falta::before { content:'+ '; }
+.fluxo-historico { margin:0; padding-inline-start:1.6rem; }
+@media (max-width:760px) {
+    .fluxo-grade { grid-template-columns:minmax(0,1fr); }
+    .fluxo-tela { height:36dvh; min-height:215px; }
+}
