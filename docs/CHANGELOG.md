@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 27/12/2026 — Etapa 39 · Editor visual de eventos
+
+- **Cena → Eventos** permite montar fluxogramas, conectar blocos, ensaiar caminhos e acompanhar execuções independentes. Início manual ou por interação, diálogo e missão. Teste com dado da mesa, escolhas, descobertas, recompensas, condições, reservas, cenas e estado do mundo. Pausa, arbitragem, retomada e cancelamento pelo mestre.
+- [PR 68](https://github.com/ProfAllanIFBA/rpg-online/pull/68) na main, duas migrações aplicadas, validação de ciclos, referências, sigilo e entregas únicas. Três suítes SQL reversíveis, onze regressões, reenvio sobreposto e ensaio visual em duas larguras passaram. Pages v53 conferido pelo convidado. **Baú das marés · 39** retomado na escolha sem chave. [Controles, roteiro, decisões e pendências](PROGRESSO.md#39--editor-visual-de-eventos--em-validação--27122026). Aguarda aprovação.
+
 ## 27/12/2026 — Etapa 38 · Decisões que modificam o mundo
 
 - **Cena → Mundo** reúne decisões manuais ou por diálogo, interação e missão, requisitos, efeitos persistentes, intervenções e histórico do mestre. O jogador vê os relatos liberados. Integração com reputação, comércio, diário, mapa, exploração e encontros.
