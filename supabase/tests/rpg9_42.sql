@@ -223,6 +223,25 @@ begin
   assert (select (estado='confirmado')=maximo from rpg9.propostas_encontros where sala_id=s.id and id=res);
   perform public.rpg9_encontros(s.id,c.id,'confirmar',jsonb_build_object('id',res));
   assert (select estado='confirmado' and mensagem_id is not null from rpg9.propostas_encontros where sala_id=s.id and id=res);
+  -- Sem a chave, o motor deve aguardar a escolha narrativa até em Máximo.
+  begin
+   delete from rpg9.vinculos where ficha_id=f.id and carta_id=chave and sala_id=s.id;
+   p:=gen_random_uuid();
+   perform public.rpg9_fluxos(s.id,c.id,'iniciar',jsonb_build_object('id',m.id,'revisao',m.revisao,'pedido',p,'ficha',f.id));
+   perform public.rpg9_fluxos(s.id,c.id,'responder',jsonb_build_object('id',p,'revisao',
+    (select revisao from rpg9.fluxo_execucoes where id=p),'resposta','continuar'));
+   select * into strict x from rpg9.fluxo_execucoes where id=p;
+   assert (x.situacao='pausada')=(modo='manual');
+   if x.situacao='pausada' then
+    perform public.rpg9_fluxos(s.id,c.id,'retomar',jsonb_build_object('id',p,'revisao',x.revisao));
+   end if;
+   select * into strict x from rpg9.fluxo_execucoes where id=p;
+   assert x.atual='tentar' and x.situacao='aberta';
+   perform public.rpg9_fluxos(s.id,c.id,'responder',jsonb_build_object('id',p,'revisao',x.revisao,'resposta','nao'));
+   assert (select situacao='concluida' from rpg9.fluxo_execucoes where id=p);
+   assert not exists(select from rpg9.vinculos where ficha_id=f.id and carta_id=premio);
+   raise sqlstate 'X4201';
+  exception when sqlstate 'X4201' then null; end;
   -- Fluxo de Maré A, ramo com chave.
   p:=gen_random_uuid(); pedido:=jsonb_build_object('id',m.id,'revisao',m.revisao,'pedido',p,'ficha',f.id);
   perform public.rpg9_fluxos(s.id,c.id,'iniciar',pedido);
@@ -266,5 +285,20 @@ begin
  exception when sqlstate 'X4200' then null;
  end;
  end loop;
+ -- Projeções dos outros modos sob reversão, sem criar novas salas.
+ <<outro_modo>>
+ declare atual text;
+ begin
+ foreach atual in array array['generico','gurps'] loop
+ begin
+  update public.salas set modo=outro_modo.atual where id=s.id;
+  set local role authenticated;
+  e:=public.estado_da_mesa(s.id);
+  assert e->>'modo'=atual and not (e?'automacao');
+  begin perform public.rpg9_operar(s.id,'automacao_configurar',ctx); raise assert_failure; exception when raise_exception then null; end;
+  raise sqlstate 'X4200';
+ exception when sqlstate 'X4200' then null; end;
+ end loop;
+ end outro_modo;
 end $piloto$;
 rollback;

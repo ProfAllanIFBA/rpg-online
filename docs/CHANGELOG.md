@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 28/12/2026 — Etapa 42 · Automação configurável da mesa
+
+- Em **Cena → Direção do mestre → Automação**, o mestre pode escolher Manual (conferir e decidir), Híbrido (revisar propostas) ou Máximo (executar o que estiver autorizado e completo). As campanhas começam no procedimento original. Carta prevalece sobre cena e cena sobre mesa. Em cada escopo, o mecanismo prevalece sobre o padrão local. **Herdar** remove a escolha.
+- A migração `20261228091934_rpg9_automacao_mesa` foi aplicada no Supabase. O motor usa revisões, fila privada com RLS e decisões vinculadas à origem, preservando o dado, o custo e o contexto de ações iniciadas. O mestre conserva a arbitragem, o improviso e os ajustes manuais. Comando explícito para cada atuação de NPC. Sem polling adicional.
+- [PR 74](https://github.com/ProfAllanIFBA/rpg-online/pull/74) e [PR 75](https://github.com/ProfAllanIFBA/rpg-online/pull/75) incorporados. Pages v57 conferido em dez arquivos. Passaram a comparação nos três níveis no Laboratório, 14 regressões SQL, verificações de concorrência, isolamento, persistência entre conexões e os ensaios de interface em 390 e 1363 px. O convidado reconectou após um tempo limite inicial. A entrada e a troca de cena passaram a agrupar leituras.
+- **Em validação**. Faltam a partida simultânea no navegador com mestre e convidado, a conferência em aparelho físico e a observação sob carga. [Controles, resultados, limites e roteiro](PROGRESSO.md#42--automação-configurável-da-mesa--em-validação--28122026). Sem aprovação do proprietário. Etapa 43 não iniciada.
+
 ## 27/12/2026 — Etapa 41 · Painel de direção do mestre
 
 - **Cena → Direção do mestre** reúne elenco e ficha completa, pendências, testes, turnos, relógio, diálogos, eventos, missões, recompensas, segredos e navegação. Seções recolhíveis e ordenáveis; mapa/chat acessíveis. Funcionalidade exclusiva do mestre RPG 9, sem novas regras, RPCs, migrações ou polling.
