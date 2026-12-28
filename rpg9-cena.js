@@ -1,4 +1,4 @@
-import { PainelDirecao } from "./rpg9-direcao.js?v=2";
+import { PainelDirecao } from "./rpg9-direcao.js?v=3";
 import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=1";
 import { montarChefes } from './rpg9-chefes.js?v=2';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';

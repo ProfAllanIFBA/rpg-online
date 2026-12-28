@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaio · Intervenção rápida</title>
+<link rel="stylesheet" href="../rpg9.css?v=36">
+<section id="rpg9">
+<p id="resultado" role="status">Executando…</p>
+<section class="rpg9-ficha-visual" id="ficha"></section>
+<dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { painelIntervencao, podeIntervir } from '../rpg9-intervencao.js?v=1';
+import { opcoesDoAvatar } from '../rpg9-ficha-jogo.js?v=30';
+import { MesaCampanha } from '../rpg9.js?v=58';
+const assert=(x,t)=>{if(!x)throw Error(t);};
+const id=()=>crypto.randomUUID(), f=id(), c=id(), s=id(), mestre=id(), dono=id(), carta=id();
+const ficha={id:f,nome:'Explorador',tipo:'jogador',dono_id:dono,na_cena:true,formacao_confirmada:true,pa:0,pa_turno:2,
+ revisao:5,forcas:Object.fromEntries(['FV','FM','FE'].map(x=>[x,{atual:4,maximo:8}])),
+ atributos:{F:1,A:1,V:1,I:1,P:1,D:1,E:1,C:1,S:1},atuais:{P:2},mao:[],monte:[],descarte:[],cartas:[],estoque:{}};
+const cmd=[], e={modo:'rpg9',mestre:true,eu:mestre,fichas:[ficha],cena_acoes:1,turno:3,faces_dado:7,sessao_ativa_id:s,pode_agir_cena:true,
+ cartas:[{id:carta,nome:'Névoa',uso:{consequencia:{titulo:'Cegueira',duracao:4,ajustes:{modificador:{P:-2}},restricoes:{movimento:true}}},revisao:1}],
+ estruturas:[],efeitos:[],jogadores:[{id:dono,nome:'Convidado'}],defesas_pendentes:[],testes_pendentes:[]};
+const mesa=Object.assign(Object.create(MesaCampanha.prototype),{
+ estado:e,cenaId:c,sala:s,dialogo:document.querySelector('dialog'),fichaJogo:document.querySelector('#ficha'),
+ sistema:{abrirFichaDeJogo:(_,id,secao)=>cmd.push(['abrir',id,secao]),consultarCarta(){}},
+ async operar(a,d){cmd.push([a,d]);return {aplicado:true};},informar(){},async rpc(){return {historico:[]};}
+});
+const botao=(r,t)=>[...r.querySelectorAll('button')].find(b=>b.textContent===t);
+const espera=()=>new Promise(resolve=>setTimeout(resolve,30));
+const campo=(t)=>mesa.dialogo.querySelector('[aria-label="'+t+'"]');
+const preencher=(t,v)=>{const x=campo(t);assert(x,'Campo '+t);x.value=v;x.dispatchEvent(new Event('change',{bubbles:true}));};
+const enviar=async (rotulo)=>{const b=botao(mesa.dialogo,rotulo);assert(b,'Botão '+rotulo);b.click();await espera();
+ assert(!mesa.dialogo.open,'Formulário não concluiu: '+rotulo+' · '+mesa.dialogo.querySelector('.rpg9-aviso')?.textContent);};
+try {
+ assert(podeIntervir(mesa,ficha),'Mestre autorizado');
+ mesa.fichaJogo.append(painelIntervencao(mesa,ficha));
+ botao(mesa.fichaJogo,'Reservas e PA').click(); preencher('Força Vital · FV',3); preencher('PA bruto · PA',1);
+ await enviar('Registrar ajuste');
+ assert(cmd.at(-1)[1].operacao==='valores'&&cmd.at(-1)[1].dados.forcas.FV===3&&cmd.at(-1)[1].dados.pa===1,'reservas');
+ botao(mesa.fichaJogo,'Aplicar efeito ou condição').click();
+ preencher('Referência','2'); await enviar('Aplicar diretamente');
+ let d=cmd.at(-1)[1];assert(d.operacao==='aplicar'&&d.dados.carta_modelo===carta&&d.dados.duracao===4&&d.dados.ajustes.modificador.P===-2,'consequência da carta');
+ botao(mesa.fichaJogo,'Solicitar teste / resistência').click();preencher('Nome do teste','Resistência'); await enviar('Enviar ao chat');
+ assert(cmd.at(-1)[1].operacao==='teste'&&cmd.at(-1)[1].ficha_id===f,'teste direcionado');
+ botao(mesa.fichaJogo,'Rolagem avulsa').click();await enviar('Rolar d7');
+ assert(cmd.at(-1)[1].dados.faces_esperadas===7,'dado configurável');
+ botao(mesa.fichaJogo,'Vínculos estruturais').click();await enviar('Autorizar vínculos');
+ assert(cmd.at(-1)[1].operacao==='vinculos','vínculos');
+ botao(mesa.fichaJogo,'Usar carta / habilidade · Normal').click();
+ assert(cmd.at(-1)[2]==='acoes','normal separado');
+ const menu=opcoesDoAvatar(mesa,{id:f},secao=>cmd.push(['menu',secao]),()=>{});
+ botao(menu,'Intervenção rápida').click();assert(cmd.at(-1)[1]==='intervencao','atalho avatar');
+ for(const modo of ['manual','hibrido','maximo']) {e.automacao={nivel:modo};assert(podeIntervir(mesa,ficha),'modo '+modo);}
+ e.mestre=false;e.eu=dono;
+ assert(!painelIntervencao(mesa,ficha)&&!botao(opcoesDoAvatar(mesa,{id:f},()=>{},()=>{}),'Intervenção rápida'),'convidado sem controles');
+ e.mestre=true;e.eu=mestre;e.pode_agir_cena=false;assert(!painelIntervencao(mesa,ficha),'consulta não executável');
+ e.pode_agir_cena=true;
+ assert(document.documentElement.scrollWidth<=innerWidth+2,'transbordamento horizontal');
+ document.querySelector('#resultado').textContent='OK: formulários, alvo, referência, dado, autorização, modos e navegação';
+} catch(erro) {document.querySelector('#resultado').textContent='FALHA: '+erro.message; console.error(erro);}
+</script>

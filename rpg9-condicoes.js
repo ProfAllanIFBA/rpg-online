@@ -199,7 +199,7 @@ export function motivoRestricao(ficha, acao, carta, aparo = false, ignorar = nul
     return motivos.length ? 'Bloqueado por ' + [...new Set(motivos.map(e => e.titulo ?? 'Condição ativa'))].join(', ') + '.' : '';
 }
 
-export function condicoesNaFicha(mesa, ficha, voltar) {
+export function condicoesNaFicha(mesa, ficha, voltar, enviarIntervencao) {
     if (!ficha.restricoes_ativas?.length && !ficha.escapes_ativos?.length) return null;
     const estado = mesa.estado;
     const painel = grupo('rpg9-pilha');
@@ -238,10 +238,11 @@ export function condicoesNaFicha(mesa, ficha, voltar) {
             no('small', 'Vale para uma execução nesta cena e neste turno. Os custos da ação continuam valendo.')],
         'Autorizar uma vez', async () => {
             const item = opcoes[Number(acao.value)];
-            await mesa.operar('autorizar_excecao', {
+            const pedido = {
                 ficha_id: ficha.id, acao: item.acao, carta_id: item.carta?.id ?? null,
                 cena_id: cena, sessao_id: estado.sessao_ativa_id ?? null, turno: estado.turno
-            });
+            };
+            await (enviarIntervencao ? enviarIntervencao(pedido) : mesa.operar('autorizar_excecao', pedido));
             mesa.informar('Exceção autorizada para ' + ficha.nome + '.');
         });
     }));

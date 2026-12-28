@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=40';
+import { CenaRpg9 } from './rpg9-cena.js?v=41';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -314,7 +314,19 @@ export class MesaCampanha {
 
     async operar(acao, dados) {
         if (this.trocaPendente) throw new Error('Aguarde a abertura da cena.');
-        const resultado = await this.rpc(this.estado.modo === 'rpg9' ? 'rpg9_operar' : 'mesa_operar', { p_acao: acao, p_dados: dados ?? {} });
+        const consulta = this.consultaFichaJogo;
+        // Somente o uso explícito pela ficha de jogo do mestre entra no registro da Etapa 43.
+        // A operação interna conserva integralmente os argumentos e o fluxo normal de uso.
+        const rapido = acao === 'usar_cartas' && this.estado.modo === 'rpg9' && this.estado.mestre
+            && consulta?.id === dados?.ficha_id && ['acoes','preparo'].includes(consulta.secao)
+            && this.estado.pode_agir_cena !== false && this.sessaoConsultada === undefined;
+        const assinatura = rapido ? JSON.stringify(dados) : null;
+        if (rapido && this.intervencaoUso?.assinatura !== assinatura)
+            this.intervencaoUso = { assinatura, id:crypto.randomUUID() };
+        const pedido = rapido ? { pedido: this.intervencaoUso.id, operacao:'usar', ficha_id:dados.ficha_id, revisao:dados.revisao,
+            cena_id:this.cenaId??null,sessao_id:this.estado.sessao_ativa_id??null,cena_acoes:this.estado.cena_acoes,turno:this.estado.turno,dados } : dados;
+        const resultado = await this.rpc(this.estado.modo === 'rpg9' ? 'rpg9_operar' : 'mesa_operar', { p_acao: rapido?'intervencao_rapida':acao, p_dados: pedido ?? {} });
+        if (rapido) this.intervencaoUso = null;
         if (resultado.evento) {
             this.mostrarEvento(resultado.evento);
             this.informar(resultado.evento.conteudo?.split('\nDetalhes da jogada\n')[0]);

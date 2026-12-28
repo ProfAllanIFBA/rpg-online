@@ -223,7 +223,7 @@ export class PainelDirecao {
             carta.classList.toggle('rpg9-direcao-critico', Boolean(critico));
             carta.setAttribute('aria-label', 'Abrir ficha de ' + f.nome);
             lista.append(grupo('rpg9-pilha rpg9-direcao-ficha', carta,
-                grupo('rpg9-acoes', botao('Cartas e habilidades', () => mesa.sistema.abrirFichaDeJogo(mesa, f.id, 'acoes')),
+                grupo('rpg9-acoes', ...(e.pode_agir_cena!==false?[botao('Intervenção rápida',()=>mesa.sistema.abrirFichaDeJogo(mesa,f.id,'intervencao'))]:[]), botao('Cartas e habilidades', () => mesa.sistema.abrirFichaDeJogo(mesa, f.id, 'acoes')),
                     botao('Inventário e equipamentos', () => mesa.sistema.abrirMao(mesa, f.id)))));
         }
         this.corpo.append(fichas.length ? lista : textoVazio('Nenhum integrante nesta cena.'));
