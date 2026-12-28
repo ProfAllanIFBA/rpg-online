@@ -19,9 +19,9 @@
     <dialog class="rpg9-dialogo"></dialog>
 </section>
 <script type="module">
-import { PainelDirecao } from '../rpg9-direcao.js?v=1';
-import { MesaCampanha } from '../rpg9.js?v=55';
-import { sistema } from '../rpg9-modo.js?v=69';
+import { PainelDirecao } from '../rpg9-direcao.js?v=2';
+import { MesaCampanha } from '../rpg9.js?v=56';
+import { sistema } from '../rpg9-modo.js?v=70';
 import { DiarioRpg9 } from '../rpg9-diario.js?v=2';
 import { SegredosRpg9 } from '../rpg9-segredos.js?v=2';
 import { DialogosRpg9 } from '../rpg9-dialogos.js?v=2';
@@ -149,10 +149,30 @@ try {
     direcao.organizacao.querySelector('[aria-label="Mover seção para a direita"]').click();
     conferir(JSON.parse(localStorage.getItem('rpg9-direcao:mestre')).ordem[1]==='elenco','Preferência de ordem');
     conferir(document.documentElement.scrollWidth<=window.innerWidth+2,'Rolagem horizontal');
+    // Etapa 42 · transporte simulado. Editar e abrir controles não escreve no servidor.
+    const carta42=id(), tarefa=id();
+    mesa.estado={...estado,cartas:[{id:carta42,nome:'Golpe desarmado'}],automacao:{revisao:3,
+        regras:{mesa:'hibrido',['cena:'+c]:'maximo',['carta:'+carta42+'/dano']:'manual'},
+        acoes:[{nome:'Golpe',personagem:'Sentinela',revisao:1,custo:{PA:1},potencia:2,niveis:{dano:'manual'}}],
+        fila:[{id:tarefa,nivel:'hibrido',revisao:2,titulo:'Farol',mecanismo:'missao',sugestao:'Progresso 0 → 1'}]}};
+    const envios=comandos.length;
+    await secao('Automação');
+    const alterar=(nome,valor)=>{
+        const seletor=direcao.corpo.querySelector('[aria-label="'+nome+'"]');
+        seletor.value=valor;seletor.dispatchEvent(new Event('change'));
+    };
+    conferir(direcao.resumo.textContent.includes('Máximo') && direcao.corpo.textContent.includes('Dano · Manual'),'Exceções e contexto da ação');
+    alterar('Aplicar a','carta');alterar('Mecanismo','dano');alterar('Nível','herdar');
+    conferir(direcao.corpo.textContent.includes('Manual → Máximo') && envios===comandos.length,'Prévia local de herança');
+    await clicar('Salvar automação');
+    conferir(comandos.some(([a,d])=>a==='automacao_configurar'&&d.carta===carta42&&d.cena_id===c&&d.revisao===3&&d.nivel==='herdar'),'Edição');
+    await clicar('Confirmar');
+    conferir(comandos.some(([a,d])=>a==='automacao_decidir'&&d.id===tarefa&&d.decisao==='confirmar'&&!d.sugestao),'Confirmação sem comando arbitrário');
+    conferir(direcao.corpo.scrollWidth<=direcao.corpo.clientWidth+2,'Largura da automação');
     mesa.estado={...estado,mestre:false};direcao.atualizar();
     conferir(direcao.painel.hidden&&!direcao.corpo.childElementCount&&!direcao.nav.childElementCount,'Perda de mestria');
     conferir(!direcao.painel.contains(cena.resultados)&&cena.painel.contains(cena.resultados),'Controles originais restaurados');
-    resultado.textContent='OK · Cliques nos botões (sem edição de campos): '+JSON.stringify(medidas);
+    resultado.textContent='OK · Automação 42 e direção 41 · Cliques nos botões (sem edição de campos): '+JSON.stringify(medidas);
 } catch(erro){resultado.textContent='ERRO: '+erro.message;throw erro;}
 </script>
 </html>

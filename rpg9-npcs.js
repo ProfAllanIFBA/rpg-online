@@ -1,3 +1,4 @@
+import { nivelVisivel } from './rpg9-automacao.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, seletor } from './rpg9-ui.js?v=8';
 
 function local(mesa, ficha) {
@@ -99,9 +100,30 @@ export function painelNpcs(mesa) {
         comandos.append(botao('Desativar', b => mesa.executar(b, () => mesa.operar('configurar_npc', {
             ...dados, ...ficha.comportamento, revisao: ficha.revisao, ativo: false
         }))), botao('Nova sugestão', () => atualizar(true)));
+        const politica = mesa.estado.automacao;
+        const niveis = ficha.comportamento.regras.map(r =>
+            nivelVisivel(politica?.regras ?? {},mesa.cenaId,'npc',r.carta_id));
         const sugestao = no('div','Consultando ações disponíveis…');
+        if (niveis.includes('maximo')) {
+            const pedidoAtuacao = { ...dados, revisao:ficha.revisao, turno:mesa.estado.turno, politica:politica.revisao };
+            comandos.prepend(botao('Executar comportamento', b => mesa.executar(b, async () => {
+                const r = await mesa.operar('automacao_npc', pedidoAtuacao);
+                if (r.arbitrar) {
+                    mesa.informar('Confira a regra do NPC e escolha a ação ou o alvo na sugestão.');
+                    atualizar(true);
+                }
+            }), 'rpg9-primario'));
+        }
         sugestao.setAttribute('aria-live','polite');
         elemento.append(sugestao);
+        if (niveis.length && niveis.every(n => n === 'manual') && !forcar) {
+            sugestao.textContent = 'Manual · escolha a ação na ficha ou solicite uma sugestão.';
+            return;
+        }
+        if (niveis.length && niveis.every(n => n === 'maximo') && !forcar) {
+            sugestao.textContent = 'Máximo · uma atuação por comando. Para intervir antes, peça uma sugestão.';
+            return;
+        }
         mesa.rpc('rpg9_operar',{ p_acao: 'sugerir_npc', p_dados: dados }).then(r => {
             if (pedido === geracao) sugestao.replaceChildren(controlesDaSugestao(mesa,r));
         }).catch(e => { if (pedido === geracao) sugestao.textContent = e.message; });

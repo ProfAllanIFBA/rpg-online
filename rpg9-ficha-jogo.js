@@ -11,7 +11,7 @@ import { acoesDaFicha } from './rpg9-jogadas.js?v=52';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
 import { situacaoFicha } from './rpg9-aventura.js?v=28';
-import { mostrarDefesas } from './rpg9-defesas.js?v=20';
+import { mostrarDefesas } from './rpg9-defesas.js?v=21';
 import { testesNoChat } from './rpg9-testes-direcionados.js?v=18';
 
 function fichaAutorizada(mesa, id) {

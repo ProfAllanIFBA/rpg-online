@@ -10,9 +10,9 @@ import { atualizarBarra } from './rpg9-combate.js?v=21';
 import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=24';
 import { mensagemDeJogo } from './rpg9-resistencia.js?v=18';
 import { objetosDaCena } from './rpg9-objetos.js?v=6';
-import { painelNpcs } from './rpg9-npcs.js?v=2';
+import { painelNpcs } from './rpg9-npcs.js?v=3';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
-import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=28';
+import { abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=29';
 import { regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=53';
 import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=52';
 import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=14';
@@ -23,7 +23,7 @@ import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } f
 
 import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=18';
 
-import { mostrarDefesas } from './rpg9-defesas.js?v=20';
+import { mostrarDefesas } from './rpg9-defesas.js?v=21';
 
 function pendenciasNoChat(mesa, destino, consulta) {
     if (!destino.firstElementChild) destino.append(no('section'), no('section'), no('section'));
