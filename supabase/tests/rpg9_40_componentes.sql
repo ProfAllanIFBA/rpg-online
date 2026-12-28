@@ -52,5 +52,13 @@ begin
  begin perform public.rpg9_ler_anexo(s.id,a); assert false; exception when insufficient_privilege then null; end;
  begin perform public.rpg9_ler_anexo(s.id,b); assert false; exception when no_data_found or insufficient_privilege then null; end;
  reset role;
+ perform set_config('request.jwt.claim.sub',s.mestre_id::text,true);
+ perform public.rpg9_operar(s.id,'editar_cena',jsonb_build_object('id',nova,'revisao',1,'nome','Q40 · Etapa 24 · Sob a fortaleza',
+   'estado','aberta','fichas',(select jsonb_agg(ficha_id) from rpg9.elenco where cena_id=nova)));
+ assert exists(select from rpg9.chefes h join rpg9.comportamentos_npc n using(ficha_id)
+   where h.cena_id=nova and h.revisao=1 and h.atual=1 and n.regras#>>'{0,carta_id}'=h.fases#>>'{0,sugestoes,0}');
+ delete from rpg9.ambientacao_arquivos where id=b;
+ assert not exists(select from rpg9.aventura_arquivos where id=b);
+ assert public.rpg9_biblioteca(s.id,'exportar',m)=pacote;
 end $partes$;
 rollback;
