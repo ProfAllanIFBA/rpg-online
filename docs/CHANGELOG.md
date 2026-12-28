@@ -3,7 +3,7 @@
 ## 27/12/2026 — Etapa 41 · Painel de direção do mestre
 
 - **Cena → Direção do mestre** reúne elenco e ficha completa, pendências, testes, turnos, relógio, diálogos, eventos, missões, recompensas, segredos e navegação. Seções recolhíveis e ordenáveis; mapa/chat acessíveis. Funcionalidade exclusiva do mestre RPG 9, sem novas regras, RPCs, migrações ou polling.
-- Suíte 41 reversível no Supabase com a instância Maré A e a ficha existente do convidado; testes de permissões, reenvio, troca de cenas e isolamento. Regressões e limites no [progresso](PROGRESSO.md#41--painel-de-direção-do-mestre--em-validação--27122026). Aguarda confirmação do proprietário.
+- Suíte 41 reversível no Supabase com a instância Maré A e a ficha existente do convidado; testes de permissões, reenvio, troca de cenas e isolamento. [PR 72](https://github.com/ProfAllanIFBA/rpg-online/pull/72) incorporado, Pages v55 conferido (12 arquivos idênticos). Ensaio dos componentes publicado passou em Chrome desktop; convidado autenticado reconectou à cena sem painel administrativo. Medidas de cliques, regressões, roteiro e limites no [progresso](PROGRESSO.md#41--painel-de-direção-do-mestre--em-validação--27122026). Sessão autenticada do mestre em Maré A, celular, outros modos e aprovação pendentes.
 
 ## 27/12/2026 — Etapa 40 · Biblioteca de aventuras reutilizáveis
 
