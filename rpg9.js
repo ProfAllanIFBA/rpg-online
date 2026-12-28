@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=38';
+import { CenaRpg9 } from './rpg9-cena.js?v=39';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -112,6 +112,7 @@ export class MesaCampanha {
         if (this.dialogo.open) this.dialogo.close();
         const anterior = this.cenaId;
         this.trocaPendente = true;
+        this.cena.direcao?.atualizar();
         this.sistema.fecharCartaDeJogo?.(this);
         this.sistema.fecharFichaDeJogo?.(this);
         try {
@@ -134,6 +135,7 @@ export class MesaCampanha {
             this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
         } finally {
             this.trocaPendente = false;
+            this.cena.direcao?.atualizar(true);
             const proxima = this.proximaCena;
             this.proximaCena = undefined;
             if (proxima !== undefined && proxima !== this.cenaId) await this.trocarCena(proxima);

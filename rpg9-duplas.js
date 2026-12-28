@@ -118,6 +118,7 @@ export function montarDuplas(cena) {
     const mesa = cena.mesa;
     const painel = grupo('rpg9-pilha');
     cena.palco.before(painel);
+    cena.pendenciasDuplas = painel;
     const abrir = () => {
         const e = mesa.estado;
         const menu = grupo('rpg9-pilha', comando(mesa, 'Propor técnica', () => propor(mesa)));

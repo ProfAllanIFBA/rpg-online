@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 27/12/2026 — Etapa 41 · Painel de direção do mestre
+
+- **Cena → Direção do mestre** reúne elenco e ficha completa, pendências, testes, turnos, relógio, diálogos, eventos, missões, recompensas, segredos e navegação. Seções recolhíveis e ordenáveis; mapa/chat acessíveis. Funcionalidade exclusiva do mestre RPG 9, sem novas regras, RPCs, migrações ou polling.
+- Suíte 41 reversível no Supabase com a instância Maré A e a ficha existente do convidado; testes de permissões, reenvio, troca de cenas e isolamento. Regressões e limites no [progresso](PROGRESSO.md#41--painel-de-direção-do-mestre--em-validação--27122026). Aguarda confirmação do proprietário.
+
 ## 27/12/2026 — Etapa 40 · Biblioteca de aventuras reutilizáveis
 
 - **Cena → Aventuras** permite ao mestre montar, organizar, revisar, duplicar, exportar e importar modelos privados. Arquivo v1 com verificação de integridade, dependências, prévia transacional, resolução de conflitos por prefixo e cópias independentes na sessão ativa.

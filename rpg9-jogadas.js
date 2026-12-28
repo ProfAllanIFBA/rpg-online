@@ -1,4 +1,4 @@
-import { prepararTatica } from './rpg9-tatica.js?v=1';
+import { prepararTatica } from './rpg9-tatica.js?v=2';
 import { lembrarAcao } from './rpg9-combate.js?v=21';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=18';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
@@ -665,7 +665,7 @@ export function criarTeste(mesa, { base, preparar = false } = {}) {
     });
 }
 
-function mostrarTeste(mesa, teste) {
+export function mostrarTeste(mesa, teste) {
     const { mestre, eu, vez } = mesa.estado;
     const aberto = teste.situacao === 'aberto';
     const testePendente = testeDirecionadoPendente(mesa.estado);
