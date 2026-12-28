@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 27/12/2026 — Etapa 40 · Biblioteca de aventuras reutilizáveis
+
+- **Cena → Aventuras** permite ao mestre montar, organizar, revisar, duplicar, exportar e importar modelos privados. Arquivo v1 com verificação de integridade, dependências, prévia transacional, resolução de conflitos por prefixo e cópias independentes na sessão ativa.
+- [PR 70](https://github.com/ProfAllanIFBA/rpg-online/pull/70) incorporada à main. Pages v54 conferido. Migrações 20261228010919 e 20261228011655 aplicadas. A segunda inicializa bônus e sugestões de chefes na entrada em cena e remove anexos descartados. Piloto **A luz das marés · 40**, Maré A e Maré B em preparação no Laboratório. Isolamento entre campanhas, sigilo, reenvio concorrente, rollback, integração e interface em duas larguras verificados. [Controles, decisões, roteiro e limitações](PROGRESSO.md#40--biblioteca-de-aventuras-reutilizáveis--em-validação--27122026). Aguarda confirmação do proprietário.
+
 ## 27/12/2026 — Etapa 39 · Editor visual de eventos
 
 - **Cena → Eventos** permite montar fluxogramas, conectar blocos, ensaiar caminhos e acompanhar execuções independentes. Início manual ou por interação, diálogo e missão. Teste com dado da mesa, escolhas, descobertas, recompensas, condições, reservas, cenas e estado do mundo. Pausa, arbitragem, retomada e cancelamento pelo mestre.
