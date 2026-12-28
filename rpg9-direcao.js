@@ -1,3 +1,4 @@
+import { painelAutomacao, resumoAutomacao } from './rpg9-automacao.js?v=1';
 // Etapa 41: composição de controles existentes, sem novo estado de jogo ou RPC.
 import { atributos, botao, campo, grupo, no, paPorTurno, reservas, saldoPa, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=5';
@@ -11,7 +12,7 @@ import { abrirBiblioteca } from './rpg9-biblioteca.js?v=1';
 const rotulos = {
     elenco: 'Elenco', pendencias: 'Pendências e testes', tempo: 'Turnos e tempo',
     eventos: 'Eventos e diálogos', missoes: 'Missões e recompensas',
-    segredos: 'Segredos e revelações', navegacao: 'Navegação'
+    segredos: 'Segredos e revelações', navegacao: 'Navegação', automacao: 'Automação'
 };
 const ordemInicial = Object.keys(rotulos);
 const presentes = e => (e.fichas ?? []).filter(f => f.tipo !== 'modelo' && f.na_cena === true);
@@ -32,6 +33,7 @@ export class PainelDirecao {
         this.aberto = true;
         try {
             const p = JSON.parse(localStorage.getItem(this.chave));
+            if (p?.ordem?.length === ordemInicial.length - 1 && !p.ordem.includes('automacao')) p.ordem.push('automacao');
             if (p && Array.isArray(p.ordem) && p.ordem.length === ordemInicial.length
                 && ordemInicial.every(k => p.ordem.includes(k))) this.ordem = p.ordem;
             if (p && ordemInicial.includes(p.secao)) this.secao = p.secao;
@@ -93,6 +95,7 @@ export class PainelDirecao {
     }
 
     sair() {
+        this.edicao = null;
         this.liberar();
         this.painel.hidden = true;
         this.resumo.textContent = '';
@@ -122,7 +125,8 @@ export class PainelDirecao {
         this.conteudo.hidden = !this.aberto;
         this.recolher.textContent = this.aberto ? 'Recolher direção' : 'Expandir direção';
         this.recolher.setAttribute('aria-expanded', String(this.aberto));
-        const fichas = presentes(e), n = pendencias(e);
+        const fila = e.automacao?.fila?.length ?? 0;
+        const fichas = presentes(e), n = pendencias(e) + fila;
         const contexto = JSON.stringify([mesa.cenaId, e.sessao_ativa_id, e.eu]);
         const mapa = cena.estado?.revisao >= 0 ? cena.estado : null;
         const dialogos = mapa?.dialogos ?? [];
@@ -132,7 +136,7 @@ export class PainelDirecao {
             e.pode_agir_cena === false ? 'Em consulta ou preparação' : null,
             e.turnos_ativos === false ? 'Sem turnos' : 'Turno ' + e.turno + (e.vez ? ' · ' + mesa.nomeJogador(e.vez) : ' · Vez livre'),
             Number.isInteger(e.minuto_narrativo) ? horarioNarrativo(e.minuto_narrativo) : null,
-            n ? n + ' pendência(s)' : 'Sem pendências',
+            resumoAutomacao(e,mesa.cenaId), n ? n + ' pendência(s)' : 'Sem pendências',
             escolhas ? escolhas + ' escolha(s) em análise' : null].filter(Boolean).join(' · ');
         this.resumo.classList.toggle('rpg9-direcao-atencao', n + escolhas > 0);
         if (!this.aberto) { this.liberar(); this.assinatura = null; return; }
@@ -143,7 +147,7 @@ export class PainelDirecao {
         }
         this.contexto = contexto;
 
-        const contagens = { elenco: fichas.length, pendencias: n, eventos: escolhas, segredos };
+        const contagens = { elenco: fichas.length, pendencias: n, eventos: escolhas, segredos, automacao: fila + (e.automacao?.pausas ?? 0) + (e.automacao?.encontros ?? 0) };
         const navSig = JSON.stringify([this.ordem, this.secao, contagens]);
         if (navSig !== this.navSig || !this.nav.childElementCount) {
             this.navSig = navSig;
@@ -178,6 +182,7 @@ export class PainelDirecao {
         this.ultimaSecao = this.secao;
         if (this.secao === 'elenco') this.elenco(fichas, mapa);
         else if (this.secao === 'pendencias') this.testes();
+        else if (this.secao === 'automacao') painelAutomacao(this);
         else if (this.secao === 'tempo') this.tempo(fichas);
         else if (this.secao === 'eventos') this.eventos();
         else if (this.secao === 'missoes') this.corpo.append(mesa.diario.abrir());

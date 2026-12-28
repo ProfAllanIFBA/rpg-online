@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=39';
+import { CenaRpg9 } from './rpg9-cena.js?v=40';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -311,6 +311,10 @@ export class MesaCampanha {
             this.informar(resultado.evento.conteudo?.split('\nDetalhes da jogada\n')[0]);
         }
         if (acao !== 'rolar') await this.atualizar();
+        if (resultado.aguarda_automacao) {
+            this.informar('Avanço pendente em Direção do mestre → Automação.');
+            if (this.cena?.ativo) this.cena.direcao?.selecionar('automacao');
+        }
         return resultado;
     }
 

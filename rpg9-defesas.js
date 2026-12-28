@@ -61,7 +61,8 @@ export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.
             linha.append(no('p', 'Resistência Avulsa · Total ' + p.avulsa.total), controlesDaTentativa(mesa, p, 'defesa'));
             return linha;
         }
-        if (mesa.estado.mestre && p.na_cena && ficha?.comportamento?.ativo && ficha.comportamento.defesa
+        if (mesa.estado.mestre && mesa.estado.automacao?.acoes.find(a => a.id === p.id)?.niveis.defesa !== 'manual'
+            && p.na_cena && ficha?.comportamento?.ativo && ficha.comportamento.defesa
             && !ficha.condicao?.fora && !motivoRestricao(ficha, 'defender')
             && (!p.atributo_defesa || (ficha.atuais?.[p.atributo_defesa] ?? ficha.atributos?.[p.atributo_defesa]) != null)) {
             const dados = { ...local, id: p.id, ficha_id: ficha.id, revisao: ficha.revisao, turno: mesa.estado.turno };
