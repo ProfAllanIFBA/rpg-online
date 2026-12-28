@@ -1,3 +1,4 @@
+import { abrirHistorico } from './rpg9-historico.js?v=1';
 import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=1';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
@@ -237,6 +238,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
         if (chave === secao) abrir.setAttribute('aria-current', 'true');
         nav.append(abrir);
     }
+    if (podeIntervir(mesa, ficha)) nav.append(botao('Histórico', () => abrirHistorico(mesa, id)));
     const mapa = no('a', 'Ir ao mapa');
     mapa.href = '#rpg9-mapa-cena';
     mapa.addEventListener('click', evento => {

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaio · Histórico de operações</title>
+<link rel="stylesheet" href="../rpg9.css?v=37">
+<section id="rpg9">
+<p id="resultado" role="status">Executando…</p>
+<dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { abrirHistorico } from '../rpg9-historico.js?v=1';
+import { MesaCampanha } from '../rpg9.js?v=59';
+const assert=(x,t)=>{if (!x) throw Error(t);};
+const id=()=>crypto.randomUUID(), eu=id(),f=id(),n=id(),c=id(),s=id(),chave=id();
+const e={modo:'rpg9',mestre:true,eu,turno:1,cena_acoes:1,sessao_ativa_id:s,fichas:[
+    {id:f,nome:'Explorador',na_cena:true},{id:n,nome:'Sentinela',na_cena:true}]};
+const h={id:7,origem:'automática',tipo:'acoes_cartas',fichas:[f],titulo:'Golpe · aplicada',em:new Date().toISOString(),
+    autor:eu,turno:1,minuto:67,depois:{situacao:'aplicada',dados:{dano_recebido:3,faces_dado:7},custo:{PA:1},
+        alvos:[f],consequencia:{reserva_dano:'FV'}}};
+const pedidos=[],dialogo=document.querySelector('dialog');
+const mesa=Object.assign(Object.create(MesaCampanha.prototype),{estado:e,cenaId:c,dialogo,informar(){},
+    async rpc(nome,{p_acao,p_dados:d}){
+        assert(nome==='rpg9_operar'&&p_acao==='historico'&&d.cena_id===c&&d.sessao_id===s,'Contexto');
+        pedidos.push(d);
+        if (d.acao==='listar') return {itens:[h]};
+        if (d.acao==='detalhe') return {registro:h,vinculos:[],bloqueio:'Ação com custos.'};
+        if (d.acao==='prever') return {id:7,modo:d.modo,pedido:chave,dependencias:[{id:6,titulo:'Outro dano'}],dano:3,
+            mudancas:[{nome:'Explorador',campo:'FV',antes:4,depois:7},{nome:'Sentinela',campo:'FV',antes:9,depois:6}]};
+        throw Error('Consulta inesperada');
+    },
+    async operar(nome,d){pedidos.push(d); return {id:8};}
+});
+const aguardar=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const clicar=async rotulo=>{
+ const b=[...dialogo.querySelectorAll('button')].find(x=>x.textContent.startsWith(rotulo));
+ assert(b,'Botão '+rotulo); b.click(); await aguardar();
+ assert(dialogo.scrollWidth<=dialogo.clientWidth+1,'Largura em '+rotulo);
+};
+const controle=nome=>dialogo.querySelector('[aria-label="'+nome+'"]');
+try {
+ for (const modo of ['generico','gurps']) { e.modo=modo; abrirHistorico(mesa); }
+ e.modo='rpg9'; e.mestre=false; abrirHistorico(mesa);
+ assert(!dialogo.open&&!pedidos.length,'Somente mestre de RPG 9');
+ e.mestre=true; abrirHistorico(mesa,f); await aguardar();
+ assert(pedidos[0].ficha===f,'Filtro da ficha');
+ controle('Operação').value='acoes_cartas'; controle('Origem').value='automática'; controle('De').value='2026-01-01';
+ await clicar('Filtrar');
+ assert(pedidos.at(-1).inicio&&pedidos.at(-1).tipo==='acoes_cartas'&&pedidos.at(-1).origem==='automática','Filtros');
+ await clicar('#7');
+ assert(dialogo.textContent.includes('Desfazer bloqueado')&&controle('Correção').value==='redirecionar','Classificação');
+ controle('Novo alvo').value=n; await clicar('Ver prévia');
+ assert(pedidos.at(-1).destino===n&&dialogo.textContent.includes('4 → 7')&&dialogo.textContent.includes('9 → 6'),'Prévia');
+ await clicar('Confirmar correção');
+ assert(pedidos.at(-1).acao==='prever','Motivo obrigatório');
+ controle('Motivo obrigatório').value='Alvo errado'; await clicar('Confirmar correção');
+ assert(pedidos.at(-1).pedido===chave&&pedidos.at(-1).acao==='confirmar'&&dialogo.textContent.includes('#8 vinculado a #7'),'Confirmação vinculada');
+ document.querySelector('#resultado').textContent='OK · filtros, prévia, contexto, motivo, autorização, confirmação e largura';
+} catch(err) {document.querySelector('#resultado').textContent='Falhou · '+err.message;throw err;}
+</script>
+</html>
