@@ -1396,3 +1396,13 @@ body.mesa-com-painel {
     .fluxo-grade { grid-template-columns:minmax(0,1fr); }
     .fluxo-tela { height:36dvh; min-height:215px; }
 }
+
+.rpg9-biblioteca, .rpg9-biblioteca :is(.rpg9-pilha,.rpg9-bloco,details,input) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.rpg9-biblioteca summary { cursor: pointer; padding: .65rem 0; font-weight: 600; }
+.rpg9-biblioteca-secao { border-bottom: 1px solid #92856770; }
+.rpg9-biblioteca-secao .rpg9-checkbox { display: flex; gap: .55rem; padding: .55rem .25rem; }
+.rpg9-biblioteca .rpg9-bloco p { line-height: 1.45; margin: .5rem 0 .85rem; }

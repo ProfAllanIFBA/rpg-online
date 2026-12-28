@@ -10,12 +10,22 @@ export class MidiasRpg9 {
         this.cache = new Map();
     }
 
+    async anexo(sala, id, tipo) {
+        const { data, error } = await this.banco.rpc('rpg9_ler_anexo', { p_sala: sala, p_id: id });
+        if (error || !data) throw error ?? new Error('Mídia indisponível.');
+        const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+        return URL.createObjectURL(new Blob([bytes], { type: tipo }));
+    }
+
     carregar(caminho) {
         if (!this.cache.has(caminho)) {
-            const busca = this.banco.storage.from('rpg9-imagens').download(caminho).then(({ data, error }) => {
+            const [sala, arquivo] = caminho.split('/');
+            const busca = (arquivo?.[14] === '8'
+                ? this.anexo(sala, arquivo.slice(0, 36), 'image/jpeg')
+                : this.banco.storage.from('rpg9-imagens').download(caminho).then(({ data, error }) => {
                 if (error) throw error;
                 return URL.createObjectURL(data);
-            }).catch(erro => {
+            })).catch(erro => {
                 if (this.cache.get(caminho) === busca) this.cache.delete(caminho);
                 throw erro;
             });
@@ -31,6 +41,7 @@ export class MidiasRpg9 {
     }
 
     async arquivoDaCena(sala, cena, id, slot) {
+        if (id[14] === '8') return this.anexo(sala, id, slot === 'audio' ? 'audio/mpeg' : 'image/jpeg');
         const dados = await this.enviarAmbientacao({ sala, cena, id, acao: 'ler' });
         return URL.createObjectURL(dados.slice(0, dados.size, slot === 'audio' ? 'audio/mpeg' : 'image/jpeg'));
     }

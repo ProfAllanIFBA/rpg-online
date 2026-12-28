@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Etapa 40 · Ensaio local da biblioteca</title>
+<link rel="stylesheet" href="../rpg9.css?v=34">
+<section id="rpg9">
+    <p id="resultado" role="status">Executando…</p>
+    <dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { abrirBiblioteca } from '../rpg9-biblioteca.js?v=1';
+import { MesaCampanha } from '../rpg9.js?v=54';
+const dialogo = document.querySelector('dialog');
+const resultado = document.querySelector('#resultado');
+const resumo = { cenas: 1, cartas: 2, fluxos: 1 };
+const modulo = { id: 'm', revisao: 1, nome: 'A luz das marés', pasta: 'Laboratório', resumo };
+let instalado = false;
+const mesa = {
+    dialogo, informar() {}, atualizar() {}, abrirDialogo: MesaCampanha.prototype.abrirDialogo,
+    executar: MesaCampanha.prototype.executar,
+    async rpc(n, { p_acao: acao, p_dados: d }) {
+        if (acao === 'listar') return [modulo];
+        if (acao === 'catalogo') return [{ tipo: 'cenas', id: 'c', nome: 'Cais' }];
+        if (acao === 'arquivos' && d.selecao[0] === 'c') return { resumo, lista: [], base: 'ok' };
+        if (acao === 'capturar' && d.base === 'ok') return modulo;
+        if (acao === 'previa') return { resumo, nome: modulo.nome, conflitos: d.prefixo ? [] : ['Cais'], previa: d.prefixo };
+        if (acao === 'instanciar' && d.previa === 'Sul' && d.pedido) { instalado = true; return {}; }
+        throw Error('Pedido imprevisto · ' + acao);
+    }
+};
+const esperar = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+function conferir(ok, msg) { if (!ok) throw Error(msg); }
+async function clicar(nome) {
+    const alvo = [...dialogo.querySelectorAll('button')].find(b => b.textContent === nome && !b.disabled);
+    conferir(alvo, 'Controle ausente · ' + nome);
+    alvo.click();
+    await esperar();
+    conferir(!dialogo.querySelector('.rpg9-aviso').textContent, dialogo.querySelector('.rpg9-aviso').textContent);
+    conferir(dialogo.scrollWidth <= dialogo.clientWidth + 2, 'Largura excedida · ' + nome);
+}
+try {
+    await abrirBiblioteca(mesa);
+    await clicar('Novo módulo');
+    dialogo.querySelector('input').value = 'Farol';
+    dialogo.querySelector('summary').click();
+    dialogo.querySelector('[type=checkbox]').click();
+    await clicar('Revisar seleção');
+    await clicar('Salvar módulo');
+    await clicar('Usar nesta campanha');
+    conferir(!dialogo.textContent.includes('Criar instância'), 'Conflito ignorado');
+    dialogo.querySelector('input').value = 'Sul';
+    await clicar('Atualizar prévia');
+    await clicar('Criar instância');
+    conferir(instalado, 'Prévia inválida');
+    await clicar('Importar arquivo');
+    resultado.textContent = 'OK';
+} catch (erro) { resultado.textContent = erro.message; throw erro; }
+</script>
+</html>
