@@ -210,6 +210,7 @@ export function montarTatica(cena) {
     cena.quadro.append(grade);
     cena.controlesMestre.append(regras);
     cena.palco.before(fila);
+    cena.pendenciasTaticas = fila;
     return () => {
         const e = mesa.estado;
         regras.hidden = !mesa.cenaId || e.pode_agir_cena === false;

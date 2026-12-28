@@ -134,12 +134,14 @@ export class SegredosRpg9 {
         destino.hidden = !dados;
         if (!dados) {
             destino.replaceChildren();
-            this.assinaturaChat = null;
+            this.assinaturasChat?.delete(destino);
             return;
         }
         const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, dados.investigacoes]);
-        if (assinatura === this.assinaturaChat) return;
-        this.assinaturaChat = assinatura;
+        // A direção do mestre e o chat são destinos independentes da mesma projeção.
+        this.assinaturasChat ??= new WeakMap();
+        if (assinatura === this.assinaturasChat.get(destino)) return;
+        this.assinaturasChat.set(destino, assinatura);
         const historico = no('details');
         historico.open = destino.querySelector('details')?.open ?? false;
         const pendentes = dados.investigacoes.filter(h => h.estado === 'teste' || h.estado === 'proposta');

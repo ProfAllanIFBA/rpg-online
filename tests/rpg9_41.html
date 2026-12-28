@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaio de direção · 41</title>
+<link rel="stylesheet" href="../rpg9.css?v=35">
+<section id="rpg9">
+    <p id="resultado" role="status">Executando…</p>
+    <section id="cena">
+        <section id="npcs">Comportamento existente</section>
+        <section id="dialogos"></section>
+        <section id="objetos">Objetos existentes</section>
+        <section id="tatica">Tática existente</section>
+        <section id="duplas">Duplas existentes</section>
+        <div id="rpg9-mapa-cena">Mapa permanece acessível</div>
+        <section id="resultados"><details><summary>Resultados das cartas</summary>Fila existente</details></section>
+    </section>
+    <h2 id="tituloChat">Chat permanece acessível</h2>
+    <dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { PainelDirecao } from '../rpg9-direcao.js?v=1';
+import { MesaCampanha } from '../rpg9.js?v=55';
+import { sistema } from '../rpg9-modo.js?v=69';
+import { DiarioRpg9 } from '../rpg9-diario.js?v=2';
+import { SegredosRpg9 } from '../rpg9-segredos.js?v=2';
+import { DialogosRpg9 } from '../rpg9-dialogos.js?v=2';
+const id = () => crypto.randomUUID();
+const c=id(), b=id(), jogador=id(), npc=id(), f=id(), m=id(), segredo=id(), fala=id();
+const reservas=Object.fromEntries(['FV','FM','FE'].map(k=>[k,{atual:3,maximo:3}]));
+const atributos=Object.fromEntries(['F','A','V','I','P','D','E','C','S'].map(k=>[k,1]));
+const ficha = (id,nome,tipo,dono_id) => ({id,nome,tipo,dono_id,na_cena:true,formacao_confirmada:true,
+    pa:2,pa_turno:2,forcas:reservas,atributos,atuais:atributos,nivel:1,mao:[],cartas:[],acoes_basicas:[],estoque:{}});
+const estado = {
+    mestre:true, modo:'rpg9', eu:'mestre', turno:4, faces_dado:7, turnos_ativos:true, pode_agir_cena:true,
+    sessao_ativa_id:null, cena_id:c, minuto_narrativo:130, jogadores:[{id:jogador,nome:'Convidado'}],
+    cenas:[{id:c,nome:'Cais',estado:'aberta',sessao_id:null},{id:b,nome:'Farol',estado:'preparada',sessao_id:null}],
+    fichas:[ficha(f,'Explorador','jogador',jogador),ficha(npc,'Sentinela','npc',null)],
+    cartas:[], estruturas:[], testes:[], tarefas:[], efeitos:[], testes_pendentes:[], defesas_pendentes:[], acoes_recentes:[]
+};
+let abertura, comandos=[], consultas=0, cliques=0;
+const medidas={};
+let missao={id:m,tipo:'principal',titulo:'Acender a luz',meta:1,progresso:0,visivel:false,revisao:1,historico:[],itens:[],recompensas:[]};
+const mesa = Object.assign(Object.create(MesaCampanha.prototype),{
+    estado, cenaId:c, sala:'simulada', dialogo:document.querySelector('dialog'), midias:{carregar:async()=>''},
+    sistema:{...sistema, abrirFichaDeJogo:(_,id,secao)=>{abertura=[id,secao]}, abrirMao:(_,id)=>{abertura=[id,'inventario']}},
+    informar(texto){if(texto) throw Error(texto);},
+    async operar(acao,dados){comandos.push([acao,dados]); if(acao==='avancar_relogio') this.estado={...this.estado,minuto_narrativo:131};},
+    async rpc(nome,dados={}){
+        comandos.push([nome,dados]);
+        if(nome==='rpg9_diario'){consultas++;return {entradas:[missao],destinos:[{id:f,nome:'Explorador'}]};}
+        if(nome==='rpg9_alterar_diario'){missao={...missao,visivel:true,revisao:2};return {};}
+        if(nome==='rpg9_fluxos') return {modelos:[{id:m,nome:'Baú das marés',revisao:1,ativo:true}],fichas:{[f]:'Explorador'},execucoes:[]};
+        if(nome==='rpg9_investigar') return {};
+        throw Error('RPC inesperada · '+nome);
+    },
+    async atualizar(){direcao.atualizar();},
+    mapaMundi:{painel:document.createElement('section'), abrir(){return this.painel;}},
+    encontros:{atalho:rotulo=>{let b=document.createElement('button');b.textContent=rotulo;return b;},async abrir(){}}
+});
+const cena = mesa.cena = {
+    mesa, ativo:true, async carregar(){}, palco:document.querySelector('#rpg9-mapa-cena'),
+    painel:document.querySelector('#cena'), estado:{revisao:1,pinos:[],segredos:{elementos:[{id:segredo,nome:'Inscrição secreta',fichas:[],grupo:false}],investigacoes:[]},
+        dialogos:[{id:fala,revisao:1,interlocutor:'Sentinela',enunciado:'Acenda a luz',estado:'rascunho',opcoes:[]}],
+        exploracao:{ambientes:[]}},
+    npcs:{elemento:document.querySelector('#npcs')},
+    objetos:{painel:document.querySelector('#objetos')},
+    resultados:document.querySelector('#resultados'),
+    pendenciasTaticas:document.querySelector('#tatica'),pendenciasDuplas:document.querySelector('#duplas'),
+    ambientacao:{exploracao:{editar:{hidden:false},configurar(){}}},
+};
+cena.segredos = new SegredosRpg9(cena);
+cena.dialogos = new DialogosRpg9(cena);
+document.querySelector('#dialogos').append(cena.dialogos.painel);
+cena.dialogos.atualizar();
+cena.segredos.atualizar();
+mesa.diario = new DiarioRpg9(mesa);
+localStorage.removeItem('rpg9-direcao:mestre');
+const direcao = new PainelDirecao(cena);
+const resultado=document.querySelector('#resultado');
+const esperar=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+function conferir(ok,msg){if(!ok)throw Error(msg);}
+async function clicar(texto,escopo=direcao.painel){
+    const botao=[...escopo.querySelectorAll('button')].find(b=>b.textContent.trim()===texto&&!b.disabled&&b.getClientRects().length);
+    conferir(botao,'Controle não encontrado: '+texto); cliques++; botao.click(); await esperar();
+}
+async function secao(chave){
+    const b=[...direcao.nav.querySelectorAll('button')].find(b=>b.textContent.startsWith(chave));conferir(b,'Seção ausente');cliques++;b.click();await esperar();
+}
+try {
+    direcao.atualizar();
+    conferir(!direcao.painel.hidden && direcao.corpo.contains(cena.npcs.elemento),'Elenco e NPCs');
+    direcao.corpo.querySelector('[aria-label="Abrir ficha de Explorador"]').click();cliques++;medidas.ficha=1;
+    conferir(abertura[0]===f,'Ficha selecionada');
+    await clicar('Inventário e equipamentos');medidas.inventario=1;conferir(abertura[0]===f&&abertura[1]==='inventario','Inventário correto');
+    let inicio=cliques;
+    await clicar('Solicitar teste');
+    const dialogo=mesa.dialogo;
+    dialogo.querySelector('[aria-label="Nome do teste"]').value='Percepção';
+    await clicar('Marcar todos',dialogo);
+    await clicar('Enviar ao chat',dialogo);medidas.teste=cliques-inicio;
+    conferir(comandos.some(([a,d])=>a==='liberar_teste_direcionado'&&d.fichas.length===2&&d.cena_id===c&&d.lote),'Solicitação não encaminhada');
+    await secao('Pendências');
+    conferir(direcao.corpo.contains(cena.resultados)&&direcao.corpo.contains(cena.pendenciasTaticas)&&!direcao.corpo.contains(cena.npcs.elemento),'Filas reaproveitadas');
+    inicio=cliques;
+    await secao('Turnos');
+    await clicar('Avançar tempo');
+    dialogo.querySelector('[aria-label="Unidade"]').value='minutos';
+    await clicar('Avançar tempo',dialogo);medidas.relogio=cliques-inicio;
+    conferir(comandos.some(([a,d])=>a==='avancar_relogio'&&d.minuto===130&&d.cena_id===c),'Relógio');
+    await secao('Eventos');
+    conferir(direcao.corpo.contains(cena.dialogos.painel),'Diálogos integrados');
+    const detalhe=cena.dialogos.painel.querySelector('details');detalhe.open=true;
+    await clicar('Liberar diálogo');conferir(comandos.some(([a,d])=>a==='liberar_dialogo'&&d.id===fala),'Diálogo');
+    inicio=cliques;
+    await clicar('Eventos');
+    conferir(dialogo.textContent.includes('Baú das marés'),'Fluxogramas');
+    dialogo.querySelector('[aria-label="Personagem"]').value=f;
+    await clicar('Iniciar',dialogo);
+    conferir(comandos.some(([a,d])=>a==='rpg9_fluxos'&&d.p_acao==='iniciar'&&d.p_dados.ficha===f),'Início do evento');
+    medidas.evento=cliques-inicio;
+    dialogo.close();
+    inicio=cliques;
+    await secao('Segredos');
+    await clicar('Revelar ao grupo');
+    await clicar('Confirmar revelação',dialogo);medidas.segredo=cliques-inicio;
+    conferir(comandos.some(([a,d])=>a==='rpg9_investigar'&&d.segredo_id===segredo),'Revelação');
+    await secao('Missões');
+    await esperar();
+    conferir(direcao.corpo.contains(mesa.diario.painel)&&mesa.diario.painel.textContent.includes('Acender a luz'),'Diário');
+    let anterior=consultas;
+    direcao.atualizar();direcao.atualizar();await esperar();
+    conferir(consultas===anterior,'Consultas repetidas ao diário');
+    mesa.diario.painel.querySelector('details').open=true;await clicar('Revelar');
+    conferir(missao.visivel,'Missão revelada');
+    await clicar('Recolher direção');
+    conferir(!mesa.diario.painel.isConnected&&!direcao.corpo.childElementCount,'Recolher e liberar dados');
+    await clicar('Expandir direção');
+    await secao('Navegação');
+    await clicar('Localidades e viagens');
+    conferir(direcao.corpo.contains(mesa.mapaMundi.painel),'Mapa-múndi');
+    await clicar('Recolher localidades');conferir(!mesa.mapaMundi.painel.isConnected,'Mapa-múndi recolhido');
+    await secao('Elenco');
+    mesa.trocaPendente=true;direcao.atualizar();conferir(direcao.painel.inert,'Bloqueio durante troca');
+    mesa.trocaPendente=false;mesa.cenaId=b;mesa.estado={...estado,cena_id:b,fichas:[]};cena.estado={revisao:-1,pinos:[]};direcao.atualizar(true);
+    conferir(!direcao.corpo.textContent.includes('Explorador'),'Elenco antigo');
+    mesa.cenaId=c;mesa.estado=estado;direcao.atualizar(true);
+    conferir(direcao.corpo.textContent.includes('Explorador'),'Volta à cena');
+    direcao.organizacao.querySelector('[aria-label="Mover seção para a direita"]').click();
+    conferir(JSON.parse(localStorage.getItem('rpg9-direcao:mestre')).ordem[1]==='elenco','Preferência de ordem');
+    conferir(document.documentElement.scrollWidth<=window.innerWidth+2,'Rolagem horizontal');
+    mesa.estado={...estado,mestre:false};direcao.atualizar();
+    conferir(direcao.painel.hidden&&!direcao.corpo.childElementCount&&!direcao.nav.childElementCount,'Perda de mestria');
+    conferir(!direcao.painel.contains(cena.resultados)&&cena.painel.contains(cena.resultados),'Controles originais restaurados');
+    resultado.textContent='OK · Cliques nos botões (sem edição de campos): '+JSON.stringify(medidas);
+} catch(erro){resultado.textContent='ERRO: '+erro.message;throw erro;}
+</script>
+</html>

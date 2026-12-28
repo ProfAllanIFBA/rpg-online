@@ -1406,3 +1406,32 @@ body.mesa-com-painel {
 .rpg9-biblioteca-secao { border-bottom: 1px solid #92856770; }
 .rpg9-biblioteca-secao .rpg9-checkbox { display: flex; gap: .55rem; padding: .55rem .25rem; }
 .rpg9-biblioteca .rpg9-bloco p { line-height: 1.45; margin: .5rem 0 .85rem; }
+
+/* Etapa 41 — direção compacta do mestre; cores seguem as preferências da mesa. */
+#rpg9 .rpg9-direcao {
+    min-width: 0;
+    border: 1px solid var(--rpg9-borda);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--rpg9-bloco);
+}
+#rpg9 .rpg9-direcao-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+#rpg9 .rpg9-direcao-topo h3 { margin: 0; color: var(--rpg9-dourado); font-size: 1.03rem; }
+#rpg9 .rpg9-direcao-topo > small { flex: 1 1 12rem; }
+#rpg9 .rpg9-direcao-nav { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+#rpg9 .rpg9-direcao-nav button { font-size: .87rem; padding: 6px 9px; }
+#rpg9 .rpg9-direcao-nav button[aria-pressed="true"] { color: var(--rpg9-dourado); border-color: var(--rpg9-dourado); font-weight: 700; }
+#rpg9 .rpg9-direcao-corpo { max-height: 46dvh; overflow: auto; min-width: 0; padding: 5px 2px; overscroll-behavior: contain; }
+#rpg9 .rpg9-direcao-elenco { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 7px; }
+#rpg9 .rpg9-direcao-ficha { border: 1px solid var(--rpg9-borda); padding: 5px; border-radius: 5px; min-width: 0; }
+#rpg9 .rpg9-direcao-personagem { display: flex; width: 100%; gap: 8px; align-items: center; text-align: left; padding: 6px; color: var(--rpg9-texto); background: var(--rpg9-fundo); border: 1px solid var(--rpg9-borda); border-radius: 5px; }
+#rpg9 .rpg9-direcao-personagem > .rpg9-avatar { width: 38px; height: 38px; flex: 0 0 38px; }
+#rpg9 .rpg9-direcao-personagem > div { min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+#rpg9 .rpg9-direcao-atencao { color: var(--rpg9-dourado); font-weight: 700; }
+#rpg9 .rpg9-direcao-personagem.rpg9-direcao-critico { border-inline-start: 4px solid var(--rpg9-dourado); }
+#rpg9 .rpg9-direcao-corpo .rpg9-mundi { min-width: 0; }
+@media (max-width: 600px) {
+    #rpg9 .rpg9-direcao { padding: 7px; }
+    #rpg9 .rpg9-direcao-corpo { max-height: 44dvh; }
+    #rpg9 .rpg9-direcao-nav button { min-height: 38px; }
+}
