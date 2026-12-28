@@ -1,3 +1,4 @@
+import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=1";
 import { montarChefes } from './rpg9-chefes.js?v=2';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
 import { montarDuplas } from './rpg9-duplas.js?v=1';
@@ -163,6 +164,7 @@ export class CenaRpg9 {
         });
         this.novoNpc = botao('Cadastrar NPC nesta cena', () => this.mesa.sistema.cadastrarNpcNaCena(this.mesa));
         this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.editarElenco, this.novoNpc, this.personagens);
+        if (mesa.estado.modo === 'rpg9' && mesa.estado.mestre) this.controlesMestre.append(botao('Aventuras', b => mesa.executar(b, () => abrirBiblioteca(mesa))));
         if (this.elencoEmJogo) this.controlesMestre.prepend(this.elencoEmJogo);
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
