@@ -1439,3 +1439,16 @@ body.mesa-com-painel {
 /* Etapa 43: histórico técnico recolhível sem estender a ficha em telas pequenas. */
 .rpg9-intervencao-dados { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow-y: auto; }
 .rpg9-intervencao select { max-width: 100%; }
+
+/* Histórico do mestre */
+.rpg9-historico, .rpg9-historico :is(.rpg9-pilha,.rpg9-grade,.rpg9-bloco,details,pre,input,button) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+#rpg9 .rpg9-registro { display: grid; gap: 4px; width: 100%; text-align: left; }
+.rpg9-registro small { color: var(--rpg9-suave); }
+.rpg9-registro small:empty { display: none; }
+.rpg9-historico strong { color: var(--rpg9-dourado); }
+.rpg9-historico .rpg9-grade { grid-template-columns: repeat(auto-fit,minmax(min(148px,100%),1fr)); }

@@ -1,3 +1,4 @@
+import { abrirHistorico } from './rpg9-historico.js?v=1';
 import { painelAutomacao, resumoAutomacao } from './rpg9-automacao.js?v=1';
 // Etapa 41: composição de controles existentes, sem novo estado de jogo ou RPC.
 import { atributos, botao, campo, grupo, no, paPorTurno, reservas, saldoPa, seletor, textoVazio } from './rpg9-ui.js?v=8';
@@ -63,7 +64,7 @@ export class PainelDirecao {
         this.fluxos = botao('Eventos', b => this.mesa.executar(b, () => this.mesa.sistema.abrirFluxos(this.mesa)));
         this.painel.append(grupo('rpg9-direcao-topo', no('h3', 'Direção do mestre'), this.resumo,
             grupo('rpg9-acoes', mapa, chat, this.recolher)),
-            grupo('rpg9-acoes rpg9-direcao-atalhos', this.solicitar, this.fluxos), this.conteudo);
+            grupo('rpg9-acoes rpg9-direcao-atalhos', this.solicitar, this.fluxos, botao('Histórico', () => abrirHistorico(this.mesa))), this.conteudo);
         this.movidos = new Map();
         cena.palco.before(this.painel);
     }
