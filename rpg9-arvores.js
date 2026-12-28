@@ -68,7 +68,8 @@ function editar(mesa,nos,n, ficha) {
       dependencias:deps.ler(),cartas:externas.ler(),visivel:visivel.querySelector('input').checked,ativa:ativa.querySelector('input').checked}));
 }
 
-function confirmar(mesa, ficha, n, excepcional) {
+function confirmar(mesa, ficha, n, excepcional, enviarIntervencao) {
+    const enviar = enviarIntervencao?.(ficha);
     const motivo=entrada('textarea','',{rows:3,maxLength:1000,required:true});
     const aceite=marcar('Confirmo a concessão apesar dos requisitos pendentes','sim',false);
     const check=aceite.querySelector('input');check.required=true;
@@ -77,12 +78,14 @@ function confirmar(mesa, ficha, n, excepcional) {
       no('p',estrutura(n.carta)?'Ficará disponível na ficha sem equipar ou sortear. As ações ativas mantêm seus custos de uso.':'O exemplar será recebido no Monte, sujeito às regras normais de preparação e uso.'),
       no('small','Aquisição explícita, sem gastar PE, PA ou outras reservas.'),
       ...(excepcional?[campo('Motivo da intervenção',motivo),aceite]:[]),
-      botao('Voltar à árvore',()=>abrirArvore(mesa,ficha.id))
-    ],excepcional?'Confirmar exceção':'Confirmar aquisição',()=>mesa.operar('adquirir_no_arvore',
-      {ficha_id:ficha.id,no_id:n.id,revisao:n.revisao,excecao:excepcional,...(excepcional&&{motivo:motivo.value,confirmar:check.checked})}));
+      botao('Voltar à árvore',()=>abrirArvore(mesa,ficha.id,enviarIntervencao))
+    ],excepcional?'Confirmar exceção':'Confirmar aquisição',()=>{
+      const dados={ficha_id:ficha.id,no_id:n.id,revisao:n.revisao,excecao:excepcional,...(excepcional&&{motivo:motivo.value,confirmar:check.checked})};
+      return enviar ? enviar(dados) : mesa.operar('adquirir_no_arvore',dados);
+    });
 }
 
-export async function abrirArvore(mesa,fichaId) {
+export async function abrirArvore(mesa,fichaId,enviarIntervencao) {
     const e=mesa.estado;
     const fichas=e.fichas.filter(f=>permitido(e,f));
     const ficha=fichas.find(f=>f.id===fichaId) ?? (!e.mestre?fichas[0]:null);
@@ -93,11 +96,11 @@ export async function abrirArvore(mesa,fichaId) {
         const nos=await consultar(mesa,ficha?.id);
         if (!painel.isConnected || !mesa.dialogo.open) return;
         const escolher=seletor([['','Catálogo da campanha'],...fichas.map(f=>[f.id,f.nome])],ficha?.id ?? '');
-        escolher.addEventListener('change',()=>abrirArvore(mesa,escolher.value));
+        escolher.addEventListener('change',()=>abrirArvore(mesa,escolher.value,enviarIntervencao));
         const filtro=seletor([['','Todas as árvores'],...[...new Set(nos.map(n=>n.arvore))].map(a=>[a,a])]);
         const grade=grupo('rpg9-pilha');
-        painel.replaceChildren(grupo('rpg9-acoes',...(e.mestre?[campo('Ficha',escolher),botao('Cadastrar nó',()=>editar(mesa,nos,null,ficha?.id),'rpg9-primario')]:[]),
-            campo('Árvore',filtro),botao('Atualizar',()=>abrirArvore(mesa,ficha?.id))),
+        painel.replaceChildren(grupo('rpg9-acoes',...(e.mestre&&!enviarIntervencao?[campo('Ficha',escolher),botao('Cadastrar nó',()=>editar(mesa,nos,null,ficha?.id),'rpg9-primario')]:[]),
+            campo('Árvore',filtro),botao('Atualizar',()=>abrirArvore(mesa,ficha?.id,enviarIntervencao))),
             ...(ficha?.xp_progressao?[grupo('rpg9-acoes',no('small','Nível '+ficha.nivel+' · '+resumoXP(ficha.xp_progressao)),botao('Experiência',()=>abrirExperiencia(mesa,ficha.id)))]:[]),
             ...(ficha?[no('small',nos.filter(n=>n.ativa&&n.visivel&&!n.adquirida&&n.requisitos.every(r=>r.ok)).length+' habilidade(s) disponíveis para aquisição explícita.')]:[]),
             no('small','Aquisição: todos os requisitos devem ser cumpridos. O custo e os requisitos de uso estão na carta. Atributos Base, sem modificadores temporários.'),grade);
@@ -127,10 +130,10 @@ export async function abrirArvore(mesa,fichaId) {
                             ...n.dependencias.map(id=>no('small','↳ '+(nos.find(x=>x.id===id)?.carta.nome??'Nó indisponível'))),
                             ...n.cartas.map(id=>no('small','Carta: '+([...e.cartas,...(e.estruturas??[]),...(e.estruturas??[]).flatMap(m=>m.habilidades)].find(c=>c.id===id)?.nome??'Indisponível'))));
                         const detalhes=no('details'); detalhes.append(no('summary','Consultar regras e custos'),regras(mesa,n.carta));card.append(detalhes);
-                        if (livre) card.append(botao('Adquirir',()=>confirmar(mesa,ficha,n,false),'rpg9-primario'));
+                        if (livre) card.append(botao('Adquirir',()=>confirmar(mesa,ficha,n,false,enviarIntervencao),'rpg9-primario'));
                         if(e.mestre) {
-                            card.append(botao('Editar nó',()=>editar(mesa,nos,n,ficha?.id)));
-                            if(ficha&&n.ativa&&!n.adquirida&&!livre) card.append(botao('Conceder excepcionalmente',()=>confirmar(mesa,ficha,n,true)));
+                            if(!enviarIntervencao) card.append(botao('Editar nó',()=>editar(mesa,nos,n,ficha?.id)));
+                            if(ficha&&n.ativa&&!n.adquirida&&!livre) card.append(botao('Conceder excepcionalmente',()=>confirmar(mesa,ficha,n,true,enviarIntervencao)));
                             if(n.registro?.excepcional) card.append(no('small','Concessão excepcional: '+n.registro.motivo));
                         }
                         linha.append(card);
@@ -144,6 +147,6 @@ export async function abrirArvore(mesa,fichaId) {
         }
         filtro.addEventListener('change',renderizar);renderizar();
     } catch (erro) {
-        if (painel.isConnected) painel.replaceChildren(no('p',erro.message||'Árvore indisponível.'),botao('Tentar novamente',()=>abrirArvore(mesa,fichaId)));
+        if (painel.isConnected) painel.replaceChildren(no('p',erro.message||'Árvore indisponível.'),botao('Tentar novamente',()=>abrirArvore(mesa,fichaId,enviarIntervencao)));
     }
 }

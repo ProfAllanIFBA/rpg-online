@@ -1,3 +1,4 @@
+import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=1';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
@@ -194,7 +195,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const pino = mesa.cena.estado?.pinos.find(p => p.id === id);
     const dados = mesa.estado.consultas?.[id];
     const administrar = mesa.estado.mestre && ficha?.na_cena && dados && mesa.estado.pode_agir_cena;
-    if (cena !== mesa.cenaId || (!ficha && (!pino || !dados)) || (secao === 'visibilidade' && !administrar)) return fecharFichaDeJogo(mesa);
+    if ((secao === 'intervencao' && !podeIntervir(mesa, ficha)) || cena !== mesa.cenaId || (!ficha && (!pino || !dados)) || (secao === 'visibilidade' && !administrar)) return fecharFichaDeJogo(mesa);
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) return fecharFichaDeJogo(mesa);
     const painel = mesa.fichaJogo;
     if (ficha && painel.querySelector('[aria-busy="true"]') && !concluiu) {
@@ -210,7 +211,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
         e.chefes?.find(h => h.ficha_id===id), e.pode_agir_cena, e.alvos_ataque, e.testes_pendentes?.map(t => t.pode_rolar),
         e.cartas_em_jogo?.filter(c => c.ficha_id === id),
         e.efeitos?.filter(efeito => efeito.alvos.some(a => a.id === id)),
-        ficha && e.cartas.filter(c => acervo.has(c.id)),
+        ficha && e.cartas.filter(c => secao === 'intervencao' || acervo.has(c.id)),
         e.estruturas?.filter(m => [(ficha ?? dados).raca_id, (ficha ?? dados).arquetipo_id, ...((ficha ?? dados).modelos_adquiridos ?? [])].includes(m.id))]);
     if (!concluiu && assinatura === consulta.assinatura) return;
     consulta.assinatura = assinatura;
@@ -228,6 +229,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     if (ficha) links.push(['personagem', 'Personagem'], ['acoes', 'Cartas e habilidades']);
     links.push(['condicoes', 'Condição atual'], ['cartas', 'Cartas reveladas']);
     if (administrar) links.push(['visibilidade', 'Visibilidade']);
+    if (podeIntervir(mesa, ficha)) links.unshift(['intervencao','Intervenção rápida']);
     const nav = no('nav', null, 'rpg9-acoes');
     nav.setAttribute('aria-label', 'Seções da ficha de jogo');
     for (const [chave, rotulo] of links) {
@@ -274,6 +276,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     if (secao === 'acoes') corpo.append(acoesDaFicha(mesa, ficha, () => {
         if (mesa.consultaFichaJogo === consulta) atualizarFichaDeJogo(mesa, true);
     }), estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
+    if (secao === 'intervencao') corpo.append(painelIntervencao(mesa, ficha));
     if (secao === 'condicoes') corpo.append(condicaoAtual(mesa, id, ficha, voltar));
     if (secao === 'visibilidade') corpo.append(visibilidade(mesa, ficha, dados));
     if (secao === 'cartas') {
@@ -284,7 +287,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     }
     if (e.mestre && ficha?.na_cena && e.pode_agir_cena !== false && secao === 'personagem') {
         corpo.append(grupo('rpg9-bloco', no('h3', 'Intervenção do mestre'),
-            botao('Aplicar efeito em ' + nome, () => mesa.sistema.aplicarEfeito(mesa, id))));
+            botao('Intervenção rápida', () => abrirFichaDeJogo(mesa,id,'intervencao'))));
     }
     const focoDentro = painel.contains(document.activeElement);
     painel.replaceChildren(cabecalho, nav, atalhos, corpo);
@@ -370,6 +373,7 @@ function abrirResposta(mesa, fichaId, id) {
 export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     const menu = grupo('rpg9-pilha');
     const ficha = fichaAutorizada(mesa, pino.id);
+    if (podeIntervir(mesa,ficha)) menu.append(botao('Intervenção rápida',()=>abrirFicha('intervencao')));
     if (ficha) menu.append(botao('Ver ficha completa', () => abrirFicha('personagem')));
     if (podeEditarNaCena(mesa, ficha)) {
         menu.append(botao('Editar ficha', () => abrirFicha(null, () => abrirEditorDaFicha(mesa, pino.id))));

@@ -36,11 +36,13 @@ function selecaoDeAlvos(mesa) {
     };
 }
 
-export function abrirTesteDirecionado(mesa) {
-    editarTeste(mesa, null, selecaoDeAlvos(mesa));
+export function abrirTesteDirecionado(mesa, alvo, enviarIntervencao) {
+    const ficha = alvo && mesa.estado.fichas.find(f=>f.id===alvo && f.na_cena);
+    if (alvo && !ficha) return;
+    editarTeste(mesa, null, ficha ? { campos:[no('strong','Alvo · '+ficha.nome)], ler:()=>[alvo] } : selecaoDeAlvos(mesa), enviarIntervencao);
 }
 
-function editarTeste(mesa, tarefa, alvos) {
+function editarTeste(mesa, tarefa, alvos, enviarIntervencao) {
     const regra = tarefa?.teste_direcionado ?? {};
     const titulo = entrada('text', tarefa?.titulo, { required: true, maxLength: 200 });
     const instrucao = entrada('textarea', regra.instrucao, { maxLength: 1000, rows: 2 });
@@ -70,6 +72,7 @@ function editarTeste(mesa, tarefa, alvos) {
             bonus: numero(bonus), sucesso: sucesso.value, narrativa: narrativa.value,
             duracao: numero(duracao), ajustes: ajuste.ler()
         };
+        if (enviarIntervencao) return enviarIntervencao(teste);
         return alvos
             ? mesa.operar('liberar_teste_direcionado', { ...local, teste, fichas: alvos.ler(), lote })
             : mesa.operar('salvar_teste_direcionado', { ...teste, id: tarefa?.id });

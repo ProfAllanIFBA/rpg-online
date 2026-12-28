@@ -1435,3 +1435,7 @@ body.mesa-com-painel {
     #rpg9 .rpg9-direcao-corpo { max-height: 44dvh; }
     #rpg9 .rpg9-direcao-nav button { min-height: 38px; }
 }
+
+/* Etapa 43: histórico técnico recolhível sem estender a ficha em telas pequenas. */
+.rpg9-intervencao-dados { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow-y: auto; }
+.rpg9-intervencao select { max-width: 100%; }
