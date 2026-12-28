@@ -20,7 +20,7 @@
 </section>
 <script type="module">
 import { PainelDirecao } from '../rpg9-direcao.js?v=2';
-import { MesaCampanha } from '../rpg9.js?v=56';
+import { MesaCampanha } from '../rpg9.js?v=57';
 import { sistema } from '../rpg9-modo.js?v=70';
 import { DiarioRpg9 } from '../rpg9-diario.js?v=2';
 import { SegredosRpg9 } from '../rpg9-segredos.js?v=2';
@@ -172,6 +172,19 @@ try {
     mesa.estado={...estado,mestre:false};direcao.atualizar();
     conferir(direcao.painel.hidden&&!direcao.corpo.childElementCount&&!direcao.nav.childElementCount,'Perda de mestria');
     conferir(!direcao.painel.contains(cena.resultados)&&cena.painel.contains(cena.resultados),'Controles originais restaurados');
+    // Os avisos na reconexão só podem reler o estado da cena de destino.
+    const leituras=[];
+    const nova=Object.assign(Object.create(MesaCampanha.prototype),{
+        estado, cenaId:c, sala:id(), sistema:{}, dialogo:mesa.dialogo, aviso:document.createElement('p'),
+        banco:{async rpc(){return {data:{...estado,cena_id:b}};}},
+        cena:{ativo:false,limparContexto(){}}, renderizar(){},
+        async rpc(){leituras.push(this.cenaId);return this.estado;}
+    });
+    const troca=nova.trocarCena(b);
+    await Promise.all([nova.atualizar(),nova.atualizar(),troca]);
+    await nova.atualizacao;
+    conferir(leituras.length===1&&leituras[0]===b,'Sincronização após troca');
+    sessionStorage.removeItem(nova.chaveDaCena());
     resultado.textContent='OK · Automação 42 e direção 41 · Cliques nos botões (sem edição de campos): '+JSON.stringify(medidas);
 } catch(erro){resultado.textContent='ERRO: '+erro.message;throw erro;}
 </script>

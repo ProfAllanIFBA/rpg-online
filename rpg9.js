@@ -139,6 +139,10 @@ export class MesaCampanha {
             const proxima = this.proximaCena;
             this.proximaCena = undefined;
             if (proxima !== undefined && proxima !== this.cenaId) await this.trocarCena(proxima);
+            else if (this.relerAposTroca) {
+                this.relerAposTroca = false;
+                this.atualizar();
+            }
         }
     }
 
@@ -236,6 +240,11 @@ export class MesaCampanha {
     }
 
     atualizar() {
+        // A resposta antiga seria descartada. Agrupar os avisos no último destino.
+        if (this.trocaPendente) {
+            this.relerAposTroca = true;
+            return Promise.resolve();
+        }
         this.pendente = true;
         if (!this.atualizacao) {
             // Agrupar apenas avisos do mesmo ciclo. Um aviso durante a RPC pede nova leitura.

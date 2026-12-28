@@ -447,7 +447,7 @@
         // LISTAGEM DOS PARTICIPANTES
         // =============================================
 
-        async function carregarParticipantes() {
+        async function carregarParticipantes(relerMesa = true) {
 
             if (!conectado || carregandoParticipantes) {
                 return;
@@ -475,7 +475,7 @@
                 if (error) throw error;
 
                 renderizarControle(data);
-                campanhaAtual?.atualizar();
+                if (relerMesa) campanhaAtual?.atualizar();
 
                 const souMestre = data.some(
                     pessoa =>
@@ -975,7 +975,7 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=56'),
+                    import('./rpg9.js?v=57'),
                     modoRpg9 ? import('./rpg9-modo.js?v=70').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
@@ -987,6 +987,7 @@
 
                 // Canal de chat separado do canal de presenca.
 
+                let primeiraConexao = true;
                 banco.channel('chat-' + sala)
                     .on(
                         'postgres_changes',
@@ -1017,7 +1018,10 @@
                             // Carrega os participantes
                             // e inicializa a presenca.
 
-                            carregarParticipantes();
+                            // O RPG 9 já recebeu o estado de entrada. A inscrição no canal
+                            // privado sincroniza novamente após abrir a cena.
+                            carregarParticipantes(!modoRpg9 || !primeiraConexao);
+                            primeiraConexao = false;
 
                             // Carrega o historico.
 
