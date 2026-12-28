@@ -1,5 +1,12 @@
 # Histórico de alterações do RPG 9
 
+## 28/12/2026 — Etapa 44 · Histórico de operações, correção e desfazer
+
+- **Histórico** na Cena, na Direção do mestre e na ficha, com filtros, detalhes, relações, prévia e confirmação com motivo. A trilha privada registra reversões e compensações como novas operações vinculadas.
+- Desfazer conservador de uma reserva isolada. Corrigir alvo de dano simples preserva rolagens e custos, compensa o saldo atual e pode transferir uma condição compatível sem repetir seus efeitos imediatos. Ajustes de valor, encerramento por alvo e registro de arbitragem para os demais casos. [Controles, limites, testes e roteiro](PROGRESSO.md#28122026--etapa-44--histórico-de-operações-correção-e-desfazer).
+- Migração `20261228192931_rpg9_historico_operacoes` aplicada. RLS, autorização do mestre, revisão de prévia, bloqueios transacionais, reenvio idempotente e atualização pelo canal existente. [PR 78](https://github.com/ProfAllanIFBA/rpg-online/pull/78) incorporado. [Pages v59](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52369690120) conferido em 11 arquivos e ensaio HTML publicado.
+- Passaram as suítes SQL 41–44 e os ensaios de interface a 390 e 1363 px. Convidado autenticado recebeu a intervenção e a reversão por RPC do mestre, inclusive após reconexão. Disputa sobreposta comprovada em PostgreSQL local. No Supabase, os dois pedidos chegaram em sequência. Pendentes disputa remota simultânea, partida com os dois perfis autenticados em navegadores distintos, dispositivo físico e observação sob carga. **Em validação**, sem aprovação do proprietário. Etapa 45 não iniciada.
+
 ## 28/12/2026 — Etapa 43 · Modo de intervenção rápida do mestre
 
 - Ficha visual, menu do avatar e Elenco da direção: **Intervenção rápida**, com FV/FM/FE/PA, atributos, efeitos e condições, inventário, vínculos estruturais e obrigatórios, exceções, árvore de habilidades, testes direcionados, dado avulso e histórico recente.
