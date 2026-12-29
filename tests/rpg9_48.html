@@ -42,6 +42,13 @@ try{
  mesa.estado.mestre=true;mesa.estado.modo='gurps';abrirSimulador(mesa);assert(!dialogo.open,'GURPS não abre');
  mesa.estado.modo='rpg9';abrirSimulador(mesa);for(const d of dialogo.querySelectorAll('details'))d.open=true;
  assert(dialogo.scrollWidth<=dialogo.clientWidth+2,'sem overflow horizontal');
- resultado.textContent='PASSOU · '+log.length+' verificações';document.body.append(no('pre',log.join('\n')));
+ dialogo.close();resultado.textContent='PASSOU · '+log.length+' verificações';document.body.append(no('pre',log.join('\n')));
+ if(window.self===window.top){
+   const frame=no('iframe');frame.title='Ensaio com largura móvel';frame.style.cssText='width:390px;max-width:100%;height:560px;border:1px solid #888';frame.src=location.pathname+'?estreito=1';
+   const status=no('p','Executando ensaio em largura móvel…');document.body.append(status,frame);
+   frame.addEventListener('load',async()=>{for(let i=0;i<100;i++){const t=frame.contentDocument?.querySelector('#resultado')?.textContent;
+      if(t&&/PASSOU|FALHOU/.test(t)){status.textContent='Largura '+frame.contentWindow.innerWidth+' px · '+t;return;}await new Promise(r=>setTimeout(r,50));}
+      status.textContent='Ensaio móvel: tempo limite';});
+ }
 }catch(e){resultado.textContent='FALHOU · '+e.message;console.error(e);}
 </script></body></html>
