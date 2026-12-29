@@ -2,16 +2,16 @@
 <link rel="stylesheet" href="../rpg9.css">
 <div id="resultado">Executando…</div><dialog id="teste"></dialog>
 <script type="module">
-import { abrirBestiario } from '../rpg9-bestiario.js?v=1';
-import { estruturasDaFicha } from '../rpg9-estruturas.js?v=26';
+import { abrirBestiario, imprimirFicha } from '../rpg9-bestiario.js?v=1';
+import { estruturasDaFicha, catalogoEstrutural } from '../rpg9-estruturas.js?v=26';
 import { no, grupo } from '../rpg9-ui.js?v=8';
 const log=[], dialogo=document.querySelector('#teste'), resultado=document.querySelector('#resultado');
 const assert=(test,msg)=>{if(!test)throw Error(msg);log.push('OK · '+msg);};
 const habilidade={id:'h',nome:'Foco de treino',texto:'1 PA, 1 FM.',pa:1,uso:{custo:{FM:1}},revisao:1,estrutural:'habilidade',tipo:'Técnica'};
 const m={id:'r',nome:'Goblin',estrutural:'raca',texto:'Experimental',uso:{},habilidades:[habilidade],efeito_equipado:{},revisao:1};
-const f={id:'m',nome:'Goblin piloto',tipo:'modelo',modelo_tipo:'criatura',nivel:1,pa:4,pa_turno:4,revisao:1,raca_id:'r',mao:[],monte:[],acoes_basicas:[],estoque:{}};
+const f={id:'m',nome:'Goblin piloto',tipo:'modelo',modelo_tipo:'criatura',nivel:1,pa:4,pa_turno:4,revisao:1,raca_id:'r',mao:[],monte:[],acoes_basicas:[],estoque:{},atributos:{F:2},atuais:{F:1},forcas:{FV:{maximo:8,atual:6}},notas:'Ficha de teste integral'};
 const mesa={sala:'s',cenaId:'c',estado:{mestre:true,modo:'rpg9',eu:'mestre',sessao_ativa_id:'ss',fichas:[f],estruturas:[m,{...m,id:'snapshot',nome:'Cópia congelada',bestiario_copia:true}],cartas:[],alvos_ataque:[]},
- sistema:{regrasDaCarta:()=>[],visualDaCarta:c=>no('article',c.nome+' '+c.texto)},dialogo,
+ sistema:{regrasDaCarta:()=>[no('p','Regras passivas de teste')],visualDaCarta:c=>no('article',c.nome+' '+c.texto)},dialogo,
  async rpc(n,{p_dados:d}){if(d.op==='listar')return {modelos:[{ficha_id:f.id,grupo:'Criaturas experimentais',fases:[],efeitos:[]}]};if(d.op==='imagem')return {imagem:null};throw Error('RPC inesperada');},
  async operar(a,d){log.push({a,d});return {ids:Array.from({length:d.quantidade??1},(_,i)=>'id'+i)};},
  async executar(b,fn){await fn();return true;},
@@ -43,6 +43,20 @@ try{
  const modelo=estruturasDaFicha(mesa,f,()=>[]);
  assert(modelo.textContent.includes('Foco de treino')&&!modelo.textContent.includes('Usar Foco'),'modelo consulta habilidade sem executá-la');
  assert(modelo.textContent.includes('Imprimir regras / PDF'),'impressão estrutural');
+ // Intercepta somente a chamada de impressão no documento de consulta,
+ // permitindo verificar o HTML que seria enviado ao diálogo sem gastar papel.
+ const impresso=[];
+ const observar=new MutationObserver(registros=>{
+   for(const registro of registros)for(const el of registro.addedNodes)if(el.tagName==='IFRAME'){
+     el.contentWindow.print=()=>{impresso.push(el.contentDocument.body.textContent);el.remove();};
+   }
+ });
+ observar.observe(document.body,{childList:true});
+ await imprimirFicha(mesa,f);
+ assert(impresso[0]?.includes('Goblin piloto')&&impresso[0].includes('Ficha de teste integral')&&impresso[0].includes('Foco de treino')&&impresso[0].includes('Regras passivas de teste'),'documento de impressão da ficha contém regras, notas e habilidade');
+ catalogoEstrutural(mesa,()=>{});clicar('Imprimir / PDF');await new Promise(r=>setTimeout(r,0));
+ assert(impresso[1]?.includes('Goblin')&&impresso[1].includes('Foco de treino')&&impresso[1].includes('1 PA, 1 FM.'),'documento de impressão estrutural contém descrição e custo');
+ observar.disconnect();
  resultado.textContent='PASSOU · '+log.filter(x=>typeof x==='string'&&x.startsWith('OK')).length+' verificações';
  dialogo.close();document.body.append(no('pre',JSON.stringify(log,null,2)));
 }catch(e){resultado.textContent='FALHOU · '+e.message;console.error(e);}
