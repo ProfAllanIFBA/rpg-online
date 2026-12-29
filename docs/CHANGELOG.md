@@ -1,5 +1,10 @@
 # Histórico de alterações do RPG 9
 
+## 29/12/2026 — Etapa 48 · Simulador de regras e balanceamento
+
+- **Cena → Simulador de regras**: dois perfis descartáveis, cópia autorizada de cartas e fichas/modelos, fontes de bônus/afinidades, faixas e probabilidades exatas, dano, custos progressivos/defesa, recursos, PE, técnicas combinadas e estimativa reprodutível de combate em Web Worker.
+- Sem migração, RPC adicional ou escrita na campanha. Reutiliza os custos e o dado configurável; comparação matemática não substitui validação de jogo. [Controles, exemplos, evidências e limites](PROGRESSO.md#29122026--etapa-48--simulador-de-regras-e-balanceamento). Suíte Node e consultas de paridade à base real passaram. Em validação; sem aprovação do proprietário.
+
 ## 29/12/2026 — Etapa 47 · Conjuntos de cartas e expansões
 
 - **Cena / Cartas → Conjuntos e expansões**: biblioteca privada com metadados de autoria/licença/direitos das imagens, consulta, organização, duplicação, versões, exportação/importação seladas e confirmação por prévia. Inclui cartas comuns e estruturais, habilidades, dependências e modelos completos do Bestiário.

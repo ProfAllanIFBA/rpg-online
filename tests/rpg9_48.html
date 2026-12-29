@@ -1,0 +1,47 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RPG 9 · Ensaio 48</title>
+<link rel="stylesheet" href="../rpg9.css?v=37"><body id="rpg9"><p id="resultado">Executando…</p><dialog class="rpg9-dialogo" id="teste"></dialog>
+<script type="module">
+import {abrirSimulador} from '../rpg9-simulador.js?v=1';
+import {sistema} from '../rpg9-modo.js?v=76';
+import {no} from '../rpg9-ui.js?v=8';
+const resultado=document.querySelector('#resultado'),dialogo=document.querySelector('#teste'),log=[];
+const assert=(x,msg)=>{if(!x)throw Error(msg);log.push(msg);};
+const carta={id:'c',nome:'Espada experimental',tipo:'Arma',pa:1,categoria_id:'arma',rolar_acerto:true,atributo_acerto:'F',faixas:[1,2,3],uso:{custo:{FM:1},consequencia:{reserva_dano:'FV'}},texto:'Dano de exemplo'};
+const habilidade={...carta,id:'h',nome:'Golpe treinado',estrutural:'habilidade',uso:{consequencia:{reserva_dano:'FV'}}};
+const raca={id:'r',nome:'Povo de teste',estrutural:'raca',habilidades:[habilidade],efeito_equipado:{D:1},uso:{afinidades:{fogo:{imune:true}}}};
+const item={id:'i',nome:'Anel',tipo:'Item',pa:0,efeito_equipado:{F:2},uso:{afinidades:{gelo:{reducao:1}}}};
+const modelo={id:'m',nome:'Goblin',tipo:'modelo',nivel:1,atributos:{F:2,A:1},atuais:{F:2,A:1},forcas:{FV:{atual:8},FM:{atual:6},FE:{atual:5}},pa_turno:3,raca_id:'r',ajustes_ativos:{D:{delta:1}}};
+const estado={modo:'rpg9',mestre:true,faces_dado:7,cartas:[carta,item],estruturas:[raca],fichas:[modelo],duplas:{tecnicas:[{id:'t',nome:'Ataque duplo',cartas:['c','h'],adicionais:[{PA:1},{FM:1}]}]}};
+let writes=0;
+const mesa={sala:'teste',estado,dialogo,rpc(){writes++;throw Error('RPC inesperada');},operar(){writes++;throw Error('escrita inesperada');},abrirDialogo(t,p){dialogo.replaceChildren(no('h2',t),p);if(!dialogo.open)dialogo.showModal();}};
+function clicar(t,root=dialogo){const el=[...root.querySelectorAll('button')].find(b=>b.textContent===t);if(!el)throw Error('Botão ausente: '+t);el.click();}
+const texto=t=>dialogo.textContent.includes(t);
+const input=(t,root=dialogo)=>[...root.querySelectorAll('[aria-label]')].find(e=>e.getAttribute('aria-label')===t);
+const wait=async(test)=>{for(let i=0;i<100;i++){if(test())return;await new Promise(r=>setTimeout(r,30));}throw Error('tempo limite');};
+try{
+ const antes=JSON.stringify(estado);
+ assert(sistema.abrirSimulador===abrirSimulador,'modo RPG 9 integra simulador');
+ abrirSimulador(mesa);
+ const [a,b]=dialogo.querySelector('.rpg9-simulador-perfis').children;
+ assert(input('Faces do dado fundamental experimental').value==='7','dado autoritativo inicial');
+ clicar('Probabilidades e dano');assert(texto('Resultados exatos · d7')&&texto('3–5'),'faixas d7');
+ assert(texto('Disputa entre as configurações')&&texto('Distribuição por tentativa'),'distribuição com empate e falha');
+ input('Ficha / bestiário',a).value='m';clicar('Copiar ficha / modelo',a);assert(input('Atual F',a).value==='2'&&input('PA disponível por turno',a).value==='3','modelo copiado');
+ input('Carta / habilidade',a).value='h';clicar('Copiar carta',a);assert(input('Faixa II',a).value==='2','habilidade estrutural copiada');
+ input('Carta, raça, arquétipo ou nó de árvore',a).value='i';clicar('Adicionar fonte',a);clicar('Adicionar fonte',a);assert(a.textContent.includes('F +2')&&!a.textContent.includes('F +4'),'fonte adicionada uma vez');
+ input('Carta / habilidade',b).value='c';clicar('Copiar carta',b);assert(input('Custo FM',b).value==='1','carta comum copiada');
+ clicar('Custos de PA e reservas');assert(texto('Combinação no mesmo turno')&&texto('Total efetivamente gasto'),'plano de custos, categorias e recursos');
+ clicar('Copiar Base e nível');input('Nível pretendido').value='5';input('Base pretendida F').value='3';clicar('Calcular progressão');assert(texto('Progressão exata')&&texto('investimento 3'),'PE calculado');
+ input('Técnica cadastrada').value='t';clicar('Comparar custos das contribuições');assert(texto('Condução')&&texto('Apoio'),'técnica combinada');
+ input('Número de ensaios').value='50';input('Turnos máximos').value='3';clicar('Simular combate');await wait(()=>texto('Estimativa aleatória'));assert(texto('Semente 48')&&texto('Inconclusivo'),'worker assíncrono e estimativa');
+ input('Faces do dado fundamental experimental').value='2';clicar('Probabilidades e dano');assert(texto('Informe um inteiro'),'dado inválido recusado');
+ input('Faces do dado fundamental experimental').value='9999';clicar('Probabilidades e dano');assert(texto('Resultados exatos · d9999'),'dado máximo');
+ assert(JSON.stringify(estado)===antes&&writes===0,'origem idêntica e nenhuma chamada de rede ao jogo');
+ mesa.estado.mestre=false;clicar('Probabilidades e dano');assert(texto('autorização mudou'),'mudança de papel invalida ações');
+ dialogo.close();abrirSimulador(mesa);assert(!dialogo.open,'jogador não abre');
+ mesa.estado.mestre=true;mesa.estado.modo='gurps';abrirSimulador(mesa);assert(!dialogo.open,'GURPS não abre');
+ mesa.estado.modo='rpg9';abrirSimulador(mesa);for(const d of dialogo.querySelectorAll('details'))d.open=true;
+ assert(dialogo.scrollWidth<=dialogo.clientWidth+2,'sem overflow horizontal');
+ resultado.textContent='PASSOU · '+log.length+' verificações';document.body.append(no('pre',log.join('\n')));
+}catch(e){resultado.textContent='FALHOU · '+e.message;console.error(e);}
+</script></body></html>
