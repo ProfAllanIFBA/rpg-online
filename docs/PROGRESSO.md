@@ -1147,6 +1147,14 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Publicação e limites.** Conferidos o Supabase real, sem mudanças persistentes, e o conteúdo servido pelo GitHub Pages após a publicação. Ensaios locais, pedidos interceptados e toque emulado. Permanecem pendentes a partida conectada, a observação em aparelho físico e a validação humana. Sem aprovação registrada. U03 permanece planejada.
 
+#### 29/12/2026 — Correção da U02 · Zoom em cenas povoadas
+
+**Como reproduzir.** Na Cena, use **Enquadrar** (100%) e pressione **−** duas vezes. Em 75% e 50% o mapa continua inteiro, com os mesmos centros relativos. O diâmetro dos personagens e objetos acompanha a porcentagem. Em **Visão geral** passa de 30 para 22,5 e 15 px. Com detalhes passa de 36 para 27 e 18 px. Em 50% os nomes curtos aparecem na seleção ou no foco pelo teclado. O **+** volta a ampliar o tabuleiro acima de 100%.
+
+**Área útil.** Sem fundo e sem dimensões táticas, o tabuleiro acompanha a largura e a altura disponíveis. Com imagem, preserva a proporção original. Sem imagem e com regras táticas, respeita a proporção em unidades da cena. Nesses dois últimos casos podem restar margens. Os controles alteram apenas a apresentação local. Pinos coincidentes continuam sujeitos à escolha nominal.
+
+**Validação técnica.** O [teste da Cena](../tests/rpg9_u02_zoom.html) falhou antes do ajuste de enquadramento e passou após a correção. Chromium local em 390 × 844, 1366 × 768 e 1920 × 1080, com 24 personagens e 16 baús sintéticos. Medidos área, posições e diâmetros com e sem indicadores. Conferidos 200%, seleção, retorno a 100%, imagem 16∶9, grade tática quadrada e redimensionamento. Em ensaio adicional, toque emulado ou clique em baú e personagem, escolha entre personagens coincidentes e centro relativo a 200% após redimensionar. Passaram também os ensaios HTML de 39–49-B e Node de 48, 49 e 49-B. Sem mudança de regras ou gravação no Supabase. Seguem pendentes a partida conectada e a avaliação do proprietário em aparelho físico.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |

@@ -128,7 +128,8 @@ export class CenaRpg9 {
             this.telaCheia.textContent = 'Tela cheia';
             this.telaCheia.setAttribute('aria-label', 'Tela cheia do mapa');
             this.escala = no('output');
-            this.escala.setAttribute('aria-label', 'Escala do mapa');
+            this.escala.setAttribute('aria-label', 'Zoom da cena');
+            this.escala.title = 'Abaixo de 100%, o mapa permanece enquadrado e os pinos diminuem.';
             this.escala.setAttribute('aria-live', 'polite');
             navegacao.insertBefore(this.indicadores, this.diminuir);
             navegacao.insertBefore(this.escala, this.aumentar);
@@ -654,6 +655,14 @@ export class CenaRpg9 {
         this.atualizarChefes?.();
         this.atualizarDuplas?.();
         this.atualizarTatica?.();
+        if (this.mesa.interfaceCena && !this.estado?.fundo) {
+            const t = this.mesa.estado.tatica;
+            const proporcao = t ? t.largura / t.altura : null;
+            if (this.proporcaoTatica !== proporcao) {
+                this.proporcaoTatica = proporcao;
+                this.dimensionar();
+            }
+        }
         this.atualizarElementos?.();
         if (this.resultados && this.painel.isConnected && this.estadoResultados !== this.mesa.estado) {
             const aberto = this.resultados.firstChild?.open;
@@ -701,11 +710,17 @@ export class CenaRpg9 {
     }
 
     dimensionar() {
-        const largura = Math.min(this.area.clientWidth, this.area.clientHeight * this.proporcao);
-        if (!largura) return;
+        const w = this.area.clientWidth, h = this.area.clientHeight;
+        if (!w || !h) return;
+        // Sem ilustração nem escala tática, o tabuleiro pode ocupar toda a área.
+        if (this.mesa.interfaceCena && !this.estado?.fundo) {
+            this.proporcao = this.proporcaoTatica ?? w / h;
+        }
+        const largura = Math.min(w, h * this.proporcao);
+        // Abaixo de 100%, afastar reduz os pinos sem aproximar seus centros.
+        const escala = Math.max(1, escalas[this.zoom]);
         // Conservar o centro relativo quando o chat ou a janela mudam de tamanho.
         const anterior = this.dimensoes;
-        const w = this.area.clientWidth, h = this.area.clientHeight;
         const ajustarCentro = this.mesa.interfaceCena && anterior && (w !== anterior.w || h !== anterior.h);
         // Um painel maior pode limitar o deslocamento. Guardar o centro
         // desejado até o usuário voltar a deslocar ou alterar a escala.
@@ -713,8 +728,8 @@ export class CenaRpg9 {
             : (this.area.scrollLeft + anterior.w / 2) / anterior.totalX);
         const y = ajustarCentro && (anterior.topo === this.area.scrollTop ? anterior.y
             : (this.area.scrollTop + anterior.h / 2) / anterior.totalY);
-        this.quadro.style.width = largura * escalas[this.zoom] + 'px';
-        this.quadro.style.height = largura / this.proporcao * escalas[this.zoom] + 'px';
+        this.quadro.style.width = largura * escala + 'px';
+        this.quadro.style.height = largura / this.proporcao * escala + 'px';
         if (this.mesa.interfaceCena) {
             const totalX = this.area.scrollWidth, totalY = this.area.scrollHeight;
             if (ajustarCentro) this.area.scrollTo(x * totalX - w / 2, y * totalY - h / 2);

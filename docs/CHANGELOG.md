@@ -1,4 +1,10 @@
 # Histórico de alterações do RPG 9
+## 29/12/2026 — U02 · Correção do zoom da Cena
+
+- **−** em 75% e 50% reduz personagens e objetos proporcionalmente, inclusive em **Visão geral**, mantendo o tabuleiro enquadrado. Em 50% os rótulos ficam reservados à seleção e ao foco pelo teclado.
+- O tabuleiro livre ocupa a área disponível. Imagens e mapas táticos sem ilustração conservam as respectivas proporções. **Enquadrar** retorna a 100%.
+- [Teste com 40 marcadores](../tests/rpg9_u02_zoom.html) em três resoluções com Chromium e dados sintéticos. Sem alteração de banco. Validação humana pendente.
+
 ## 29/12/2026 — Etapa U02 · Reorganização visual da Cena
 
 - A Cena passou a abrir com o mapa em destaque, chat lateral no computador, barra de habilidades na base e comandos **Mesa**, **Grupo**, **Ações** e **Direção** conforme o papel. No celular e durante a ampliação, **Chat** e avisos alternam os painéis.

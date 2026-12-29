@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG 9 · U02 · Zoom da Cena</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-preferencias.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css">
+<style>
+    body { background: #181818; color: white; font-family: Arial, sans-serif; }
+    #rpg9 .rpg9-cena-palco { height: 58dvh; max-width: 1100px; }
+</style>
+<body class="mesa-rpg9 cena-jogo">
+<main id="rpg9"></main>
+<p id="resultado">Executando…</p>
+<script type="module">
+import { CenaRpg9 } from '../rpg9-cena.js';
+import { objetosDaCena } from '../rpg9-objetos.js';
+
+const resultado = document.querySelector('#resultado');
+const preferencias = Object.assign(new EventTarget(), {
+    valores: { indicadores: false },
+    definir(chave, valor) {
+        this.valores[chave] = valor;
+        this.dispatchEvent(new Event('change'));
+    }
+});
+const mesa = {
+    raiz: document.querySelector('#rpg9'), preferencias,
+    estado: { modo: 'rpg9', mestre: false, fichas: [], cartas: [], estruturas: [] },
+    sistema: { opcoesDoAvatar: () => document.createElement('div'), objetosDaCena },
+    interfaceCena: { marcar() {}, atualizar() {} },
+    abrirDialogo(nome) { resultado.textContent = nome; },
+    abrirFicha(id) { resultado.textContent = cena.botoes.get(id).title; },
+    encontros: { atalho: () => document.createElement('button') },
+    midias: { carregar: async url => url, liberar() {} }
+};
+const cena = new CenaRpg9(mesa);
+mesa.cena = cena;
+mesa.raiz.append(cena.palco);
+const pinos = Array.from({length: 24}, (_, i) => ({
+    id: 'p' + i, nome: 'Etapa ' + (i + 1), tipo: 'npc', movel: false,
+    x: 1200 + (i % 8) * 940, y: 1800 + Math.floor(i / 8) * 1200
+}));
+const objetos = Array.from({length: 16}, (_, i) => ({
+    id: 'o' + i, nome: 'Baú ' + (i + 1), tipo: 'bau',
+    x: 1200 + (i % 8) * 940, y: 6100 + Math.floor(i / 8) * 1200
+}));
+const estado = { revisao: 1, fundo: null, pinos, objetos };
+cena.mostrar(estado);
+
+const quadro = () => cena.quadro.getBoundingClientRect();
+const conferir = (teste, mensagem) => { if (!teste) throw Error(mensagem); };
+const perto = (a, b) => Math.abs(a - b) < 1;
+const renderizar = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+try {
+    await renderizar();
+    const avatares = [...cena.quadro.querySelectorAll('.rpg9-avatar')];
+    conferir(avatares.length === 40, 'personagens e objetos');
+    for (const detalhes of [false, true]) {
+        cena.mostrarIndicadores(detalhes);
+        const base = avatares[0].getBoundingClientRect().width;
+        for (const escala of [1, .75, .5]) {
+            if (escala < 1) cena.diminuir.click();
+            const q = quadro();
+            conferir(perto(q.width, cena.area.clientWidth) && perto(q.height, cena.area.clientHeight),
+                'aproveitamento do tabuleiro a ' + escala);
+            avatares.forEach((avatar, i) => {
+                const r = avatar.getBoundingClientRect(), ponto = pinos[i] ?? objetos[i - pinos.length];
+                conferir(perto(r.width, base * escala) && perto(r.height, base * escala), 'diâmetro ' + ponto.id);
+                conferir(perto(r.x + r.width / 2, q.x + q.width * ponto.x / 10000)
+                    && perto(r.y + r.height / 2, q.y + q.height * ponto.y / 10000), 'posição ' + ponto.id);
+            });
+        }
+        conferir(cena.diminuir.disabled && cena.escala.value === '50%', 'limite inferior');
+        cena.enquadrar.click();
+        conferir(cena.escala.value === '100%', 'enquadrar');
+    }
+    cena.selecionar('p0');
+    cena.aumentar.click();
+    cena.aumentar.click();
+    conferir(perto(quadro().width, 2 * cena.area.clientWidth) && cena.selecionado === 'p0', 'aproximação');
+    cena.enquadrar.click();
+    cena.selecionar(null);
+    const fundo = document.createElement('canvas');
+    fundo.width = 320;
+    fundo.height = 180;
+    cena.mostrar({ ...estado, fundo: fundo.toDataURL() });
+    await new Promise(resolve => cena.imagem.addEventListener('load', resolve, {once: true}));
+    cena.diminuir.click();
+    cena.diminuir.click();
+    conferir(perto(quadro().height * 16 / 9, quadro().width) &&
+        perto(quadro().width, Math.min(cena.area.clientWidth, cena.area.clientHeight * 16 / 9)), 'imagem inteira');
+    mesa.estado.tatica = { largura: 12, altura: 12, grade: true };
+    cena.mostrar(estado);
+    conferir(perto(quadro().height, quadro().width), 'proporção tática sem imagem');
+    mesa.estado.tatica = null;
+    cena.atualizarControles();
+    cena.mostrarIndicadores(false);
+    const largura = quadro().width;
+    cena.palco.style.width = largura * .8 + 'px';
+    await renderizar();
+    conferir(quadro().width < largura && perto(quadro().width, cena.area.clientWidth)
+        && perto(quadro().height, cena.area.clientHeight), 'redimensionamento');
+    cena.palco.style.removeProperty('width');
+    await renderizar();
+    resultado.textContent = 'OK · 24 personagens e 16 objetos';
+} catch (erro) {
+    resultado.textContent = 'Falha · ' + erro.message;
+    throw erro;
+}
+</script>
+</body></html>
