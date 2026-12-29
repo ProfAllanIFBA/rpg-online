@@ -1,0 +1,184 @@
+id,origem,cena,largura,altura,cliques_ou_toques,outras_entradas,trocas_de_aba,ms_de_automacao,scroll_y_apos_cada_entrada_px,regioes_com_scroll,limite
+J01,projeção,P,1366,768,1,,0,40,86,nenhuma,interface
+J01,projeção,P,1920,1080,1,,0,58,0,nenhuma,interface
+J01,projeção,P,390,844,1,,0,84,1288,nenhuma,interface
+J02,projeção,P,1366,768,3,,0,158,86 > 945 > 535,nenhuma,interface
+J02,projeção,P,1920,1080,3,,0,158,0 > 725 > 771,nenhuma,interface
+J02,projeção,P,390,844,3,,0,231,1288 > 1821 > 1252,nenhuma,interface
+J03,projeção,P,1366,768,2,,0,125,1039 > 1039,nenhuma,interface
+J03,projeção,P,1920,1080,2,,0,135,952 > 952,nenhuma,interface
+J03,projeção,P,390,844,2,,0,135,2058 > 2058,rpg9-trilho,interface
+J04,projeção,P,1366,768,1,,0,50,670,nenhuma,interface
+J04,projeção,P,1920,1080,1,,0,163,1019,nenhuma,interface
+J04,projeção,P,390,844,1,,0,110,1479,rpg9-trilho,interface
+J05,projeção,P,1366,768,1,,0,50,429,nenhuma,interface
+J05,projeção,P,1920,1080,1,,0,45,0,nenhuma,interface
+J05,projeção,P,390,844,1,,0,59,3119,nenhuma,interface
+J06,projeção,P,1366,768,2,,0,77,927 > 927,nenhuma,interface
+J06,projeção,P,1920,1080,2,,0,98,841 > 841,nenhuma,interface
+J06,projeção,P,390,844,2,,0,120,1943 > 1943,nenhuma,interface
+J07,projeção,P,1366,768,1,,0,46,1395,nenhuma,interface
+J07,projeção,P,1920,1080,1,,0,54,1273,nenhuma,interface
+J07,projeção,P,390,844,1,,0,76,2438,nenhuma,interface
+J08,projeção,P,1366,768,2,,0,68,491 > 491,rpg9-dialogo,interface
+J08,projeção,P,1920,1080,2,,0,73,0 > 0,rpg9-dialogo,interface
+J08,projeção,P,390,844,2,,0,231,3181 > 3181,rpg9-dialogo,interface
+J09,projeção,P,1366,768,3,,1,102,0 > 0 > 0,rpg9-dialogo,interface
+J09,projeção,P,1920,1080,3,,1,273,0 > 0 > 0,rpg9-dialogo,interface
+J09,projeção,P,390,844,3,,1,206,711 > 711 > 711,rpg9-dialogo,interface
+J10,projeção,P,1366,768,2,,0,329,0 > 0,nenhuma,interface
+J10,projeção,P,1920,1080,2,,0,74,0 > 0,nenhuma,interface
+J10,projeção,P,390,844,2,,0,106,866 > 866,nenhuma,interface
+J11,projeção,P,1366,768,1,,0,48,0,nenhuma,interface
+J11,projeção,P,1920,1080,1,,0,46,0,nenhuma,interface
+J11,projeção,P,390,844,1,,0,57,2741,nenhuma,interface
+J12,projeção,P,1366,768,2,,0,105,811 > 811,rpg9-cena-area,interface
+J12,projeção,P,1920,1080,2,,0,97,725 > 725,rpg9-cena-area,interface
+J12,projeção,P,390,844,2,,0,121,1664 > 1664,rpg9-cena-area,interface
+J13,projeção,P,1366,768,3,,2,95,86 > 86 > 86,nenhuma,interface
+J13,projeção,P,1920,1080,3,,2,93,0 > 0 > 0,nenhuma,interface
+J13,projeção,P,390,844,3,,2,228,1288 > 759 > 759,nenhuma,interface
+J14,projeção,P,1366,768,1,,0,39,811,nenhuma,interface
+J14,projeção,P,1920,1080,1,,0,50,725,nenhuma,interface
+J14,projeção,P,390,844,1,,0,64,1612,nenhuma,interface
+J15,projeção,P,1366,768,1,,0,64,319,nenhuma,interface
+J15,projeção,P,1920,1080,1,,0,84,76,nenhuma,interface
+J15,projeção,P,390,844,1,,0,74,1073,nenhuma,interface
+J16,projeção,F,1366,768,3,,0,318,932 > 932 > 932,rpg9-trilho,interface
+J16,projeção,F,1920,1080,3,,0,126,1560 > 1560 > 1560,rpg9-ficha-visual rpg9-pilha / rpg9-trilho,interface
+J16,projeção,F,390,844,3,,0,319,1794 > 1794 > 1794,rpg9-trilho,interface
+J17,projeção,F,1366,768,2,,0,105,1295 > 1327,nenhuma,interface
+J17,projeção,F,1920,1080,2,,0,421,1086 > 1086,nenhuma,interface
+J17,projeção,F,390,844,2,,0,136,2031 > 2499,nenhuma,interface
+J18,projeção,F,1366,768,1,,0,51,461,nenhuma,interface
+J18,projeção,F,1920,1080,1,,0,52,0,nenhuma,interface
+J18,projeção,F,390,844,1,,0,74,1220,nenhuma,interface
+J19,projeção,F,1366,768,1,,0,55,895,nenhuma,interface
+J19,projeção,F,1920,1080,1,,0,50,651,nenhuma,interface
+J19,projeção,F,390,844,1,,0,66,1699,nenhuma,interface
+J20,projeção,F,1366,768,2,,1,70,0 > 0,nenhuma,interface
+J20,projeção,F,1920,1080,2,,1,74,0 > 0,nenhuma,interface
+J20,projeção,F,390,844,2,,1,126,759 > 759,nenhuma,interface
+J21,projeção,F,1366,768,2,,0,89,535 > 535,nenhuma,interface
+J21,projeção,F,1920,1080,2,,0,93,1560 > 1514,nenhuma,interface
+J21,projeção,F,390,844,2,,0,143,1327 > 1327,nenhuma,interface
+J22,projeção,F,1366,768,1,,0,43,0,nenhuma,interface
+J22,projeção,F,1920,1080,1,,0,35,0,nenhuma,interface
+J22,projeção,F,390,844,1,,0,117,1013,nenhuma,interface
+J23,projeção,F,1366,768,4,,0,185,932 > 932 > 932 > 1410,rpg9-trilho,pedido interceptado
+J23,projeção,F,1920,1080,4,,0,224,1560 > 1560 > 1560 > 1604,rpg9-ficha-visual rpg9-pilha / rpg9-trilho,pedido interceptado
+J23,projeção,F,390,844,4,,0,319,1794 > 1794 > 1794 > 2339,rpg9-trilho,pedido interceptado
+J24,projeção,P,1366,768,1,,0,72,0,nenhuma,interface
+J24,projeção,P,1920,1080,1,,0,67,0,nenhuma,interface
+J24,projeção,P,390,844,1,,0,69,2955,nenhuma,interface
+J25,projeção,P,1366,768,2,,0,113,0 > 0,nenhuma,pedido interceptado
+J25,projeção,P,1920,1080,2,,0,110,0 > 0,nenhuma,pedido interceptado
+J25,projeção,P,390,844,2,,0,211,2741 > 2741,nenhuma,pedido interceptado
+J26,projeção,P,1366,768,2,,0,139,1395 > 1395,nenhuma,pedido interceptado
+J26,projeção,P,1920,1080,2,,0,139,1273 > 1273,nenhuma,pedido interceptado
+J26,projeção,P,390,844,2,,0,185,2438 > 2438,nenhuma,pedido interceptado
+J27,projeção,F,1366,768,5,,0,258,932 > 932 > 932 > 932 > 932,rpg9-trilho,interface
+J27,projeção,F,1920,1080,5,,0,231,1560 > 1560 > 1560 > 1560 > 1560,rpg9-ficha-visual rpg9-pilha / rpg9-trilho,interface
+J27,projeção,F,390,844,5,,0,491,1794 > 1794 > 1794 > 1794 > 1794,rpg9-trilho,interface
+J28,projeção,P,1366,768,2,,0,102,0 > 0,nenhuma,pedido interceptado
+J28,projeção,P,1920,1080,2,,0,122,0 > 0,nenhuma,pedido interceptado
+J28,projeção,P,390,844,2,,0,163,2955 > 2955,nenhuma,pedido interceptado
+J29,projeção,F,1366,768,1,,0,43,876,nenhuma,pedido interceptado
+J29,projeção,F,1920,1080,1,,0,47,588,nenhuma,pedido interceptado
+J29,projeção,F,390,844,1,,0,64,1670,nenhuma,pedido interceptado
+M01,projeção,P,1366,768,1,,0,46,1043,nenhuma,interface
+M01,projeção,P,1920,1080,1,,0,40,792,nenhuma,interface
+M01,projeção,P,390,844,1,,0,65,2622,nenhuma,interface
+M02,projeção,P,1366,768,2,,0,97,1043 > 1043,nenhuma,interface
+M02,projeção,P,1920,1080,2,,0,104,792 > 792,nenhuma,interface
+M02,projeção,P,390,844,2,,0,155,2671 > 2671,nenhuma,interface
+M03,projeção,P,1366,768,1,,0,63,2075,nenhuma,interface
+M03,projeção,P,1920,1080,1,,0,59,1993,nenhuma,interface
+M03,projeção,P,390,844,1,,0,76,3923,nenhuma,interface
+M04,projeção,P,1366,768,1,,0,43,955,nenhuma,interface
+M04,projeção,P,1920,1080,1,,0,51,708,nenhuma,interface
+M04,projeção,P,390,844,1,,0,67,2359,nenhuma,interface
+M05,projeção,P,1366,768,1,,0,51,685,rpg9-pilha rpg9-direcao-corpo,interface
+M05,projeção,P,1920,1080,1,,0,78,1453,nenhuma,interface
+M05,projeção,P,390,844,1,,0,98,1509,rpg9-pilha rpg9-direcao-corpo,interface
+M06,projeção,P,1366,768,2,,0,215,1284 > 620,rpg9-pilha rpg9-direcao-corpo,interface
+M06,projeção,P,1920,1080,2,,0,89,1459 > 1459,nenhuma,interface
+M06,projeção,P,390,844,2,,0,179,2785 > 1609,rpg9-pilha rpg9-direcao-corpo,interface
+M07,projeção,P,1366,768,1,,0,53,1349,rpg9-pilha rpg9-direcao-corpo,interface
+M07,projeção,P,1920,1080,1,,0,53,1275,nenhuma,interface
+M07,projeção,P,390,844,1,,0,119,2932,rpg9-pilha rpg9-direcao-corpo,interface
+M08,projeção,F,1366,768,1,,0,70,595,nenhuma,interface
+M08,projeção,F,1920,1080,1,,0,67,0,nenhuma,interface
+M08,projeção,F,390,844,1,,0,124,1831,nenhuma,interface
+M09,projeção,F,1366,768,1,,0,61,549,nenhuma,interface
+M09,projeção,F,1920,1080,1,,0,73,0,nenhuma,interface
+M09,projeção,F,390,844,1,,0,89,1779,nenhuma,interface
+M10,projeção,F,1366,768,1,,0,104,1969,nenhuma,interface
+M10,projeção,F,1920,1080,1,,0,89,1764,nenhuma,interface
+M10,projeção,F,390,844,1,,0,117,3687,nenhuma,interface
+M11,projeção,F,1366,768,1,,0,55,2012,nenhuma,interface
+M11,projeção,F,1920,1080,1,,0,38,1807,nenhuma,interface
+M11,projeção,F,390,844,1,,0,72,3785,nenhuma,interface
+M12,projeção,F,1366,768,2,,0,119,2012 > 2012,nenhuma,interface
+M12,projeção,F,1920,1080,2,,0,100,1764 > 1764,nenhuma,interface
+M12,projeção,F,390,844,2,,0,168,3736 > 3763,nenhuma,interface
+M13,projeção,F,1366,768,1,,0,53,2012,nenhuma,interface
+M13,projeção,F,1920,1080,1,,0,63,1807,nenhuma,interface
+M13,projeção,F,390,844,1,,0,143,3785,nenhuma,interface
+M14,projeção,F,1366,768,2,,0,237,0 > 0,nenhuma,interface
+M14,projeção,F,1920,1080,2,,0,145,0 > 0,nenhuma,interface
+M14,projeção,F,390,844,2,,0,172,910 > 910,nenhuma,interface
+M15,projeção,F,1366,768,2,,0,206,503 > 503,nenhuma,interface
+M15,projeção,F,1920,1080,2,,0,113,0 > 0,nenhuma,interface
+M15,projeção,F,390,844,2,,0,206,1623 > 1623,nenhuma,interface
+M16,projeção,F,1366,768,1,,0,89,595,nenhuma,interface
+M16,projeção,F,1920,1080,1,,0,64,0,nenhuma,interface
+M16,projeção,F,390,844,1,,0,82,1831,nenhuma,interface
+M17,projeção,F,1366,768,2,,0,213,685 > 685,nenhuma,interface
+M17,projeção,F,1920,1080,2,,0,139,1893 > 1893,nenhuma,interface
+M17,projeção,F,390,844,2,,0,195,1820 > 1820,nenhuma,interface
+M18,projeção,F,1366,768,3,,0,197,2012 > 2012 > 2415,nenhuma,interface
+M18,projeção,F,1920,1080,3,,0,443,1764 > 1764 > 1764,nenhuma,interface
+M18,projeção,F,390,844,3,,0,239,3736 > 4244 > 4244,rpg9-pilha rpg9-direcao-corpo,interface
+M19,projeção,P,1366,768,2,,0,71,1043 > 1499,nenhuma,pedido interceptado
+M19,projeção,P,1920,1080,2,,0,80,792 > 792,nenhuma,pedido interceptado
+M19,projeção,P,390,844,2,,0,117,2622 > 3211,rpg9-pilha rpg9-direcao-corpo,pedido interceptado
+M20,projeção,F,1366,768,3,valor,0,217,503 > 503 > 503 > 503,nenhuma,interface
+M20,projeção,F,1920,1080,3,valor,0,197,0 > 0 > 0 > 0,nenhuma,interface
+M20,projeção,F,390,844,3,valor,0,309,1623 > 1623 > 1623 > 1623,nenhuma,interface
+M21,projeção,P,1366,768,2,,0,266,1348 > 1348,rpg9-dialogo / rpg9-pilha rpg9-direcao-corpo,pedido interceptado
+M21,projeção,P,1920,1080,2,,0,325,1273 > 1273,rpg9-dialogo,pedido interceptado
+M21,projeção,P,390,844,2,,0,323,2932 > 2932,rpg9-dialogo / rpg9-pilha rpg9-direcao-corpo,pedido interceptado
+M22,projeção,F,1366,768,2,,0,158,595 > 595,fluxo-tela,interface
+M22,projeção,F,1920,1080,2,,0,361,0 > 0,fluxo-tela,interface
+M22,projeção,F,390,844,2,,0,228,1831 > 1831,fluxo-tela,interface
+M23,projeção,P,1366,768,2,,0,139,1349 > 1349,rpg9-dialogo / rpg9-pilha rpg9-direcao-corpo,interface
+M23,projeção,P,1920,1080,2,,0,112,1275 > 1275,rpg9-dialogo,interface
+M23,projeção,P,390,844,2,,0,257,2932 > 2932,rpg9-dialogo / rpg9-pilha rpg9-direcao-corpo,interface
+M24,projeção,F,1366,768,2,,0,99,1969 > 1969,rpg9-pilha rpg9-direcao-corpo,interface
+M24,projeção,F,1920,1080,2,,0,115,1764 > 1764,nenhuma,interface
+M24,projeção,F,390,844,2,,0,156,3687 > 3687,rpg9-pilha rpg9-direcao-corpo,interface
+M25,projeção,F,1366,768,2,,0,117,549 > 549,nenhuma,interface
+M25,projeção,F,1920,1080,2,,0,108,0 > 0,nenhuma,interface
+M25,projeção,F,390,844,2,,0,296,1779 > 1779,nenhuma,interface
+M26,projeção,F,1366,768,2,seleção,0,173,595 > 595 > 595,nenhuma,pedido interceptado
+M26,projeção,F,1920,1080,2,seleção,0,144,0 > 0 > 0,nenhuma,pedido interceptado
+M26,projeção,F,390,844,2,seleção,0,160,1831 > 1831 > 1831,nenhuma,pedido interceptado
+M27,projeção,F,1366,768,2,seleção,0,131,549 > 549 > 549,nenhuma,pedido interceptado
+M27,projeção,F,1920,1080,2,seleção,0,104,0 > 0 > 0,nenhuma,pedido interceptado
+M27,projeção,F,390,844,2,seleção,0,135,1779 > 1779 > 1779,nenhuma,pedido interceptado
+M28,projeção,F,1366,768,2,seleção,0,100,549 > 549 > 549,nenhuma,pedido interceptado
+M28,projeção,F,1920,1080,2,seleção,0,108,0 > 0 > 0,nenhuma,pedido interceptado
+M28,projeção,F,390,844,2,seleção,0,167,1779 > 1779 > 1779,nenhuma,pedido interceptado
+M29,projeção,F,1366,768,0,seleção,0,50,0,nenhuma,interface
+M29,projeção,F,1920,1080,0,seleção,0,41,0,nenhuma,interface
+M29,projeção,F,390,844,0,seleção,0,39,0,nenhuma,interface
+M30,projeção,P,1366,768,1,,0,34,1761,nenhuma,interface
+M30,projeção,P,1920,1080,1,,0,41,1726,nenhuma,interface
+M30,projeção,P,390,844,1,,0,62,3433,nenhuma,seleção não concluída
+S01,simulação,P,1366,768,3,,0,136,491 > 491 > 491,rpg9-dialogo,pedido interceptado
+S01,simulação,P,1920,1080,3,,0,88,0 > 0 > 0,rpg9-dialogo,pedido interceptado
+S01,simulação,P,390,844,3,,0,197,3386 > 3386 > 3386,rpg9-dialogo,pedido interceptado
+S02,simulação,P,1366,768,1,,0,49,1533,nenhuma,pedido interceptado
+S02,simulação,P,1920,1080,1,,0,51,1273,nenhuma,pedido interceptado
+S02,simulação,P,390,844,1,,0,77,2687,nenhuma,pedido interceptado

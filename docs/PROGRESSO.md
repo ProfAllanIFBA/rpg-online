@@ -6,7 +6,7 @@ Revisão documental de 11/12/2026: o plano passa a ter 51 etapas, mantendo 01–
 
 Revisão documental de 12/12/2026: GPT-6.3 Astra passa a ser a recomendação para as etapas Astra, com o esforço já definido. As etapas Sol seguem a tabela do [AGENTS.md](../AGENTS.md#modelos-recomendados). Os estados das etapas seguem conforme os registros abaixo.
 
-Revisão documental de 29/12/2026: incorporado o [ciclo complementar U01–U10](PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena) entre 49-B e 50, com foco em usabilidade, jogabilidade e validação prática em computador. Permanecem as 51 etapas e as 14 fases, com o escopo original de 50 e 51 e os estados das etapas anteriores preservados. Todas as frentes U01–U10 estão **Planejadas**. Próximo trabalho: U01 (diagnóstico da versão publicada, sem reformulação da interface). Nenhuma implementação, teste prático ou aprovação funcional decorre desta atualização documental.
+Revisão documental de 29/12/2026: incorporado o [ciclo complementar U01–U10](PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena) entre 49-B e 50, com foco em usabilidade, jogabilidade e validação prática em computador. Permanecem as 51 etapas e as 14 fases, com o escopo original de 50 e 51 e os estados das etapas anteriores preservados. Na data da incorporação, todas as frentes U01–U10 foram planejadas, com início pelo diagnóstico U01. Nenhuma implementação, teste prático ou aprovação funcional decorre desta atualização documental.
 
 Estados permitidos: **Planejada**, **Em desenvolvimento**, **Implementada** (código incorporado), **Em validação** (testes práticos pendentes), **Aprovada** (aprovação explícita do proprietário). Registrar bloqueios e trabalho parcial nas notas, sem declarar aprovação por inferência.
 
@@ -1127,6 +1127,16 @@ No Manual e Híbrido (e procedimento original) a regra fica **Preparada** até *
 
 **Limites da validação.** Não houve partida física, dados lançados em mesa, impressão em papel, validação em celular real, teste de carga, sobreposição comprovada de transações, envio real de anexos ao Storage ou sessão completa com navegadores autenticados simultâneos. A comparação usou naturais fornecidos pelo ensaio. O servidor e a interface foram exercitados separadamente. A cobertura não esgota todas as combinações de automação ou campanhas. A aprovação do proprietário permanece pendente. Etapa 50 não iniciada.
 
+### 29/12/2026 — U01 · Diagnóstico da experiência atual · Em validação
+
+[Relatório e prioridades U02–U09](DIAGNOSTICO_U01.md) · [Percursos por papel](u01/PERCURSOS.md) · [Linha de base da U10](u01/medidas.csv) · [Roteiro do proprietário](u01/ROTEIRO.md)
+
+Conferidos a main `b10359f`, os arquivos servidos pelo Pages e o Supabase com a migração 49-B. No Laboratório de Testes, as funções do servidor forneceram as vistas do mestre e das fichas convidadas para **Etapa 12 · Pátio de treino** e **Etapa 24 · Sob a fortaleza**. A interface foi exercitada em Chromium isolado, com 59 percursos de projeções reais e duas hipóteses locais em cada uma das três telas. As ações de jogo foram interceptadas, sem mudança persistente. Não houve partida conectada nem observação humana.
+
+Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador no Pátio começou em y=760. A consulta ampliada cortou parte de Centelha de treino, e os dados do elenco tiveram contraste baixo. O golpe desarmado pelo mapa da ficha usou quatro cliques até o pedido. Abrir e fechar a carta preservou o alvo. A primeira defesa ficou visível no computador.
+
+**Pendente** — observação do proprietário e convidado, ensaio conectado e comparação na U10. Nenhuma aprovação registrada. U02 permanece planejada. A U01 alterou apenas documentação e evidências.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -1183,7 +1193,7 @@ No Manual e Híbrido (e procedimento original) a regra fica **Preparada** até *
 | 47 | Conjuntos de cartas e expansões | Em validação | Edições, prévias, importação idempotente, seleção por campanha; piloto e SQL 47, concorrência, Pages v75 e ensaio de interface conferidos. Validação de campo e aprovação pendentes. |
 | 48 | Simulador de regras e balanceamento | Em validação | Simulador local; probabilidades, custos, PE, comparações e combate amostral. Aprovação e validação prática pendentes. |
 | 49 | Integração entre RPG físico e digital | Em validação | 49-B publicada. Dados híbridos por ação, kit revisado e restauração v2 em sala nova testados. Partida em papel e aprovação pendentes. |
-| U01 | Diagnóstico da experiência atual | Planejada | Próximo trabalho. Registrar medidas e dificuldades por papel na interface vigente. |
+| U01 | [Diagnóstico da experiência atual](DIAGNOSTICO_U01.md) | Em validação | Linha de base, capturas e [roteiro pessoal](u01/ROTEIRO.md). Observação humana e validação conectada pendentes. |
 | U02 | Reorganização visual da Cena | Planejada | Área do mapa, chat, painéis recolhíveis, zoom e indicadores. |
 | U03 | Avatar e mão de cartas interativa | Planejada | Miniaturas, consulta ampliada, custos, disponibilidade e troca de executor. |
 | U04 | Ações e reações diretamente no mapa | Planejada | Seleção de carta/alvo, confirmação, defesa, resistência, ajuda e ações livres. |

@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 29/12/2026 — Etapa U01 · Diagnóstico da experiência atual
+
+- Registrados o [diagnóstico](DIAGNOSTICO_U01.md), sete capturas com dados protegidos, [percursos](u01/PERCURSOS.md), [medições para a U10](u01/medidas.csv) e [roteiro de observação pessoal](u01/ROTEIRO.md).
+- Conferidos GitHub Pages e Supabase. Em Chromium com transporte simulado, foram medidos 29 percursos de jogador e 30 de mestre com projeções do Laboratório e dois cenários simulados à parte, em 1366 × 768, 1920 × 1080 e 390 × 844. Pedidos de jogo interceptados antes do envio.
+- Documentados corte na carta ampliada, contraste do elenco, distância entre mapa e controles, retorno do Diário e acesso às pendências. Preservar confirmação de defesa, consulta sem uso da carta e manutenção do alvo. Sem alteração de plataforma, regras ou conteúdo da sala. Testes humanos, aprovação e U02 seguem pendentes.
+
 ## 29/12/2026 — Revisão documental 1.3 · Ciclo de usabilidade U01–U10
 
 - Incorporado ao [Plano Diretor](PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena), após 49-B e antes da Etapa 50, o ciclo complementar solicitado pelo proprietário. Preservadas as 51 etapas e 14 fases; U01–U10 são identificadores complementares de trabalho.
