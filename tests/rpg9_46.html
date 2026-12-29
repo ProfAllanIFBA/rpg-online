@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Ensaio RPG 9 · Etapa 46</title>
+<link rel="stylesheet" href="../rpg9.css">
+<div id="resultado">Executando…</div><dialog id="teste"></dialog>
+<script type="module">
+import { abrirBestiario } from '../rpg9-bestiario.js?v=1';
+import { estruturasDaFicha } from '../rpg9-estruturas.js?v=26';
+import { no, grupo } from '../rpg9-ui.js?v=8';
+const log=[], dialogo=document.querySelector('#teste'), resultado=document.querySelector('#resultado');
+const assert=(test,msg)=>{if(!test)throw Error(msg);log.push('OK · '+msg);};
+const habilidade={id:'h',nome:'Foco de treino',texto:'1 PA, 1 FM.',pa:1,uso:{custo:{FM:1}},revisao:1,estrutural:'habilidade',tipo:'Técnica'};
+const m={id:'r',nome:'Goblin',estrutural:'raca',texto:'Experimental',uso:{},habilidades:[habilidade],efeito_equipado:{},revisao:1};
+const f={id:'m',nome:'Goblin piloto',tipo:'modelo',modelo_tipo:'criatura',nivel:1,pa:4,pa_turno:4,revisao:1,raca_id:'r',mao:[],monte:[],acoes_basicas:[],estoque:{}};
+const mesa={sala:'s',cenaId:'c',estado:{mestre:true,modo:'rpg9',eu:'mestre',sessao_ativa_id:'ss',fichas:[f],estruturas:[m,{...m,id:'snapshot',nome:'Cópia congelada',bestiario_copia:true}],cartas:[],alvos_ataque:[]},
+ sistema:{regrasDaCarta:()=>[],visualDaCarta:c=>no('article',c.nome+' '+c.texto)},dialogo,
+ async rpc(n,{p_dados:d}){if(d.op==='listar')return {modelos:[{ficha_id:f.id,grupo:'Criaturas experimentais',fases:[],efeitos:[]}]};if(d.op==='imagem')return {imagem:null};throw Error('RPC inesperada');},
+ async operar(a,d){log.push({a,d});return {ids:Array.from({length:d.quantidade??1},(_,i)=>'id'+i)};},
+ async executar(b,fn){await fn();return true;},
+ informar(){},
+ abrirDialogo(t,p){dialogo.replaceChildren(no('h2',t),p);if(!dialogo.open)dialogo.showModal();},
+ abrirFormulario(t,c,l,fn){const p=no('form');p.append(...c,no('button',l));p.onsubmit=async e=>{e.preventDefault();await fn();};this.abrirDialogo(t,p);}
+};
+const controles={criar(){log.push('criar')},ver(){log.push('ver')},editar(){log.push('editar')},estruturas(){log.push('estruturas')}};
+const clicar=t=>[...dialogo.querySelectorAll('button')].find(b=>b.textContent===t).click();
+try{
+ await abrirBestiario(mesa,controles);
+ assert(dialogo.textContent.includes('Goblin piloto'),'modelo aparece');
+ assert(!dialogo.textContent.includes('Cópia congelada'),'cópias fora do catálogo');
+ const busca=dialogo.querySelector('input[type=search]');busca.value='inexistente';busca.dispatchEvent(new Event('input'));
+ assert(dialogo.textContent.includes('Nenhum modelo encontrado'),'busca filtra');
+ busca.value='Criaturas experimentais';busca.dispatchEvent(new Event('input'));
+ assert(dialogo.textContent.includes('Goblin piloto'),'grupo pesquisável');
+ clicar('Inserir na cena');
+ dialogo.querySelector('input[type=number]').value=5;
+ clicar('Inserir na cena');await new Promise(r=>setTimeout(r,0));
+ const envio=log.find(x=>x.a==='bestiario');
+ assert(envio.d.quantidade===5&&envio.d.cena_id==='c'&&envio.d.revisao===1&&envio.d.pedido,'lote contextual e idempotente');
+ await abrirBestiario(mesa,controles);clicar('Comportamento');
+ assert(dialogo.textContent.includes('Adicionar ação'),'editor de comportamento reutilizado');
+ await abrirBestiario(mesa,controles);clicar('Fases de combate');
+ assert(dialogo.textContent.includes('Adicionar fase'),'editor de fases reutilizado');
+ await abrirBestiario(mesa,controles);clicar('Efeitos iniciais');clicar('Adicionar efeito inicial');
+ assert(dialogo.textContent.includes('Restrições da condição'),'editor de condições reutilizado');
+ const modelo=estruturasDaFicha(mesa,f,()=>[]);
+ assert(modelo.textContent.includes('Foco de treino')&&!modelo.textContent.includes('Usar Foco'),'modelo consulta habilidade sem executá-la');
+ assert(modelo.textContent.includes('Imprimir regras / PDF'),'impressão estrutural');
+ resultado.textContent='PASSOU · '+log.filter(x=>typeof x==='string'&&x.startsWith('OK')).length+' verificações';
+ dialogo.close();document.body.append(no('pre',JSON.stringify(log,null,2)));
+}catch(e){resultado.textContent='FALHOU · '+e.message;console.error(e);}
+</script>

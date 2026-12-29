@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 28/12/2026 — Etapa 46 · Bestiário e biblioteca de personagens
+
+- **Cena → Bestiário / Fichas**: biblioteca de raças, arquétipos, modelos de personagens, NPCs e criaturas; filtros, organização, captura, duplicação, retrato, comportamento, fases, efeitos iniciais, consulta e impressão de regras.
+- Inserção de 1–20 exemplares com estado independente, cópias estruturais por lote, remapeamento de referências e reenvio idempotente. Definições de cartas comuns permanecem no acervo. Criação livre e vínculos opcionais preservados.
+- Migrações `20261229004711`, `20261229004814`, `20261229005301` aplicadas. Suíte SQL 46 e regressões 01-A, 30 e 45 passaram; piloto 31 antigo já fora do estado inicial exigido. Cena experimental persistente: cinco goblins, guerreiro e ladrão, dano/condição isolados e cobrança de PA/FM constatada. [Roteiro, evidências e limites](PROGRESSO.md#28122026--etapa-46--bestiário-e-biblioteca-de-personagens). Em validação; sem aprovação do proprietário.
+
 ## 28/12/2026 — Etapa 45 · Ações improvisadas transformadas em regras
 
 - **Cena → Improvisações**, ficha e menu do avatar: propostas, arbitragem, teste/disputa/narrativa, custos, duração, consequências, objeto, reutilização e carta de referência. Reação vinculada à pendência original; sem nova cobrança nem resolução duplicada.

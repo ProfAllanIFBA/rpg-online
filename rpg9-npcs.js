@@ -5,12 +5,12 @@ function local(mesa, ficha) {
     return { ficha_id: ficha.id, cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
 }
 
-function configurar(mesa, ficha) {
+export function configurarComportamento(mesa, ficha, salvar) {
     const dados = local(mesa, ficha);
     const perfil = ficha.comportamento;
     const ativo = marcar('Sugerir ações na cena', '', perfil?.ativo ?? true);
     const defesa = marcar('Sugerir defesa com dado ao receber ataque', '', perfil?.defesa ?? false);
-    const disponiveis = new Set([...ficha.mao, ...ficha.acoes_basicas, ...(perfil?.regras ?? []).map(r => r.carta_id)]);
+    const disponiveis = new Set([...(ficha.mao??[]), ...(salvar?(ficha.monte??[]):[]), ...(ficha.acoes_basicas??[]), ...(perfil?.regras ?? []).map(r => r.carta_id)]);
     const cartas = mesa.estado.cartas.filter(c => disponiveis.has(c.id))
         .map(c => [c.id, c.nome]);
     for (const m of mesa.estado.estruturas ?? []) {
@@ -43,7 +43,7 @@ function configurar(mesa, ficha) {
     incluir.disabled = !cartas.length;
     mesa.abrirFormulario('Comportamento · ' + ficha.nome, [ativo, defesa, linhas, incluir,
         no('small','O mestre confirma cada uso. Quando uma condição é satisfeita, o sorteio prioriza as ações com condição.')],
-    'Salvar comportamento', () => mesa.operar('configurar_npc', {
+    'Salvar comportamento', () => (salvar??(d=>mesa.operar('configurar_npc',d)))({
         ...dados, revisao: ficha.revisao, ativo: ativo.querySelector('input').checked,
         defesa: defesa.querySelector('input').checked, regras: [...regras.values()].map(ler => ler())
     }));
@@ -92,7 +92,7 @@ export function painelNpcs(mesa) {
         const ficha = fichas.find(f => f.id === selecionado) ?? fichas.find(f => f.comportamento?.ativo) ?? fichas[0];
         const npc = seletor(fichas.map(f => [f.id,f.nome]), ficha.id);
         npc.addEventListener('change', () => { selecionado = npc.value; atualizar(true); });
-        const comandos = grupo('rpg9-acoes', botao('Configurar comportamento', () => configurar(mesa,ficha)));
+        const comandos = grupo('rpg9-acoes', botao('Configurar comportamento', () => configurarComportamento(mesa,ficha)));
         elemento.append(no('h3','Comportamento de NPCs'), campo('NPC da cena', npc), comandos);
         if (!ficha.comportamento?.ativo) return;
         selecionado = ficha.id;
@@ -130,3 +130,4 @@ export function painelNpcs(mesa) {
     }
     return { elemento, atualizar };
 }
+

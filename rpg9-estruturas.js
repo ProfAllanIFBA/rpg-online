@@ -1,3 +1,4 @@
+import { imprimirConsulta } from './rpg9-impressao.js?v=8';
 import { prepararTatica } from './rpg9-tatica.js?v=1';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
@@ -17,7 +18,7 @@ const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
 export function seletoresEstruturais(estado, ficha) {
     const escolhas = tipos.map(([tipo, rotulo]) => {
-        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo && !m.em_arvore);
+        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo && !m.em_arvore && (!m.bestiario_copia || m.id === ficha?.[tipo+'_id']));
         const chave = tipo + '_id';
         const controle = seletor([['', 'Sem ' + rotulo.toLowerCase()], ...modelos.map(m => [m.id, m.nome])], ficha?.[chave] ?? '');
         return { chave, controle, elemento: campo(rotulo, controle) };
@@ -26,6 +27,12 @@ export function seletoresEstruturais(estado, ficha) {
         painel: grupo('rpg9-grade', ...escolhas.map(e => e.elemento)),
         ler: () => Object.fromEntries(escolhas.map(e => [e.chave, e.controle.value || null]))
     };
+}
+
+function imprimirEstrutura(mesa,m) {
+    const e=mesa.estado;const pag=grupo('rpg9-pilha',no('h1',m.nome),no('p',m.texto),
+        ...mesa.sistema.regrasDaCarta(m,e),...m.habilidades.map(h=>mesa.sistema.visualDaCarta(h,e)));
+    return imprimirConsulta(m.nome+' · RPG 9',pag);
 }
 
 function editarModelo(mesa, modelo) {
@@ -53,10 +60,14 @@ function editarModelo(mesa, modelo) {
 
 export function catalogoEstrutural(mesa, editarHabilidade) {
     const painel = grupo('rpg9-pilha', botao('Cadastrar raça ou arquétipo', () => editarModelo(mesa)));
-    for (const m of mesa.estado.estruturas ?? []) {
+    for (const m of (mesa.estado.estruturas ?? []).filter(m=>!m.bestiario_copia)) {
         const linha = grupo('rpg9-bloco', no('strong', m.nome + (m.em_arvore ? ' · Nó de árvore' : '')),
             grupo('rpg9-acoes', botao('Editar modelo', () => editarModelo(mesa, m)),
-                botao('Adicionar habilidade ativa', () => editarHabilidade(m, null))));
+                botao('Adicionar habilidade ativa', () => editarHabilidade(m, null)),
+                botao('Consultar regras',()=>mesa.abrirDialogo(m.nome,grupo('rpg9-pilha',no('p',m.texto),...mesa.sistema.regrasDaCarta(m,mesa.estado),...m.habilidades.map(h=>mesa.sistema.visualDaCarta(h,mesa.estado))))),
+                botao('Imprimir / PDF',b=>mesa.executar(b,()=>imprimirEstrutura(mesa,m))),
+                botao('Duplicar modelo',()=>{const nome=entrada('text',m.nome+' · cópia',{required:true,maxLength:80});const pedido=crypto.randomUUID();
+                    mesa.abrirFormulario('Duplicar '+m.nome,[campo('Nome',nome)],'Duplicar',()=>mesa.operar('bestiario',{op:'duplicar_estrutura',pedido,estrutura_id:m.id,nome:nome.value}));})));
         for (const h of m.habilidades) linha.append(botao('Editar ' + h.nome, () => editarHabilidade(m, h)));
         painel.append(linha);
     }
@@ -95,7 +106,7 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
         ...detalhesComSimbolos(h), ...regrasDaCarta(h));
     bloco.dataset.rpg9Acao = h.id;
     if (emJogo) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, h, { ficha: ficha.id }));
-    if (e.mestre || ficha.dono_id === e.eu) {
+    if (ficha.tipo !== 'modelo' && (e.mestre || ficha.dono_id === e.eu || ficha.delegada)) {
         if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
         const motivo = info.motivo || ((h.rolar_acerto || h.faixas) && testeDirecionadoPendente(e)
@@ -122,7 +133,7 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
 export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas estruturais'));
     const extras = (mesa.estado.estruturas ?? []).filter(m => ficha.modelos_adquiridos?.includes(m.id));
-    if (mesa.estado.mestre || ficha.dono_id === mesa.estado.eu) painel.append(botao('Árvore de habilidades', () => abrirArvore(mesa, ficha.id)));
+    if (ficha.tipo !== 'modelo' && (mesa.estado.mestre || ficha.dono_id === mesa.estado.eu)) painel.append(botao('Árvore de habilidades', () => abrirArvore(mesa, ficha.id)));
     const blocos = [...tipos.map(([tipo, rotulo]) => [rotulo, mesa.estado.estruturas?.find(m => m.id === ficha[tipo + '_id'])]),
         ...extras.map(m => ['Habilidade desbloqueada', m])];
     for (const [rotulo, m] of blocos) {
@@ -140,13 +151,15 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
                 regras: [...regras(modelo), ...modelo.habilidades.map(h => mesa.sistema.visualDaCarta(h, mesa.estado))]
             })
         }));
-        for (const h of m.habilidades) bloco.append(habilidade(mesa, ficha, h, regrasDaCarta, emJogo));
+        for (const h of m.habilidades) bloco.append(ficha.tipo==='modelo'?mesa.sistema.visualDaCarta(h,mesa.estado):habilidade(mesa, ficha, h, regrasDaCarta, emJogo));
+        bloco.append(botao('Imprimir regras / PDF',b=>mesa.executar(b,()=>imprimirEstrutura(mesa,m))));
         painel.append(bloco);
     }
-    if (!emJogo && mesa.estado.mestre && ficha.tipo !== 'modelo') painel.append(botao('Alterar vínculos estruturais', () => {
+    if (!emJogo && mesa.estado.mestre) painel.append(botao('Alterar vínculos estruturais', () => {
         const selecao = seletoresEstruturais(mesa.estado, ficha);
         mesa.abrirFormulario('Vínculos de ' + ficha.nome, [selecao.painel], 'Salvar vínculos', () =>
             mesa.operar('vinculo_estrutural', { ficha_id: ficha.id, revisao: ficha.revisao, ...selecao.ler() }));
     }));
     return painel;
 }
+
