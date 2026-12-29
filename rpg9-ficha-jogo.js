@@ -1,15 +1,16 @@
+import { imprimirFicha } from './rpg9-bestiario.js?v=1';
 import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
 import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=1';
+import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=2';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
-import { seloFase } from './rpg9-chefes.js?v=2';
+import { seloFase } from './rpg9-chefes.js?v=3';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=52';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=54';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
-import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=25';
+import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=26';
 import { acoesDaFicha } from './rpg9-jogadas.js?v=52';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
@@ -252,6 +253,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const chat = no('a', 'Ir ao chat');
     chat.href = '#tituloChat';
     const atalhos = grupo('rpg9-acoes', ...(mesa.cena.ativo ? [mapa] : []), chat);
+    if(ficha&&(e.mestre||ficha.dono_id===e.eu||ficha.delegada)) atalhos.prepend(botao('Imprimir ficha / PDF',b=>mesa.executar(b,()=>imprimirFicha(mesa,ficha))));
     if (ficha && (e.mestre || ficha.dono_id===e.eu || ficha.delegada)) atalhos.prepend(botao('Identificar itens',()=>abrirIdentificacao(mesa,ficha.id,null,c=>regrasDaCarta(c,e))));
     if (ficha?.comercio_saldos) atalhos.prepend(botao('Comércio',()=>abrirComercio(mesa,ficha.id)));
     if (ficha?.xp_progressao) atalhos.prepend(botao('Experiência',()=>abrirExperiencia(mesa,ficha.id)));
@@ -412,3 +414,4 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     }
     return menu;
 }
+

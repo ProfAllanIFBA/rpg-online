@@ -36,7 +36,7 @@ function comando(mesa, ficha, estado, op, dados) {
     };
 }
 
-function editar(mesa, ficha, estado) {
+export function editarFases(mesa, ficha, estado, salvar) {
     const e = mesa.estado;
     const reservaveis = e.cartas.filter(c => ficha.mao?.includes(c.id) && !c.basica && c.tipo!=='Proteção'
         && !c.uso?.empunhar && !c.uso?.local_equipamento && !c.efeito_equipado && !ficha.estoque?.[c.id]?.empunhada);
@@ -114,7 +114,7 @@ function editar(mesa, ficha, estado) {
     for (const p of estado?.fases ?? [vazio(),vazio(),vazio()]) adicionar(p);
     const painel=grupo('rpg9-pilha',no('p','Prepare as cartas comuns na Mão antes de configurar. As cartas das fases futuras ficam indisponíveis; bônus e sugestões são substituídos a cada fase. A primeira fase começa imediatamente.'),
         lista,botao('Adicionar fase',()=>{if(linhas.length<12) adicionar();}));
-    mesa.abrirFormulario('Fases · '+ficha.nome,[painel],'Salvar fases',comando(mesa,ficha,estado,'salvar',()=>({fases:linhas.map((l,i)=>l.ler(i))})));
+    mesa.abrirFormulario('Fases · '+ficha.nome,[painel],'Salvar fases',salvar?()=>salvar({fases:linhas.map((l,i)=>l.ler(i))}):comando(mesa,ficha,estado,'salvar',()=>({fases:linhas.map((l,i)=>l.ler(i))})));
 }
 
 function abrir(mesa) {
@@ -133,7 +133,7 @@ function abrir(mesa) {
             const ficha=e.fichas.find(f=>f.id===h.ficha_id);
             if(!ficha) continue;
             linha.append(no('small','Fase '+h.atual+' de '+h.fases.length+' · Automação '+(h.automatica?'ativada':'desativada')),
-                grupo('rpg9-acoes',botao('Editar fases',()=>editar(mesa,ficha,h)),
+                grupo('rpg9-acoes',botao('Editar fases',()=>editarFases(mesa,ficha,h)),
                     botao(h.automatica?'Desativar automação':'Ativar automação', b=>mesa.executar(b,comando(mesa,ficha,h,'automacao',()=>({automatica:!h.automatica}))))));
             const destino=seletor(h.fases.map((p,i)=>[String(i+1),(i+1)+' · '+p.nome]),String(h.atual));
             linha.append(campo('Fase de destino',destino),grupo('rpg9-acoes',
@@ -153,7 +153,7 @@ function abrir(mesa) {
             && !e.invocacoes?.ativas.some(i=>i.ficha_id===f.id));
         if(npcs.length){
             const escolha=seletor(npcs.map(f=>[f.id,f.nome]));
-            painel.append(campo('NPC da cena',escolha),botao('Configurar chefe',()=>editar(mesa,npcs.find(f=>f.id===escolha.value))));
+            painel.append(campo('NPC da cena',escolha),botao('Configurar chefe',()=>editarFases(mesa,npcs.find(f=>f.id===escolha.value))));
         }
     }
     mesa.abrirDialogo('Chefes · Fases de combate',painel);
@@ -175,3 +175,4 @@ export function montarChefes(cena) {
         }
     };
 }
+

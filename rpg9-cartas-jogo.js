@@ -1,5 +1,5 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=52';
-import { imprimirCartas } from './rpg9-impressao.js?v=7';
+import { visualDaCarta } from './rpg9-fichas.js?v=54';
+import { imprimirCartas } from './rpg9-impressao.js?v=8';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
 
@@ -174,3 +174,4 @@ async function abrirNaMesa(mesa, id, controle, origem) {
         if (mesa.consultaCartaJogo === consulta && autorizada()) status.textContent = erro.message || 'Não foi possível abrir a carta.';
     }
 }
+
