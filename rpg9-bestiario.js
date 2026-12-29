@@ -144,7 +144,7 @@ export async function abrirBestiario(mesa,controles) {
         lista.replaceChildren();
         for(const m of mesa.estado.estruturas??[]){
             if(m.em_arvore||m.bestiario_copia||!['todos',m.estrutural].includes(selecionado)||!m.nome.toLocaleLowerCase('pt-BR').includes(termo))continue;
-            lista.append(grupo('rpg9-bloco',no('strong',m.nome),no('small',(m.estrutural==='raca'?'Raça':'Arquétipo')+' · '+m.habilidades.length+' habilidade(s)'),
+            lista.append(grupo('rpg9-bloco',no('strong',m.nome),no('small',(m.estrutural==='raca'?'Raça':'Arquétipo')+' · '+m.habilidades.length+' habilidade(s)'+(mesa.estado.conjuntos_inativos?.includes(m.id)?' · Expansão desabilitada':'')),
                 no('p',m.texto),botao('Consultar e editar cartas estruturais',controles.estruturas)));
         }
         const fichas=mesa.estado.fichas.filter(f=>f.tipo==='modelo').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
@@ -152,8 +152,8 @@ export async function abrirBestiario(mesa,controles) {
             const meta=metas.get(f.id)??{};
             if(!['todos',f.modelo_tipo??'jogador'].includes(selecionado)||!(f.nome+' '+(meta.grupo??'')).toLocaleLowerCase('pt-BR').includes(termo))continue;
             const inserirBotao=botao('Inserir na cena',()=>inserirModelo(mesa,f),'rpg9-primario');
-            inserirBotao.disabled=!mesa.cenaId||mesa.estado.pode_agir_cena===false;
-            const bloco=grupo('rpg9-bloco',no('h4',f.nome),no('small',[tipos[f.modelo_tipo]??tipos.jogador,meta.grupo,'Nível '+f.nivel,'PA '+f.pa+' / '+f.pa_turno].filter(Boolean).join(' · ')),
+            inserirBotao.disabled=!mesa.cenaId||mesa.estado.pode_agir_cena===false||mesa.estado.conjuntos_inativos?.includes(f.id);
+            const bloco=grupo('rpg9-bloco',no('h4',f.nome),no('small',[tipos[f.modelo_tipo]??tipos.jogador,meta.grupo,mesa.estado.conjuntos_inativos?.includes(f.id)?'Expansão desabilitada':'','Nível '+f.nivel,'PA '+f.pa+' / '+f.pa_turno].filter(Boolean).join(' · ')),
                 ...(f.notas?[no('p',f.notas)]:[]),
                 grupo('rpg9-acoes',botao('Ver ficha',()=>controles.ver(f)),botao('Editar ficha',()=>controles.editar(f)),
                 botao('Duplicar',()=>formularioNome(mesa,f,'duplicar')),inserirBotao,

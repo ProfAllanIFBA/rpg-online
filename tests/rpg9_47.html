@@ -1,0 +1,48 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ensaio RPG 9 · Etapa 47</title>
+<link rel="stylesheet" href="../rpg9.css">
+<div id="resultado">Executando…</div><dialog id="teste"></dialog>
+<script type="module">
+import { abrirConjuntos } from '../rpg9-conjuntos.js?v=1';
+import { no } from '../rpg9-ui.js?v=8';
+const resultado=document.querySelector('#resultado'),dialogo=document.querySelector('#teste'),log=[],envios=[];
+const assert=(x,msg)=>{if(!x)throw Error(msg);log.push(msg);};
+const m={conjunto:'k',edicao:1,meta:{nome:'Básico · teste',descricao:'Experimental',autoria:'Mestre',categoria:'Básico',tema:'Treino',licenca:'Teste',direitos_imagens:'Sem imagens'},resumo:{cartas:2,fichas:1},estado:'não instalada',revisao:null};
+const mesa={sala:'s',estado:{modo:'rpg9',mestre:true},async rpc(nome,{p_dados:d}){
+    envios.push(d);switch(d.op){
+    case 'listar':return [m];
+    case 'catalogo':return [{id:'m',tipo:'fichas',modelo_tipo:'criatura',nome:'Goblin'},{id:'c',tipo:'cartas',nome:'Anel'}];
+    case 'consultar':return {meta:m.meta,selecao:['m'],itens:[]};
+    case 'exportar':return {conteudo:{meta:m.meta,edicao:1,partes:[{tipo:'cartas',dados:{id:'c',nome:'Anel',texto:'Custo 1 PA',pa:1}}]},selo:'selo'};
+    case 'preparar':return {previa:'p',meta:d.meta,resumo:{cartas:2,fichas:1},itens:['Anel','Goblin']};
+    case 'salvar':return {edicao:2};
+    case 'previa_importar':return {previa:'p',meta:m.meta,edicao:1,existente:true,resumo:m.resumo,itens:['Anel']};
+    case 'importar':return {reenvio:true};
+    case 'previa_ativar':return {previa:'p',resumo:m.resumo,reutilizar:false,edicoes_ativas:[]};
+    case 'ativar':m.estado='ativa';m.revisao=1;return {};
+    case 'desativar':m.estado='inativa';m.revisao=2;return {};
+    default:throw Error('RPC inesperada '+d.op);}
+ },async executar(b,fn){await fn();},async atualizar(){},abrirDialogo(t,p){dialogo.replaceChildren(no('h2',t),p);if(!dialogo.open)dialogo.showModal();}};
+const clicar=async t=>{const b=[...dialogo.querySelectorAll('button')].find(b=>b.textContent===t);if(!b)throw Error('Botão ausente: '+t);b.click();await new Promise(r=>setTimeout(r,30));};
+const texto=t=>dialogo.textContent.includes(t);
+try{
+ await abrirConjuntos(mesa);
+ assert(texto('Básico · teste')&&texto('não baralhos'),'coleções diferentes de baralhos');
+ const busca=dialogo.querySelector('input[type=search]');busca.value='ausente';busca.dispatchEvent(new Event('input'));assert(texto('Nenhum conjunto encontrado'),'pesquisa');
+ busca.value='treino';busca.dispatchEvent(new Event('input'));assert(texto('Básico · teste'),'filtro tema');
+ await clicar('Consultar');assert(texto('Custo 1 PA')&&texto('Propriedades e referências completas'),'consulta com regra e referência');
+ await clicar('Voltar aos conjuntos');await clicar('Nova versão / editar');assert(texto('Nova edição')&&texto('v2'),'editar cria nova edição');
+ await clicar('Prévia da edição');assert(texto('Goblin')&&texto('edição anterior'),'prévia da edição');
+ await clicar('Salvar edição');assert(envios.some(d=>d.op==='salvar'&&d.edicao===2&&d.previa==='p'),'confirmação da edição');
+ await clicar('Duplicar');await clicar('Prévia da edição');assert(envios.at(-1).conjunto!=='k'&&envios.at(-1).edicao===1,'duplicar cria identidade própria');
+ await clicar('Voltar à edição');assert(texto('Duplicar conjunto'),'retorno ao formulário');
+ await clicar('Voltar aos conjuntos');
+ await clicar('Habilitar nesta campanha');assert(texto('definições independentes'),'prévia de ativação');
+ await clicar('Confirmar habilitação');assert(texto('Nesta campanha: ativa'),'habilitada');
+ await clicar('Desabilitar');assert(texto('sem excluir'),'prévia de desativação');
+ await clicar('Confirmar desabilitação');assert(texto('Nesta campanha: inativa')&&envios.at(-2).revisao===1,'desabilitada com revisão');
+ await clicar('Importar conjunto');const input=dialogo.querySelector('input[type=file]');const dt=new DataTransfer();dt.items.add(new File(['{}'],'teste.rpg9-conjunto.json',{type:'application/json'}));input.files=dt.files;
+ await clicar('Prévia de importação');assert(texto('não duplica conteúdo'),'reimportação com aviso');await clicar('Confirmar importação');assert(texto('nenhuma duplicação'),'reimportação confirmada');
+ const n=envios.length;mesa.estado.mestre=false;await abrirConjuntos(mesa);assert(envios.length===n,'jogador não abre biblioteca');
+ resultado.textContent='PASSOU · '+log.length+' verificações';dialogo.close();document.body.append(no('pre',log.join('\n')));
+}catch(e){resultado.textContent='FALHOU · '+e.message;console.error(e);}
+</script></html>

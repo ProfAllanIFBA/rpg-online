@@ -18,7 +18,7 @@ const tipos = [['raca', 'Raça'], ['arquetipo', 'Arquétipo']];
 
 export function seletoresEstruturais(estado, ficha) {
     const escolhas = tipos.map(([tipo, rotulo]) => {
-        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo && !m.em_arvore && (!m.bestiario_copia || m.id === ficha?.[tipo+'_id']));
+        const modelos = (estado.estruturas ?? []).filter(m => m.estrutural === tipo && !m.em_arvore && ((!m.bestiario_copia && !estado.conjuntos_inativos?.includes(m.id)) || m.id === ficha?.[tipo+'_id']));
         const chave = tipo + '_id';
         const controle = seletor([['', 'Sem ' + rotulo.toLowerCase()], ...modelos.map(m => [m.id, m.nome])], ficha?.[chave] ?? '');
         return { chave, controle, elemento: campo(rotulo, controle) };
@@ -61,7 +61,7 @@ function editarModelo(mesa, modelo) {
 export function catalogoEstrutural(mesa, editarHabilidade) {
     const painel = grupo('rpg9-pilha', botao('Cadastrar raça ou arquétipo', () => editarModelo(mesa)));
     for (const m of (mesa.estado.estruturas ?? []).filter(m=>!m.bestiario_copia)) {
-        const linha = grupo('rpg9-bloco', no('strong', m.nome + (m.em_arvore ? ' · Nó de árvore' : '')),
+        const linha = grupo('rpg9-bloco', no('strong', m.nome + (m.em_arvore ? ' · Nó de árvore' : '') + (mesa.estado.conjuntos_inativos?.includes(m.id)?' · Expansão desabilitada':'')),
             grupo('rpg9-acoes', botao('Editar modelo', () => editarModelo(mesa, m)),
                 botao('Adicionar habilidade ativa', () => editarHabilidade(m, null)),
                 botao('Consultar regras',()=>mesa.abrirDialogo(m.nome,grupo('rpg9-pilha',no('p',m.texto),...mesa.sistema.regrasDaCarta(m,mesa.estado),...m.habilidades.map(h=>mesa.sistema.visualDaCarta(h,mesa.estado))))),
