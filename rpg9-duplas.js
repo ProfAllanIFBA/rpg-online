@@ -90,7 +90,7 @@ async function revisar(mesa, p, papel, reagir) {
     const painel = grupo('rpg9-pilha', no('strong', v.ficha + ' · ' + v.carta), no('p', custos.join(' · ')),
         no('p', 'Alvos: ' + v.alvos.map(a => a.nome).join(', ')), no('p', v.resumo),
         no('small', 'd' + v.faces + (reagir ? ' · Reação' : ' · Ação')),
-        comando(mesa, 'Confirmar minha contribuição', async () => {
+        comando(mesa, mesa.hibrido49 && mesa.estado.mestre ? 'Registrar aceite presencial de '+v.ficha : 'Confirmar minha contribuição', async () => {
             const r = await pedido(mesa, { ...d, op: 'aceitar', versao: v.versao, token: v.token });
             mesa.dialogo.close();
             if (r.rever) mesa.informar('A proposta mudou. Os dois participantes precisam revisar novamente.');
@@ -137,7 +137,7 @@ export function montarDuplas(cena) {
         for (const p of e.duplas.propostas) {
             const linha = grupo('rpg9-pilha', no('strong', p.nome + ' · ' + p.aceites.filter(Boolean).length + '/2 aceites'));
             const acoes = grupo('rpg9-acoes', comando(mesa, e.mestre ? 'Arbitrar proposta' : 'Ver proposta', () => arbitrar(mesa, p)));
-            for (const papel of p.papeis) {
+            for (const papel of (e.mestre && mesa.hibrido49 ? [1,2] : p.papeis)) {
                 const i = papel - 1, d = { id: p.id, revisao: p.revisao, papel, versao: p.versoes[i] };
                 if (p.aceites[i]) acoes.append(comando(mesa, 'Retirar aceite · ' + papeis[i], () => pedido(mesa, { ...d, op: 'retirar' })));
                 else acoes.append(comando(mesa, 'Revisar · ' + papeis[i], () => revisar(mesa,p,papel,false)),

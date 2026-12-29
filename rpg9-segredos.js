@@ -75,7 +75,7 @@ export class SegredosRpg9 {
         const { estado } = this.mesa;
         return estado.fichas.filter(f => f.na_cena === true &&
             ((f.tipo === 'npc' && estado.mestre) || (f.tipo === 'jogador' && f.formacao_confirmada &&
-                (estado.mestre && !controle || f.dono_id === estado.eu))));
+                (estado.mestre && (!controle || this.mesa.hibrido49) || f.dono_id === estado.eu))));
     }
 
     acoesDeBusca() {
@@ -137,7 +137,7 @@ export class SegredosRpg9 {
             this.assinaturasChat?.delete(destino);
             return;
         }
-        const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, dados.investigacoes]);
+        const assinatura = JSON.stringify([mesa.cenaId, mesa.estado.mestre, mesa.hibrido49, dados.investigacoes]);
         // A direção do mestre e o chat são destinos independentes da mesma projeção.
         this.assinaturasChat ??= new WeakMap();
         if (assinatura === this.assinaturasChat.get(destino)) return;
@@ -153,7 +153,7 @@ export class SegredosRpg9 {
             const linha = grupo('rpg9-bloco rpg9-pilha', no('strong', h.personagem + ' · ' + nomeMetodo[h.metodo]));
             if (h.estado === 'teste') {
                 linha.append(no('p', 'Teste de investigação · 1d' + h.faces + ' + ' + h.atributo));
-                if (h.pode_rolar) linha.append(this.comando('Realizar teste de investigação', { acao: 'rolar', id: h.id }));
+                if (h.pode_rolar || (mesa.estado.mestre && mesa.hibrido49)) linha.append(this.comando('Realizar teste de investigação', { acao: 'rolar', id: h.id }));
             } else {
                 linha.append(no('p', h.proposta, 'rpg9-texto'));
                 if (mesa.estado.mestre) linha.append(botao('Arbitrar tentativa', b => mesa.executar(b, async () => {

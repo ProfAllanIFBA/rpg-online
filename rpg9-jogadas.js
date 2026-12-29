@@ -5,7 +5,7 @@ import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolo
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { frequenciasNarrativas, seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { motivoRestricao } from './rpg9-condicoes.js?v=7';
-import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
+import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=21';
 import { botao, campo, entrada, formulaDeAcerto, formulaDeEfeito, grupo, marcar, no, numero, reservaPa, rotuloDoEfeito, saldoPa, paPorTurno, seletor, seletorAtributo, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { textoComEfeitos } from './rpg9-efeitos.js?v=14';
 
@@ -706,6 +706,10 @@ export function mostrarTeste(mesa, teste) {
             textoComEfeitos(mesa, conta, resultado);
             const linha = grupo('rpg9-bloco', grupo('rpg9-linha', no('strong', nome), conta));
             if (jogada.descricao) linha.append(no('p', jogada.descricao, 'rpg9-texto'));
+            if (mestre && mesa.hibrido49 && jogada.estado === 'liberada' && jogada.usuario_id !== eu) {
+                linha.append(botao('Registrar pela mesa · '+jogada.nome, b => mesa.executar(b, () =>
+                    mesa.operar('rolar_teste', {...dadosEtapa(teste), jogador49:jogada.usuario_id, lado49:jogada.lado}))));
+            }
             if (mestre && jogada.estado === 'proposta') {
                 linha.append(grupo('rpg9-acoes', botao('Revisar e liberar', () => revisar(mesa, teste, jogada))));
             }

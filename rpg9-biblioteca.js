@@ -12,7 +12,7 @@ const referencia = ({ id, revisao }) => ({ id, revisao });
 const linha = (...itens) => grupo('rpg9-acoes', ...itens);
 const pilha = (...itens) => grupo('rpg9-pilha', ...itens);
 
-async function anexo(mesa, { tipo, dados }) {
+export async function anexo(mesa, { tipo, dados }) {
     const { id, cena_id, slot } = dados;
     const midia = tipo === 'midia';
     const caminho = mesa.sala + '/' + id + '.jpg';

@@ -1,10 +1,10 @@
 import { no, botao, grupo, campo, entrada, seletor, marcar, atributos, reservas } from './rpg9-ui.js?v=8';
 import { legendaImpressa } from './rpg9-simbolos.js?v=6';
 import { limitesFaixas } from './rpg9-simulador-motor.js?v=1';
-import { paginasComuns, dimensoesEstruturais, conferirEstado } from './rpg9-fisico-motor.js?v=1';
+import { paginasComuns, dimensoesEstruturais, selarEstado, conferirEstado } from './rpg9-fisico-motor.js?v=2';
 import { montarFichaImpressa } from './rpg9-bestiario.js?v=3';
 import { abrirDadoFisico } from './rpg9-dado-fisico.js?v=1';
-import { baixarCampanha } from './backup.js?v=2';
+import { anexo } from './rpg9-biblioteca.js?v=2';
 
 const linhas=(...itens)=>grupo('rpg9-acoes',...itens);
 const pilha=(...itens)=>grupo('rpg9-pilha',...itens);
@@ -48,7 +48,8 @@ export function catalogoConjunto(p) {
     const estruturas=cartas.filter(c=>['raca','arquetipo'].includes(c.estrutural)).map(c=>({...c,
         habilidades:cartas.filter(h=>h.origem_estrutural===c.id)}));
     const fichas=partes.filter(x=>x.tipo==='fichas').map(x=>({...x.dados,
-        pa:x.dados.pa_turno,atuais:x.dados.atributos,mao:[],monte:partes.filter(v=>v.tipo==='vinculos'&&v.dados.ficha_id===x.dados.id).map(v=>v.dados.carta_id)}));
+        pa:x.dados.pa??x.dados.pa_turno,atuais:x.dados.atuais??x.dados.atributos,
+        inventario:partes.filter(v=>v.tipo==='vinculos'&&v.dados.ficha_id===x.dados.id).map(v=>v.dados)}));
     return {cartas,estruturas,fichas};
 }
 
@@ -61,24 +62,30 @@ function estrutura(mesa,c,e,w,h) {
     return p;
 }
 
-function fichaDeEdicao(mesa,f,e){
+function fichaDeEdicao(mesa,f,e,largura,altura){
     const p=classe('div','folha-consulta');
     p.append(no('h1',f.nome),no('p','Modelo · Nível '+f.nivel+' · PA '+f.pa_turno));
     const tabela=no('table');for(const [k,n] of atributos){const r=tabela.insertRow();r.insertCell().textContent=k+' · '+n;r.insertCell().textContent=f.atributos?.[k]??'—';}
     for(const [k,n] of reservas){const r=tabela.insertRow();r.insertCell().textContent=k+' · '+n;r.insertCell().textContent=f.forcas?.[k]?.maximo??'—';}
     p.append(tabela,no('p',f.notas??''),no('p',f.itens_livres??''));
-    for(const m of e.estruturas.filter(c=>[f.raca_id,f.arquetipo_id].includes(c.id)))p.append(estrutura(mesa,m,e,180,90));
-    for(const c of e.cartas.filter(c=>f.monte.includes(c.id)&&!c.estrutural))p.append(mesa.sistema.visualDaCarta(c,e));
+    for(const m of e.estruturas.filter(c=>[f.raca_id,f.arquetipo_id].includes(c.id)))p.append(estrutura(mesa,m,e,largura,altura));
+    for(const v of f.inventario) {
+        const c=e.cartas.find(c=>c.id===v.carta_id);
+        if(!c)throw Error('Carta vinculada ausente no conjunto.');
+        if(!c.estrutural)p.append(no('h2',c.nome+' · '+(v.quantidade??1)+' exemplar(es)'+(v.empunhada?' · Equipado':'')),mesa.sistema.visualDaCarta(c,e));
+    }
     return p;
 }
 
 async function cssImpressao(){
-    const arquivos=['rpg9-cartas.css','rpg9-fisico.css?v=1'];
+    const arquivos=['rpg9-cartas.css','rpg9-fisico.css?v=2'];
     return (await Promise.all(arquivos.map(async a=>{const r=await fetch(new URL(a,import.meta.url));if(!r.ok)throw Error('Molde de impressão indisponível.');return r.text();}))).join('\n');
 }
 
 export async function montarKit(mesa,frame,{itens,versos,largura,altura,folha,edicao=null,faces}) {
     validar(mesa);
+    dimensoesEstruturais(largura,altura);
+    if(itens.some(i=>i.tipo==='carta'&&(i.obj?.estrutural||i.obj?.basica)))throw Error('Só as cartas comuns entram no baralho.');
     const inicio=contexto(mesa), e=edicao??mesa.estado;
     const d=frame.contentDocument;
     d.documentElement.lang='pt-BR';d.title='RPG 9 · Kit físico';
@@ -95,7 +102,10 @@ export async function montarKit(mesa,frame,{itens,versos,largura,altura,folha,ed
     for(let i=0;i<buscar.length;i+=6) {
         const lote=buscar.slice(i,i+6);
         const completas=edicao?lote.map(x=>x.obj):await Promise.all(lote.map(x=>mesa.rpc('rpg9_carta',{p_carta:x.id})));
-        completas.forEach((c,j)=>cartas.set(lote[j].id,c));
+        completas.forEach((c,j)=>{
+            if(!c||c.estrutural||(c.basica&&lote[j].tipo==='carta'))throw Error('O acervo mudou. Reabra o kit.');
+            cartas.set(lote[j].id,c);
+        });
     }
     const anexos=[];
     for(const pag of paginasComuns(comuns,versos)) {
@@ -110,7 +120,7 @@ export async function montarKit(mesa,frame,{itens,versos,largura,altura,folha,ed
         const p=nova('folha-consulta');
         if(i.tipo==='estrutura')p.append(estrutura(mesa,i.obj,e,largura,altura));
         else if(i.tipo==='basica')p.append(no('h1','Ação básica · Referência'),mesa.sistema.visualDaCarta(cartas.get(i.id),e));
-        else p.append(edicao?fichaDeEdicao(mesa,i.obj,e):await montarFichaImpressa(mesa,i.obj,{regrasInventario:true}));
+        else p.append(edicao?fichaDeEdicao(mesa,i.obj,e,largura,altura):await montarFichaImpressa(mesa,i.obj,{regrasInventario:true}));
     }
     if(folha)nova().append(referencia(faces));
     if(contexto(mesa)!==inicio||!mesa.estado.mestre)throw Error('O contexto mudou. Reabra o kit.');
@@ -126,17 +136,23 @@ export async function montarKit(mesa,frame,{itens,versos,largura,altura,folha,ed
     }));
     // Preserva todas as regras: em cartas comuns extensas, reduz a imagem antes de
     // criar a referência integral identificada pelo mesmo código (Etapa 14).
-    for(const a of d.querySelectorAll('.grade-cartas article')){
+    await d.fonts.ready;
+    const excede=(a,r)=>r.scrollHeight>r.clientHeight+1||a.scrollHeight>a.clientHeight+1||a.scrollWidth>a.clientWidth+1;
+    for(const a of d.querySelectorAll('.grade-cartas > article')){
         const regras=a.querySelector('.rpg9-carta-visual-regras');
-        if(!regras||regras.scrollHeight<=regras.clientHeight+1)continue;
+        if(!regras||!excede(a,regras))continue;
         const img=a.querySelector('.rpg9-carta-visual-imagem');if(img)img.style.height='12mm';
-        if(regras.scrollHeight<=regras.clientHeight+1)continue;
+        if(!excede(a,regras))continue;
         const copia=a.cloneNode(true), anexo=classe('div','folha-consulta');
-        anexo.append(no('h2','Regras integrais · '+(a.querySelector('h3')?.textContent??'Carta')),copia);
+        const indice='A'+(anexos.length+1);
+        anexo.append(no('h2',indice+' · Regras integrais · '+(a.querySelector('h3')?.textContent??'Carta')),copia);
         anexos.push(anexo);
         if(img)img.style.display='none';
-        regras.append(no('strong','Regras integrais no anexo pelo nome e código.'));
-        while(regras.children.length>1&&regras.scrollHeight>regras.clientHeight+1)regras.firstElementChild.remove();
+        regras.replaceChildren(no('strong','Regras integrais · anexo '+indice));
+        if(excede(a,regras)){
+            const titulo=a.querySelector('h3')?.textContent??'Carta';
+            a.replaceChildren(no('strong','Anexo '+indice+' · regras integrais'),no('h3',titulo));
+        }
     }
     if(anexos.length)nova('folha-consulta').append(no('h1','Anexo de regras das cartas'),...anexos,no('p',legendaImpressa()));
     return {paginas:d.querySelectorAll('section.pagina').length, anexos:anexos.length};
@@ -200,13 +216,73 @@ export async function abrirKitFisico(mesa,pacote=null) {
     busca.oninput=render;filtro.onchange=render;render();mesa.abrirDialogo('Preparar kit físico',editor);
 }
 
+async function portabilidade(mesa, acao, dados={}) {
+    validar(mesa);
+    const {data,error}=await mesa.banco.rpc('rpg9_operar',{
+        p_sala:mesa.sala,p_acao:'campanha49',p_dados:{acao,...dados}
+    });
+    if(error)throw error;
+    return data;
+}
+
+async function exportarEstado(mesa) {
+    const inicio=contexto(mesa), arquivos={};
+    mesa.informar('Preparando estado e mídias da campanha…');
+    const lista=await portabilidade(mesa,'anexos');
+    for(const item of lista) {
+        if(inicio!==contexto(mesa))throw Error('A mesa mudou. Reabra o backup.');
+        arquivos[item.dados.id]=await anexo(mesa,item);
+    }
+    const {retrato}=await portabilidade(mesa,'exportar',{arquivos});
+    if(inicio!==contexto(mesa))throw Error('A mesa mudou. Reabra o backup.');
+    const arquivo=await selarEstado({retrato},2);
+    const nome=JSON.parse(retrato).tabelas.salas[0].nome.replace(/[^\p{L}\d _-]/gu,'').trim();
+    const texto=JSON.stringify(arquivo);
+    if(new Blob([texto]).size>100*1024*1024)throw Error('O backup ultrapassa o limite de 100 MB de importação.');
+    baixar((nome||'Campanha')+' - estado RPG 9 v2.json',texto,'application/json');
+    mesa.informar('Estado v2 baixado. Guarde este arquivo privado em segurança.');
+}
+
+function restauracao(mesa,e) {
+    const inicio=contexto(mesa);
+    const nome=entrada('text',('Cópia · '+e.sala.nome).slice(0,80),{maxLength:80,required:true});
+    const codigo=entrada('password','',{maxLength:80,autocomplete:'off'});
+    const participantes=marcar('Incluir também os participantes do arquivo que ainda pertencem à sala original','',false);
+    const confirmar=marcar('Confirmo a criação de uma nova sala com este estado privado','',false);
+    const aviso=no('p','','rpg9-aviso');
+    aviso.setAttribute('role','status');
+    const painel=pilha(no('h3','Restaurar em nova sala'),
+        no('p','Exige a conta do mestre que exportou. A sala atual fica intacta. A cópia recebe novo convite e começa só com o mestre, salvo se você incluir participantes. Os donos das fichas permanecem vinculados.'),
+        campo('Nome da nova sala',nome),campo('Código de criação, se exigido pela conta',codigo),
+        participantes,confirmar,aviso);
+    painel.append(botao('Criar sala e restaurar',async b=>{
+        b.disabled=true;
+        try{
+            if(inicio!==contexto(mesa))throw Error('A sala mudou. Reabra o arquivo.');
+            if(!nome.value.trim()||!confirmar.querySelector('input').checked)throw Error('Indique o nome e confirme a criação da cópia.');
+            aviso.textContent='Validando recibo, permissões e relacionamentos…';
+            const r=await portabilidade(mesa,'restaurar',{retrato:e.retrato,nome:nome.value.trim(),codigo:codigo.value,
+                confirmar:true,participantes:participantes.querySelector('input').checked});
+            if(r.erro)throw Error(r.erro==='limite'?'Aguarde antes de tentar criar outra sala.':'Confira o código de criação da sala.');
+            if(!r.id)throw Error('A criação não foi confirmada.');
+            const link=no('a','Abrir Minhas salas');link.href='./salas.html';
+            painel.replaceChildren(no('strong',r.reenvio?'Este arquivo já foi restaurado. Nenhuma cópia adicional foi criada.':
+                'Sala criada · '+r.nome+' · '+r.membros+' participante(s)'),
+                no('p','Identificador da sala: '+r.id),link);
+        }catch(err){aviso.textContent=err.message||'Não foi possível restaurar a campanha.';b.disabled=false;}
+        finally{codigo.value='';}
+    },'rpg9-primario'));
+    return painel;
+}
+
 async function importarEstado(mesa) {
     const arquivo=entrada('file','',{accept:'.json,application/json',required:true});
     const painel=pilha(no('p','Leitura local de arquivo privado. A verificação SHA-256 detecta alteração acidental; não autentica o autor. Não sobrescreve nenhuma campanha.'),campo('Arquivo de estado',arquivo));
     painel.append(botao('Conferir e consultar',b=>mesa.executar(b,async()=>{
         validar(mesa);
         const f=arquivo.files[0];if(!f||f.size>100*1024*1024)throw Error('Escolha arquivo de até 100 MB.');
-        const e=await conferirEstado(JSON.parse(await f.text()));
+        const arquivoLido=JSON.parse(await f.text());
+        const e=await conferirEstado(arquivoLido);
         const busca=entrada('search','',{placeholder:'Nome de ficha, carta ou cena'}),lista=pilha();
         const tipos=[['fichas','Fichas'],['cartas','Cartas'],['estado_cenas','Cenas']];
         function render(){
@@ -222,23 +298,33 @@ async function importarEstado(mesa) {
             }
         }
         busca.oninput=render;render();
-        mesa.abrirDialogo('Estado importado · somente consulta',pilha(
+        mesa.abrirDialogo('Estado verificado · consulta local',pilha(
             no('strong','Integridade SHA-256 conferida.'),no('p',e.sala.nome+' · '+(e.exportado_em??'')+' · '+e.chat.length+' registros de chat.'),
-            no('p','Arquivo local, sem conexão ao estado autoritativo. Até 100 resultados por tipo; não há restauração ou alteração na campanha.'),campo('Filtrar',busca),lista));
+            arquivoLido.versao===2?restauracao(mesa,e):no('p','Versão 1 · somente consulta. Para restaurar, exporte um novo estado v2 na campanha de origem.'),
+            no('p','Consulta local · até 100 resultados por tipo.'),campo('Filtrar',busca),lista));
     }),'rpg9-primario'));
-    mesa.abrirDialogo('Importar estado para consulta',painel);
+    mesa.abrirDialogo('Consultar ou restaurar estado',painel);
 }
 
 export function abrirMesaFisica(mesa) {
     validar(mesa);const acao=(nome,fn)=>botao(nome,b=>mesa.executar(b,fn));
+    const alternar=marcar('Perguntar pelos dados físicos nas ações do mestre','',Boolean(mesa.hibrido49));
+    alternar.querySelector('input').onchange=async ev=>{
+        validar(mesa);
+        mesa.hibrido49=ev.target.checked;
+        mesa.dialogo.close();
+        mesa.informar(mesa.hibrido49?'Dados híbridos ativos nesta aba.':'Rolagens digitais restauradas.');
+        await mesa.atualizar();
+    };
     mesa.abrirDialogo('Mesa física e digital',pilha(
         no('p','Escolha como conduzir a sessão. A modalidade não modifica as regras nem o dado da mesa.'),
         no('h3','Digital'),no('p','Continue usando Cena, fichas, cartas, dados e automação como antes.'),
         no('h3','Presencial'),no('p','Prepare e imprima cartas comuns, cartas estruturais, fichas e referência de mesa. Use o HTML offline ou PDF, dados físicos e anotações.'),
-        no('h3','Híbrida · somente mestre conectado'),no('p','Use os próprios controles de Cena, Intervenção rápida e Direção. Registre o natural de dado físico avulso ou nos testes pendentes do chat; as demais ações podem ser digitais ou arbitradas manualmente.'),
+        no('h3','Híbrida · somente mestre conectado'),alternar,
+        no('small','Nesta aba, até desmarcar ou recarregar. Use as ações da Cena como de costume. Informe cada natural ou escolha digital no primeiro dado da ação. O mestre pode registrar defesas e os dois aceites presenciais de uma técnica. Avulsos mantêm o botão próprio.'),
         linhas(acao('Preparar kit físico',()=>abrirKitFisico(mesa)),botao('Registrar dado físico',()=>abrirDadoFisico(mesa))),
-        linhas(acao('Conjuntos e expansões',()=>mesa.sistema.abrirConjuntos(mesa)),acao('Aventuras',()=>import('./rpg9-biblioteca.js?v=1').then(m=>m.abrirBiblioteca(mesa)))),
-        no('h3','Estado e portabilidade'),no('p','O arquivo de estado inclui dados privados do backup existente. Guarde-o com segurança. A conferência local não restaura a campanha. Para transferir conteúdo, use a importação validada de Aventuras e Conjuntos.'),
-        linhas(acao('Baixar estado verificado',()=>baixarCampanha(mesa.banco,mesa.sala,t=>mesa.informar(t),{selado:true})),acao('Importar estado para consulta',()=>importarEstado(mesa)))
+        linhas(acao('Conjuntos e expansões',()=>mesa.sistema.abrirConjuntos(mesa)),acao('Aventuras',()=>import('./rpg9-biblioteca.js?v=2').then(m=>m.abrirBiblioteca(mesa)))),
+        no('h3','Estado e portabilidade'),no('p','O estado v2 inclui segredos, chat, fichas e mídias. Guarde-o em segurança. Restaure com a mesma conta em uma sala nova. Arquivos v1 continuam disponíveis para consulta.'),
+        linhas(acao('Baixar estado verificado',()=>exportarEstado(mesa)),acao('Consultar ou restaurar estado',()=>importarEstado(mesa)))
     ));
 }

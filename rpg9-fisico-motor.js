@@ -20,13 +20,24 @@ export function dimensoesEstruturais(largura,altura) {
         throw Error('Dimensões experimentais: 70–196 × 90–267 mm, inteiros.');
     return {largura,altura};
 }
-export async function selarEstado(conteudo) {
+export async function selarEstado(conteudo,versao=1) {
     const bytes=new TextEncoder().encode(JSON.stringify(conteudo));
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
-    return {formato:'rpg9.estado-fisico',versao:1,sha256:hash,conteudo};
+    return {formato:'rpg9.estado-fisico',versao,sha256:hash,conteudo};
 }
 export async function conferirEstado(arquivo) {
-    if(arquivo?.formato!=='rpg9.estado-fisico'||arquivo.versao!==1||!arquivo.conteudo?.sala?.id||!Array.isArray(arquivo.conteudo.chat))throw Error('Arquivo de estado incompatível.');
-    if((await selarEstado(arquivo.conteudo)).sha256!==arquivo.sha256)throw Error('Integridade inválida: o conteúdo foi alterado ou corrompido.');
-    return arquivo.conteudo;
+    if(arquivo?.formato!=='rpg9.estado-fisico'||![1,2].includes(arquivo.versao)||!arquivo.conteudo)throw Error('Arquivo de estado incompatível.');
+    if((await selarEstado(arquivo.conteudo,arquivo.versao)).sha256!==arquivo.sha256)throw Error('Integridade inválida: o conteúdo foi alterado ou corrompido.');
+    if(arquivo.versao===1) {
+        const c=arquivo.conteudo;
+        if(!c.sala?.id||!Array.isArray(c.chat))throw Error('Arquivo de estado incompatível.');
+        return c;
+    }
+    // A string original preserva números do PostgreSQL além da precisão do JS.
+    const {retrato}=arquivo.conteudo;
+    const doc=JSON.parse(retrato), t=doc.tabelas;
+    if(doc.versao!==2||!doc.sala||t?.salas?.[0]?.id!==doc.sala||t.salas[0].modo!=='rpg9'||
+       !['fichas','cartas','cenas','eventos','mesas','sessoes','vinculos','participantes'].every(k=>Array.isArray(t[k])))
+        throw Error('Campanha v2 incompleta ou incompatível.');
+    return {retrato,sala:t.salas[0],exportado_em:doc.exportado_em,fichas:t.fichas,cartas:t.cartas,estado_cenas:t.cenas,chat:t.eventos};
 }

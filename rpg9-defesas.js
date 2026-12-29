@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=18';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=19';
 import { botao, grupo, no, saldoPa, sinal } from './rpg9-ui.js?v=8';
 import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
@@ -69,7 +69,7 @@ export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.
             acoes.append(botao('Confirmar defesa sugerida' + (p.atributo_defesa ? ' · 1d + ' + p.atributo_defesa : ' · 1d'),
                 b => mesa.executar(b, () => mesa.operar('defesa_npc',dados))));
         }
-        if (p.minha && p.na_cena && ficha) {
+        if ((p.minha || (mesa.hibrido49 && mesa.estado.mestre)) && p.na_cena && ficha) {
             if (mesa.estado.turnos_ativos) linha.append(no('small', saldoPa(ficha) + ' PA disponíveis'));
             linha.append(opcoesDefesa(mesa, p, ficha, local));
             acoes.append(
