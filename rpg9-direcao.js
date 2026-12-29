@@ -1,4 +1,4 @@
-import { abrirHistorico } from './rpg9-historico.js?v=1';
+import { abrirHistorico } from './rpg9-historico.js?v=2';
 import { painelAutomacao, resumoAutomacao } from './rpg9-automacao.js?v=1';
 // Etapa 41: composição de controles existentes, sem novo estado de jogo ou RPC.
 import { atributos, botao, campo, grupo, no, paPorTurno, reservas, saldoPa, seletor, textoVazio } from './rpg9-ui.js?v=8';

@@ -1,5 +1,6 @@
-import { abrirHistorico } from './rpg9-historico.js?v=1';
-import { PainelDirecao } from "./rpg9-direcao.js?v=4";
+import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=1';
+import { abrirHistorico } from './rpg9-historico.js?v=2';
+import { PainelDirecao } from "./rpg9-direcao.js?v=5";
 import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=1";
 import { montarChefes } from './rpg9-chefes.js?v=2';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
@@ -172,6 +173,7 @@ export class CenaRpg9 {
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));
         this.painel = grupo('rpg9-pilha rpg9-cena',
             grupo('rpg9-linha', no('h2', 'Cena'), this.controlesMestre,
+                ...(mesa.estado.modo==='rpg9' ? [botao('Improvisações', b=>mesa.executar(b,()=>abrirImprovisacoes(mesa)))] : []),
                 ...(mesa.sistema.abrirFluxos ? [botao('Eventos', () => mesa.sistema.abrirFluxos(mesa))] : []),
                 ...(mesa.sistema.abrirMundo?[botao('Mundo',()=>mesa.sistema.abrirMundo(mesa))]:[]), ...(mesa.sistema.abrirAcampamento?[botao('Acampamento',()=>mesa.sistema.abrirAcampamento(mesa))]:[]), ...(mesa.sistema.abrirReputacao?[botao('Reputação',()=>mesa.sistema.abrirReputacao(mesa))]:[]), ...(mesa.sistema.abrirComercio?[botao('Mercadores',()=>mesa.sistema.abrirComercio(mesa))]:[])),
             grupo('rpg9-cena-retorno', this.aviso, this.tentar),
