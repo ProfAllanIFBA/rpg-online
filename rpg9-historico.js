@@ -2,6 +2,7 @@ import { atributos, botao, campo, entrada, grupo, no, seletor, textoVazio } from
 import { horarioNarrativo } from './rpg9-tempo.js?v=1';
 
 const tipos = {
+    improvisos:'Improvisações',
     acoes_cartas:'Ações de cartas', intervencao:'Intervenções', desfazer:'Reversões', redirecionar:'Alvos corrigidos',
     ajustar:'Compensações', encerrar:'Condições encerradas', anotar:'Arbitragens', fichas:'Valores da ficha',
     efeitos:'Efeitos', efeitos_alvos:'Alvos dos efeitos', recuperacoes_condicao:'Recuperações', rolagem:'Dado avulso',
