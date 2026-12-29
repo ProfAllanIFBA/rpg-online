@@ -1,3 +1,5 @@
+import { abrirSimulador } from './rpg9-simulador.js?v=1';
+import { limitesFaixas } from './rpg9-simulador-motor.js?v=1';
 import { abrirConjuntos } from './rpg9-conjuntos.js?v=1';
 import { abrirFluxos } from './rpg9-fluxos.js?v=1';
 import { abrirMundo } from './rpg9-mundo.js?v=1';
@@ -40,7 +42,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 export const sistema = {
     criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
-    abrirBibliotecaPersonagens, abrirConjuntos, abrirFluxos, abrirMundo, abrirAcampamento, abrirComercio, abrirReputacao, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
+    abrirBibliotecaPersonagens, abrirConjuntos, abrirSimulador, abrirFluxos, abrirMundo, abrirAcampamento, abrirComercio, abrirReputacao, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,
     miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo,
     abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar, personagensDaCena,
     testesNoChat: pendenciasNoChat,
@@ -71,7 +73,7 @@ function abrirRegrasDado(mesa) {
             return;
         }
         const x = faces.valueAsNumber;
-        const limites = [0, Math.floor((3*x+5)/10), Math.floor((7*x+5)/10), x];
+        const limites = limitesFaixas(x);
         previa.replaceChildren(...['I', 'II', 'III'].map((faixa, i) => {
             const inicio = limites[i]+1;
             const fim = limites[i+1];
