@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 29/12/2026 — Revisão documental 1.3 · Ciclo de usabilidade U01–U10
+
+- Incorporado ao [Plano Diretor](PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena), após 49-B e antes da Etapa 50, o ciclo complementar solicitado pelo proprietário. Preservadas as 51 etapas e 14 fases; U01–U10 são identificadores complementares de trabalho.
+- Prioridade para praticidade em computador, jogador operando pela Cena e mestre conduzindo aventuras preparadas com direção contextual. Planejadas a mão de cartas pelo avatar, interação visual com objetos, ações e respostas pelo mapa, acesso contextual a atividades, improvisação, adaptação móvel e validação prática comparativa.
+- [AGENTS.md](../AGENTS.md) e [PROGRESSO.md](PROGRESSO.md) alinhados à nova ordem, com todas as frentes U01–U10 planejadas. Próximo trabalho: U01. Metas de usabilidade e aventura de referência são experimentais. Nenhuma mudança de código, configuração do banco, regras, campanhas ou aprovação funcional nesta revisão. Etapas 50 e 51 continuam planejadas e com escopo original.
+
 ## 29/12/2026 — Etapa 49-B · Consolidação da integração física e digital
 
 - **Cena / Cartas → Mesa física e digital** passou a oferecer naturais físicos por ação, com escolha digital na mesma sessão e registro pelo mestre para o grupo presencial. O motor preserva testes, custos, faixas, defesa, resposta aberta, Oficina, recuperação, técnicas e histórico.
