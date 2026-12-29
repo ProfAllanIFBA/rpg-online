@@ -1,4 +1,10 @@
 # Histórico de alterações do RPG 9
+## 29/12/2026 — Etapa U02 · Reorganização visual da Cena
+
+- A Cena passou a abrir com o mapa em destaque, chat lateral no computador, barra de habilidades na base e comandos **Mesa**, **Grupo**, **Ações** e **Direção** conforme o papel. No celular e durante a ampliação, **Chat** e avisos alternam os painéis.
+- Mantidos o dado avulso da mesa, confirmações, arbitragem e controles físico-digitais. A visão geral usa nomes curtos e menos indicadores. A seleção persiste ao consultar o Diário e voltar à mesma cena. O redimensionamento procura restaurar o centro relativo do mapa.
+- [Comparativo com capturas e roteiro](u02/README.md) e [117 medições](u02/medidas.csv) em dois cenários, dois papéis e três tamanhos. A página ficou no topo nos percursos finais. A abertura de painéis acrescentou cliques. Persistem rolagens internas e algumas sobreposições. J02 exigiu um reteste com toques mais espaçados entre recargas.
+- Conferidos o [código publicado](https://github.com/ProfAllanIFBA/rpg-online/commit/9ee7bd00deaf7e47172de824f8be278c4947b452) no GitHub Pages e o estado real do Supabase. Sem migrações ou gravação de partida. Automação local com projeções do Laboratório e pedidos interceptados, navegação sintética em genérico/GURPS e regressões de 39–49-B. Partida conectada e validação humana pendentes. U03 não iniciada.
 
 ## 29/12/2026 — Etapa U01 · Diagnóstico da experiência atual
 

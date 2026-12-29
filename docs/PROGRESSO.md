@@ -1135,7 +1135,17 @@ Conferidos a main `b10359f`, os arquivos servidos pelo Pages e o Supabase com a 
 
 Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador no Pátio começou em y=760. A consulta ampliada cortou parte de Centelha de treino, e os dados do elenco tiveram contraste baixo. O golpe desarmado pelo mapa da ficha usou quatro cliques até o pedido. Abrir e fechar a carta preservou o alvo. A primeira defesa ficou visível no computador.
 
-**Pendente** — observação do proprietário e convidado, ensaio conectado e comparação na U10. Nenhuma aprovação registrada. U02 permanece planejada. A U01 alterou apenas documentação e evidências.
+**Pendente** — observação do proprietário e convidado, ensaio conectado e comparação na U10. Nenhuma aprovação registrada. Naquela revisão a U02 permanecia planejada. A U01 alterou apenas documentação e evidências.
+
+### 29/12/2026 — U02 · Reorganização visual da Cena · Em validação
+
+[Comparativo e 27 capturas](u02/README.md) · [117 medições](u02/medidas.csv) · [Código publicado](https://github.com/ProfAllanIFBA/rpg-online/commit/9ee7bd00deaf7e47172de824f8be278c4947b452)
+
+**Onde usar.** RPG 9 abre na Cena. O mapa fica entre o cabeçalho com turno, dado e avisos e a barra de habilidades existente. **Mesa** reúne navegação, controle e preferências. **Grupo**, **Ações**, **Chat** e **Direção** (mestre) abrem e recolhem painéis. Use **Visão geral**, **Mostrar detalhes**, **Enquadrar** e **Tela cheia**. No celular, alterne o chat e as respostas pelo topo.
+
+**Verificado.** No Laboratório de Testes, com projeções do mestre e convidados, o Pátio ocupou 34,9%, 50,3% e 24,7% da janela inicial em 1366 × 768, 1920 × 1080 e 390 × 844. Entre os 39 percursos comparáveis por tamanho, o deslocamento da página caiu de 32, 28 e 38 percursos para zero. Os totais de entradas subiram de 64 para 80, 80 e 85. Ainda há rolagem interna e interseções de pinos. Em P, selecione o executor, aproxime a 200% e alterne os painéis. A automação preservou centro, escala, seleção e rascunho em atualização simulada. O relatório detalha os testes de permissões, compatibilidade, regressões e o reteste de toque em J02.
+
+**Publicação e limites.** Conferidos o Supabase real, sem mudanças persistentes, e o conteúdo servido pelo GitHub Pages após a publicação. Ensaios locais, pedidos interceptados e toque emulado. Permanecem pendentes a partida conectada, a observação em aparelho físico e a validação humana. Sem aprovação registrada. U03 permanece planejada.
 
 ## Quadro de etapas
 
@@ -1194,7 +1204,7 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 | 48 | Simulador de regras e balanceamento | Em validação | Simulador local; probabilidades, custos, PE, comparações e combate amostral. Aprovação e validação prática pendentes. |
 | 49 | Integração entre RPG físico e digital | Em validação | 49-B publicada. Dados híbridos por ação, kit revisado e restauração v2 em sala nova testados. Partida em papel e aprovação pendentes. |
 | U01 | [Diagnóstico da experiência atual](DIAGNOSTICO_U01.md) | Em validação | Linha de base, capturas e [roteiro pessoal](u01/ROTEIRO.md). Observação humana e validação conectada pendentes. |
-| U02 | Reorganização visual da Cena | Planejada | Área do mapa, chat, painéis recolhíveis, zoom e indicadores. |
+| U02 | [Reorganização visual da Cena](u02/README.md) | Em validação | Publicada e conferida no Pages. [Comparação com a U01](u02/medidas.csv). Validação conectada e humana pendente. |
 | U03 | Avatar e mão de cartas interativa | Planejada | Miniaturas, consulta ampliada, custos, disponibilidade e troca de executor. |
 | U04 | Ações e reações diretamente no mapa | Planejada | Seleção de carta/alvo, confirmação, defesa, resistência, ajuda e ações livres. |
 | U05 | Objetos visuais e exploração imersiva | Planejada | Imagens e regiões interativas discretas, com sigilo, alinhamento e acesso do mestre. |
