@@ -28,3 +28,11 @@ section.pagina:last-child{break-after:auto}
 .calibracao{width:50mm;height:10mm;border:.3mm solid black;text-align:center;margin:5mm 0}
 @media screen{body{background:#e9e6e0;padding:10mm 7mm}section.pagina{background:white;margin:0 0 10mm;padding:0;min-height:277mm;outline:1px solid #bbb}}
 @media print{body{padding:0}section.pagina{margin:0;outline:none}}
+/* O interior das páginas de consulta pode fluir entre folhas, sem janela de corte. */
+.folha-consulta .rpg9-carta-visual-interior {display:block}
+.folha-consulta article,.folha-estrutural article {break-inside:auto}
+.folha-consulta .rpg9-carta-visual-topo,.folha-consulta .rpg9-carta-visual-tarja {break-after:avoid}
+.folha-consulta tr,.folha-consulta .rpg9-carta-visual-imagem {break-inside:avoid}
+.rpg9-carta-visual-interior * {min-width:0;overflow-wrap:anywhere}
+.grade-cartas .rpg9-carta-visual-regras {flex:1 1 0}
+.grade-cartas .rpg9-carta-visual-interior>:not(.rpg9-carta-visual-regras) {flex-shrink:0}

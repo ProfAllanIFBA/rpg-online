@@ -1,5 +1,5 @@
 import { abrirDadoFisico } from './rpg9-dado-fisico.js?v=1';
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=18';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=19';
 import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
@@ -143,7 +143,7 @@ export function testesNoChat(mesa, destino, consulta, pendentes = mesa.estado.te
             + ' · ' + (t.origem_nome ?? 'Origem reservada') + ' → ' + t.personagem + ' · ' + t.titulo : t.titulo + ' · ' + t.personagem;
         if (t.avulsa) return grupo('rpg9-bloco', no('strong', titulo), no('small', descricao(t)),
             no('p', 'Resistência Avulsa · Total ' + t.avulsa.total), controlesDaTentativa(mesa, t, 'resistencia'));
-        if (t.pode_rolar) {
+        if (t.pode_rolar || (mesa.hibrido49 && mesa.estado.mestre)) {
             if (t.resistencia) acoes.append(iniciarResistencia(mesa, t, 'resistencia'));
             const rolar = botao(t.resistencia ? 'Resistir · 1d + ' + t.atributo + ' · 0 PA' : 'Realizar teste', b => agir(b, 'rolar_teste_direcionado', t.id), 'rpg9-primario');
             rolar.disabled = Boolean(impedimento);

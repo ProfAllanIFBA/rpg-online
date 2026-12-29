@@ -1,15 +1,15 @@
 import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=1';
 import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { PainelDirecao } from "./rpg9-direcao.js?v=5";
-import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=1";
+import { PainelDirecao } from "./rpg9-direcao.js?v=6";
+import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=2";
 import { montarChefes } from './rpg9-chefes.js?v=3';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
-import { montarDuplas } from './rpg9-duplas.js?v=2';
+import { montarDuplas } from './rpg9-duplas.js?v=3';
 import { montarTatica } from './rpg9-tatica.js?v=2';
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
 import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=4';
-import { SegredosRpg9 } from './rpg9-segredos.js?v=2';
+import { SegredosRpg9 } from './rpg9-segredos.js?v=3';
 import { DialogosRpg9 } from './rpg9-dialogos.js?v=2';
 import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 

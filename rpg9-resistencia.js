@@ -67,7 +67,7 @@ function revisar(mesa, p, origem) {
 
 export function controlesDaTentativa(mesa, p, origem) {
     if (!p.na_cena) return no('small', 'Alvo fora da cena');
-    if (p.avulsa.estado === 'refazer') return (p.minha || p.pode_rolar) ? iniciarResistencia(mesa,p,origem) :
+    if (p.avulsa.estado === 'refazer') return (p.minha || p.pode_rolar || (mesa.hibrido49 && mesa.estado.mestre)) ? iniciarResistencia(mesa,p,origem) :
         no('small', 'Nova rolagem solicitada · ' + p.avulsa.atributo);
     const a = p.avulsa;
     return grupo('rpg9-pilha', no('small', [a.atributo, 'd' + a.faces_dado + ' → ' + a.dado,

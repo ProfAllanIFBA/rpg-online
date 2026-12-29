@@ -1,0 +1,73 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPG 9 · Verificação 49-B</title><link rel="stylesheet" href="../rpg9.css">
+<main id="rpg9"><div id="resultado">Executando…</div><dialog class="rpg9-dialogo" id="janela"></dialog></main>
+<script type="module">
+import {sistema} from '../rpg9-modo.js?v=78';
+import {abrirMesaFisica,catalogoConjunto,montarKit} from '../rpg9-fisico.js?v=2';
+import {resolverHibrido} from '../rpg9-hibrido.js?v=1';
+import {selarEstado} from '../rpg9-fisico-motor.js?v=2';
+const log=[],saida=document.querySelector('#resultado'),dialogo=document.querySelector('#janela');
+function ok(v,m){if(!v)throw Error(m);log.push(m);}
+const estado={modo:'rpg9',mestre:true,faces_dado:7,eu:'u',fichas:[],cartas:[],estruturas:[]};
+const c={id:'c',tipo:'Arma',nome:'Lâmina de neblina',pa:1,codigo:'C49B',texto:'Alcance e duração. '.repeat(110)+'Fim da regra.',uso:{}};
+const h={...c,id:'h',estrutural:'habilidade',origem_estrutural:'r',nome:'Vigília',texto:'Proteção por um turno.'};
+const r={...c,id:'r',estrutural:'raca',tipo:'Raça',nome:'Vigia',texto:'Estrutura permanente.'};
+const f={id:'f',tipo:'modelo',nome:'Criatura do cais',raca_id:'r',nivel:1,atributos:{F:3},forcas:{FV:{maximo:10}},pa_turno:3};
+const partes=[c,h,r].map(dados=>({tipo:'cartas',dados}));
+partes.push({tipo:'fichas',dados:f},{tipo:'vinculos',dados:{ficha_id:'f',carta_id:'c',quantidade:3,empunhada:true}});
+const e=catalogoConjunto({partes}), tabela={salas:[{id:'s',modo:'rpg9',nome:'Teste privado'}],mesas:[{}],sessoes:[],eventos:[],fichas:[f],cartas:[c],participantes:[],cenas:[],vinculos:[]};
+const retrato=JSON.stringify({versao:2,sala:'s',tabelas:tabela});
+let pedidos=[],pendente;
+const m={sala:'s',estado,sistema,dialogo,informar(){},atualizar(){},
+ abrirDialogo(t,p){dialogo.replaceChildren(p);if(!dialogo.open)dialogo.showModal()},
+ executar(b,fn){return pendente=fn()},
+ banco:{async rpc(nome,d){
+   pedidos.push(d);
+   if(nome==='rpg9_operar')return {data:{id:'nova',nome:d.p_dados.nome,membros:1}};
+   const p=d.p_dados.p_dados;
+   return {data:p.naturais.length||p.digital?{fim:true}:{proximo49:{numero:1,faces:7,uso:'Defesa'}}};
+ }}};
+const clicar=(p,t)=>[...p.querySelectorAll('button')].find(b=>b.textContent===t).click();
+const tick=()=>new Promise(r=>setTimeout(r,25));
+try{
+ abrirMesaFisica(m);
+ dialogo.querySelector('input[type=checkbox]').click();
+ ok(m.hibrido49&&!dialogo.open,'ativação pelo mestre');
+ const jogar=()=>resolverHibrido(m,'rpg9_operar',{p_acao:'responder_ataque',p_dados:{}});
+ let jogada=jogar();await tick();
+ let j=document.querySelector('dialog[open]');
+ ok(j.textContent.includes('Defesa')&&j.getBoundingClientRect().width<=innerWidth,'controle de defesa cabe na janela');
+ let input=j.querySelector('input');input.value=8;
+ ok(!input.validity.valid,'natural fora do d7 bloqueado');
+ input.value=4;j.querySelector('form').requestSubmit();
+ ok((await jogada).fim&&pedidos.at(-1).p_dados.p_dados.naturais[0].natural===4,'confirmação contextual');
+ jogada=jogar();await tick();clicar(document.querySelector('dialog[open]'),'Usar digital nesta ação');
+ ok((await jogada).fim&&pedidos.at(-1).p_dados.p_dados.digital,'digital na mesma sessão');
+ const frame=document.createElement('iframe');frame.style='width:100%;height:540px';document.body.append(frame);
+ const opts={edicao:e,largura:98,altura:123,folha:true,faces:7,versos:true,
+  itens:[{id:'c',tipo:'carta',obj:c,quantidade:1},{id:'f',tipo:'ficha',obj:e.fichas[0],quantidade:1}]};
+ const kit=await montarKit(m,frame,opts), d=frame.contentDocument;
+ const px=96/25.4, comum=d.querySelector('.grade-cartas article'), est=d.querySelector('.folha-estrutural');
+ ok(Math.abs(comum.offsetWidth-64*px)<1&&Math.abs(comum.offsetHeight-89*px)<1,'carta 64 × 89 mm em CSS');
+ ok(kit.anexos===1&&comum.textContent.includes('A1')&&d.body.lastElementChild.textContent.includes('Fim da regra.'),'anexo associado, até a última regra');
+ ok(d.querySelectorAll('.verso').length===1&&d.querySelectorAll('.grade-cartas')[1].children[2].matches('.verso'),'verso espelhado de lote incompleto');
+ ok(Math.abs(est.offsetWidth-98*px)<1&&est.offsetHeight>=123*px-1&&est.textContent.includes('Vigília'),'dimensões e habilidade integral na ficha do conjunto');
+ ok(d.body.textContent.includes('Criatura do cais')&&d.body.textContent.includes('3 exemplar(es) · Equipado'),'criatura, quantidade e equipamento');
+ const outra=document.createElement('iframe');document.body.append(outra);
+ let negado=false;
+ try{await montarKit(m,outra,{...opts,itens:[{id:'h',tipo:'carta',obj:h,quantidade:1}]})}catch{negado=true}
+ ok(negado,'habilidade estrutural fora do sorteio');outra.remove();
+ abrirMesaFisica(m);clicar(dialogo,'Consultar ou restaurar estado');await pendente;
+ const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(await selarEstado({retrato},2))],'teste.json'));
+ dialogo.querySelector('input[type=file]').files=dt.files;
+ const n=pedidos.length;
+ clicar(dialogo,'Conferir e consultar');await pendente;
+ clicar(dialogo,'Criar sala e restaurar');await tick();
+ ok(n===pedidos.length&&dialogo.textContent.includes('confirme a criação'),'consulta e confirmação obrigatória sem escrita');
+ dialogo.querySelectorAll('input[type=checkbox]')[1].click();
+ clicar(dialogo,'Criar sala e restaurar');await tick();
+ ok(pedidos.length===n+1&&pedidos.at(-1).p_dados.retrato===retrato&&!pedidos.at(-1).p_dados.participantes&&dialogo.textContent.includes('Sala criada'),'restauração simulada só para o mestre');
+ saida.textContent='PASSOU · '+log.length+' verificações · '+innerWidth+' px. '+log.join(' · ');
+}catch(err){saida.textContent='FALHOU · '+err.stack+' · '+log.join(' · ')}
+finally{dialogo.close()}
+</script></html>

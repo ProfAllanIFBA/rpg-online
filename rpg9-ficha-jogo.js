@@ -11,12 +11,12 @@ import { mostrarAvatar } from './rpg9-midia.js?v=3';
 import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=55';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
 import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=27';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=52';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=53';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
 import { situacaoFicha } from './rpg9-aventura.js?v=28';
-import { mostrarDefesas } from './rpg9-defesas.js?v=21';
-import { testesNoChat } from './rpg9-testes-direcionados.js?v=20';
+import { mostrarDefesas } from './rpg9-defesas.js?v=22';
+import { testesNoChat } from './rpg9-testes-direcionados.js?v=21';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
