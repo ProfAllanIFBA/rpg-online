@@ -4,7 +4,7 @@
 
 - **Cena → Improvisações**, ficha e menu do avatar: propostas, arbitragem, teste/disputa/narrativa, custos, duração, consequências, objeto, reutilização e carta de referência. Reação vinculada à pendência original; sem nova cobrança nem resolução duplicada.
 - Integração com automação (autorização do mestre, opção Máximo), efeitos, condições, relógio, objeto e histórico. Conversão em evento para testes simples representáveis no editor; casos mais complexos preservados no modelo de improvisação.
-- Migração `20261229002312_rpg9_improvisacoes` aplicada. RLS, bloqueio transacional, validação de contexto e idempotência. Suítes 39–45 no Supabase com rollback passaram. [Controles, limites e roteiro](PROGRESSO.md#28122026--etapa-45--ações-improvisadas-transformadas-em-regras). Publicação e ensaio de interface pendentes; em validação, sem aprovação. Não houve falhas integradas observadas nos testes executados.
+- Migração `20261229002312_rpg9_improvisacoes` aplicada. RLS, bloqueio transacional, validação de contexto e idempotência. Suítes 39–45 no Supabase com rollback passaram. [Controles, limites e roteiro](PROGRESSO.md#28122026--etapa-45--ações-improvisadas-transformadas-em-regras). [PR 80](https://github.com/ProfAllanIFBA/rpg-online/pull/80) incorporada à main, [Pages publicado](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52417867715), nove arquivos conferidos; ensaio de interface publicado com transporte simulado passou no Chrome. Validação de campo pendente; em validação, sem aprovação. Não houve falhas integradas observadas nos testes executados.
 
 ## 28/12/2026 — Etapa 44 · Histórico de operações, correção e desfazer
 
