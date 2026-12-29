@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensaio · Improvisações</title><link rel="stylesheet" href="../rpg9.css?v=37">
+<section id="rpg9"><p id="resultado" role="status">Executando…</p><dialog class="rpg9-dialogo"></dialog></section>
+<script type="module">
+import { abrirImprovisacoes, proporImproviso } from '../rpg9-improvisacao.js?v=1';
+import { MesaCampanha } from '../rpg9.js?v=60';
+const assert=(x,t)=>{if(!x)throw Error(t);};
+const id=()=>crypto.randomUUID(),eu=id(),f=id(),n=id(),c=id(),s=id(),p=id(),ataque=id();
+const e={modo:'rpg9',mestre:false,eu,sessao_ativa_id:s,pode_agir_cena:true,cartas:[],fichas:[
+ {id:f,nome:'Explorador',tipo:'jogador',dono_id:eu,na_cena:true},{id:n,nome:'NPC',tipo:'npc',na_cena:true}],
+ defesas_pendentes:[{id:ataque,alvo_id:f,na_cena:true,carta:'Golpe'}]};
+const dialogo=document.querySelector('dialog'),pedidos=[];
+let itens=[];
+const mesa=Object.assign(Object.create(MesaCampanha.prototype),{estado:e,cenaId:c,dialogo,cena:{estado:{objetos:[]}},informar(){},
+ async rpc(nome,{p_acao,p_dados:d}){assert(nome==='rpg9_operar'&&p_acao==='improvisacao'&&d.cena_id===c,'Contexto');return {itens,modelos:[]};},
+ async operar(nome,d){assert(nome==='improvisacao'&&d.sessao_id===s,'Comando');pedidos.push(d);
+   if(d.acao==='propor')itens=[{...d,estado:'proposta',revisao:1}];
+   if(d.acao==='preparar')itens=[{...itens[0],regra:d.regra,estado:'preparada',revisao:2,nivel:'hibrido'}];
+   if(d.acao==='executar')itens=[{...itens[0],estado:'executada',revisao:3,resultado:{sucesso:true,narrativa:true}}];return {id:d.id};}
+});
+const espera=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+const click=async(t)=>{const b=[...dialogo.querySelectorAll('button')].find(x=>x.textContent.trim()===t);assert(b,'Botão '+t);b.click();await espera();};
+const ctl=t=>dialogo.querySelector('[aria-label="'+t+'"]');
+try {
+ e.modo='generico'; await abrirImprovisacoes(mesa);assert(!dialogo.open,'Isolamento genérico');
+ e.modo='rpg9'; await abrirImprovisacoes(mesa); await click('Propor ação ou reação');
+ assert(ctl('Executor').options.length===1,'Somente ficha própria');
+ ctl('Tipo').value='defesa';ctl('Tipo').dispatchEvent(new Event('change'));ctl('Jogada pendente').value=ataque;
+ ctl('Nome da ação').value='Improvisar escudo';ctl('Descrição para o mestre').value='Apoiar uma mesa';await click('Enviar proposta');
+ assert(pedidos[0].pendencia===ataque&&pedidos[0].origem==='defesa','Reação preserva pendência');
+ await abrirImprovisacoes(mesa);assert(!dialogo.textContent.includes('Arbitrar'),'Jogador não arbitra');
+ e.mestre=true;await abrirImprovisacoes(mesa);await click('Arbitrar');
+ ctl('Resolução').value='narrativa';ctl('Resolução').dispatchEvent(new Event('change'));
+ assert(dialogo.scrollWidth<=dialogo.clientWidth+1,'Layout');
+ await click('Autorizar regra');assert(pedidos.at(-1).regra.modo==='narrativa'&&pedidos.at(-1).regra.alvos.includes(f),'Regra autorizada');
+ await abrirImprovisacoes(mesa);await click('Confirmar e executar');assert(pedidos.at(-1).revisao===2,'Revisão da execução');
+ assert(dialogo.textContent.includes('Criar carta de regra'),'Conversão disponível');
+ document.querySelector('#resultado').textContent='PASSOU · proposta, reação, arbitragem, revisão e conversão';
+} catch(e){document.querySelector('#resultado').textContent='FALHOU · '+e.message;console.error(e);}
+</script></html>
