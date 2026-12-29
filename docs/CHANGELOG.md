@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 29/12/2026 — Etapa 49-B · Consolidação da integração física e digital
+
+- **Cena / Cartas → Mesa física e digital** passou a oferecer naturais físicos por ação, com escolha digital na mesma sessão e registro pelo mestre para o grupo presencial. O motor preserva testes, custos, faixas, defesa, resposta aberta, Oficina, recuperação, técnicas e histórico.
+- **Baixar estado verificado** gera versão 2. **Consultar ou restaurar estado** verifica o arquivo e permite criar uma sala nova com a mesma conta de mestre, convite novo, recibo privado, remapeamento e controle de reenvios. V1 permanece disponível para consulta. Kit revisado com anexos numerados, versos espelhados e estruturas configuráveis também nas fichas dos conjuntos.
+- Migração `20261229112108` aplicada, [PR 92](https://github.com/ProfAllanIFBA/rpg-online/pull/92) incorporada, [Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52510024146) conferido. Passaram os três ensaios SQL 49-B com reversão, incluindo a continuidade de uma defesa em cópia isolada, oito regressões SQL, Node 48–49-B e os ensaios de interface. [Controles, reprodução, evidências e limites](PROGRESSO.md#29122026--etapa-49-b--consolidação-da-integração-física-e-digital). Em validação, sem teste físico ou aprovação. Etapa 50 preservada como planejada.
+
 ## 29/12/2026 — Etapa 49 · Integração entre RPG físico e digital
 
 - **Cena / Cartas → Mesa física e digital**: kit imprimível, seleção, ordem, quantidades, prévia A4 e HTML offline; versos comuns uniformes e espelhados para impressão duplex. Estruturas com tamanho experimental configurável e regras integrais, fichas/modelos e conjuntos congelados, referência do dado real.
