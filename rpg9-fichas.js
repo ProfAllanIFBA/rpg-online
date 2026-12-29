@@ -1,4 +1,4 @@
-import { abrirBestiario, imprimirFicha, salvarComoModelo, inserirModelo } from './rpg9-bestiario.js?v=1';
+import { abrirBestiario, imprimirFicha, salvarComoModelo, inserirModelo } from './rpg9-bestiario.js?v=2';
 import { abrirIdentificacao, rotuloIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio } from './rpg9-comercio.js?v=3';
 import { abrirReputacao } from './rpg9-reputacao.js?v=1';
@@ -20,7 +20,7 @@ import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=14';
 
 import { abrirArvore } from './rpg9-arvores.js?v=3';
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=26';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=27';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=7';
 
@@ -120,7 +120,7 @@ export function mostrarFichas(mesa) {
     const { mestre, fichas, eu } = mesa.estado;
     const minha = fichas.find(f => f.dono_id === eu);
     const modelos = fichas.filter(f => f.tipo === 'modelo');
-    const modelosPersonagem = mestre ? modelos.filter(f => (f.modelo_tipo ?? 'jogador') === 'jogador')
+    const modelosPersonagem = mestre ? modelos.filter(f => (f.modelo_tipo ?? 'jogador') === 'jogador' && !mesa.estado.conjuntos_inativos?.includes(f.id))
         : mesa.estado.modelos_personagem ?? [mesa.estado.modelo_ficha].filter(Boolean);
     const painel = no('section', null, 'rpg9-pilha');
     const pessoais = grupo('rpg9-linha', no('h3', 'Minha ficha'));
@@ -784,7 +784,7 @@ export function mostrarCartas(mesa) {
         const linha = no('li');
         linha.append(
             botao(carta.nome, b => abrirCarta(mesa, carta.id, b, { editar: mestre }), 'rpg9-link'),
-            no('small', carta.codigo + (carta.basica ? ' · Ação básica' : carta.inicial && mestre ? ' · Na criação' : ''))
+            no('small', carta.codigo + (mesa.estado.conjuntos_inativos?.includes(carta.id) ? ' · Expansão desabilitada' : '') + (carta.basica ? ' · Ação básica' : carta.inicial && mestre ? ' · Na criação' : ''))
         );
         return linha;
     }));

@@ -1,4 +1,4 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=54';
+import { visualDaCarta } from './rpg9-fichas.js?v=55';
 import { imprimirCartas } from './rpg9-impressao.js?v=8';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
