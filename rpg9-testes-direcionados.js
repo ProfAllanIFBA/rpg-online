@@ -1,3 +1,4 @@
+import { abrirDadoFisico } from './rpg9-dado-fisico.js?v=1';
 import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=18';
 import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
@@ -150,6 +151,9 @@ export function testesNoChat(mesa, destino, consulta, pendentes = mesa.estado.te
             acoes.append(rolar, botao('Abrir ficha', () => mesa.sistema.abrirFichaDeJogo(mesa, t.ficha_id)));
         }
         if (mesa.estado.mestre) {
+            const fisico = botao('Registrar dado físico', () => abrirDadoFisico(mesa,t));
+            fisico.disabled=Boolean(impedimento)||!t.faces_dado;
+            acoes.append(fisico);
             const cancelar = botao('Cancelar teste', b => agir(b, 'cancelar_teste_direcionado', t.id));
             cancelar.setAttribute('aria-label', 'Cancelar teste · ' + t.titulo + ' · ' + t.personagem);
             acoes.append(cancelar);

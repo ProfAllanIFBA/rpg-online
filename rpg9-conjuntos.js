@@ -74,7 +74,7 @@ export async function abrirConjuntos(mesa) {
         });
         tela(m.meta.nome+' · v'+m.edicao,
             ...camposMeta.map(([k,n])=>grupo('rpg9-bloco',no('strong',n),no('p',p.meta[k]||'—'))),
-            no('h4','Conteúdo e dependências incluídas'),no('p',resumo(m.resumo)),...detalhes,voltar());
+            no('h4','Conteúdo e dependências incluídas'),no('p',resumo(m.resumo)),acao('Preparar kit físico desta edição',()=>import('./rpg9-fisico.js?v=1').then(f=>f.abrirKitFisico(mesa,p))),...detalhes,voltar());
     }
     async function editar(m,duplicar=false){
         const base=m?await rpc('consultar',ref(m)):null;

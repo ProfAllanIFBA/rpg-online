@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><title>Ensaio RPG 9 · Etapa 49</title>
+<link rel="stylesheet" href="../rpg9.css"><div id="resultado">Executando…</div><dialog id="teste"></dialog>
+<script type="module">
+import {sistema} from '../rpg9-modo.js?v=77';
+import {abrirKitFisico,montarKit,catalogoConjunto} from '../rpg9-fisico.js?v=1';
+import {abrirDadoFisico} from '../rpg9-dado-fisico.js?v=1';
+import {no} from '../rpg9-ui.js?v=8';
+const log=[],resultado=document.querySelector('#resultado'),dialogo=document.querySelector('#teste');
+function assert(v,m){if(!v)throw Error(m);log.push('OK · '+m);}
+const c={id:'c',nome:'Espada de ensaio',texto:'Dano experimental.',tipo:'Arma',codigo:'E-49',pa:1,uso:{},revisao:1};
+const h={...c,id:'h',nome:'Foco',tipo:'Técnica',estrutural:'habilidade',origem_estrutural:'r'};
+const r={id:'r',nome:'Raça piloto',texto:'Descrição integral',tipo:'Raça',estrutural:'raca',habilidades:[h],uso:{}};
+const f={id:'f',nome:'Ficha piloto',tipo:'modelo',nivel:1,pa:2,pa_turno:2,atributos:{F:2},atuais:{F:1},forcas:{FV:{maximo:8,atual:7}},raca_id:'r',mao:['c'],monte:[],notas:'Notas teste',estoque:{c:{quantidade:1}}};
+let envio, leituras=0;
+const mesa={sala:'s',cenaId:'a',estado:{mestre:true,modo:'rpg9',faces_dado:7,eu:'m',sessao_ativa_id:'ss',cartas:[c],estruturas:[r],fichas:[f]},sistema,dialogo,
+  async rpc(n,d){leituras++;if(n==='rpg9_carta')return c;if(d.p_dados?.op==='imagem')return {imagem:null};throw Error('RPC inesperada');},
+  async operar(a,d){envio={a,d}},
+  async executar(b,fn){await fn();return true},informar(){},
+  abrirDialogo(t,p){dialogo.replaceChildren(no('h2',t),p);if(!dialogo.open)dialogo.showModal()},
+  abrirFormulario(t,campos,l,fn){const p=no('form');p.append(...campos,no('button',l));p.onsubmit=async e=>{e.preventDefault();await fn()};this.abrirDialogo(t,p)}
+};
+try{
+  assert(typeof sistema.abrirMesaFisica==='function','entrada integrada no sistema');
+  await abrirKitFisico(mesa);
+  assert(dialogo.textContent.includes('Espada de ensaio')&&dialogo.textContent.includes('Raça piloto')&&dialogo.textContent.includes('Ficha piloto'),'catálogo misto');
+  let frame=no('iframe');frame.style.cssText='width:100%;height:600px';document.body.append(frame);
+  const itens=[{id:'c',nome:c.nome,tipo:'carta',obj:c,quantidade:4},{id:'r',nome:r.nome,tipo:'estrutura',obj:r,quantidade:1},{id:'f',nome:f.nome,tipo:'ficha',obj:f,quantidade:1}];
+  const m=await montarKit(mesa,frame,{itens,versos:true,largura:148,altura:105,folha:true,faces:7});
+  const d=frame.contentDocument;
+  assert(m.paginas>=5,'folhas de frente, verso, estrutura, ficha e referência');
+  assert(d.querySelectorAll('.grade-cartas article').length===4&&d.querySelectorAll('.verso').length===4,'quatro cópias: frente e verso');
+  assert([...d.querySelectorAll('.verso')].every(x=>x.textContent==='RPG 9Carta de jogo'),'versos indistinguíveis');
+  assert(d.querySelector('.folha-estrutural').textContent.includes('Foco')&&d.querySelector('.folha-estrutural').textContent.includes('Fora do baralho'),'estrutura com habilidade integral e sem verso');
+  assert(d.body.textContent.includes('Ficha piloto')&&d.body.textContent.includes('I: 1–2')&&d.body.textContent.includes('III: 6–7'),'ficha e faixas de d7');
+  assert(leituras>=1,'definições autorizadas solicitadas');
+  const ec=catalogoConjunto({partes:[{tipo:'cartas',dados:c},{tipo:'cartas',dados:r},{tipo:'cartas',dados:h},{tipo:'fichas',dados:f}]});
+  assert(ec.estruturas[0].habilidades[0].id==='h','edição congelada mantém vínculo');
+  frame.remove();
+  abrirDadoFisico(mesa);
+  const natural=dialogo.querySelector('input[aria-label^="Resultado natural"]');natural.value=7;
+  dialogo.querySelector('form').requestSubmit();await new Promise(r=>setTimeout(r,10));
+  assert(envio?.a==='fisico_rolar'&&envio.d.dados.dado_fisico===7&&envio.d.dados.faces_esperadas===7&&envio.d.cena_id==='a','envio contextual do natural');
+  envio=null;mesa.estado.mestre=false;abrirDadoFisico(mesa);
+  assert(envio===null,'controle de dado não envia como jogador');
+  let denied=false;try{await abrirKitFisico(mesa)}catch{denied=true}
+  assert(denied,'kit bloqueado para jogador');
+  resultado.textContent='PASSOU · '+log.length+' verificações\n'+log.join('\n');resultado.style.whiteSpace='pre-wrap';dialogo.close();
+}catch(e){resultado.textContent='FALHOU · '+e.stack+'\n'+log.join('\n');resultado.style.whiteSpace='pre-wrap';if(dialogo.open)dialogo.close()}
+</script>

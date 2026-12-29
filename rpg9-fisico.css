@@ -1,0 +1,30 @@
+@page {size:A4 portrait;margin:10mm 7mm}
+* {box-sizing:border-box}
+body{font:11pt/1.35 Arial,sans-serif;color:#242019;background:white;margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section.pagina{width:196mm;break-after:page;overflow-wrap:anywhere}
+section.pagina:last-child{break-after:auto}
+.grade-cartas{display:grid;grid-template-columns:repeat(3,64mm);grid-template-rows:repeat(3,89mm);gap:2mm;align-content:start}
+.grade-cartas>article,.grade-cartas>.verso{border:.3mm solid var(--carta-cor,#47574f);border-radius:2mm;padding:1.4mm;width:64mm;height:89mm;break-inside:avoid;overflow:hidden}
+.grade-cartas .verso{display:grid;place-content:center;text-align:center;border:1mm double #555;color:#473e2f;background:#f0ece2}
+.verso strong{font: bold 26pt Georgia,serif}.verso span{font-size:9pt}
+.rpg9-carta-visual-interior{height:100%;display:flex;flex-direction:column;gap:.65mm}
+.rpg9-carta-visual-topo,.rpg9-carta-visual-tarja,.rpg9-carta-visual-rodape,.rpg9-carta-visual-detalhes{display:flex;justify-content:space-between;gap:1mm;align-items:baseline}
+.rpg9-carta-visual-topo{color:var(--carta-cor);line-height:1.1;min-height:6mm}
+.grade-cartas h3{font-size:10pt;margin:0}
+.rpg9-carta-visual-custos,.rpg9-carta-visual-detalhes,.rpg9-carta-visual-rodape{font-size:8pt}
+.rpg9-carta-visual-imagem{height:25mm;flex:none;border:.2mm solid #aaa}.rpg9-carta-visual-imagem:not(:has(img)){display:none}
+.rpg9-carta-visual-imagem img{display:block;width:100%;height:100%;object-fit:cover}
+.rpg9-carta-visual-tarja{padding:.7mm 1mm;color:white;background:var(--carta-cor);font-size:8pt}
+.rpg9-carta-visual-regras{flex:1;min-height:0;line-height:1.15;font-size:8pt;overflow-wrap:anywhere}
+.rpg9-carta-visual-regras>*{display:block;margin:0 0 .65mm}
+.grade-cartas .rpg9-carta-visual-rodape{border-top:.2mm solid #aaa}
+.folha-estrutural{border:.35mm solid #555;padding:4mm;margin:0 auto;width:var(--largura);min-height:var(--altura)}
+.folha-estrutural article,.folha-consulta article{border:.2mm solid #aaa;padding:1.5mm;margin:2mm 0;break-inside:avoid}
+.folha-estrutural .rpg9-carta-visual-interior,.folha-consulta .rpg9-carta-visual-interior{height:auto}
+.folha-estrutural .rpg9-carta-visual-imagem,.folha-consulta .rpg9-carta-visual-imagem{max-width:48mm;height:28mm}
+.folha-estrutural .rpg9-carta-visual-regras,.folha-consulta .rpg9-carta-visual-regras{font-size:10pt;line-height:1.35}
+.folha-estrutural h1,.folha-consulta h1{font-size:18pt;margin:0 0 3mm}h2,h3{break-after:avoid}p{white-space:pre-wrap;overflow-wrap:anywhere}
+.folha-consulta img{max-width:48mm;max-height:45mm}table{border-collapse:collapse;width:100%}th,td{border:.2mm solid #aaa;padding:1.2mm;text-align:left}
+.calibracao{width:50mm;height:10mm;border:.3mm solid black;text-align:center;margin:5mm 0}
+@media screen{body{background:#e9e6e0;padding:10mm 7mm}section.pagina{background:white;margin:0 0 10mm;padding:0;min-height:277mm;outline:1px solid #bbb}}
+@media print{body{padding:0}section.pagina{margin:0;outline:none}}

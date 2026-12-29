@@ -168,6 +168,7 @@ export class CenaRpg9 {
         this.novoNpc = botao('Cadastrar NPC nesta cena', () => this.mesa.sistema.cadastrarNpcNaCena(this.mesa));
         this.controlesMestre = grupo('rpg9-acoes', this.enviarImagem, this.apagarImagem, this.editarElenco, this.novoNpc, this.personagens);
         if (mesa.estado.modo === 'rpg9' && mesa.estado.mestre) this.controlesMestre.append(
+            ...(mesa.sistema.abrirMesaFisica?[botao('Mesa física e digital',()=>mesa.sistema.abrirMesaFisica(mesa))]:[]),
             botao('Simulador de regras', () => mesa.sistema.abrirSimulador(mesa)), botao('Conjuntos e expansões', b=>mesa.executar(b,()=>mesa.sistema.abrirConjuntos(mesa))), botao('Bestiário', b=>mesa.executar(b,()=>mesa.sistema.abrirBibliotecaPersonagens(mesa))), botao('Histórico', () => abrirHistorico(mesa)), botao('Aventuras', b => mesa.executar(b, () => abrirBiblioteca(mesa))));
         if (this.elencoEmJogo) this.controlesMestre.prepend(this.elencoEmJogo);
         if (mesa.sistema.criarPino) this.controlesMestre.append(botao('Novo pino', () => mesa.sistema.criarPino(mesa)));

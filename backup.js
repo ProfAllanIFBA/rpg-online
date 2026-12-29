@@ -1,3 +1,4 @@
+import { selarEstado } from './rpg9-fisico-motor.js?v=1';
 function arquivoJson(nome, partes) {
     const url = URL.createObjectURL(new Blob(partes, { type: 'application/json;charset=utf-8' }));
     const link = document.createElement('a');
@@ -52,7 +53,7 @@ async function incluirChat(banco, backup, partes, informar) {
     }
 }
 
-export async function baixarCampanha(banco, sala, informar) {
+export async function baixarCampanha(banco, sala, informar, {selado=false}={}) {
     informar('Preparando as fichas, cartas e imagens…');
     const { data: backup, error } = await banco.rpc('mesa_exportar_campanha', { p_sala: sala });
     if (error) throw error;
@@ -62,7 +63,10 @@ export async function baixarCampanha(banco, sala, informar) {
     await incluirChat(banco, backup, partes, informar);
     partes.push('\n  ]\n}\n');
     const nome = backup.sala.nome.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Campanha';
-    arquivoJson(nome + ' - backup RPG Online.json', partes);
+    if(selado) {
+        const conteudo=JSON.parse(partes.join(''));
+        arquivoJson(nome+' - estado RPG 9.json',[JSON.stringify(await selarEstado(conteudo))]);
+    } else arquivoJson(nome + ' - backup RPG Online.json', partes);
     informar('Backup da mesa baixado.');
 }
 
