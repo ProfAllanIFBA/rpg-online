@@ -1,4 +1,5 @@
-import { abrirHistorico } from './rpg9-historico.js?v=1';
+import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
+import { abrirHistorico } from './rpg9-historico.js?v=2';
 import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=1';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
@@ -239,6 +240,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
         nav.append(abrir);
     }
     if (podeIntervir(mesa, ficha)) nav.append(botao('Histórico', () => abrirHistorico(mesa, id)));
+    if (podeImprovisar(mesa,ficha)) nav.append(botao('Improvisar',()=>proporImproviso(mesa,id)));
     const mapa = no('a', 'Ir ao mapa');
     mapa.href = '#rpg9-mapa-cena';
     mapa.addEventListener('click', evento => {
@@ -376,6 +378,7 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     const menu = grupo('rpg9-pilha');
     const ficha = fichaAutorizada(mesa, pino.id);
     if (podeIntervir(mesa,ficha)) menu.append(botao('Intervenção rápida',()=>abrirFicha('intervencao')));
+    if (podeImprovisar(mesa,ficha)) menu.append(botao('Improvisar ação ou reação',()=>{ fechar(); proporImproviso(mesa,ficha.id); }));
     if (ficha) menu.append(botao('Ver ficha completa', () => abrirFicha('personagem')));
     if (podeEditarNaCena(mesa, ficha)) {
         menu.append(botao('Editar ficha', () => abrirFicha(null, () => abrirEditorDaFicha(mesa, pino.id))));
