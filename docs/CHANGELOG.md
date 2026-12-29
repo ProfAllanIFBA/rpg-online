@@ -4,7 +4,7 @@
 
 - **Cena / Cartas → Mesa física e digital**: kit imprimível, seleção, ordem, quantidades, prévia A4 e HTML offline; versos comuns uniformes e espelhados para impressão duplex. Estruturas com tamanho experimental configurável e regras integrais, fichas/modelos e conjuntos congelados, referência do dado real.
 - Migração 20261229102521: **Registrar dado físico** pelo mestre, avulso e testes direcionados, faces e contexto autoritativos, idempotência e origem explícita. Dados digitais preservados.
-- Exportação do backup privado com checksum e importação local de consulta; importação de conteúdo por Aventuras e Conjuntos. Restauração integral, substituição de todas as rolagens automatizadas e teste físico real ainda pendentes. SQL 49/41/47 e Node 48/49 passaram. [Roteiro, limites e evidências](PROGRESSO.md#29122026--etapa-49--integração-entre-rpg-físico-e-digital). Em validação, sem aprovação.
+- Exportação do backup privado com checksum e importação local de consulta; importação de conteúdo por Aventuras e Conjuntos. Restauração integral, substituição de todas as rolagens automatizadas e teste físico real ainda pendentes. SQL 49/41/47 e Node 48/49 passaram. [PR 90](https://github.com/ProfAllanIFBA/rpg-online/pull/90) incorporada; [Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52501688086) confirmado (15 arquivos), 12 verificações do ensaio HTML publicado passaram no Chrome. [Roteiro, limites e evidências](PROGRESSO.md#29122026--etapa-49--integração-entre-rpg-físico-e-digital). Em validação, sem aprovação.
 
 ## 29/12/2026 — Etapa 48 · Simulador de regras e balanceamento
 
