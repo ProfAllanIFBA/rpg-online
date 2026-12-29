@@ -1,8 +1,10 @@
 # RPG 9 — Plano diretor canônico da Primeira Edição
 
-**Versão:** 1.2 do planejamento · **Data:** 03/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
+**Versão:** 1.3 do planejamento · **Data:** 29/12/2026 · **Meta:** RPG 9 Primeira Edição (plataforma v1.0 e jogo físico).
 
 Este documento consolida as 51 etapas e 14 fases do planejamento. A Etapa 00 é exclusivamente documental e não integra a contagem de 51. Em 11/12/2026, o proprietário autorizou separar a documentação enciclopédica e preparação para IAs na nova Etapa 50, transferindo a consolidação e o lançamento (antiga Etapa 50) integralmente para a Etapa 51. As etapas 01–49 e as 14 fases permanecem com a numeração anterior. Referências a 50 etapas em revisões anteriores registram o planejamento vigente na época. O plano é referência de desenvolvimento, não declaração de que todas as funcionalidades já existem. A numeração, os objetivos e os princípios só podem mudar com autorização explícita do proprietário. Dependências e critérios de conclusão abaixo são orientações técnicas adicionadas para execução verificável; podem ser refinados sem alterar o escopo acordado. Etapas complexas podem ser subdivididas (ex.: 02A, 02B), sem renumerar o roteiro. A aprovação de uma etapa é distinta da sua implementação.
+
+Em 29/12/2026, o proprietário autorizou o [ciclo complementar U01–U10](#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena) entre a Etapa 49-B e a Etapa 50, destinado à usabilidade, à jogabilidade e à validação prática, com prioridade para a Cena em computador. Mantêm-se as 51 etapas e as 14 fases. Ordem atual: 01–49-B → U01–U10 → 50 → 51.
 
 A branch `main` do GitHub é a fonte oficial. Este plano define escopo, prioridades e ordem das etapas. [AGENTS.md](../AGENTS.md) reúne o procedimento de trabalho e os modelos sugeridos. Conversas, páginas de planejamento e cópias locais fornecem contexto complementar. Registre mudanças aprovadas nos documentos canônicos.
 
@@ -74,7 +76,7 @@ Acompanhar os estados em [PROGRESSO.md](PROGRESSO.md), princípios em [PRINCIPIO
 | XI | 39–42 | Ferramentas de autoria |
 | XII | 43–45 | Liberdade narrativa e controle |
 | XIII | 46–47 | Construção de conteúdo |
-| XIV | 48–51 | Preparação da Primeira Edição |
+| XIV | 48–49 → U01–U10 → 50–51 | Preparação da Primeira Edição, incluindo ciclo complementar de usabilidade |
 
 ## Fase I — Cartas estruturais, vínculos e ampliação das cartas
 
@@ -619,9 +621,132 @@ No Laboratório de Testes, reproduza os fluxos afetados. Conforme a falha, exerc
 
 **Critério de conclusão:** Jogar cenário com dX físico e cartas impressas ou digitalmente com regras equivalentes; importar/exportar campanha com integridade.
 
+### Ciclo complementar U01–U10 — Usabilidade e jogabilidade da Cena
+
+**Revisão 1.3 do planejamento, 29/12/2026.** Por solicitação do proprietário, entre a Etapa 49-B e a Etapa 50, executar dez frentes de usabilidade e validação prática. São marcos complementares da Fase XIV, com identificadores U01–U10, que não renumeram as 51 etapas nem acrescentam uma nova fase. O foco é a experiência de partida com os mecanismos existentes. Nenhuma alteração de regra, custo, dado, automação ou permissão é autorizada por esta revisão. Correções de defeitos que impeçam os fluxos verificados fazem parte do trabalho; novas regras de jogo exigem decisão separada.
+
+**Objetivo geral.** No computador, o jogador realiza todas as atividades de uma partida pela Cena, sem navegação obrigatória para abas administrativas. Para o mestre, separar a preparação (cadastros, cartas, modelos, mapas, encontros, eventos e configurações) da condução da aventura já preparada. Durante a sessão, oferecer direção contextual, arbitragem manual, improvisação e correção de consequências pela Cena, mantendo o acesso à edição avançada quando desejado. Aproveitar os componentes das Etapas 11–18, 22, 24–25 e 39–45, bem como as demais funcionalidades existentes. Verificar o código e a interface efetiva de cada fluxo antes de decidir se precisam de ajustes.
+
+**Referência de organização da tela (a validar em U01–U02).**
+
+| Região | Jogador | Mestre durante a partida |
+|---|---|---|
+| Superior compacta | Cena, vez e pendências relevantes | Cena, turno, relógio e pendências do grupo |
+| Centro | Mapa ou imagem de exploração, avatares e objetos | Mesmo ambiente, com indicações privadas opcionais |
+| Base da Cena | Personagem ativo, reservas, condições, cartas em miniatura e ações livres | Controles do personagem ou NPC selecionado, com autoria inequívoca |
+| Lateral ajustável/recolhível | Chat, narrativa e resultados | Chat e direção do mestre, com acesso a eventos preparados |
+| Detalhe temporário | Carta ampliada, ficha, mochila, diálogo, loja ou diário | Prévia de evento, arbitragem, intervenção ou histórico |
+
+A prioridade é a área útil do ambiente. Oferecer controles contextuais e detalhes sob demanda; recolher painéis que não forem necessários sem esconder avisos urgentes. Consultar uma carta, ficha ou objeto não deve consumir recursos nem apagar uma ação em preparação ainda válida. Ao fechar o detalhe, preservar personagem, mapa e contexto. Atualizações remotas não devem fechar painéis, deslocar a mão ou roubar o foco de quem escreve. Priorizar computador (1366 × 768 e 1920 × 1080 como referências iniciais). Para celular, manter ações essenciais acessíveis por painéis alternáveis, sem exigir a mesma distribuição simultânea. Preservar acessibilidade por teclado e toque, modos genérico/GURPS, dados legados, sigilo e autoridade do servidor. Preferir processamento local e reutilização dos componentes existentes, sem consultas ou sincronização adicionais desnecessárias.
+
+#### Etapa U01 — Diagnóstico da experiência atual
+
+**Complexidade:** Média. **Dependências indicativas:** 01–49-B.
+
+**Escopo:** Levantar os percursos do jogador e do mestre na versão efetivamente publicada. Usar a sala Laboratório de Testes, com uma cena separada quando necessário e a conta convidada existente. Registrar commit, versão, tamanho de tela, caminhos, cliques, tempo, saídas da Cena, rolagem, hesitações, erros e necessidade de ajuda. Observar equipar arma, investigar objeto, atacar, defender, ajudar aliado, disparar evento preparado, controlar NPC e corrigir consequência. Quando possível, observar o proprietário e um jogador que ainda não conhece a interface, inicialmente sem indicar onde clicar. Registrar o que já funciona bem e deve ser preservado. Priorizar bloqueios, exposições indevidas e ações propensas a erro.
+
+**Critério de conclusão:** Produzir relatório com evidências, diagnóstico por papel, medidas iniciais reproduzíveis e lista de melhorias priorizada para U02–U09. Distinguir teste técnico, observação de pessoas e aprovação. Nesta etapa, não reformular a interface; registrar defeitos a corrigir nas etapas pertinentes.
+
+#### Etapa U02 — Reorganização visual da Cena
+
+**Complexidade:** Alta. **Dependências indicativas:** U01, 12–18, 22.
+
+**Escopo:** Priorizar o mapa, manter o chat acessível e o personagem ativo identificável. Agrupar controles repetidos, recolher administração durante a sessão, reaproveitar preferências individuais, painéis, zoom, tela cheia e indicadores. Oferecer visão geral com nomes curtos e menos indicadores e visão aproximada com detalhes. Manter avisos de pendências perceptíveis. Ajustar regiões da tela de acordo com o espaço disponível, sem depender de rolagem da página inteira para ações frequentes.
+
+**Critério de conclusão:** Em notebook e monitor, selecionar personagem, ler chat, aproximar e afastar o mapa, recolher e reabrir painéis e retornar à visão geral preservando a posição e informações pertinentes. Medir o espaço útil e comparar com U01. Conferir sobreposição de pinos, seleção e legibilidade sem alterar regras.
+
+#### Etapa U03 — Avatar e mão de cartas interativa
+
+**Complexidade:** Alta. **Dependências indicativas:** U02, 01, 13–17, 47.
+
+**Escopo:** Ao clicar no avatar de um personagem controlado, exibir na base da Cena suas cartas em miniatura como uma mão de baralho, sem exigir a abertura da ficha completa. Reaproveitar a barra de combate, diferenciar Mão, equipamentos e habilidades estruturais e manter personagem, raça e arquétipo em área própria, sempre fora do sorteio. Experimentar miniaturas lado a lado com eventual sobreposição leve, faixa rolável independente, ampliação ao passar o mouse ou receber foco e consulta por toque. Manter regras integrais, custo atual em PA, doses, recargas, limites e motivos de indisponibilidade. Consulta de adversário ou seleção de alvo não deve trocar indevidamente o executor nem expor dados privados.
+
+**Critério de conclusão:** Alternar dois personagens autorizados, consultar um adversário, ampliar carta e voltar sem cobrança, perder o lugar na faixa ou trocar o executor. Conferir mãos pequenas e grandes, habilidades estruturais, custo, bloqueios e permissões.
+
+#### Etapa U04 — Ações e reações diretamente no mapa
+
+**Complexidade:** Alta. **Dependências indicativas:** U03, 02–06, 12, 17, 27–29.
+
+**Escopo:** Para ação simples, selecionar carta, apontar alvo e confirmar com resumo de executor, custo e consequência prevista quando disponível. Exibir opções adicionais somente quando pertinentes; preservar cancelamento, troca de alvo, múltiplos alvos e técnicas combinadas. Vincular cada resposta defensiva, resistência, teste ou pedido de ajuda à ação de origem, apresentando opções válidas e motivos de impedimento. Tornar Resposta aberta, Resistência Avulsa, Improvisar, Tentar escapar, Ajudar e dado avulso facilmente acessíveis conforme contexto e permissões. Preservar os registros no chat e o feedback visual.
+
+**Critério de conclusão:** Atacar com espada que inflige dano e exige resistência independente à paralisia, resolver defesa e resistência e tentar ajuda externa pela Cena. Repetir com duas pendências, troca de alvo, cancelamento e resolução física quando pertinente. Conferir custos, resultado, histórico e ausência de dupla aplicação ou cobrança em consulta/cancelamento.
+
+#### Etapa U05 — Objetos visuais e exploração imersiva
+
+**Complexidade:** Alta. **Dependências indicativas:** U02, 11, 15–16, 19, 24–25.
+
+**Escopo:** Permitir ao mestre configurar a apresentação dos objetos interativos existentes: marcador convencional, imagem personalizada do objeto (por exemplo, baú, alavanca ou estátua) e área clicável sobre a própria ilustração do cenário, sem nome ou marcador obrigatório. Ajustar posição e tamanho de imagem ou região em relação ao mapa e fornecer destaque opcional apenas ao mestre na preparação/condução. Distinguir apresentação discreta de segredo narrativo: objeto visível pode fazer parte da mobília; objeto secreto continua sujeito à descoberta/revelação e autorização do servidor. As listas, contagens, atalhos, avisos por proximidade, dicas e nomes acessíveis devem respeitar as informações que o jogador pode perceber. Preservar navegação por teclado e descrições equivalentes, permitindo ao mestre escolher a apresentação pertinente.
+
+**Critério de conclusão:** Posicionar um baú entre caixas e barris, tanto como imagem própria quanto sobre um cenário ilustrado; jogador pode investigá-lo sem rótulo que o anuncie, mestre o localiza e configura com facilidade. Conferir uma passagem secreta antes e depois da revelação, inclusive com dois jogadores com visibilidade diferente. Validar alinhamento no zoom e redimensionamento, interação e persistência, sem alterar a mecânica do objeto nem revelar segredos.
+
+#### Etapa U06 — Atividades do jogador pela Cena
+
+**Complexidade:** Alta. **Dependências indicativas:** U03–U05, 08–11, 19–26, 32–38.
+
+**Escopo:** Abrir mochila pelo próprio personagem, comércio pelo mercador, diálogo pelo NPC, decisões e missões pelo acontecimento. Organizar o acesso a inventário, equipamentos, diário, progressão, oficina, acampamento, viagens e recompensas em controles contextuais ou detalhes temporários dentro da Cena. Manter ficha completa e alternativas manuais. Os painéis devem preservar mapa, chat, personagem e ação em preparo ainda válida.
+
+**Critério de conclusão:** Conversar com o mercador, aceitar missão, consultar objetivo, adquirir/equipar item, usar consumível, acessar as demais atividades pertinentes e conferir recompensa sem trocar para abas administrativas. Testar fluxos de oficina, progressão e viagem quando disponíveis na cena experimental, com retorno ao contexto anterior.
+
+#### Etapa U07 — Condução de aventuras preparadas pelo mestre
+
+**Complexidade:** Alta. **Dependências indicativas:** U02–U06, 39–43, 46–47.
+
+**Escopo:** Reaproveitar a Direção do mestre e o elenco da Cena para priorizar pendências, eventos prontos, encontros, revelações, recompensas, relógio, turno, ações de NPCs e transições. Fornecer prévia contextual do que será publicado, para quem e com quais consequências previstas. Separar anotações privadas de narração pública. Preservar edição completa e escolha de automação, sem obrigar o mestre a recorrer a cadastros durante um trecho preparado.
+
+**Critério de conclusão:** Iniciar diálogo, revelar uma pista para um jogador, disparar emboscada, controlar dois NPCs, avançar relógio, conceder recompensa e trocar de cena sem abertura obrigatória do editor de eventos ou da biblioteca de aventuras. Verificar visão e autoria de mestre e jogador.
+
+#### Etapa U08 — Improvisação, intervenção e correção rápida
+
+**Complexidade:** Média–alta. **Dependências indicativas:** U04, U07, 41–45.
+
+**Escopo:** Tornar a proposta improvisada, avatar, objeto ou mensagem da ação pontos de partida para arbitrar testes, aplicar/remover condições, ajustar recursos e corrigir consequências. Distinguir agir em nome de personagem e intervir como mestre. Indicar alvo, custos cabíveis, efeito e registro. Antes de corrigir ou desfazer, indicar o alcance real e as opções de compensação disponíveis, sem prometer reversão integral de operações incompatíveis.
+
+**Critério de conclusão:** Jogador propõe bloquear uma porta com uma mesa sem possuir carta específica. Mestre arbitra, conduz teste, aplica condição e corrige alvo escolhido por engano. Conferir autorização, autoria, custos, histórico vinculado e continuidade da Cena sem aplicação duplicada.
+
+#### Etapa U09 — Refinamento visual e adaptação às telas
+
+**Complexidade:** Média–alta. **Dependências indicativas:** U02–U08, 16, 18, 22.
+
+**Escopo:** Refinar legibilidade, proporções, contraste, fontes, atalhos, seleção, zoom, nomes curtos, distinção entre clique e arraste, navegação por teclado, foco, feedback e preferências. Desktop é a experiência principal, com referências iniciais de 1366 × 768 e 1920 × 1080. No celular, testar a partir de 390 px de largura, com painéis alternáveis para cartas, chat e ficha, resposta pendente sempre perceptível e acesso por toque sem depender de hover. Fazer verificações rápidas em tela estreita nas etapas anteriores para evitar regressões acumuladas.
+
+**Critério de conclusão:** Repetir exploração e combate nos tamanhos de referência, com cartas extensas, muitos participantes e chat ativo. Acessar defesa enquanto uma mochila está aberta e retomar consulta. Distinguir testes por emulação de testes em aparelho real. Conferir preferências individuais, acessibilidade, fluidez e compatibilidade.
+
+#### Etapa U10 — Partida experimental e validação integrada
+
+**Complexidade:** Alta. **Dependências indicativas:** U01–U09, 01–49-B.
+
+**Escopo:** Realizar partida curta de referência, preferencialmente com o proprietário como mestre, jogador convidado em outra sessão autenticada e, quando possível, um jogador que ainda não conheça a interface. Comparar as tarefas de U01 em condições semelhantes. Usar o Laboratório de Testes ou, quando a criação do zero e o isolamento entre campanhas forem parte da validação, uma sala experimental separada, sem alterar ou apagar a sala existente. Corrigir barreiras prioritárias e repetir os trechos afetados. Registrar percursos realmente verificados como base dos tutoriais da Etapa 50. Manter separadas as validações técnicas, experiência de uso, pendências e aprovação explícita.
+
+**Aventura de referência (exemplo experimental): A chave da estalagem.** Preparar estalagem, depósito, testemunha, mercador, baú discreto, saída secreta e encontro. Reaproveitar conteúdo existente quando possível.
+
+| Momento | Objetivo narrativo do jogador | Observação |
+|---|---|---|
+| Chegada | Descobrir onde foi guardada a chave | Reconhecer personagem ativo, conversar e acompanhar pista |
+| Depósito | Procurar algo útil entre os objetos | Explorar por iniciativa própria, sem etiquetas antecipando segredos |
+| Imprevisto | Encontrar forma de impedir a entrada do guarda | Propor tentativa sem carta e receber arbitragem |
+| Confronto | Proteger aliado e retirá-lo do perigo | Carta, alvo, defesa, resistência, ajuda e mapa acessíveis |
+| Desfecho | Voltar à estalagem e conferir recompensa | Evento encerrado, recompensa e próximo objetivo identificáveis |
+
+**Critério de conclusão:** Comparar desempenho e experiência com U01, publicar evidências, registrar correções e pendências, verificar os fluxos do jogador e do mestre em desktop e a continuidade em celular. Quando pertinente, exercitar dados físicos conforme 49-B; os testes de impressão em papel, partida presencial, restauração e demais pendências seguem identificados separadamente até ocorrerem. Uma suíte automatizada não substitui a observação de usuários reais. A aprovação depende do proprietário, não do mero êxito técnico.
+
+**Metas iniciais de usabilidade do ciclo (revisáveis após U01).**
+
+| Operação | Meta sugerida |
+|---|---|
+| Jogar com personagem pronto | Nenhuma saída obrigatória da Cena para ações do jogador |
+| Consultar mão do personagem controlado | Um clique no avatar, fora da seleção de alvo |
+| Ataque simples com personagem ativo | Até três cliques, incluindo confirmação, quando não houver escolhas adicionais |
+| Localizar reação pendente | Visível sem procurar no histórico ou rolar a página |
+| Conduzir trecho de aventura preparada | Nenhuma abertura obrigatória de editor/cadastro |
+| Consultar, cancelar e voltar | Preservar o contexto ainda válido, sem cobrança indevida |
+| Explorar e investigar segredos | Nenhuma pista involuntária ou exposição de informação privada |
+
+Medir cliques, tempo, pedidos de ajuda, hesitações, erros, saídas da Cena e contexto preservado. Uma confirmação necessária para evitar ação indevida tem prioridade sobre reduzir cliques. Registrar versão e tamanho de tela, papel, tarefa, realização com/sem ajuda, medidas, dificuldade, ajuste e reteste. Perguntar ao jogador o que esperava ao clicar e ao mestre em quais momentos precisou desviar a atenção da narrativa. Usar os resultados da U10 para a documentação enciclopédica e os tutoriais da Etapa 50 e para a consolidação final da Etapa 51, sem suprimir seus critérios originais.
+
+
 ### Etapa 50 — Documentação enciclopédica e referência para IAs
 
-**Complexidade:** Alta. **Dependências indicativas:** 01–49, documentação e evidências acumuladas ao longo das implementações.
+**Complexidade:** Alta. **Dependências indicativas:** 01–49-B, U01–U10, documentação e evidências acumuladas ao longo das implementações e da validação prática. Iniciar após o ciclo complementar de usabilidade, aproveitando os percursos e roteiros verificados.
 
 **Escopo:** Produzir uma referência pública abrangente, modular, pesquisável e versionada do RPG 9 físico e digital, voltada a mestres, autores de conteúdo e assistentes de IA externos. A enciclopédia é complementar aos manuais concisos da Etapa 51 e às cartas autossuficientes; não é leitura obrigatória para jogar nem substitui a arbitragem do mestre. Não impor integração de IA à plataforma, API paga, treinamento de modelo ou dependência de fornecedor.
 
@@ -637,7 +762,7 @@ No Laboratório de Testes, reproduza os fluxos afetados. Conforme a falha, exerc
 
 ### Etapa 51 — Consolidação e lançamento da Primeira Edição
 
-**Complexidade:** Alta. **Dependências indicativas:** 01–50; escopo aprovado pelo proprietário.
+**Complexidade:** Alta. **Dependências indicativas:** 01–50, U01–U10; escopo aprovado pelo proprietário.
 
 **Escopo:** Revisão integrada, compatibilidade, segurança, desempenho e consumo Supabase, backups/restauração, playtests; Manual do Jogador e Manual do Mestre concisos, centrados nas regras universais (sem catálogo redundante de habilidades); Bestiário Básico, Conjunto Básico com cartas autossuficientes, raças/arquétipos, fichas, aventura introdutória e plataforma v1.0; revisão final, atualização e publicação da documentação enciclopédica e referência para IAs da Etapa 50 em correspondência com a versão efetivamente lançada.
 

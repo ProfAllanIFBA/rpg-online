@@ -2,12 +2,16 @@
 
 Este arquivo orienta colaboradores humanos, ChatGPT Work, Codex e outros agentes que atuem neste repositório. A branch [`main` do repositório oficial](https://github.com/ProfAllanIFBA/rpg-online/tree/main) é a fonte oficial de regras, planejamento, procedimentos e progresso. Consulte este arquivo e os documentos abaixo na versão vigente antes de responder a uma solicitação do projeto. Conversas e cópias locais fornecem contexto complementar.
 
-- [Plano diretor canônico — 51 etapas](docs/PLANO_DIRETOR_RPG9.md)
+- [Plano diretor canônico — 51 etapas e ciclo U01–U10](docs/PLANO_DIRETOR_RPG9.md)
 - [Princípios permanentes](docs/PRINCIPIOS_RPG9.md)
 - [Controle de progresso](docs/PROGRESSO.md)
 - [Histórico de mudanças](docs/CHANGELOG.md)
 
 O RPG 9 é um RPG de videogame híbrido: o mestre integra o motor de jogo. Automatize mecânicas repetitivas, mas preserve dX avulso (X=20 por padrão), controle manual e liberdade narrativa. Não force uma automação para permitir que a sessão prossiga. Mantenha compatibilidade com a versão física e preserve os modos genérico/GURPS.
+
+## Ciclo complementar de usabilidade U01–U10
+
+Por decisão do proprietário em 29/12/2026, executar o [ciclo U01–U10](docs/PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena) após 49-B e antes da Etapa 50. Priorizar o computador: o jogador deve conseguir jogar pela Cena, e o mestre conduzir aventuras preparadas pela Cena com acesso contextual à arbitragem e correção. Reaproveitar o motor e os componentes existentes, sem introduzir novas mecânicas nem renumerar as etapas. Em cada trabalho, verificar a interface vigente, preservar permissões e compatibilidade, registrar o que foi efetivamente observado e distinguir teste automatizado de validação prática pelo proprietário. O celular mantém acesso às ações essenciais com adaptação à tela. U01 é diagnóstica; U02–U09 tratam dos ajustes; U10 valida os fluxos integrados e alimenta a Etapa 50.
 
 ## Dado fundamental
 
@@ -28,11 +32,11 @@ Cartas estruturais ficam permanentemente expostas ao lado do personagem e fora d
 
 ## Sala padrão para testes manuais
 
-Use a sala existente **Laboratório de Testes** para os pilotos das próximas etapas do RPG 9. Reaproveite a conta de jogador convidada e sua ficha. Organize os cenários por etapa dentro da sala quando for necessário separar elenco e histórico. Crie outra sala apenas quando o teste exigir isolamento entre salas, como para validar convites ou permissões de entrada.
+Use a sala existente **Laboratório de Testes** para os pilotos das próximas etapas do RPG 9. Reaproveite a conta de jogador convidada e sua ficha. Organize os cenários por etapa dentro da sala quando for necessário separar elenco e histórico. Crie outra sala apenas quando o teste exigir isolamento entre salas, como para validar convites, permissões de entrada ou a criação de campanha do zero no ciclo U01–U10. Preserve o Laboratório de Testes existente.
 
 ## Organização das conversas
 
-Use uma conversa central para planejamento e, de preferência, uma conversa ou Work independente por etapa ou subetapa. Nomeie a conversa como **RPG 9 — Etapa XX — Nome da etapa** ou **RPG 9 — Etapa XX-A — Nome da subetapa**. Concentre correções na conversa da etapa correspondente. Evite mudanças simultâneas nos mesmos arquivos ou funções do banco e reconcilie alterações concorrentes antes de publicar.
+Use uma conversa central para planejamento e, de preferência, uma conversa ou Work independente por etapa ou subetapa. Nomeie a conversa como **RPG 9 — Etapa XX — Nome da etapa** ou **RPG 9 — Etapa XX-A — Nome da subetapa**. Para o ciclo complementar, use **RPG 9 — Etapa UXX — Nome da etapa**. Concentre correções na conversa da etapa correspondente. Evite mudanças simultâneas nos mesmos arquivos ou funções do banco e reconcilie alterações concorrentes antes de publicar.
 
 Prompt de partida
 
@@ -50,6 +54,8 @@ Para conversas convencionais, prefira **GPT-6.2 Alto**. No Work, use a distribui
 | GPT-6.3 Astra Extra High | 03, 28, 39, 42, 44, 50, 51 |
 
 Use **GPT-6.3 Astra Extra High**, em velocidade **Padrão**, também na [Auditoria Geral 1](docs/PLANO_DIRETOR_RPG9.md#auditoria-geral-1), após a Etapa 18, e na [Auditoria Geral 2](docs/PLANO_DIRETOR_RPG9.md#auditoria-geral-2), após a Etapa 31. Cada revisão cumulativa tem seu próprio relatório e registro no progresso.
+
+Para o ciclo U01–U10, sugere-se **GPT-6.3 Astra High**, em velocidade **Padrão**, com **Extra High** nos trabalhos de maior integração (U02, U04, U07 e U10), conforme a complexidade efetiva. Use o equivalente disponível; diagnóstico e teste prático dependem de observação, independente do modelo.
 
 Quando os critérios da [revisão focal após a Etapa 45](docs/PLANO_DIRETOR_RPG9.md#revisão-focal-após-a-etapa-45) forem atendidos, use **GPT-6.3 Astra High**, em velocidade **Padrão**.
 

@@ -6,6 +6,8 @@ Revisão documental de 11/12/2026: o plano passa a ter 51 etapas, mantendo 01–
 
 Revisão documental de 12/12/2026: GPT-6.3 Astra passa a ser a recomendação para as etapas Astra, com o esforço já definido. As etapas Sol seguem a tabela do [AGENTS.md](../AGENTS.md#modelos-recomendados). Os estados das etapas seguem conforme os registros abaixo.
 
+Revisão documental de 29/12/2026: incorporado o [ciclo complementar U01–U10](PLANO_DIRETOR_RPG9.md#ciclo-complementar-u01u10--usabilidade-e-jogabilidade-da-cena) entre 49-B e 50, com foco em usabilidade, jogabilidade e validação prática em computador. Permanecem as 51 etapas e as 14 fases, com o escopo original de 50 e 51 e os estados das etapas anteriores preservados. Todas as frentes U01–U10 estão **Planejadas**. Próximo trabalho: U01 (diagnóstico da versão publicada, sem reformulação da interface). Nenhuma implementação, teste prático ou aprovação funcional decorre desta atualização documental.
+
 Estados permitidos: **Planejada**, **Em desenvolvimento**, **Implementada** (código incorporado), **Em validação** (testes práticos pendentes), **Aprovada** (aprovação explícita do proprietário). Registrar bloqueios e trabalho parcial nas notas, sem declarar aprovação por inferência.
 
 Etapa 00: documentação preparada para incorporação à main; nenhuma modificação funcional. Após merge, a documentação é considerada incorporada. Aprovação do proprietário ainda não registrada.
@@ -1181,7 +1183,17 @@ No Manual e Híbrido (e procedimento original) a regra fica **Preparada** até *
 | 47 | Conjuntos de cartas e expansões | Em validação | Edições, prévias, importação idempotente, seleção por campanha; piloto e SQL 47, concorrência, Pages v75 e ensaio de interface conferidos. Validação de campo e aprovação pendentes. |
 | 48 | Simulador de regras e balanceamento | Em validação | Simulador local; probabilidades, custos, PE, comparações e combate amostral. Aprovação e validação prática pendentes. |
 | 49 | Integração entre RPG físico e digital | Em validação | 49-B publicada. Dados híbridos por ação, kit revisado e restauração v2 em sala nova testados. Partida em papel e aprovação pendentes. |
-| 50 | Documentação enciclopédica e referência para IAs | Planejada | Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. GPT-6.3 Astra Extra High. |
+| U01 | Diagnóstico da experiência atual | Planejada | Próximo trabalho. Registrar medidas e dificuldades por papel na interface vigente. |
+| U02 | Reorganização visual da Cena | Planejada | Área do mapa, chat, painéis recolhíveis, zoom e indicadores. |
+| U03 | Avatar e mão de cartas interativa | Planejada | Miniaturas, consulta ampliada, custos, disponibilidade e troca de executor. |
+| U04 | Ações e reações diretamente no mapa | Planejada | Seleção de carta/alvo, confirmação, defesa, resistência, ajuda e ações livres. |
+| U05 | Objetos visuais e exploração imersiva | Planejada | Imagens e regiões interativas discretas, com sigilo, alinhamento e acesso do mestre. |
+| U06 | Atividades do jogador pela Cena | Planejada | Mochila, comércio, diálogo, missões, oficina, progressão e demais ações pertinentes. |
+| U07 | Condução de aventuras preparadas pelo mestre | Planejada | Direção contextual, NPCs, eventos, revelações, recompensas, tempo e transições. |
+| U08 | Improvisação, intervenção e correção rápida | Planejada | Arbitragem contextual e histórico, sem duplicação ou cobrança indevida. |
+| U09 | Refinamento visual e adaptação às telas | Planejada | Desktop prioritário; celular com painéis alternáveis e ações essenciais acessíveis. |
+| U10 | Partida experimental e validação integrada | Planejada | Comparar com U01, aventura de referência e percursos verificados para Etapa 50. |
+| 50 | Documentação enciclopédica e referência para IAs | Planejada | Após U10.  Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. GPT-6.3 Astra Extra High. |
 | 51 | Consolidação e lançamento da Primeira Edição | Planejada | Escopo integral da antiga Etapa 50, com revisão final da documentação enciclopédica conforme a versão lançada. GPT-6.3 Astra Extra High. |
 
 ## Linha de base anterior à Etapa 00
