@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 28/12/2026 — Etapa 45 · Ações improvisadas transformadas em regras
+
+- **Cena → Improvisações**, ficha e menu do avatar: propostas, arbitragem, teste/disputa/narrativa, custos, duração, consequências, objeto, reutilização e carta de referência. Reação vinculada à pendência original; sem nova cobrança nem resolução duplicada.
+- Integração com automação (autorização do mestre, opção Máximo), efeitos, condições, relógio, objeto e histórico. Conversão em evento para testes simples representáveis no editor; casos mais complexos preservados no modelo de improvisação.
+- Migração `20261229002312_rpg9_improvisacoes` aplicada. RLS, bloqueio transacional, validação de contexto e idempotência. Suítes 39–45 no Supabase com rollback passaram. [Controles, limites e roteiro](PROGRESSO.md#28122026--etapa-45--ações-improvisadas-transformadas-em-regras). Publicação e ensaio de interface pendentes; em validação, sem aprovação. Não houve falhas integradas observadas nos testes executados.
+
 ## 28/12/2026 — Etapa 44 · Histórico de operações, correção e desfazer
 
 - **Histórico** na Cena, na Direção do mestre e na ficha, com filtros, detalhes, relações, prévia e confirmação com motivo. A trilha privada registra reversões e compensações como novas operações vinculadas.
