@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 29/12/2026 — Etapa 49 · Integração entre RPG físico e digital
+
+- **Cena / Cartas → Mesa física e digital**: kit imprimível, seleção, ordem, quantidades, prévia A4 e HTML offline; versos comuns uniformes e espelhados para impressão duplex. Estruturas com tamanho experimental configurável e regras integrais, fichas/modelos e conjuntos congelados, referência do dado real.
+- Migração 20261229102521: **Registrar dado físico** pelo mestre, avulso e testes direcionados, faces e contexto autoritativos, idempotência e origem explícita. Dados digitais preservados.
+- Exportação do backup privado com checksum e importação local de consulta; importação de conteúdo por Aventuras e Conjuntos. Restauração integral, substituição de todas as rolagens automatizadas e teste físico real ainda pendentes. SQL 49/41/47 e Node 48/49 passaram. [Roteiro, limites e evidências](PROGRESSO.md#29122026--etapa-49--integração-entre-rpg-físico-e-digital). Em validação, sem aprovação.
+
 ## 29/12/2026 — Etapa 48 · Simulador de regras e balanceamento
 
 - **Cena → Simulador de regras**: dois perfis descartáveis, cópia autorizada de cartas e fichas/modelos, fontes de bônus/afinidades, faixas e probabilidades exatas, dano, custos progressivos/defesa, recursos, PE, técnicas combinadas e estimativa reprodutível de combate em Web Worker.

@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {paginasComuns,dimensoesEstruturais,selarEstado,conferirEstado} from '../rpg9-fisico-motor.js';
+const a={id:'1',quantidade:4},b={id:'2',quantidade:6};
+const p=paginasComuns([a,b],true);
+assert.equal(p.length,4);
+assert.deepEqual(p[0].itens.map(x=>x?.id??null),['1','1','1','1','2','2','2','2','2']);
+assert.deepEqual(p[1].itens.map(x=>x?.id??null),['1','1','1','2','2','1','2','2','2']);
+assert.deepEqual(p[3].itens.map(x=>x?.id??null),[null,null,'2',null,null,null,null,null,null]);
+assert.equal(paginasComuns([a],false).length,1);
+assert.throws(()=>paginasComuns([{quantidade:0}]));
+assert.throws(()=>paginasComuns(Array.from({length:5},()=>({quantidade:99}))));
+assert.deepEqual(dimensoesEstruturais(148,105),{largura:148,altura:105});
+assert.throws(()=>dimensoesEstruturais(200,105));
+const c={sala:{id:'s',nome:'Teste'},chat:[{conteudo:'dado 7'}]};
+const f=await selarEstado(c);assert.deepEqual(await conferirEstado(f),c);
+await assert.rejects(conferirEstado({...f,conteudo:{...c,chat:[]}}));
+await assert.rejects(conferirEstado({formato:'outro'}));
+console.log('12 verificações de geometria, dimensões e integridade passaram.');

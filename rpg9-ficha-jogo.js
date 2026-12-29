@@ -16,7 +16,7 @@ import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rp
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
 import { situacaoFicha } from './rpg9-aventura.js?v=28';
 import { mostrarDefesas } from './rpg9-defesas.js?v=21';
-import { testesNoChat } from './rpg9-testes-direcionados.js?v=18';
+import { testesNoChat } from './rpg9-testes-direcionados.js?v=20';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;

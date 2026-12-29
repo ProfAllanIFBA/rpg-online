@@ -100,7 +100,7 @@ function editarEfeitos(mesa,f,meta) {
         lista,botao('Adicionar efeito inicial',()=>adicionar())],'Salvar efeitos',()=>acao(mesa,f,'configurar',{efeitos:[...itens.values()].map(ler=>ler())},id));
 }
 
-export async function imprimirFicha(mesa,ficha) {
+export async function montarFichaImpressa(mesa,ficha,{regrasInventario=false}={}) {
     const atual=mesa.estado.fichas.find(f=>f.id===ficha.id);
     if(!atual||(!mesa.estado.mestre && atual.dono_id!==mesa.estado.eu && !atual.delegada)) throw Error('Ficha indisponível.');
     const e=mesa.estado;
@@ -124,7 +124,18 @@ export async function imprimirFicha(mesa,ficha) {
     }
     const cartas=new Set([...(atual.mao??[]),...(atual.monte??[]),...(atual.descarte??[])]);
     if(cartas.size)corpo.append(no('h2','Inventário'),...e.cartas.filter(c=>cartas.has(c.id)).map(c=>no('p',c.nome+' · '+(atual.estoque?.[c.id]?.quantidade??1)+' exemplar(es)')));
-    await imprimirConsulta(atual.nome+' · RPG 9',corpo);
+    if(regrasInventario&&e.mestre) {
+        const ids=e.cartas.filter(c=>cartas.has(c.id)).map(c=>c.id);
+        for(let i=0;i<ids.length;i+=6){
+            const lote=await Promise.all(ids.slice(i,i+6).map(p_carta=>mesa.rpc('rpg9_carta',{p_carta})));
+            for(const c of lote)corpo.append(mesa.sistema.visualDaCarta(c,e));
+        }
+    }
+    return corpo;
+}
+
+export async function imprimirFicha(mesa,ficha) {
+    await imprimirConsulta(ficha.nome+' · RPG 9',await montarFichaImpressa(mesa,ficha));
 }
 
 export async function abrirBestiario(mesa,controles) {
