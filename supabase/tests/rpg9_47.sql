@@ -32,6 +32,16 @@ begin
  assert arq#>>'{conteudo,formato}'='rpg9.conjunto';
  q:=pg_temp.c47(s.id,jsonb_build_object('op','previa_importar','arquivo',arq));
  assert (q->>'existente')::bool;
+ -- Mesma identidade/edição, metadados alterados: a prévia detecta conflito
+ -- e o servidor recusa a gravação, sem substituir a edição existente.
+ q:=pg_temp.c47(s.id,p||jsonb_build_object('meta',meta||'{"descricao":"Outra definição."}'));
+ assert (q->>'conflito')::bool;
+ begin
+  perform pg_temp.c47(s.id,p||jsonb_build_object('op','salvar','meta',meta||'{"descricao":"Outra definição."}','previa',q->>'previa'));
+  raise assert_failure;
+ exception when raise_exception then null; end;
+ q:=pg_temp.c47(s.id,jsonb_build_object('op','previa_importar','arquivo',arq));
+ 
  assert pg_temp.c47(s.id,jsonb_build_object('op','importar','arquivo',arq,'previa',q->>'previa'))->>'reenvio'='true';
  begin
   perform pg_temp.c47(s.id,jsonb_build_object('op','previa_importar','arquivo',jsonb_set(arq,'{conteudo,meta,nome}','"alterado"')));
@@ -114,6 +124,8 @@ begin
  perform set_config('request.jwt.claim.sub',convidado::text,true);
  set local role authenticated;
  begin perform pg_temp.c47(s.id,'{"op":"listar"}'); raise assert_failure; exception when insufficient_privilege then null; end;
+ begin perform pg_temp.c47(s.id,x||'{"op":"exportar"}'); raise assert_failure; exception when insufficient_privilege then null; end;
+ begin perform pg_temp.c47(s.id,x||'{"op":"ativar"}'); raise assert_failure; exception when insufficient_privilege then null; end;
  assert not has_table_privilege('authenticated','rpg9.conjuntos','select');
  assert not has_table_privilege('authenticated','rpg9.conjunto_componentes','select');
  reset role;

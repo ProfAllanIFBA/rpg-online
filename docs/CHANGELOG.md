@@ -4,7 +4,7 @@
 
 - **Cena / Cartas → Conjuntos e expansões**: biblioteca privada com metadados de autoria/licença/direitos das imagens, consulta, organização, duplicação, versões, exportação/importação seladas e confirmação por prévia. Inclui cartas comuns e estruturais, habilidades, dependências e modelos completos do Bestiário.
 - Reconhecimento integral do conteúdo local; versões novas instaladas separadamente, remapeadas, sem substituir personalizações ou instâncias; habilitação exclusiva por versão de cada conjunto/campanha, sem exclusão e sem misturar cartas estruturais ao baralho.
-- Quatro migrações aplicadas. SQL 47 reversível e regressões 01-A, 09, 40_componentes e 46 passaram; Básico experimental v1/v2 e Expansão de maldições v1 persistentes no Laboratório. Reenvio concorrente idempotente. [Controles, exemplos, limites e evidências](PROGRESSO.md#29122026--etapa-47--conjuntos-de-cartas-e-expansões). Em validação; Pages e interface publicada a confirmar; aprovação pendente.
+- Quatro migrações aplicadas. SQL 47 reversível e regressões 01-A, 09, 40_componentes e 46 passaram; Básico experimental v1/v2 e Expansão de maldições v1 persistentes no Laboratório. Reenvio concorrente idempotente. [Controles, exemplos, limites e evidências](PROGRESSO.md#29122026--etapa-47--conjuntos-de-cartas-e-expansões). [PR 85](https://github.com/ProfAllanIFBA/rpg-online/pull/85) incorporada, [deploy Pages](https://github.com/ProfAllanIFBA/rpg-online/actions/runs/52456660313) confirmado (JS v62/modo v75), doze arquivos comparados e 16 verificações no ensaio publicado. Em validação; sessões autenticadas simultâneas, aparelho físico e aprovação pendentes.
 
 
 ## 28/12/2026 — Etapa 46 · Bestiário e biblioteca de personagens
