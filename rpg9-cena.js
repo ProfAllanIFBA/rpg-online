@@ -123,7 +123,10 @@ export class CenaRpg9 {
                 }
             });
             this.mostrarIndicadores(preferencias.valores.indicadores);
-            this.enquadrar = botao('Enquadrar mapa', () => this.mudarZoom(zoomInicial));
+            this.enquadrar = botao('Enquadrar', () => this.mudarZoom(zoomInicial));
+            this.enquadrar.setAttribute('aria-label', 'Enquadrar mapa');
+            this.telaCheia.textContent = 'Tela cheia';
+            this.telaCheia.setAttribute('aria-label', 'Tela cheia do mapa');
             this.escala = no('output');
             this.escala.setAttribute('aria-label', 'Escala do mapa');
             this.escala.setAttribute('aria-live', 'polite');
@@ -214,6 +217,7 @@ export class CenaRpg9 {
         this.seletorPinos?.fechar();
         this.soltarSemMover();
         this.selecionar(null);
+        this.dimensoes = null;
         this.geracao++;
         this.carregando = null;
         this.recarregar = false;
@@ -225,13 +229,15 @@ export class CenaRpg9 {
     exibir(ativo) {
         if (this.ativo === ativo) return;
         this.ativo = ativo;
-        if (ativo) this.carregar();
-        else {
+        if (ativo) {
+            if (!this.mesa.trocaPendente) this.carregar();
+        } else {
             this.ambientacao?.mostrar(null);
             this.mesa.feedback?.limparMapa();
             this.seletorPinos?.fechar();
             this.soltarSemMover();
-            this.selecionar(null);
+            if (!this.mesa.interfaceCena) this.selecionar(null);
+            else this.fecharOpcoesAvatar();
         }
     }
 
@@ -433,7 +439,9 @@ export class CenaRpg9 {
 
     mostrarIndicadores(visiveis) {
         this.quadro.dataset.indicadores = visiveis ? 'visiveis' : 'ocultos';
-        this.indicadores.setAttribute('aria-pressed', String(visiveis));
+        this.indicadores.setAttribute('aria-pressed', String(!visiveis));
+        this.indicadores.textContent = visiveis ? 'Visão geral' : 'Mostrar detalhes';
+        this.indicadores.title = visiveis ? 'Usar nomes curtos e ocultar indicadores' : 'Mostrar indicadores autorizados';
         for (const pino of this.estado?.pinos ?? []) this.rotularPino(this.botoes.get(pino.id), pino);
     }
 
@@ -462,6 +470,7 @@ export class CenaRpg9 {
             elemento.classList.toggle('rpg9-pino-alvo-preparado', preparado);
             this.rotularPino(elemento, pino);
         }
+        this.mesa.interfaceCena?.marcar();
     }
 
     atualizarMapasDeAlvos() {
@@ -474,6 +483,10 @@ export class CenaRpg9 {
         if (!elemento) return;
         elemento.style.left = pino.x / 100 + '%';
         elemento.style.top = pino.y / 100 + '%';
+        if (this.mesa.interfaceCena) {
+            elemento.style.setProperty('--pos-x', pino.x / 100 + 'cqw');
+            elemento.style.setProperty('--pos-y', pino.y / 100 + 'cqh');
+        }
     }
 
     selecionar(id) {
@@ -491,6 +504,7 @@ export class CenaRpg9 {
         const atual = this.botoes.get(this.selecionado);
         atual?.classList.add('rpg9-pino-selecionado');
         if (this.menuAvatar) atual?.setAttribute('aria-pressed', 'true');
+        this.mesa.interfaceCena?.marcar();
     }
 
     async abrirFichaDoPino(id, secao, abrirResposta) {
@@ -683,13 +697,34 @@ export class CenaRpg9 {
             this.direcao.painel.remove();
             this.direcao = null;
         }
+        this.mesa.interfaceCena?.atualizar();
     }
 
     dimensionar() {
         const largura = Math.min(this.area.clientWidth, this.area.clientHeight * this.proporcao);
         if (!largura) return;
+        // Conservar o centro relativo quando o chat ou a janela mudam de tamanho.
+        const anterior = this.dimensoes;
+        const w = this.area.clientWidth, h = this.area.clientHeight;
+        const ajustarCentro = this.mesa.interfaceCena && anterior && (w !== anterior.w || h !== anterior.h);
+        // Um painel maior pode limitar o deslocamento. Guardar o centro
+        // desejado até o usuário voltar a deslocar ou alterar a escala.
+        const x = ajustarCentro && (anterior.esquerda === this.area.scrollLeft ? anterior.x
+            : (this.area.scrollLeft + anterior.w / 2) / anterior.totalX);
+        const y = ajustarCentro && (anterior.topo === this.area.scrollTop ? anterior.y
+            : (this.area.scrollTop + anterior.h / 2) / anterior.totalY);
         this.quadro.style.width = largura * escalas[this.zoom] + 'px';
         this.quadro.style.height = largura / this.proporcao * escalas[this.zoom] + 'px';
+        if (this.mesa.interfaceCena) {
+            const totalX = this.area.scrollWidth, totalY = this.area.scrollHeight;
+            if (ajustarCentro) this.area.scrollTo(x * totalX - w / 2, y * totalY - h / 2);
+            if (ajustarCentro || !anterior || totalX !== anterior.totalX || totalY !== anterior.totalY) {
+                this.dimensoes = { w, h, totalX, totalY };
+                if (ajustarCentro) Object.assign(this.dimensoes, {
+                    x, y, esquerda: this.area.scrollLeft, topo: this.area.scrollTop
+                });
+            }
+        }
     }
 
     mudarZoom(destino) {
@@ -706,6 +741,8 @@ export class CenaRpg9 {
     }
 
     async alternarTelaCheia() {
+        const painel = this.mesa.interfaceCena;
+        if (painel) return painel.ampliar(!painel.ampliada);
         if (document.fullscreenElement === this.palco) {
             await document.exitFullscreen();
         } else if (this.palco.classList.contains('rpg9-cena-expandida')) {
@@ -722,6 +759,7 @@ export class CenaRpg9 {
     }
 
     atualizarTelaCheia(expandida = false) {
+        if (this.mesa.interfaceCena) return;
         this.palco.classList.toggle('rpg9-cena-expandida', expandida);
         this.telaCheia.textContent = expandida || document.fullscreenElement === this.palco ? 'Sair da tela cheia do mapa' : 'Tela cheia do mapa';
     }

@@ -1,5 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=48';
+import { CenaRpg9 } from './rpg9-cena.js?v=49';
+import { InterfaceCena } from './rpg9-interface-cena.js?v=1';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -91,7 +92,10 @@ export class MesaCampanha {
         this.raiz.replaceChildren(cabecalho, this.menuCenas, menu, this.aviso, areaJogo, this.dialogo);
         if (this.preferencias) cabecalho.append(this.preferencias.montar(this));
         this.raiz.hidden = false;
-        this.renderizar();
+        if (estado.modo === 'rpg9' && document.body.classList.contains('mesa-rpg9')) {
+            this.interfaceCena = new InterfaceCena(this, cabecalho, menu);
+            this.aba = abas.findIndex(([, mostrar]) => mostrar === mostrarCena);
+        }
         if (sistema.menuCenas) {
             let id;
             try { id = sessionStorage.getItem(this.chaveDaCena()); } catch {}
@@ -100,6 +104,7 @@ export class MesaCampanha {
                 ?? (id === '' ? null : cenas.find(c => c.minha && c.estado === 'aberta' && c.sessao_id === (estado.sessao_ativa_id ?? null)));
             if (inicial) this.trocarCena(inicial.id);
         }
+        this.renderizar();
     }
 
     chaveDaCena() { return 'rpg9-cena:' + this.sala + ':' + this.estado.eu; }
@@ -132,6 +137,7 @@ export class MesaCampanha {
         } catch (e) {
             this.cenaId = anterior;
             this.renderizar();
+            if (this.cena.ativo && !this.cena.estado) this.cena.carregar();
             this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
         } finally {
             this.trocaPendente = false;
@@ -221,6 +227,8 @@ export class MesaCampanha {
             this.conteudo.replaceChildren(faltamFichas ? textoVazio('Carregando fichas…') : painelPermanente ?? mostrarAba(this));
         }
         this.mudarCena(emCena, emCena ? this.sistema.dados?.(this) : null);
+        this.interfaceCena?.exibir(emCena);
+        if (emCena) this.interfaceCena?.integrarDado();
         this.cena.exibir(emCena);
         if (emCena) this.sistema.atualizarBarra?.(this);
         this.sistema.atualizarCartaDeJogo?.(this);
