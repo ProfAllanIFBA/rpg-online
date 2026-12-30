@@ -1,14 +1,14 @@
 import { imprimirConsulta } from './rpg9-impressao.js?v=8';
-import { prepararTatica } from './rpg9-tatica.js?v=1';
+import { prepararTatica } from './rpg9-tatica.js?v=3';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
 import { seletorPessoaAtendida } from './rpg9-tempo.js?v=1';
 import { editorAfinidades, resumoAfinidades } from './rpg9-afinidades.js?v=1';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=7';
 import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
-import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
+import { editorDeAjustes } from './rpg9-efeitos.js?v=15';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
-import { lembrarAcao } from './rpg9-combate.js?v=22';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=22';
+import { lembrarAcao } from './rpg9-combate.js?v=23';
 import { disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
 
@@ -74,7 +74,7 @@ export function catalogoEstrutural(mesa, editarHabilidade) {
     mesa.abrirDialogo('Cartas estruturais', painel);
 }
 
-export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
+export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config, compacto) {
     const e = mesa.estado;
     const info = disponibilidade(e, ficha, h);
     const alvos = (e.alvos_ataque ?? []).filter(a => a.id !== ficha.id);
@@ -94,38 +94,45 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
                 ...(pessoa && { pessoa_recarga: pessoa.value }),
                 ...(direcionavel && alvo.value && { alvo_id: alvo.value, atributo_defesa: h.defesa_estrutural ?? 'A' }) }]
         };
-        if (tatica) return prepararTatica(mesa, dados, h);
+        if (tatica) return prepararTatica(mesa, dados, h, compacto?.concluir);
         await mesa.operar('usar_cartas', dados);
         lembrarAcao(mesa, ficha.id, dados.acoes);
+        if (compacto) return compacto.concluir();
         if (config) return mesa.sistema.fecharFichaDeJogo(mesa);
         if (!emJogo) mesa.sistema.abrirMao(mesa, ficha.id);
         else if (mesa.consultaFichaJogo?.id === ficha.id) mesa.sistema.atualizarFichaDeJogo(mesa, true);
     }), 'rpg9-primario');
-    const bloco = grupo('rpg9-bloco', no('h4', h.nome), no('p', h.texto, 'rpg9-texto'),
+    const bloco = compacto ? grupo('') : grupo('rpg9-bloco', no('h4', h.nome), no('p', h.texto, 'rpg9-texto'),
         no('small', 'Custo base · ' + custoDaCarta(h) + ' · Nível mínimo ' + (h.uso?.nivel_minimo ?? 1)),
         ...detalhesComSimbolos(h), ...regrasDaCarta(h));
     bloco.dataset.rpg9Acao = h.id;
-    if (emJogo) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, h, { ficha: ficha.id }));
+    if (emJogo && !compacto) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, h, { ficha: ficha.id }));
     if (ficha.tipo !== 'modelo' && (e.mestre || ficha.dono_id === e.eu || ficha.delegada)) {
-        if (direcionavel) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
+        if (direcionavel && !compacto) bloco.append(campo('Alvo de ' + h.nome, alvo), mapaDeAlvos(mesa, alvo, emJogo ? h.nome : null));
         if (pessoa) bloco.append(campo('Pessoa atendida', pessoa));
         const motivo = info.motivo || ((h.rolar_acerto || h.faixas) && testeDirecionadoPendente(e)
             ? 'Realize o teste pendente no chat.' : '');
         const status = no('small');
+        const escolha = { carta: h, alvo: direcionavel ? alvo : null, pessoa };
         function atualizar() {
             const minutos = h.recargas?.[pessoa ? pessoa.value : ficha.id];
-            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || (!tatica && (h.defesa_estrutural || config?.alvo_id) && !alvo.value ? 'Escolha um alvo.' : '')
+            const bloqueio = motivo || (minutos > 0 ? 'Recarga em ' + minutos + ' min de jogo.' : '') || (!tatica && (h.defesa_estrutural || (!compacto && config?.alvo_id)) && !alvo.value ? 'Escolha um alvo.' : '')
                 || (pessoa && !pessoa.value ? 'Escolha a pessoa atendida.' : '')
                 || (pessoa && alvo.value && alvo.value !== pessoa.value ? 'Escolha a mesma pessoa nos dois campos.' : '');
-            usar.disabled = Boolean(bloqueio);
+            const erro = bloqueio || compacto?.bloqueio(escolha);
+            usar.disabled = Boolean(erro) || usar.hasAttribute('aria-busy');
+            compacto?.mostrar(erro);
             const destino = direcionavel && alvo.value ? ' Alvo · ' + alvo.selectedOptions[0].textContent + '.' : '';
             status.textContent = (e.turnos_ativos ? 'Este uso custa ' + info.pa + ' PA.' : 'Modo narrativo · sem cobrança de PA.')
                 + destino + ' ' + bloqueio;
         }
         alvo.addEventListener('change', atualizar);
         pessoa?.addEventListener('change', atualizar);
+        if (compacto) {
+            usar.textContent = tatica ? 'Prévia no mapa' : 'Confirmar';
+            compacto.montar(bloco, escolha, usar, atualizar);
+        } else bloco.append(status, usar);
         atualizar();
-        bloco.append(status, usar);
     }
     return bloco;
 }

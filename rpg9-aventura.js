@@ -6,7 +6,7 @@ import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 import { editorGatilhos, resumoGatilhos } from './rpg9-gatilhos.js?v=7';
 import { editorIndependentes, resumoIndependentes } from './rpg9-consequencias.js?v=12';
 import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
-import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=14';
+import { editorDeAjustes, resumoDosAjustes } from './rpg9-efeitos.js?v=15';
 
 const siglas = reservas.map(([k]) => k);
 const estados = [['preparada', 'Em preparação'], ['aberta', 'Liberada'], ['encerrada', 'Encerrada']];
@@ -284,9 +284,8 @@ export function resumoConsumo(uso = {}) {
     ];
 }
 
-export function painelResolucao(mesa) {
+export function painelResolucao(mesa, lista = mesa.estado.acoes_recentes ?? []) {
     const painel = no('details', null, 'rpg9-categoria');
-    const lista = mesa.estado.acoes_recentes ?? [];
     const pendentes = lista.filter(a => a.situacao === 'pendente');
     painel.append(no('summary', 'Resultados das cartas' + (pendentes.length ? ' · ' + pendentes.length + ' pendente(s)' : '')));
     if (!lista.length) painel.append(textoVazio('As cartas confirmadas nesta cena aparecerão aqui.'));

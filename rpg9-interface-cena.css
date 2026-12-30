@@ -551,3 +551,92 @@ body.cena-jogo #campanhaMesa #rpg9 .rpg9-conteudo, .cena-jogo #rpg9 .rpg9-cena {
 .cena-jogo #rpg9 .rpg9-cena-quadro[data-escala="100"] .rpg9-cena-pino.rpg9-pino-selecionado .rpg9-pino-estado {
     max-width: 8rem;
 }
+
+/* U04 · Confirmar e cancelar têm uma linha própria, sem cobrir pinos. */
+.cena-jogo #rpg9 .cena-preparo {
+    flex: none;
+    order: 1;
+    overflow: auto;
+    max-height: 28dvh;
+    overscroll-behavior: contain;
+    background: var(--mesa-painel);
+    border: 1px solid var(--mesa-destaque);
+    border-left-width: 4px;
+    border-radius: 8px;
+    padding: 6px 8px;
+}
+.cena-jogo #rpg9 .rpg9-combate { order: 2; }
+.cena-jogo .preparo-linha {
+    display: flex;
+    gap: 5px 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+}
+.cena-jogo .preparo-resumo { flex: 1 1 38%; min-width: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.cena-jogo #rpg9 .preparo-resumo button.preparo-consulta {
+    padding: 0; min-height: 0; border: 0; border-radius: 0;
+    font-size: inherit; color: var(--mesa-destaque); background: transparent;
+    text-align: left; text-decoration: underline; text-underline-offset: 3px;
+}
+.cena-jogo .preparo-resumo small:not(:empty) { display: block; line-height: 1.35; font-size: .81rem; }
+.cena-jogo .preparo-erro { color: var(--mesa-destaque); }
+.cena-jogo #rpg9 .preparo-linha > select { flex: 0 1 21%; min-width: 8rem; font-size: .88rem; }
+.cena-jogo #rpg9 .preparo-linha > button, .cena-jogo .preparo-linha summary {
+    font-size: .88rem; padding: 6px 9px; min-height: 34px;
+}
+.cena-jogo .preparo-linha summary {
+    box-sizing: border-box; color: var(--mesa-destaque); cursor: pointer;
+    border-radius: 6px; border: 1px solid var(--mesa-borda);
+}
+.cena-jogo .preparo-linha details[open], .ajudas-mapa:not(:empty) { flex: 1 0 100%; }
+.cena-jogo .preparo-linha details[open] .rpg9-acoes { margin-block: 6px; }
+.cena-jogo .ajudas-mapa small { flex: 1 1 12rem; }
+.cena-jogo .ajudas-mapa:empty, .fila-mapa > small:empty { display: none; }
+.cena-jogo #rpg9 .mao-preparada .rpg9-miniatura-carta { box-shadow: inset 0 0 0 3px var(--mesa-destaque); }
+.cena-jogo #rpg9 .mira-elegivel { cursor: crosshair; }
+.cena-jogo #rpg9 .mira-elegivel:not(.rpg9-pino-alvo-preparado) .rpg9-avatar {
+    outline: 2px dotted #a6e6ad; outline-offset: 2px;
+}
+.cena-jogo #rpg9 .mira-elegivel:is(:hover,:focus-visible) .rpg9-avatar { outline-style: solid; }
+.cena-jogo #rpg9 .mira-pendente .rpg9-avatar { filter: drop-shadow(0 0 5px #ffa442); }
+.cena-jogo #rpg9 .mira-afetado .rpg9-avatar { border-color: #ffaf50; }
+.cena-jogo .fila-mapa .fila-navegacao:not([hidden]) {
+    display: flex; align-items: center; gap: 4px;
+    position: sticky; top: 0; z-index: 1; background: var(--mesa-painel); padding-block: 3px;
+}
+.cena-jogo .fila-navegacao strong { font-size: .82rem; color: var(--mesa-destaque); }
+.cena-jogo #conversaMesa .fila-navegacao select {
+    flex: 1; min-width: 0; padding: 5px; border-radius: 5px; min-height: 32px;
+    background: var(--mesa-bloco); color: var(--mesa-texto); border: 1px solid var(--mesa-borda);
+}
+.cena-jogo #conversaMesa .fila-navegacao button { font-size: 1.2rem; min-width: 32px; padding: 0; }
+.cena-jogo #testesChat.fila-mapa > section:first-of-type > h3 { display: none; }
+.cena-jogo #conversaMesa .fila-mapa .rpg9-respostas-combate { gap: 4px; }
+.cena-jogo #conversaMesa .fila-mapa button { white-space: normal; overflow-wrap: anywhere; }
+.cena-jogo #conversaMesa .fila-mapa .rpg9-bloco { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+    .cena-jogo #rpg9 .cena-preparo { padding: 5px; max-height: 25dvh; }
+    .cena-jogo .preparo-linha { gap: 4px; }
+    .cena-jogo .preparo-resumo { flex: 1 0 100%; font-size: .82rem; max-height: 8.5dvh; overflow: auto; }
+    .cena-jogo .preparo-resumo small:not(:empty) { font-size: .75rem; }
+    .cena-jogo #rpg9 .preparo-linha > select { flex: 1 0 100%; }
+    .cena-jogo #rpg9 .preparo-linha > button, .cena-jogo .preparo-linha > details,
+    .cena-jogo .preparo-linha summary { flex: 1 0 auto; text-align: center; }
+    .cena-jogo #rpg9 .preparo-linha > :is(button,select), .cena-jogo .preparo-linha summary,
+    .cena-jogo #conversaMesa .fila-mapa :is(button,select) { min-height: 44px; }
+    .cena-jogo .preparo-linha details[open] { flex-basis: 100%; }
+    .cena-jogo #rpg9 .rpg9-combate > .rpg9-acoes:first-child:has(+ .acoes-recuperacao:not([hidden])) { grid-column: 1; }
+    .cena-jogo #rpg9 .rpg9-combate > .acoes-recuperacao button { padding-inline: 5px; }
+}
+@media (max-height: 620px) {
+    .cena-jogo #rpg9 .cena-preparo { max-height: 31dvh; }
+}
+@media (max-width: 900px) {
+    /* O nome está na lista e na linha de navegação. Evitar cobrir o vizinho. */
+    .cena-jogo #rpg9 .rpg9-pino-alvo { display: none; }
+    .cena-jogo #rpg9 .rpg9-cena:has(.cena-preparo:not([hidden])) .rpg9-cena-navegacao {
+        flex-wrap: nowrap; justify-content: flex-start;
+    }
+    .cena-jogo #rpg9 .rpg9-cena:has(.cena-preparo:not([hidden])) .cena-marca { display: none; }
+}

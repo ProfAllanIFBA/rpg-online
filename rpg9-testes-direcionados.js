@@ -1,5 +1,5 @@
 import { abrirDadoFisico } from './rpg9-dado-fisico.js?v=1';
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=19';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=20';
 import { motivoRestricao } from './rpg9-condicoes.js?v=7';
 import { atributos, botao, campo, entrada, grupo, marcar, no, numero, seletor, sinal, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';

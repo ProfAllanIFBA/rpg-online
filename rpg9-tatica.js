@@ -134,7 +134,7 @@ function mapa(mesa, escala, regra, origem, opcoes, mira, selecionar) {
     return caixa;
 }
 
-export function prepararTatica(mesa, uso, carta) {
+export function prepararTatica(mesa, uso, carta, aoPropor) {
     const e = mesa.estado, regra = carta.tatica, escala = e.tatica;
     const pinos = mesa.cena.estado?.pinos ?? [];
     const origem = pinos.find(p => p.id === uso.ficha_id);
@@ -147,6 +147,7 @@ export function prepararTatica(mesa, uso, carta) {
     const previa = grupo('rpg9-pilha'), aviso = no('strong');
     const enviar = botao(e.mestre ? 'Revisar alvos' : 'Propor ao mestre', b => mesa.executar(b, async () => {
         const r = await operar(mesa, { op: 'propor', id, uso, x: mira.x, y: mira.y });
+        aoPropor?.();
         if (e.mestre && r.situacao === 'pendente') await revisar(mesa, { id, nome: carta.nome, bonus: acao.bonus });
         else {
             mesa.dialogo.close();

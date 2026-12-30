@@ -1,7 +1,7 @@
 import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=18';
 import { atributos, botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
 import { motivoRestricao } from './rpg9-condicoes.js?v=7';
-import { textoComEfeitos } from './rpg9-efeitos.js?v=14';
+import { textoComEfeitos } from './rpg9-efeitos.js?v=15';
 
 function dados(mesa, p, origem) {
     return { origem, id: p.id, versao: p.avulsa?.versao ?? null,
@@ -29,13 +29,34 @@ export function iniciarResistencia(mesa, p, origem) {
         const carta = seletor([['','Sem carta'], ...opcoesCartas.map(c => [c.id,c.nome])]);
         opcoesCartas.forEach((c,i) => { carta.options[i+1].disabled = Boolean(c.motivo); });
         const proposta = entrada('number', 0, { min: -9999, max: 9999, step: 1 });
-        mesa.abrirFormulario('Resistência Avulsa · ' + ficha.nome, [
-            no('p', p.titulo ?? p.atacante + ' · ' + p.carta), campo('Atributo', atributo),
+        const { formulario, enviar } = mesa.abrirFormulario('Resistência Avulsa · ' + ficha.nome, [
+            no('p', p.titulo ?? (p.atacante ?? 'Origem reservada') + ' · ' + (p.carta ?? 'Ação reservada')), campo('Atributo', atributo),
             ...(previa ? [no('small', 'Carta da tentativa anterior · ' + (previa.carta ?? 'nenhuma'))] :
                 [campo('Carta ou habilidade opcional', carta, 'O uso é cobrado ao rolar. Refazer não cobra novamente.'),
                     campo('Descreva a reação ao mestre', descricao), campo('Ajuste proposto ao mestre', proposta)])
         ], 'Rolar d' + p.faces_dado, () => mesa.operar('rolar_avulsa', { ...pedido, atributo: atributo.value,
             descricao: descricao.value.trim(), carta_id: carta.value || null, proposta: proposta.valueAsNumber || 0 }));
+        formulario.addEventListener('mesa:estado', () => {
+            if (enviar.disabled) return;
+            const e = mesa.estado;
+            const lista = origem === 'defesa' ? e.defesas_pendentes : e.testes_pendentes;
+            const atual = lista?.find(x => x.id === p.id);
+            const f = e.fichas.find(x => x.id === ficha.id);
+            const cartas = new Map(f ? acervo(e, f).map(c => [c.id, c]) : []);
+            const mudou = !atual?.na_cena || (atual.avulsa?.versao ?? null) !== pedido.versao
+                || !f || f.revisao !== ficha.revisao || e.pode_agir_cena === false
+                || !(atual.minha || atual.pode_rolar || (mesa.hibrido49 && e.mestre))
+                || (!e.mestre && e.dados_bloqueados) || opcoesCartas.some(op => {
+                    const c = cartas.get(op.id);
+                    return !c || op.nome !== c.nome + ' · ' + disponibilidade(e, f, c, origem).texto;
+                });
+            if (mudou) {
+                enviar.disabled = true;
+                const aviso = no('small', 'A pendência ou as opções de resposta mudaram. Confira a fila antes de rolar.');
+                aviso.setAttribute('role', 'alert');
+                formulario.prepend(aviso);
+            }
+        });
     });
     const motivo = ficha?.condicao?.fora ? 'Fora de jogo' : motivoRestricao(ficha, origem === 'defesa' ? 'defender' : 'teste');
     rolar.disabled = !ficha || !p.na_cena || Boolean(motivo) || (!mesa.estado.mestre && mesa.estado.dados_bloqueados);

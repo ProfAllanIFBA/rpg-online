@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=51';
-import { InterfaceCena } from './rpg9-interface-cena.js?v=2';
+import { CenaRpg9 } from './rpg9-cena.js?v=52';
+import { InterfaceCena } from './rpg9-interface-cena.js?v=3';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
@@ -115,6 +115,7 @@ export class MesaCampanha {
             return;
         }
         if (this.dialogo.open) this.dialogo.close();
+        this.interfaceCena?.acoesMapa.cancelar();
         const anterior = this.cenaId;
         this.trocaPendente = true;
         this.cena.direcao?.atualizar();
@@ -141,6 +142,8 @@ export class MesaCampanha {
             this.informar(e.message || 'Não foi possível abrir a cena.', 'acao');
         } finally {
             this.trocaPendente = false;
+            this.interfaceCena?.acoesMapa.fila.renderizar();
+            this.interfaceCena?.acoesMapa.atualizar();
             this.cena.direcao?.atualizar(true);
             const proxima = this.proximaCena;
             this.proximaCena = undefined;
@@ -325,12 +328,31 @@ export class MesaCampanha {
     }
 
     async operar(acao, dados) {
+        // A mesma pendência pode estar aberta no mapa, na ficha e no chat.
+        // Serializar localmente só essa origem. A transação continua no servidor.
+        const chave = this.interfaceCena?.acoesMapa.fila.chaveOperacao(acao, dados);
+        if (!chave) return this.enviarOperacao(acao, dados);
+        const ocupadas = this.operacoesEmCurso ??= new Set();
+        if (ocupadas.has(chave)) throw Error('Esta jogada já está em andamento.');
+        ocupadas.add(chave);
+        const fila = this.interfaceCena.acoesMapa.fila, contexto = fila.contexto;
+        try {
+            const resultado = await this.enviarOperacao(acao, dados);
+            if (contexto === fila.contexto) fila.concluida(acao, dados);
+            return resultado;
+        } finally {
+            ocupadas.delete(chave);
+        }
+    }
+
+    async enviarOperacao(acao, dados) {
         if (this.trocaPendente) throw new Error('Aguarde a abertura da cena.');
         const consulta = this.consultaFichaJogo;
-        // Somente o uso explícito pela ficha de jogo do mestre entra no registro da Etapa 43.
+        // Preservar a intervenção da Etapa 43 também no preparo compacto do mestre.
         // A operação interna conserva integralmente os argumentos e o fluxo normal de uso.
         const rapido = acao === 'usar_cartas' && this.estado.modo === 'rpg9' && this.estado.mestre
-            && consulta?.id === dados?.ficha_id && ['acoes','preparo'].includes(consulta.secao)
+            && ((consulta?.id === dados?.ficha_id && ['acoes','preparo'].includes(consulta.secao))
+                || this.interfaceCena?.acoesMapa.preparo?.executor === dados?.ficha_id)
             && this.estado.pode_agir_cena !== false && this.sessaoConsultada === undefined;
         const assinatura = rapido ? JSON.stringify(dados) : null;
         if (rapido && this.intervencaoUso?.assinatura !== assinatura)

@@ -1,9 +1,9 @@
 import { consumoPorUso } from './rpg9-simbolos.js?v=6';
-import { situacaoFicha } from './rpg9-aventura.js?v=28';
+import { situacaoFicha } from './rpg9-aventura.js?v=29';
 import { botao, campo, grupo, no, paPorTurno, saldoPa, seletor } from './rpg9-ui.js?v=8';
 import { abrirArvore } from './rpg9-arvores.js?v=3';
 import { acervo, disponibilidade, habilidades } from './rpg9-disponibilidade.js?v=18';
-import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
+import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=22';
 
 function chave(mesa, id) {
     const e = mesa.estado;
@@ -103,13 +103,16 @@ function atualizarAtalho(mesa, barra, c, estrutural, dados) {
     let item = barra.itens.get(chave);
     if (!item) {
         const origem = estrutural ? { ficha: mesa.barraCombate.dataset.ficha } : {};
-        const preparar = botao('Preparar', () => barra.abrir('preparo', [{ id: c.id }]));
+        const preparar = botao('Preparar', () => {
+            if (mesa.interfaceCena?.ativa) mesa.interfaceCena.acoesMapa.preparar(c.id);
+            else barra.abrir('preparo', [{ id: c.id }]);
+        });
         const carta = mesa.sistema.miniaturaCarta(mesa, c, { ...origem, preparar });
         preparar.setAttribute('aria-label', 'Preparar ' + c.nome);
         const titulo = no('span', null, 'mao-tipo');
         carta.prepend(titulo);
         const elemento = grupo('rpg9-atalho', carta, preparar);
-        item = { elemento, carta, preparar, titulo, tarja: carta.querySelector('.rpg9-miniatura-tarja') };
+        item = { id: c.id, elemento, carta, preparar, titulo, tarja: carta.querySelector('.rpg9-miniatura-tarja') };
     }
     if (item.detalhes !== detalhes || item.custo !== custo) {
         item.detalhes = detalhes;
@@ -141,6 +144,8 @@ export function atualizarBarra(mesa, id) {
         painel.setAttribute('aria-label', 'Barra de combate');
     }
     const fichas = e.fichas.filter(f => f.na_cena && f.tipo !== 'modelo' && (e.mestre || f.delegada || f.dono_id === e.eu));
+    const mapa = mesa.interfaceCena?.acoesMapa;
+    if (id && mapa?.preparo && id !== mapa.preparo.executor) mapa.cancelar();
     const escolhida = fichas.find(f => f.id === (id ?? painel.dataset.ficha));
     // Uma consulta a pino não controlado nunca escolhe a primeira ficha por engano.
     const ficha = escolhida ?? fichas.find(f => f.id === painel.dataset.ficha) ?? fichas[0];
@@ -170,6 +175,7 @@ export function atualizarBarra(mesa, id) {
         escolher.replaceChildren(...lista.map(([valor, nome]) => new Option(nome, valor)));
     }
     escolher.value = ficha.id;
+    escolher.disabled = Boolean(mapa?.preparo);
     barra.saldo.textContent = e.turnos_ativos === false ? 'Sem contagem de PA' : saldoPa(ficha) + '/' + paPorTurno(ficha) + ' PA';
     barra.reservas.textContent = ['FV','FM','FE'].filter(k => ficha.forcas?.[k]).map(k => {
         const v = ficha.forcas[k];
@@ -216,7 +222,7 @@ export function atualizarBarra(mesa, id) {
     barra.repetir.disabled = !ultima?.every(a => prontas.has(a.id));
     barra.repetir.title = barra.repetir.disabled ? 'Confira a ficha e os custos' : 'Revisar última ação';
     const antigo = painel.children[1];
-    const pendentes = mesa.sistema.respostasDaBarra(mesa, ficha.id);
+    const pendentes = mapa ? mapa.atalhos(ficha) : mesa.sistema.respostasDaBarra(mesa, ficha.id);
     if (!mudou && antigo.open && pendentes.tagName === 'DETAILS') pendentes.open = true;
     if (mudou || !antigo.isEqualNode(pendentes)) antigo.replaceWith(pendentes);
     trilho.scrollLeft = posicao;

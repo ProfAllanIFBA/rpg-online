@@ -10,13 +10,13 @@ import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio 
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
 import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=56';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
-import { habilidade, miniaturaModelo, estruturasDaFicha } from './rpg9-estruturas.js?v=28';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=54';
-import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
+import { habilidade, miniaturaModelo, estruturasDaFicha } from './rpg9-estruturas.js?v=29';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=55';
+import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=15';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
-import { situacaoFicha } from './rpg9-aventura.js?v=28';
-import { mostrarDefesas } from './rpg9-defesas.js?v=22';
-import { testesNoChat } from './rpg9-testes-direcionados.js?v=21';
+import { situacaoFicha } from './rpg9-aventura.js?v=29';
+import { mostrarDefesas } from './rpg9-defesas.js?v=23';
+import { testesNoChat } from './rpg9-testes-direcionados.js?v=22';
 
 function fichaAutorizada(mesa, id) {
     const { fichas, mestre, eu } = mesa.estado;
@@ -193,7 +193,10 @@ export function abrirFichaDeJogo(mesa, id, secao = 'personagem', preparo) {
     if (!ficha && (!pino || !mesa.estado.consultas?.[id])) return;
     if (mesa.dialogo.open) mesa.dialogo.close();
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) secao = 'condicoes';
-    if (ficha?.na_cena && ['acoes', 'preparo'].includes(secao)) mesa.sistema.atualizarBarra(mesa, id);
+    if (ficha?.na_cena && ['acoes', 'preparo'].includes(secao)) {
+        mesa.interfaceCena?.acoesMapa?.cancelar();
+        mesa.sistema.atualizarBarra(mesa, id);
+    }
     mesa.interfaceCena?.retomarFicha();
     if (secao === 'preparo' && !preparo?.length) secao = 'acoes';
     const mesma = !preparo && mesa.consultaFichaJogo?.id === id && mesa.consultaFichaJogo.cena === mesa.cenaId;

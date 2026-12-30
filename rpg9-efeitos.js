@@ -135,14 +135,27 @@ function corpoDoEfeito(mesa, efeito) {
     return painel;
 }
 
-export function ajudaNaCondicao(mesa, efeito) {
+export function destinosAjuda(mesa, efeito) {
     const regra = efeito.restricoes ?? {};
     const custo = regra.ajuda_pa;
-    if (custo == null || (!efeito.ativo && !efeito.pendente) || mesa.estado.pode_agir_cena === false) return null;
+    if (custo == null || (!efeito.ativo && !efeito.pendente) || mesa.estado.pode_agir_cena === false) return [];
+    const { mestre } = mesa.estado;
+    if (!mestre && !efeito.visivel_na_cena) return [];
+    return efeito.alvos.filter(a => (a.ativo || (efeito.pendente && !a.encerrado)) && !a.recuperacao_agendada);
+}
+
+export function ajudaNaCondicao(mesa, efeito, executor, destino) {
+    const regra = efeito.restricoes ?? {};
+    const custo = regra.ajuda_pa;
     const { mestre, eu, fichas, turnos_ativos, testes_pendentes } = mesa.estado;
-    if (!mestre && !efeito.visivel_na_cena) return null;
-    const alvos = efeito.alvos.filter(a => (a.ativo || (efeito.pendente && !a.encerrado)) && !a.recuperacao_agendada);
-    const candidatos = fichas.filter(f => f.tipo !== 'modelo' && (mestre || f.delegada || f.dono_id === eu)
+    const alvos = destinosAjuda(mesa, efeito).filter(a => !destino || a.id === destino);
+    if (!alvos.length) return null;
+    if (executor) {
+        const motivo = motivoAcaoRecuperacao(mesa.estado, executor, 0) || motivoRestricao(executor, 'usar')
+            || (regra.ajuda_teste && motivoRestricao(executor, 'teste'));
+        if (motivo) return no('small', motivo);
+    }
+    const candidatos = fichas.filter(f => (!executor || f.id === executor.id) && f.tipo !== 'modelo' && (mestre || f.delegada || f.dono_id === eu)
         && alvos.some(a => a.id !== f.id) && !motivoAcaoRecuperacao(mesa.estado, f, 0)
         && !motivoRestricao(f, 'usar') && (!regra.ajuda_teste || !motivoRestricao(f, 'teste')));
     if (!candidatos.length) return null;
@@ -153,6 +166,20 @@ export function ajudaNaCondicao(mesa, efeito) {
     const custoAtual = turnos_ativos === false ? 0 : custo;
     const aliados = candidatos.filter(f => saldoPa(f) >= custoAtual);
     const destinos = alvos.filter(a => (aliados.length ? aliados : candidatos).some(f => f.id !== a.id));
+    // A faixa do mapa já identifica os dois personagens, a regra e o custo.
+    // A confirmação só vale para essa condição nesta projeção.
+    if (executor && destino && aliados.length) {
+        const estado = mesa.estado;
+        const pedido = pedidoRecuperacao(mesa, executor.id, efeito.id, efeito.revisao_condicao);
+        const confirmar = botao(regra.ajuda_teste ? 'Confirmar e rolar ajuda' : 'Confirmar ajuda', b => mesa.executar(b, () => {
+            if (!b.isConnected || mesa.estado !== estado || mesa.cenaId !== pedido.cena_id) {
+                throw Error('A cena mudou. Confira a ajuda novamente.');
+            }
+            return mesa.operar('ajudar_condicao', { ...pedido, alvo_id: destino });
+        }), 'rpg9-primario');
+        confirmar.setAttribute('aria-label', confirmar.textContent + ' · ' + destinos[0].nome + ' · ' + nomeDoEfeito(efeito));
+        return confirmar;
+    }
     const ajudar = botao(destinos.length === 1 ? 'Ajudar ' + destinos[0].nome : 'Ajudar outro personagem', () => {
         const aliado = seletor(aliados.map(f => [f.id, f.nome]));
         const alvo = seletor([]);

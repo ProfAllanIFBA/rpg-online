@@ -1,4 +1,4 @@
-import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=19';
+import { iniciarResistencia, controlesDaTentativa } from './rpg9-resistencia.js?v=20';
 import { botao, grupo, no, saldoPa, sinal } from './rpg9-ui.js?v=8';
 import { acervo, disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
@@ -10,10 +10,23 @@ function opcoesDefesa(mesa, p, ficha, local) {
     function oferecer(rotulo, resposta, motivo, carta) {
         const confirmar = botao(rotulo, () => {
             const dados = { ...local, id: p.id, resposta, carta_id: carta?.id ?? null };
-            mesa.abrirFormulario('Defesa · ' + p.alvo, [
-                no('p', p.atacante + ' → ' + p.alvo + ' · ' + p.carta + ' · Acerto ' + p.acerto),
+            const { formulario, enviar } = mesa.abrirFormulario('Defesa · ' + p.alvo, [
+                no('p', (p.atacante ?? 'Origem reservada') + ' → ' + p.alvo + ' · ' + (p.carta ?? 'Ação reservada') + ' · Acerto ' + p.acerto),
                 no('strong', rotulo), no('small', 'Dado da jogada · d' + p.faces_dado)
             ], 'Confirmar defesa', () => mesa.operar('responder_ataque', dados));
+            const aviso = no('small');
+            aviso.setAttribute('role', 'status');
+            formulario.prepend(aviso);
+            formulario.addEventListener('mesa:estado', () => {
+                if (enviar.hasAttribute('aria-busy')) return;
+                const atual = mesa.estado.defesas_pendentes?.find(d => d.id === p.id && d.na_cena);
+                const f = mesa.estado.fichas.find(f => f.id === p.alvo_id);
+                if (!atual || atual.avulsa || f?.revisao !== ficha.revisao || mesa.estado.turno !== e.turno ||
+                    mesa.estado.dados_bloqueados !== e.dados_bloqueados) {
+                    enviar.disabled = true;
+                    aviso.textContent = 'A defesa ou a ficha mudou. Feche e confira a fila atual.';
+                }
+            });
         });
         confirmar.disabled = Boolean(motivo);
         opcoes.append(confirmar);
@@ -53,8 +66,8 @@ export function mostrarDefesas(mesa, destino, consulta, pendentes = mesa.estado.
     aviso.setAttribute('role','status');
     const local = { cena_id: mesa.cenaId, sessao_id: mesa.estado.sessao_ativa_id ?? null };
     destino.replaceChildren(no('h3','Defesas pendentes'), aviso, ...pendentes.map(p => {
-        const linha = grupo('rpg9-bloco', no('strong',p.atacante + ' → ' + p.alvo),
-            no('small', 'Defesa contra acerto #' + p.id.slice(0, 6) + ' · ' + p.carta + ' · Acerto ' + p.acerto + ' · d' + p.faces_dado));
+        const linha = grupo('rpg9-bloco', no('strong',(p.atacante ?? 'Origem reservada') + ' → ' + p.alvo),
+            no('small', 'Defesa contra acerto #' + p.id.slice(0, 6) + ' · ' + (p.carta ?? 'Ação reservada') + ' · Acerto ' + p.acerto + ' · d' + p.faces_dado));
         const acoes = grupo('rpg9-acoes');
         const ficha = mesa.estado.fichas.find(f => f.id === p.alvo_id);
         if (p.avulsa) {

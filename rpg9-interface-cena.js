@@ -76,6 +76,7 @@ export class InterfaceCena {
         linha.querySelector('h2')?.remove();
         this.acoes.append(cena.cartasEmJogo.condicoesDoJogador, cena.dialogos.painel, linha);
         this.acoes.append(...extras.filter(el => !this.acoes.contains(el)));
+        this.acoesMapa = new mesa.sistema.AcoesMapa(mesa, this);
         cena.painel.append(this.acoes);
         this.marca = no('span', '', 'cena-marca');
         cena.palco.querySelector('.rpg9-cena-navegacao').prepend(this.marca);
@@ -103,6 +104,7 @@ export class InterfaceCena {
             if (!this.ativa || evento.key !== 'Escape' || evento.defaultPrevented ||
                 document.querySelector('dialog[open],.rpg9-consulta-carta')) return;
             if (this.aberto) this.fechar(true);
+            else if (this.acoesMapa.preparo) this.acoesMapa.cancelar(true);
             else if (this.ampliada) this.ampliar(false);
             else return;
             evento.preventDefault();
@@ -117,7 +119,10 @@ export class InterfaceCena {
             if (!mesa.fichaJogo.hidden) this.fechar();
         }).observe(mesa.fichaJogo, { attributeOldValue: true, attributeFilter: ['hidden'] });
         // Uma troca de executor pela barra não é uma nova seleção no tabuleiro.
-        new MutationObserver(() => this.marcar()).observe(cena.painel, {
+        new MutationObserver(() => {
+            this.marcar();
+            if (this.ativa) this.acoesMapa.atualizar();
+        }).observe(cena.painel, {
             subtree: true, attributes: true, attributeFilter: ['data-ficha']
         });
     }
@@ -151,11 +156,13 @@ export class InterfaceCena {
         // A escolha de alvo continua associada ao formulário recolhido.
         this.mesa.fichaJogo.classList.add('cena-minimizada');
         this.ficha.hidden = false;
+        this.mesa.cena.atualizarAlvosPreparados();
     }
 
     retomarFicha() {
         this.mesa.fichaJogo.classList.remove('cena-minimizada');
         this.ficha.hidden = true;
+        this.mesa.cena.atualizarAlvosPreparados();
     }
 
     exibir(ativa) {
@@ -240,6 +247,7 @@ export class InterfaceCena {
         if (id === 'fila') this.conversa.scrollTop = 0;
 
         this.conversa.classList.toggle('cena-fila', id === 'fila');
+        this.acoesMapa.fila.destacar();
         if (!ocultar && this.noFim) {
             this.chat.scrollTop = this.chat.scrollHeight;
             this.noFim = false;
@@ -309,6 +317,7 @@ export class InterfaceCena {
             cena.direcao.liberar();
             cena.direcao.assinatura = null;
         }
+        this.acoesMapa.atualizar();
         const avisos = [];
         const curtos = [];
         const outros = [];
@@ -338,7 +347,7 @@ export class InterfaceCena {
         const destino = el => e.mestre ? 'pendencias' : el;
         registrar(e.propostas_taticas?.length, 'Tática', destino(cena.pendenciasTaticas));
         registrar(e.duplas?.propostas?.length, 'Técnica', destino(cena.pendenciasDuplas));
-        registrar(e.acoes_recentes?.filter(a => a.situacao === 'pendente').length, 'Ação', destino(cena.resultados));
+        registrar(e.acoes_recentes?.filter(a => a.situacao === 'pendente' && !e.defesas_pendentes?.some(d => d.id === a.id)).length, 'Ação');
         if (e.mestre) {
             registrar(e.testes?.filter(t => t.situacao === 'aberto').length, 'Teste aberto', 'pendencias');
             registrar(e.automacao?.fila?.length, 'Automação', 'automacao');

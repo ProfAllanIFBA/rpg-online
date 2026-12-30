@@ -1,3 +1,4 @@
+import { AcoesMapa } from './rpg9-acoes-mapa.js?v=1';
 import { abrirMesaFisica } from './rpg9-fisico.js?v=2';
 import { abrirSimulador } from './rpg9-simulador.js?v=1';
 import { limitesFaixas } from './rpg9-simulador-motor.js?v=1';
@@ -10,26 +11,33 @@ import { abrirReputacao } from './rpg9-reputacao.js?v=1';
 import { montarElementos, revisaoElemental } from './rpg9-elementos.js?v=2';
 import { FeedbackRpg9 } from './rpg9-feedback.js?v=23';
 import { PreferenciasRpg9 } from './rpg9-preferencias.js?v=1';
-import { atualizarBarra } from './rpg9-combate.js?v=22';
+import { atualizarBarra } from './rpg9-combate.js?v=23';
 import { miniaturaCarta, atualizarCartaDeJogo, fecharCartaDeJogo } from './rpg9-cartas-jogo.js?v=27';
-import { mensagemDeJogo } from './rpg9-resistencia.js?v=19';
+import { mensagemDeJogo } from './rpg9-resistencia.js?v=20';
 import { objetosDaCena } from './rpg9-objetos.js?v=6';
 import { painelNpcs } from './rpg9-npcs.js?v=4';
 import { mostrarOficina } from './rpg9-oficina.js?v=2';
-import { cartasPermanentes, abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=37';
+import { cartasPermanentes, abrirFichaDeJogo, atualizarFichaDeJogo, fecharFichaDeJogo, respostasDaBarra, opcoesDoAvatar } from './rpg9-ficha-jogo.js?v=38';
 import { abrirBibliotecaPersonagens, regrasDaCarta, visualDaCarta, abrirCarta, abrirFicha, mostrarCartas, mostrarFichas, editarFicha, abrirRegrasFormacao } from './rpg9-fichas.js?v=56';
-import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=54';
-import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=14';
+import { mostrarJogadas, criarTeste, resumirTeste, dadosAvulsos, personagensDaCena } from './rpg9-jogadas.js?v=55';
+import { criarEfeito, mostrarTurnosRpg9 } from './rpg9-efeitos.js?v=15';
 import { painelCartasEmJogo } from './rpg9-em-jogo.js?v=16';
 import { grupo, no, botao, campo, entrada, textoVazio } from './rpg9-ui.js?v=8';
 
-import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=28';
+import { editarCena, menuCenas, gerenciarCenas, painelResolucao, gestaoAcoes } from './rpg9-aventura.js?v=29';
 
-import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=21';
+import { catalogoTestesDirecionados, testesNoChat } from './rpg9-testes-direcionados.js?v=22';
 
-import { mostrarDefesas } from './rpg9-defesas.js?v=22';
+import { mostrarDefesas } from './rpg9-defesas.js?v=23';
 
 function pendenciasNoChat(mesa, destino, consulta) {
+    if (destino === mesa.testesChat && mesa.interfaceCena && mesa.abas[mesa.aba][0] === 'Cena') {
+        return mesa.interfaceCena.acoesMapa.fila.respostas(destino, consulta);
+    }
+    if (destino.classList.contains('fila-mapa')) {
+        destino.replaceChildren();
+        destino.classList.remove('fila-mapa');
+    }
     if (!destino.firstElementChild) destino.append(no('section'), no('section'), no('section'));
     const [testes, defesas, investigacoes] = destino.children;
     testesNoChat(mesa,testes,consulta);
@@ -41,6 +49,7 @@ function pendenciasNoChat(mesa, destino, consulta) {
 
 
 export const sistema = {
+    AcoesMapa,
     criarPreferencias: usuario => new PreferenciasRpg9(usuario),
     criarFeedback: (mesa, chat) => new FeedbackRpg9(mesa, chat),
     abrirMesaFisica, abrirBibliotecaPersonagens, abrirConjuntos, abrirSimulador, abrirFluxos, abrirMundo, abrirAcampamento, abrirComercio, abrirReputacao, montarElementos, revisaoElemental, atualizarBarra, painelNpcs, objetosDaCena, aplicarEfeito: criarEfeito, regrasDaCarta, visualDaCarta,

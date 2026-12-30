@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG 9 · U04 · Ensaio isolado</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-cartas.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css?v=4">
+<style>body.mesa-rpg9.cena-jogo{overflow:auto}#rpg9 .rpg9-cena-palco{height:38vh}</style>
+<body class="mesa-rpg9 cena-jogo">
+<p id="resultado" role="status">Executando…</p>
+<main id="rpg9"></main>
+<section id="testesChat"></section>
+<script type="module">
+import { MesaCampanha } from '../rpg9.js?v=69';
+import { CenaRpg9 } from '../rpg9-cena.js?v=52';
+import { sistema } from '../rpg9-modo.js?v=80';
+const resultado = document.querySelector('#resultado');
+let n = 0;
+function verificar(ok, texto) {
+    if (!ok) throw Error(texto);
+    n++;
+}
+const aguardar = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const carta = {id:'espada',nome:'Espada',tipo:'Arma',pa:1,revisao:1,rolar_acerto:true,atributo_acerto:'F',
+    faixas:[1,2,3],uso:{aparar:{atributo:'F',pa:1},consequencia:{reserva_dano:'FV',independentes:[
+        {alvo:'atingidos', resistencia:{atributo:'V',nd:12},falha:{titulo:'Paralisia',duracao:2}}]}}};
+const cartas = [carta, {id:'escudo',nome:'Escudo',tipo:'Proteção',pa:0,uso:{aparar:{atributo:'F',pa:0,progressivo:true}}},
+    {id:'cura',nome:'Curativo',tipo:'Técnica',pa:1,uso:{recarga:'pessoa_dia'}},
+    {id:'magia',nome:'Pulso',tipo:'Magia',pa:1,uso:{custo:{FM:2}}}];
+const fichas = ['Ana','Bruno','Cris'].map((nome,i) => ({
+    id:'p'+i, nome, tipo:'jogador', na_cena:true, dono_id:i?'outro':'eu', delegada:i===1,
+    nivel:2,pa:8,pa_turno:8,atributos:{A:3,F:2,V:1},atuais:{},revisao:2,
+    cartas:i?[]:cartas.map(c=>c.id),usos_categorias_turno:{defesa:2},forcas:{FM:{atual:2,maximo:5}}
+}));
+const ataque = {id:'ataque-1',atacante_id:'p2',atacante:'Cris',alvo_id:'p0',alvo:'Ana',carta:'Espada',
+    faces_dado:7,atributo_defesa:'A',minha:true,na_cena:true,acerto:6,respostas:'todas'};
+const teste = {id:'efeito-1',origem_id:'p2',origem_nome:'Cris',ficha_id:'p0',personagem:'Ana',titulo:'Paralisia',
+    resistencia:true,secundaria:true,na_cena:true,pode_rolar:true,atributo:'V',nd:12,faces_dado:7};
+const e = {modo:'rpg9',eu:'eu',mestre:false,pode_agir_cena:true,dado_livre:true,turnos_ativos:true,turno:3,
+    estruturas:[],efeitos:[],fichas,cartas,alvos_ataque:[...fichas],defesas_pendentes:[ataque],testes_pendentes:[]};
+const raiz = document.querySelector('#rpg9');
+const pedidos = [];
+const m = Object.assign(Object.create(MesaCampanha.prototype), {
+    sala:'isolada', cenaId:'teste', estado:e, raiz, aviso:document.createElement('p'),
+    fichaJogo:document.createElement('aside'),dialogo:document.createElement('dialog'),
+    testesChat:document.querySelector('#testesChat'), encontros:{atalho:()=>document.createElement('button')},
+    sistema:{...sistema,painelNpcs:null,cartasEmJogo:null,montarElementos:null},
+    preferencias:Object.assign(new EventTarget(),{valores:{indicadores:false}}),
+    midias:{carregar:async url=>url,liberar(){}}, atualizar:async()=>{},
+    async rpc(nome, dados) {
+        if (nome!=='rpg9_operar') throw Error(nome);
+        pedidos.push(dados);
+        await aguardar();
+        return {};
+    }
+});
+const cena = m.cena = new CenaRpg9(m);
+cena.segredos = null;
+const acoes = document.createElement('div');
+acoes.append(document.createElement('h2'));
+const ui = m.interfaceCena = {ativa:true,acoes,ficha:{hidden:true},marcar(){},fechar(){},minimizarFicha(){},atualizar(){}};
+const mapa = ui.acoesMapa = new sistema.AcoesMapa(m,ui);
+raiz.append(cena.painel,m.fichaJogo,m.dialogo,m.aviso);
+const pinos = fichas.map((f,i)=>({...f,x:1800+i*3200,y:5000,movel:true}));
+const atualizar = () => {
+    sistema.atualizarBarra(m);
+    mapa.fila.respostas(m.testesChat,false);
+    mapa.atualizar();
+};
+const preparar = id => [...m.mao.itens.values()].find(i=>i.id===id).preparar.click();
+const alvo = id => cena.botoes.get(id).click();
+const confirmar = () => mapa.painel.querySelector('button.rpg9-primario');
+try {
+    cena.mostrar({revisao:1,pinos,fundo:null,objetos:[]});
+    atualizar();
+    const anterior = JSON.stringify(e);
+    preparar('espada');
+    verificar(confirmar().disabled && mapa.elegiveis.size===2 && !mapa.elegiveis.has('p0'),'mira sem autoataque');
+    alvo('p1');
+    verificar(m.barraCombate.dataset.ficha==='p0' && mapa.controles[0].value==='p1','aliado delegado, executor preservado');
+    alvo('p2');
+    verificar(!confirmar().disabled && mapa.controles[0].value==='p2','troca no mapa');
+    verificar(mapa.info.textContent.includes('Paralisia') && mapa.info.textContent.includes('1d*'),'resumo de consequência');
+    mapa.cancelar();
+    verificar(!pedidos.length && JSON.stringify(e)===anterior,'preparo, troca e cancelamento sem efeitos');
+    preparar('cura'); alvo('p0');
+    verificar(!confirmar().disabled && mapa.controles[0].value==='p0','atender a si próprio');
+    cartas[2].recargas={p0:60}; atualizar();
+    verificar(confirmar().disabled && mapa.erro.textContent.includes('recarga'),'recarga por pessoa');
+    alvo('p1');
+    verificar(!confirmar().disabled,'trocar beneficiário em recarga');
+    preparar('magia');
+    verificar(!mapa.mirando && !confirmar().disabled && mapa.info.textContent.includes('2 FM'),'carta sem alvo');
+    fichas[0].forcas.FM.atual=1; atualizar();
+    verificar(!mapa.preparo && m.aviso.textContent.includes('FM insuficiente'),'reserva alterada');
+    fichas[0].forcas.FM.atual=2; atualizar();
+    preparar('espada'); alvo('p1');
+    for (let i=0;i<4;i++) {
+        fichas[0].usos_categorias_turno.arma=i;
+        atualizar();
+        verificar(mapa.controles[0].value==='p1' && mapa.info.textContent.startsWith(2**i+' PA'),'repetição e alvo');
+    }
+    e.alvos_ataque=[fichas[0],fichas[2]]; atualizar();
+    verificar(confirmar().disabled && mapa.erro.textContent.includes('Alvo'),'alvo removido');
+    alvo('p2');
+    fichas[0].pa=1; atualizar();
+    verificar(!mapa.preparo && m.aviso.textContent.includes('PA insuficiente'),'saldo invalidado');
+    fichas[0].pa=8; fichas[0].usos_categorias_turno.arma=0; atualizar();
+    preparar('espada'); alvo('p2');
+    const enviar=confirmar();
+    enviar.click(); enviar.click();
+    await aguardar(); await aguardar();
+    verificar(pedidos.length===1 && pedidos[0].p_dados.acoes[0].alvo_id==='p2','envio único');
+    const fila=mapa.fila;
+    verificar(['Aparar','Bloquear','Esquivar','Receber sem defesa','Resposta aberta'].every(t=>fila.corpo.textContent.includes(t)),'defesas de espada');
+    verificar([...fila.corpo.querySelectorAll('button')].some(b=>b.textContent.startsWith('Bloquear')&&b.textContent.includes('2 PA')),'escudo progressivo');
+    e.defesas_pendentes.push({...ataque,id:'ataque-2',carta:'Bafo',respostas:'bloqueio'});
+    e.testes_pendentes.push(teste); atualizar();
+    verificar(fila.chave==='defesa:ataque-1' && fila.itens.length===3,'chegada de duas pendências');
+    fila.selecionar('defesa:ataque-2');
+    verificar(!fila.corpo.textContent.includes('Aparar') && fila.corpo.textContent.includes('Bloquear'),'bafo sem aparo');
+    e.defesas_pendentes.shift(); atualizar();
+    verificar(fila.itens.length===2 && fila.chave==='defesa:ataque-2','resolução remota independente');
+    fila.selecionar('resistencia:efeito-1');
+    verificar(fila.corpo.textContent.includes('Resistência secundária') && fila.corpo.textContent.includes('d7'),'teste de origem');
+    const resistir=Array.from(fila.corpo.querySelectorAll('button')).find(b=>b.textContent.startsWith('Resistir'));
+    resistir.click();
+    const repetido=await m.operar('rolar_teste_direcionado',{id:teste.id}).then(()=>false,()=>true);
+    verificar(repetido && pedidos.length===2 && pedidos[1].p_dados.id===teste.id,'concorrência entre controles');
+    await aguardar(); await aguardar();
+    e.testes_pendentes=[]; atualizar();
+    verificar(fila.itens.length===1 && fila.atual.p.id==='ataque-2','outra defesa preservada');
+    e.turno++; atualizar(); preparar('espada'); alvo('p2');
+    fichas[0].dono_id='outro'; atualizar();
+    verificar(!mapa.preparo && m.barraCombate.dataset.ficha==='p1','controle revogado');
+    resultado.textContent='OK · '+n+' verificações locais · sem acesso ao banco';
+} catch (erro) {
+    resultado.textContent='Falha · '+erro.message;
+    throw erro;
+}
+</script>
+</body></html>
