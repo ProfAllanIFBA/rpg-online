@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 30/12/2026 — U06 · Atividades do jogador pela Cena
+
+- Mochila com busca, zonas e equipamentos, uso pela U04, diálogo e comércio pelo NPC, acompanhamento de missão e consulta de entregas. Aventura reúne oficina, acampamento, identificação, evolução, acontecimentos e viagens. Voltar e Esc preservam o percurso das consultas integradas.
+- Associação opcional do mercador ao NPC e atalhos de atividade nos objetos U05. Seis migrações no Supabase, com projeções autorizadas. Fundo, retratos e cartas da estalagem usam o armazenamento existente. Preparado o piloto sem deslocar jogadores.
+- [Código](https://github.com/ProfAllanIFBA/rpg-online/commit/be6496e90515adce00751e1be9b4032d57b6515c) · [Guia, capturas, medidas e pendências](u06/README.md). Conferidos 45 arquivos no Pages, regressões em três telas, projeções com pedidos interceptados e operações SQL revertidas. A disputa simultânea e a avaliação com pessoas seguem pendentes. Sem aprovação.
+
 ## 30/12/2026 — U05 · Objetos visuais e exploração imersiva
 
 - A Cena aceita marcadores, imagens com transparência e regiões retangulares ou elípticas. O mestre pode pré-visualizar posição e dimensões, mostrar regiões e configurar nome público, descoberta, soluções e arte após resolução. Saídas e inspeções em primeira pessoa também aceitam regiões.

@@ -1177,6 +1177,14 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
 
+### 30/12/2026 — U06 · Atividades do jogador pela Cena · Em validação
+
+**Onde usar** — Selecione o avatar e abra **Mochila**, **Diário** ou **Aventura** junto da mão. Clique no NPC para conversar ou negociar. Configure **NPC no mapa** no mercador e **Atividade na Cena** nos objetos da U05. [Roteiro, medições, capturas e limites](u06/README.md).
+
+**Piloto** — Laboratório de Testes, **U06 · A estalagem dos viajantes**, em preparação. Nenhum convidado foi deslocado. Para o percurso de Allan1, libere o elenco, revele apenas **O pedido de Mara**, libere os três diálogos e aceite a missão antes de abrir o baú. A banca de Ivo e os cinco cobres do vale por convidado (Allan1 e Allan2) ficaram na campanha. A U05 continua em preparação com sete objetos.
+
+**Verificação** — [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/be6496e90515adce00751e1be9b4032d57b6515c) conferida em 45 arquivos no Pages. Seis migrações aplicadas. Testes locais U02–U06 em três dimensões, navegação com projeções reais e pedidos interceptados, operações com reversão no Supabase. Equipamento, comércio, escolhas, sigilo, entrega e viagem exercitados. Oficina e descanso iniciados. Conexões SQL sem sobreposição. Faltam concorrência simultânea, conclusões temporizadas, sessão conectada, aparelho físico e validação humana. Sem aprovação. U07 permanece planejada.
+
 ### 30/12/2026 — U05 · Objetos visuais e exploração imersiva · Em validação
 
 [Implementação na main](https://github.com/ProfAllanIFBA/rpg-online/commit/ef21e47ad365156439d3ac1394f7575cc1fb72e3) · [Roteiro, medições e capturas](u05/README.md) · [Teste da Cena](../tests/rpg9_u05.html)
@@ -1248,7 +1256,7 @@ As duas conexões SQL acessaram o objeto sequencialmente. Faltam simultaneidade 
 | U03 | [Avatar e mão de cartas interativa](u03/README.md) | Em validação | Publicada e conferida no Pages. Automação executada. Partida conectada e validação humana pendentes. |
 | U04 | [Ações e reações diretamente no mapa](u04/README.md) | Em validação | Publicada e conferida no Pages. Testes de interface e SQL com reversão executados. Concorrência entre sessões e validação humana pendentes. |
 | U05 | Objetos visuais e exploração imersiva | Em validação | [Depósito da fortaleza, editor e testes](u05/README.md). Validação humana pendente. |
-| U06 | Atividades do jogador pela Cena | Planejada | Mochila, comércio, diálogo, missões, oficina, progressão e demais ações pertinentes. |
+| U06 | [Atividades do jogador pela Cena](u06/README.md) | Em validação | Estalagem preparada. Publicação, projeções e operações reversíveis conferidas. Concorrência e validação humana pendentes. |
 | U07 | Condução de aventuras preparadas pelo mestre | Planejada | Direção contextual, NPCs, eventos, revelações, recompensas, tempo e transições. |
 | U08 | Improvisação, intervenção e correção rápida | Planejada | Arbitragem contextual e histórico, sem duplicação ou cobrança indevida. |
 | U09 | Refinamento visual e adaptação às telas | Planejada | Desktop prioritário; celular com painéis alternáveis e ações essenciais acessíveis. |
