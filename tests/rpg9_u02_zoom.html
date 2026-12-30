@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../rpg9-interface-cena.css">
 <style>
     body { background: #181818; color: white; font-family: Arial, sans-serif; }
-    #rpg9 .rpg9-cena-palco { height: 58dvh; max-width: 1100px; }
+    #rpg9 .rpg9-cena-palco { height: 58dvh; }
 </style>
 <body class="mesa-rpg9 cena-jogo">
 <main id="rpg9"></main>
@@ -53,6 +53,17 @@ const quadro = () => cena.quadro.getBoundingClientRect();
 const conferir = (teste, mensagem) => { if (!teste) throw Error(mensagem); };
 const perto = (a, b) => Math.abs(a - b) < 1;
 const renderizar = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+// Com barras de rolagem clássicas, a mudança de largura pode provocar
+// mais de uma notificação de ResizeObserver antes do encaixe final.
+async function conferirEncaixe(larguraEsperada) {
+    for (let tentativa = 0; tentativa < 10; tentativa++) {
+        await renderizar();
+        const q = quadro();
+        if (perto(q.width, larguraEsperada) && perto(q.width, cena.area.clientWidth)
+            && perto(q.height, cena.area.clientHeight)) return;
+    }
+    throw Error('redimensionamento');
+}
 try {
     await renderizar();
     const avatares = [...cena.quadro.querySelectorAll('.rpg9-avatar')];
@@ -99,11 +110,9 @@ try {
     cena.mostrarIndicadores(false);
     const largura = quadro().width;
     cena.palco.style.width = largura * .8 + 'px';
-    await renderizar();
-    conferir(quadro().width < largura && perto(quadro().width, cena.area.clientWidth)
-        && perto(quadro().height, cena.area.clientHeight), 'redimensionamento');
+    await conferirEncaixe(largura * .8);
     cena.palco.style.removeProperty('width');
-    await renderizar();
+    await conferirEncaixe(largura);
     resultado.textContent = 'OK · 24 personagens e 16 objetos';
 } catch (erro) {
     resultado.textContent = 'Falha · ' + erro.message;
