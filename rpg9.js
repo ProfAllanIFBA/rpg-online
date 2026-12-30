@@ -1,5 +1,5 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=52';
+import { CenaRpg9 } from './rpg9-cena.js?v=53';
 import { InterfaceCena } from './rpg9-interface-cena.js?v=3';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
@@ -85,6 +85,9 @@ export class MesaCampanha {
         this.dialogo = no('dialog', null, 'rpg9-dialogo');
         if (estado.modo === 'gurps') this.dialogo.classList.add('gurps-dialogo');
         this.dialogo.setAttribute('aria-labelledby', 'rpg9-dialogo-titulo');
+        this.dialogo.addEventListener('close', () => {
+            if (!this.dialogo.open && this.dialogo.querySelector('.u05-consulta,.u05-editor')) this.dialogo.replaceChildren();
+        });
         if (sistema.opcoesDoAvatar) this.dialogo.addEventListener('close', () => this.cena.atualizarAlvosPreparados());
         this.dialogo.addEventListener('cancel', evento => {
             if (this.dialogo.querySelector('[aria-busy="true"]')) evento.preventDefault();

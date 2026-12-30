@@ -103,7 +103,8 @@ export class SegredosRpg9 {
             mesa.abrirDialogo(titulo, textoVazio('Escolha uma cena com um personagem seu em jogo.'));
             return;
         }
-        const ficha = seletor(opcoes(fichas));
+        const ativo = mesa.barraCombate?.dataset.ficha;
+        const ficha = seletor(opcoes(fichas), fichas.some(f=>f.id===ativo) ? ativo : undefined);
         const proposta = entrada('textarea', '', { rows: 3, maxLength: 500 });
         const id = crypto.randomUUID();
         mesa.abrirFormulario(titulo, [

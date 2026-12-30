@@ -5,16 +5,16 @@
 <title>RPG 9 · U04 · Ensaio isolado</title>
 <link rel="stylesheet" href="../rpg9.css">
 <link rel="stylesheet" href="../rpg9-cartas.css">
-<link rel="stylesheet" href="../rpg9-interface-cena.css?v=4">
+<link rel="stylesheet" href="../rpg9-interface-cena.css?v=5">
 <style>body.mesa-rpg9.cena-jogo{overflow:auto}#rpg9 .rpg9-cena-palco{height:38vh}</style>
 <body class="mesa-rpg9 cena-jogo">
 <p id="resultado" role="status">Executando…</p>
 <main id="rpg9"></main>
 <section id="testesChat"></section>
 <script type="module">
-import { MesaCampanha } from '../rpg9.js?v=69';
-import { CenaRpg9 } from '../rpg9-cena.js?v=52';
-import { sistema } from '../rpg9-modo.js?v=80';
+import { MesaCampanha } from '../rpg9.js?v=70';
+import { CenaRpg9 } from '../rpg9-cena.js?v=53';
+import { sistema } from '../rpg9-modo.js?v=81';
 const resultado = document.querySelector('#resultado');
 let n = 0;
 function verificar(ok, texto) {
@@ -77,6 +77,11 @@ try {
     const anterior = JSON.stringify(e);
     preparar('espada');
     verificar(confirmar().disabled && mapa.elegiveis.size===2 && !mapa.elegiveis.has('p0'),'mira sem autoataque');
+    const preparado=mapa.preparo;
+    cena.estado.objetos=[{id:'local',nome:'Mesa',tipo:'bau',solucoes:[],revisao:1}];cena.objetos.atualizar();
+    cena.quadro.querySelector('[data-objeto]').click();
+    verificar(mapa.preparo===preparado && !pedidos.length,'consulta não descarta a mira');
+    m.dialogo.close();
     alvo('p1');
     verificar(m.barraCombate.dataset.ficha==='p0' && mapa.controles[0].value==='p1','aliado delegado, executor preservado');
     alvo('p2');

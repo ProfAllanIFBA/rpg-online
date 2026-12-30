@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG 9 · U05 · Ensaio local</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css?v=5">
+<style>
+body.mesa-rpg9.cena-jogo{margin:0;display:block;background:#131312;color:#ffedcd;font:15px system-ui}
+#rpg9{padding:0}
+#rpg9 .rpg9-cena-palco{height:calc(100dvh - 56px);box-sizing:border-box}
+#resultado{display:block;margin:0;padding:12px;font-size:14px}
+</style>
+<body class="mesa-rpg9 cena-jogo">
+<p id="resultado" role="status">Executando…</p>
+<main id="rpg9"></main>
+<script type="module">
+import { MesaCampanha } from '../rpg9.js?v=70';
+import { CenaRpg9 } from '../rpg9-cena.js?v=53';
+import { objetosDaCena } from '../rpg9-objetos.js?v=7';
+const op=new URLSearchParams(location.search), mestre=op.has('mestre');
+const resultado=document.querySelector('#resultado'),pedidos=[];
+const img=await fetch('../docs/u05/bau.webp').then(r=>r.arrayBuffer());
+const imagem=btoa(String.fromCharCode(...new Uint8Array(img)));
+const fichas=['Ana','Rui'].map((nome,i)=>({id:'f'+i,tipo:'jogador',dono_id:'eu',nome,na_cena:true,formacao_confirmada:true}));
+const m=Object.assign(Object.create(MesaCampanha.prototype),{
+    estado:{investigacao:{},modo:'rpg9',mestre,eu:'eu',pode_agir_cena:true,cartas:[{id:'chave',nome:'Chave de bronze'}],estruturas:[],fichas,cenas:[{id:'c',estado:'aberta',sessao_id:null}]},
+    sala:'local',cenaId:'c',raiz:document.querySelector('#rpg9'),aviso:document.createElement('p'),
+    dialogo:document.createElement('dialog'),sistema:{objetosDaCena,opcoesDoAvatar:()=>document.createElement('div')},
+    interfaceCena:{marcar(){},atualizar(){}},barraCombate:{dataset:{ficha:'f1'}},
+    preferencias:Object.assign(new EventTarget(),{valores:{indicadores:false},definir(k,v){this.valores[k]=v;this.dispatchEvent(new Event('change'));}}),
+    encontros:{atalho:()=>document.createElement('button')},midias:{carregar:async url=>url,liberar(){}},atualizar:async()=>{},
+    operar:MesaCampanha.prototype.enviarOperacao,
+    async rpc(nome,d){
+        if(nome==='rpg9_visuais')return Object.fromEntries(d.p_ids.map(id=>[id,{imagem,revisao:1}]));
+        pedidos.push({nome,d});return {};
+    }
+});
+m.dialogo.className='rpg9-dialogo';
+const cena=m.cena=new CenaRpg9(m);
+m.raiz.append(cena.palco,cena.ambientacao.painel,m.dialogo);
+cena.carregar=async()=>{};
+const zona={largura:1550,altura:1770,forma:'retangulo',ordem:1,destaque:false};
+const visual={...zona,modo:'regiao',rotulo:'consulta',descricao:'Ferragens de bronze',ajustar:true};
+const bau={nome:'Baú ferrado',id:'b',tipo:'objeto',x:8170,y:6360,revisao:1,solucoes:[{nome:'Abrir'}],visual};
+const cofre={...bau,nome:'Cofre de viagem',id:'i',x:2470,y:7210,visual:{...visual,modo:'imagem',largura:1760,altura:2080}};
+const objetos=window.projecao??[bau,cofre,{...bau,visual:null,tipo:'porta',nome:'Porta',id:'p',x:4440,y:3600}];
+const elementos=mestre?objetos.filter(o=>o.somente_consulta).map(o=>({id:o.id,fichas:[],grupo:false,metodo:'manual',publico:'individual'})):[];
+const estado={revisao:1,fundo:'../docs/u05/deposito.jpg',objetos,pinos:fichas.map((f,i)=>({...f,x:1200+5700*i,y:8700})),segredos:{elementos}};
+const checar=(v,t)=>{if(!v) throw Error(t);};
+const render=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+try {
+    cena.mostrar(estado);
+    await render();
+    await cena.imagem.decode();
+    await cena.quadro.querySelector('.u05-zona img').decode();
+    await render();
+    Object.assign(window,{cena,m,estado,pedidos});
+    if (!window.projecao) {
+        const b=cena.quadro.querySelector('[data-objeto=b]');
+        checar(!b.title && !b.textContent && !cena.objetos.painel.querySelector('summary').textContent.includes('3'),'sem anúncio');
+        checar(cena.quadro.querySelector('.u05-zona img').naturalWidth,'WebP');
+        for(let i=0;i<6;i++){
+            cena.mudarZoom(i);await render();
+            const r=b.getBoundingClientRect(),q=cena.quadro.getBoundingClientRect();
+            checar(Math.abs((r.left+r.width/2-q.left)-.817*q.width)<1 && Math.abs(r.top+r.height/2-q.top-.636*q.height)<1,'geometria '+i);
+        }
+        cena.mudarZoom(2);
+        b.click();
+        const seletor=m.dialogo.querySelector('select');
+        checar(seletor.value==='f1','executor ativo');
+        seletor.value='f0';seletor.dispatchEvent(new Event('change'));
+        cena.mostrar({...estado,revisao:2});
+        checar(seletor.value==='f0' && b.isConnected && !pedidos.length,'sincronização sem cobrança');
+        m.dialogo.close();b.click();
+        const confirmar=m.dialogo.querySelector('.rpg9-primario');
+        confirmar.click();confirmar.click();await render();
+        checar(pedidos.length===1 && pedidos[0].d.p_dados.ficha_id==='f1','pedido único');
+        b.click();cena.mostrar({...estado,objetos:[cofre]});
+        checar(!m.dialogo.querySelector('select') && !m.raiz.textContent.includes(bau.nome),'retirada');
+        m.dialogo.close();
+        const muitos=Array.from({length:200},(_,i)=>({...bau,id:'a'+i,x:250+i%20*500,y:500+Math.floor(i/20)*1000}));
+        cena.mostrar({...estado,objetos:muitos});
+        const p=cena.quadro.querySelector('.u05-zona');
+        cena.mostrar({...estado,objetos:muitos,revisao:3});
+        checar(p.isConnected && cena.quadro.querySelectorAll('.u05-zona').length===200,'reuso de regiões');
+        cena.mostrar(estado);
+    }
+    resultado.textContent='U05 · O depósito da fortaleza / '+(mestre?'Mestre':'Jogador')+' · OK';
+} catch(e) {resultado.textContent='Erro · '+e.message;throw e;}
+</script>
+</body></html>

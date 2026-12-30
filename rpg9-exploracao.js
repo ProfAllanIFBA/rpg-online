@@ -1,3 +1,4 @@
+import { editorVisual, posicionarZona } from './rpg9-visuais.js?v=1';
 import { botao, campo, entrada, grupo, marcar, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=4';
 import { perspectiva } from './rpg9-perspectiva.js?v=1';
@@ -76,8 +77,29 @@ export class ExploracaoRpg9 {
         const inspecao = grupo('rpg9-bloco rpg9-pilha');
         inspecao.hidden = true;
         inspecao.setAttribute('aria-live', 'polite');
-        const listar = acoes();
-        pontos.forEach((p, i) => {
+        const listar = acoes(), convencionais = acoes();
+        const alternativas = no('details');
+        alternativas.append(no('summary','Explorar por lista'),listar);
+        const comVista = vista.childElementCount > 0;
+        const zona = (item,abrir) => {
+            const b = botao('',abrir,'u05-zona');
+            b.setAttribute('aria-label',item.nome);
+            posicionarZona(b,item.zona);
+            if (this.mesa.estado.mestre) b.append(no('span',item.nome,'u05-etiqueta'));
+            vista.append(b);
+            listar.append(botao(item.nome,abrir));
+        };
+        vista.addEventListener('click', ev=>{
+            if (!ev.detail || !ev.target.closest('button')) return;
+            const opcoes = [...new Set(document.elementsFromPoint(ev.clientX,ev.clientY)
+                .map(el=>el.closest('button')).filter(b=>b && vista.contains(b)))];
+            if (opcoes.length<2) return;
+            ev.stopImmediatePropagation();
+            this.mesa.abrirDialogo('Escolher neste ponto',grupo('rpg9-pilha u05-consulta',...opcoes.map(b=>
+                botao(b.getAttribute('aria-label'),()=>{this.mesa.dialogo.close(); if (b.isConnected) b.click();}))));
+        },true);
+        let numeroPonto=0;
+        pontos.forEach(p => {
             const abrir = () => {
                 const objeto = objetos?.find(o => o.id === p.objeto_id);
                 inspecao.replaceChildren(no('strong', p.nome), no('p', p.descricao, 'rpg9-texto'));
@@ -85,7 +107,13 @@ export class ExploracaoRpg9 {
                     () => this.cena.objetos.abrir(objeto))));
                 inspecao.hidden = false;
             };
-            if (vista.childElementCount) {
+            if (p.zona && comVista) {
+                const objeto = objetos?.find(o=>o.id===p.objeto_id);
+                zona(p,()=>objeto ? this.cena.objetos.abrir(objeto,p.descricao) : this.mesa.abrirDialogo(p.nome,no('p',p.descricao,'rpg9-texto u05-consulta')));
+                return;
+            }
+            const i=numeroPonto++;
+            if (comVista) {
                 const marca = botao('', abrir, 'rpg9-marca-inspecao');
                 marca.append(no('span', String(i + 1)));
                 marca.setAttribute('aria-label', 'Ponto ' + (i + 1) + ' · ' + p.nome);
@@ -93,7 +121,7 @@ export class ExploracaoRpg9 {
                 marca.style.top = 'clamp(22px, ' + p.y + '% - 27px, 100% - 22px)';
                 vista.append(marca);
             }
-            listar.append(botao('Inspecionar ' + (i + 1) + ' · ' + p.nome, abrir));
+            convencionais.append(botao('Inspecionar ' + (i + 1) + ' · ' + p.nome, abrir));
         });
         if (vista.childElementCount) this.painel.append(vista);
         if (atual.imagem && !atual.imagem.visivel) this.painel.append(no('small', 'Imagem visível só para o mestre.'));
@@ -103,11 +131,33 @@ export class ExploracaoRpg9 {
             const regra = this.cena.segredos.regra(s.id);
             return s.origem === e.atual && (regra ? regra.grupo : s.visivel);
         });
-        this.painel.append(saidas.length ? acoes(...saidas.map(s => s.particular
-            ? botao(s.nome + ' · Descoberta individual', () => this.mesa.abrirDialogo(s.nome,
-                no('p', 'O grupo poderá seguir por aqui depois que o mestre compartilhar esta saída.')))
-            : mover(s.nome, 'seguir', s.id))) : textoVazio('Nenhuma saída revelada.'));
-        if (pontos.length) this.painel.append(listar, inspecao);
+        const caminhos = acoes();
+        for (const s of saidas) {
+            const acao = s.particular
+                ? botao(s.nome + ' · Descoberta individual', () => this.mesa.abrirDialogo(s.nome,
+                    no('p', 'O grupo poderá seguir por aqui depois que o mestre compartilhar esta saída.')))
+                : mover(s.nome, 'seguir', s.id);
+            if (!s.zona || !comVista) caminhos.append(acao);
+            else zona(s,()=>this.mesa.abrirDialogo(s.nome,s.particular
+                ? no('p','Aguarde o compartilhamento com o grupo.','u05-consulta')
+                : botao('Seguir com o grupo', b=>this.mesa.executar(b,async()=>{
+                    await this.enviar(e,{acao:'seguir',id:s.id});
+                    this.mesa.dialogo.close();
+                }),'rpg9-primario u05-consulta')));
+        }
+        if (caminhos.childElementCount) this.painel.append(caminhos);
+        if (listar.childElementCount) {
+            if (this.mesa.estado.mestre) {
+                const destacar=botao('Regiões',b=>{
+                    const ativa=vista.classList.toggle('u05-mostrar');
+                    b.setAttribute('aria-pressed',String(ativa));
+                    for (const z of vista.querySelectorAll('.u05-zona')) z.classList.toggle('u05-admin',ativa);
+                });
+                this.painel.append(acoes(destacar));
+            }
+            this.painel.append(alternativas);
+        }
+        if (convencionais.childElementCount) this.painel.append(convencionais,inspecao);
         if (pinos.length) {
             const grupoVisivel = acoes(...pinos.map(p => {
                 const retrato = botao('', () => this.mesa.sistema.abrirFichaDeJogo(this.mesa, p.id), 'rpg9-secundario rpg9-retrato-grupo');
@@ -184,9 +234,10 @@ export class ExploracaoRpg9 {
         metodo.addEventListener('change', atualizar);
         atualizar();
         const id = s.id ?? crypto.randomUUID();
-        this.mesa.abrirFormulario('Saída de ' + a.nome, [campo('Nome da saída', nome),
+        const visual = editorVisual(this.cena,s,nome,{...a,desenhar:()=>perspectiva(a.fundo)});
+        this.mesa.abrirFormulario('Saída de ' + a.nome, [campo('Nome da saída', nome),visual.painel,
             campo('Destino', destino, 'Para voltar, crie outra saída no destino.'), segredo.painel, revelar], 'Salvar saída',
-        () => this.enviar(e, { acao: 'saida', id, de: a.id, para: destino.value,
+        () => this.enviar(e, { acao: 'saida', id, zona:visual.ler(), de: a.id, para: destino.value,
             nome: nome.value, visivel: !revelar.hidden && revelar.querySelector('input').checked, segredo: segredo.ler() }));
     }
 
@@ -197,11 +248,12 @@ export class ExploracaoRpg9 {
         const objetos = this.cena.estado.objetos.filter(o => !e.pontos.some(i => i.objeto_id === o.id && i.id !== p.id));
         const objeto = seletor([['', 'Somente descrição'], ...opcoes(objetos)], p.objeto_id);
         const id = p.id ?? crypto.randomUUID();
+        const visual = editorVisual(this.cena,p,nome,{...a,desenhar:()=>perspectiva(a.fundo)});
         const segredo = editorSegredo(this.mesa, this.cena.segredos.regra(p.id));
-        this.mesa.abrirFormulario('Inspeção em ' + a.nome, [campo('Nome do ponto', nome), campo('Descrição da inspeção', descricao),
-            grupo('rpg9-grade', campo('Horizontal (%)', x), campo('Vertical (%)', y)),
+        this.mesa.abrirFormulario('Inspeção em ' + a.nome, [campo('Nome do ponto', nome),visual.painel, campo('Descrição da inspeção', descricao),
+            grupo('rpg9-grade', campo('Pino horizontal (%)', x), campo('Pino vertical (%)', y)),
             campo('Objeto de cenário', objeto, 'Um objeto vinculado fica disponível só neste ambiente. Ao desvincular, volta à cena inteira.'), segredo.painel],
-        'Salvar ponto', () => this.enviar(e, { acao: 'ponto', id, ambiente: a.id, nome: nome.value,
+        'Salvar ponto', () => this.enviar(e, { acao: 'ponto', id, zona:visual.ler(), ambiente: a.id, nome: nome.value,
             descricao: descricao.value, objeto_id: objeto.value || null, x: numero(x), y: numero(y), segredo: segredo.ler() }));
     }
 }
