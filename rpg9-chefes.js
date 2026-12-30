@@ -161,7 +161,8 @@ function abrir(mesa) {
 
 export function montarChefes(cena) {
     const mesa=cena.mesa;
-    const atalho=botao('Chefes',()=>abrir(mesa));
+    cena.abrirChefes=()=>abrir(mesa);
+    const atalho=botao('Chefes',cena.abrirChefes);
     cena.palco.before(atalho);
     return ()=>{
         const e=mesa.estado,n=e.chefes?.length??0;

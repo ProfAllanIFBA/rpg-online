@@ -45,6 +45,7 @@ export function painelAutomacao(painel) {
             acao('Dispensar','automacao_decidir',{ id:q.id, decisao:'dispensar' }));
         const bloco = grupo('rpg9-bloco', no('strong', mecanismos[q.mecanismo] + ' · ' + q.titulo),
             no('small', (niveis[q.nivel] ?? 'Arbitragem') + ' · revisão ' + q.revisao));
+        bloco.dataset.decisao=q.id;
         if (manual) {
             const detalhes = no('details');
             detalhes.append(no('summary','Conferir resolução'),no('p',q.sugestao),botoes);

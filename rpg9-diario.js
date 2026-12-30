@@ -150,19 +150,38 @@ export class DiarioRpg9 {
         if (!this.painel.isConnected || !this.mesa.estado.mestre) return;
         const destino = seletor([['', 'Selecione uma ficha'], ...destinos.map(f => [f.id, f.nome])], registro.destino_id ?? '');
         destino.required = true;
-        this.mesa.abrirFormulario('Entregar recompensa', [campo('Ficha que recebe', destino)],
+        this.mesa.abrirFormulario('Entregar recompensa', [no('strong',registro.titulo),
+            ...registro.recompensas.map(r=>no('p',r.quantidade+' × '+r.nome)),
+            campo('Ficha que recebe', destino,'Os itens serão entregues ao inventário desta ficha.')],
             'Confirmar entrega', () => this.salvar('recompensa', registro, { destino_id: destino.value }));
     }
 
     apresentar(entradas) {
         const abertos = new Set([...this.painel.querySelectorAll('details[data-entrada][open]')].map(e => e.dataset.entrada));
+        const emCena=this.mestre && this.mesa.cena?.direcao?.corpo.contains(this.painel);
         const cabecalho = grupo('rpg9-linha', no('h2', 'Diário da aventura'));
         const acao = (rotulo, agir) => botao(rotulo, b => this.mesa.executar(b, agir));
-        if (this.mestre) cabecalho.append(grupo('rpg9-acoes',
-            acao('Preparar objetivo', () => this.editar({}, true)),
-            acao('Preparar anotação', () => this.editar({}, false))));
+        if (this.mestre) {
+            const editar=grupo('rpg9-acoes',acao('Preparar objetivo', () => this.editar({}, true)),
+                acao('Preparar anotação', () => this.editar({}, false)));
+            if (emCena) {
+                const op=no('details');
+                op.append(no('summary','Preparar diário'),editar);
+                cabecalho.append(op);
+            } else cabecalho.append(editar);
+        }
         this.painel.replaceChildren(cabecalho);
-        if (!entradas.length) this.painel.append(textoVazio('Ainda não há entradas disponíveis no diário.'));
+        if (emCena) {
+            const mapa=this.mesa.cena.estado;
+            const vinculos=new Set([...(mapa?.dialogos??[]),...(mapa?.objetos??[])].map(a=>a.id));
+            const relevantes=entradas.filter(e=>vinculos.has(e.fonte_id) || e.visivel && e.concluido_em && e.itens.length && !e.entregue_em);
+            if (relevantes.length) {
+                this.painel.append(no('h3','Nesta cena ou com entrega pendente'),
+                    ...relevantes.map(e=>this.apresentarEntrada(e,abertos.has(e.id),acao)));
+                entradas=entradas.filter(e=>!relevantes.includes(e));
+            }
+        }
+        if (!entradas.length && this.painel.childElementCount===1) this.painel.append(textoVazio('Ainda não há entradas disponíveis no diário.'));
         for (const [tipo, rotulo] of [...objetivos, ...anotacoes]) {
             const grupoTipo = entradas.filter(e => e.tipo === tipo);
             if (!grupoTipo.length) continue;
@@ -193,13 +212,36 @@ export class DiarioRpg9 {
                 corpo.append(lista);
             }
         }
+        if (this.mestre && e.itens.length && this.mesa.sistema?.miniaturaCarta && this.mesa.cena?.direcao?.corpo.contains(this.painel)) {
+            const miniaturas=grupo('rpg9-acoes');
+            corpo.append(miniaturas);
+            item.addEventListener('toggle',()=>{
+                if (!item.open || !item.isConnected || !this.mesa.estado.mestre || miniaturas.childElementCount) return;
+                for (const i of e.itens) {
+                    const carta=this.mesa.estado.cartas?.find(c=>c.id===i.carta_id);
+                    if (carta) miniaturas.append(this.mesa.sistema.miniaturaCarta(this.mesa,carta));
+                }
+            });
+        }
         if (this.mestre && acao) {
             const acoes = grupo('rpg9-acoes',
                 acao('Editar entrada', () => this.editar(e, Boolean(e.meta))),
-                acao(e.visivel ? 'Ocultar' : 'Revelar', () => this.salvar('visibilidade', e, { visivel: !e.visivel })));
+                acao(e.visivel ? 'Ocultar' : 'Revelar', () => {
+                    const aplicar=()=>this.salvar('visibilidade', e, { visivel: !e.visivel });
+                    if (e.visivel || !this.mesa.interfaceCena) return aplicar();
+                    this.mesa.abrirFormulario('Revelar no diário',[
+                        no('strong',e.titulo),no('p',e.descricao ?? '','rpg9-texto'),
+                        no('small','A entrada ficará disponível aos participantes da campanha.')
+                    ],'Confirmar revelação',aplicar);
+                }));
+            if (e.destino_id) corpo.append(no('small','Destinatário · '+(this.mesa.estado.fichas.find(f=>f.id===e.destino_id)?.nome || 'Ficha vinculada')));
             if (e.meta) acoes.append(botao('XP de conclusão',()=>abrirExperiencia(this.mesa,null,e.id)));
             if (e.meta && !e.concluido_em) acoes.append(botao('Atualizar progresso', () => this.progresso(e)),
-                acao('Concluir objetivo', () => this.salvar('progresso', e, { progresso: e.meta })));
+                acao('Concluir objetivo', () => this.mesa.abrirFormulario('Concluir objetivo',[
+                    no('strong',e.titulo),no('p','Progresso · '+e.progresso+' → '+e.meta),
+                    no('small','A conclusão é persistente e pode ativar entregas, XP e próximos objetivos.'),
+                    ...e.recompensas.map(r=>no('p',r.quantidade+' × '+r.nome))
+                ],'Confirmar conclusão',()=>this.salvar('progresso', e, { progresso: e.meta }))));
             if (e.visivel && e.concluido_em && e.itens.length && !e.entregue_em) {
                 acoes.append(acao('Entregar recompensa pendente', () => this.entregar(e)));
             }

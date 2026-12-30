@@ -65,11 +65,11 @@ export class EncontrosRpg9 {
         return this.mesa.rpc('rpg9_encontros', { p_cena: this.mesa.cenaId, p_acao: acao, p_dados: dados });
     }
 
-    async abrir() {
+    async abrir(conducao=false, prioridade) {
         const cena = this.mesa.cenaId;
         const dados = await this.rpc('consultar');
         if (this.mesa.estado.mestre && this.mesa.cenaId === cena) {
-            this.mesa.abrirDialogo('Encontros e eventos · Mestre', this.painel(dados));
+            this.mesa.abrirDialogo(conducao?'Encontros da sessão':'Encontros e eventos · Mestre', this.painel(dados,conducao,prioridade));
         }
     }
 
@@ -131,28 +131,76 @@ export class EncontrosRpg9 {
         }));
     }
 
-    confirmar(proposta) {
+    posicoes(dados,evento,destino) {
+        const m=this.mesa;
+        const caixa=grupo('rpg9-pilha');
+        if (!destino || destino!==m.cenaId || dados.cena_id!==destino || !m.estado.mestre) return caixa;
+        const fundo=m.cena?.imagem;
+        const mapa=grupo('u07-posicoes');
+        if (fundo && !fundo.hidden && fundo.src) {
+            const img=no('img');
+            img.src=fundo.src;
+            img.alt='';
+            mapa.append(img);
+        }
+        const lista=no('ol');
+        for (const [indice,i] of evento.elenco.entries()) {
+            const pos=dados.posicoes_u07?.[i.ficha_id];
+            const nome=dados.npcs.find(f=>f.id===i.ficha_id)?.nome ?? 'Ficha removida';
+            const texto=[nome,pos?.presente?'Já em cena':null,
+                (pos?.presente?pos.visivel:i.visivel)?'Visível':'Oculto',
+                pos?.comportamento?'Comportamento ativo':null,
+                pos?(pos.x/100)+'%, '+(pos.y/100)+'%':'Posição definida na entrada'];
+            lista.append(no('li',texto.filter(Boolean).join(' · ')));
+            if (!pos) continue;
+            const marcador=no('span',String(indice+1));
+            marcador.style.left=pos.x/100+'%';
+            marcador.style.top=pos.y/100+'%';
+            mapa.append(marcador);
+        }
+        if (mapa.querySelector('span')) caixa.append(no('small','Prévia do mestre · posições registradas'),mapa);
+        if (lista.childElementCount) caixa.append(lista);
+        return caixa;
+    }
+
+    confirmar(proposta,dados) {
+        const m=this.mesa, cena=m.cenaId, destino=proposta.cena_id ?? cena;
+        const c=m.estado.cenas?.find(c=>c.id===destino);
+        const presentes=c?.fichas ?? [];
+        const resumo=proposta.evento.elenco.map(i=>{
+            const f=dados.npcs.find(f=>f.id===i.ficha_id);
+            const modo=presentes.includes(i.ficha_id)?'Já em cena · mantém visibilidade':i.visivel?'Entra visível':'Entra oculto';
+            return no('p',(f?.nome ?? 'Ficha removida')+' · '+modo);
+        });
         const relato = entrada('textarea', proposta.evento.relato, { rows: 4, maxLength: 1000 });
         this.mesa.abrirFormulario('Confirmar · ' + proposta.evento.nome, [
+            no('strong','Destino · '+(c?.nome ?? 'Cena atual')), ...(destino===cena && dados.cena_id===cena ? [this.posicoes(dados,proposta.evento,destino)] : resumo),
+            no('small','Mantém os turnos. O motor posiciona as novas fichas. O relato será visível a quem lê o chat de destino.'),
             campo('Relato público', relato, 'Este texto vai ao chat da cena. Deixe vazio para conduzir o evento sem mensagem automática.')
         ], 'Confirmar encontro', async () => {
-            await this.rpc('confirmar', { id: proposta.id, relato: relato.value });
+            if (!m.estado.mestre || m.trocaPendente || cena!==m.cenaId) throw Error('Revise a cena antes de confirmar.');
+            await this.rpc('confirmar', { id: proposta.id, relato: relato.value, previa:proposta.evento, destino });
             await this.mesa.atualizar();
             this.mesa.informar('Encontro confirmado.');
         });
     }
 
-    painel(dados) {
+    painel(dados,conducao=false,prioridade) {
+        const cena=this.mesa.cenaId;
         const nomes = new Map(dados.npcs.map(f => [f.id, f.nome]));
         const regioes = new Map(dados.regioes.map(l => [l.id, l.nome]));
         const eventos = dados.eventos.filter(e => e.ativo);
         const tabelas = dados.tabelas.filter(t => t.ativa && t.local_id === dados.local_id);
         const painel = grupo('rpg9-pilha');
         const executar = (rotulo, acao, ler) => botao(rotulo, b => this.mesa.executar(b, async () => {
+            if (!painel.isConnected || !this.mesa.estado.mestre || this.mesa.trocaPendente || cena!==this.mesa.cenaId) return;
             await this.rpc(acao, ler());
+            // Preparar, substituir ou ignorar nem sempre emite aviso para o estado da mesa.
+            if (conducao) await this.mesa.atualizar();
+            if (!painel.isConnected || !this.mesa.estado.mestre) return;
             const novosDados = await this.rpc('consultar');
-            if (painel.isConnected && this.mesa.estado.mestre) {
-                const novo = this.painel(novosDados);
+            if (painel.isConnected && this.mesa.estado.mestre && cena===this.mesa.cenaId) {
+                const novo = this.painel(novosDados,conducao);
                 painel.replaceWith(novo);
                 novo.querySelector('[data-encontro-pendencias]').focus();
             }
@@ -174,30 +222,55 @@ export class EncontrosRpg9 {
         sortear.disabled = true;
         escolherTabela.addEventListener('change', () => {
             sorteio = crypto.randomUUID();
-            sortear.disabled = !escolherTabela.value;
+            const t=tabelas.find(t=>t.id===escolherTabela.value);
+            sortear.disabled = !t;
+            infoTabela.replaceChildren();
+            if (t) infoTabela.append(no('small',[
+                t.inicio==null?'Qualquer horário':hora(t.inicio)+' até '+hora(t.fim),
+                t.intervalo ? 'Intervalo · '+t.intervalo+' min' : '',
+                t.relogio && 'Verificar com o relógio',t.viagem && 'Verificar na chegada',
+                'Sorteio com 1d'+dados.faces+' sujeito à validação do servidor'
+            ].filter(Boolean).join(' · ')));
         });
-        if (tabelas.length) painel.append(grupo('rpg9-acoes', campo('Tabela da região', escolherTabela), sortear));
+        const infoTabela=grupo('rpg9-pilha');
+        if (tabelas.length) painel.append(grupo('rpg9-acoes', campo('Tabela da região', escolherTabela), sortear),infoTabela);
 
         const escolha = escolher(eventos, 'Selecione um evento');
+        const previa=grupo('rpg9-bloco rpg9-pilha');
+        previa.hidden=true;
         const escolherEvento = executar('Preparar escolha manual', 'escolher', () => ({ id: manual, evento_id: escolha.value }));
         let manual = crypto.randomUUID();
         escolherEvento.disabled = true;
         escolha.addEventListener('change', () => {
             manual = crypto.randomUUID();
-            escolherEvento.disabled = !escolha.value;
+            const atual=eventos.find(e=>e.id===escolha.value);
+            previa.hidden=!atual;
+            previa.replaceChildren();
+            escolherEvento.disabled = !atual;
+            if (!atual) return;
+            const ja=dados.propostas.some(p=>p.cena_id===this.mesa.cenaId && p.evento?.nome===atual.nome && p.evento.relato===atual.relato && p.evento.notas===atual.notas && JSON.stringify(p.evento.elenco)===JSON.stringify(atual.elenco));
+            if (ja) {
+                previa.append(no('strong','Já preparado. Revise o resultado pendente abaixo.'));
+                escolherEvento.disabled=true;
+            }
+            if (atual.notas) previa.append(no('small','Só mestre · '+atual.notas));
+            previa.append(no('p','Relato público previsto · '+(atual.relato || 'Sem mensagem')));
+            previa.append(this.posicoes(dados,atual,this.mesa.cenaId));
+            previa.append(no('small','Preparar cria uma pendência. O elenco só muda na confirmação.'));
         });
-        if (eventos.length) painel.append(grupo('rpg9-acoes', campo('Evento preparado', escolha), escolherEvento));
+        if (eventos.length) painel.append(grupo('rpg9-acoes', campo('Evento preparado', escolha), escolherEvento),previa);
+        if (conducao && !tabelas.length && !eventos.length) painel.append(textoVazio('Nenhum evento manual ativo nem tabela ativa nesta região.'));
 
         const tituloPendencias = no('h3', 'Resultados pendentes');
         tituloPendencias.tabIndex = -1;
         tituloPendencias.dataset.encontroPendencias = '';
         painel.append(tituloPendencias);
         if (!dados.propostas.length) painel.append(textoVazio('Nenhum resultado pendente nesta sessão.'));
-        for (const proposta of dados.propostas) {
+        for (const proposta of [...dados.propostas].sort((a,b)=>Number(b.id===prioridade)-Number(a.id===prioridade))) {
             const item = grupo('rpg9-bloco rpg9-pilha', no('strong', resultado(proposta)));
             const evento = proposta.evento;
             if (evento && evento.nome !== proposta.sorteado) item.append(no('p', 'Escolha do mestre · ' + evento.nome));
-            if (evento?.notas) item.append(no('p', evento.notas, 'rpg9-texto'));
+            if (evento?.notas) item.append(no('p', 'Só mestre · '+evento.notas, 'rpg9-texto'));
             if (evento?.elenco.length) {
                 const lista = no('ul');
                 for (const integrante of evento.elenco) {
@@ -207,7 +280,7 @@ export class EncontrosRpg9 {
                 item.append(lista);
             }
             const acoes = grupo('rpg9-acoes');
-            if (evento) acoes.append(botao('Revisar confirmação', () => this.confirmar(proposta), 'rpg9-primario'));
+            if (evento) acoes.append(botao('Revisar confirmação', () => this.confirmar(proposta,dados), 'rpg9-primario'));
             acoes.append(executar('Ignorar', 'ignorar', () => ({ id: proposta.id })));
             if (proposta.fonte_cena_id) {
                 acoes.append(botao('Consultar cena preparada', b => this.mesa.executar(b,
@@ -223,6 +296,9 @@ export class EncontrosRpg9 {
             }
             painel.append(item);
         }
+        if (conducao) {
+            painel.append(botao('Preparar ou editar encontros',()=>painel.replaceWith(this.painel(dados))));
+        } else {
         const preparacaoEventos = grupo('rpg9-pilha', grupo('rpg9-acoes', botao('Novo evento preparado', () => this.editarEvento(dados))),
             ...dados.eventos.map(e => grupo('rpg9-linha', no('span', e.nome + (e.ativo ? '' : ' · Inativo')),
                 botao('Editar evento', () => this.editarEvento(dados, e)))));
@@ -236,6 +312,7 @@ export class EncontrosRpg9 {
                 botao('Editar tabela', () => this.editarTabela(dados, tabela))));
         }
         painel.append(secao('Tabelas de encontros', preparacaoTabelas));
+        }
         if (dados.historico.length) {
             const itens = dados.historico.map(p => {
                 const estado = p.estado === 'confirmado' ? 'Confirmado' : 'Ignorado';

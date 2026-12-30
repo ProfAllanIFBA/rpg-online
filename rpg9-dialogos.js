@@ -6,6 +6,8 @@ const situacoes = {
     teste: 'Aguarda teste', resolvido: 'Resolvido', encerrado: 'Encerrado', arquivado: 'Arquivado'
 };
 
+import { mostrarAvatar } from './rpg9-midia.js?v=5';
+
 function editorDoDesfecho(rotulo, dados = {}) {
     const painel = no('details', null, 'rpg9-categoria');
     const narrativa = entrada('textarea', dados.narrativa, { maxLength: 400, rows: 2 });
@@ -172,6 +174,26 @@ export class DialogosRpg9 {
         const resumo = no('summary', dialogo.interlocutor + ' · ' + situacoes[dialogo.estado]);
         const corpo = grupo('rpg9-pilha', no('p', dialogo.enunciado, 'rpg9-texto'));
         const acoes = grupo('rpg9-acoes');
+        if (mestre && ['rascunho','aberto','proposta','teste'].includes(dialogo.estado)) {
+            const npc=mesa.estado.fichas.find(f=>f.id===dialogo.npc_id);
+            if (npc) corpo.prepend(grupo('rpg9-linha',mostrarAvatar(mesa.midias,npc.nome,npc.avatar_ficha),no('strong',dialogo.interlocutor)));
+            const privado=no('details',null,'u07-detalhe');
+            privado.append(no('summary','Só mestre · alternativas e consequências'));
+            for (const o of dialogo.opcoes) {
+                const linhas=[o.visivel===false?'Reservada':'Pública',o.nome,o.requisito,o.atributo && '1d + '+o.atributo+' · ND '+o.nd,o.pa+' PA'];
+                privado.append(no('p',linhas.filter(Boolean).join(' · ')));
+                for (const [k,t] of [['sucesso','Sucesso'],['falha','Falha']]) {
+                    const r=o[k];
+                    if (!r) continue;
+                    const ajustes=Object.entries(r.ajustes??{}).map(([a,v])=>a+' '+v).join(', ');
+                    if (r.narrativa || ajustes) privado.append(no('p',[t,r.publico?'Público':'Reservado',r.narrativa,ajustes].filter(Boolean).join(' · ')));
+                }
+            }
+            corpo.append(privado);
+            if (dialogo.estado==='rascunho') corpo.append(no('small','Ao liberar, a fala e as opções públicas ficam disponíveis na cena.'));
+            if (cenaAberta && mesa.sistema?.abrirFluxos) acoes.append(botao('Eventos relacionados',b=>mesa.executar(b,
+                ()=>mesa.sistema.abrirFluxos(mesa,{conducao:true,origem:'dialogo:'+dialogo.id}))));
+        }
         if (mestre && editavel && ['rascunho','aberto'].includes(dialogo.estado)) {
             acoes.append(botao('Editar diálogo', () => this.editar(dialogo)));
         }

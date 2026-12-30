@@ -98,13 +98,20 @@ function historico(mesa,painel,d,fichaId) {
         painel.append(cartao);
     }
 }
-export async function abrirComercio(mesa,fichaId=null) {
+export async function abrirComercio(mesa,fichaId=null,prioridade) {
     const painel=grupo('rpg9-pilha',no('p','Carregando comércio…'));
     mesa.abrirDialogo('Comércio e mercadores',painel);
     try {
         const d=await mesa.rpc('rpg9_comercio',{p_ficha:fichaId});
         if(!painel.isConnected||!mesa.dialogo.open) return;
         const mestre=mesa.estado.mestre;
+        if(mestre && prioridade) {
+            const pedido=d.historico.find(x=>x.id===prioridade && x.estado==='pendente');
+            painel.replaceChildren(botao('Ver comércio completo',()=>abrirComercio(mesa)));
+            if(pedido) historico(mesa,painel,{historico:[pedido]},null);
+            else painel.append(textoVazio('Proposta indisponível. Confira o histórico.'));
+            return;
+        }
         const f=d.fichas.find(x=>x.id===fichaId)??(!mestre?d.fichas[0]:null);
         if(f&&!fichaId)return abrirComercio(mesa,f.id);
         const escolha=seletor([['','Selecione uma ficha'],...d.fichas.map(x=>[x.id,x.nome])],f?.id??'');

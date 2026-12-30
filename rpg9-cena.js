@@ -1,16 +1,16 @@
-import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=1';
+import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=2';
 import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { PainelDirecao } from "./rpg9-direcao.js?v=7";
+import { PainelDirecao } from "./rpg9-direcao.js?v=8";
 import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=2";
-import { montarChefes } from './rpg9-chefes.js?v=3';
-import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
+import { montarChefes } from './rpg9-chefes.js?v=4';
+import { montarInvocacoes } from './rpg9-invocacoes.js?v=2';
 import { montarDuplas } from './rpg9-duplas.js?v=3';
 import { montarTatica } from './rpg9-tatica.js?v=2';
 import { botao, campo, entrada, grupo, marcar, no, reservas, textoVazio } from './rpg9-ui.js?v=8';
 import { formatosImagem, mostrarAvatar } from './rpg9-midia.js?v=4';
 import { AmbientacaoRpg9 } from './rpg9-ambientacao.js?v=5';
-import { SegredosRpg9 } from './rpg9-segredos.js?v=4';
-import { DialogosRpg9 } from './rpg9-dialogos.js?v=2';
+import { SegredosRpg9 } from './rpg9-segredos.js?v=5';
+import { DialogosRpg9 } from './rpg9-dialogos.js?v=3';
 import { pinosNoPonto, rotulosCurtos, seletorDePinos, siglaNoMapa } from './rpg9-pinos.js?v=2';
 
 const limite = 10000;
@@ -551,7 +551,7 @@ export class CenaRpg9 {
         this.menuAvatar.setAttribute('aria-label', 'Opções · ' + pino.nome);
         const menu = this.mesa.sistema.opcoesDoAvatar(this.mesa, pino,
             (secao, resposta) => this.abrirFichaDoPino(id, secao, resposta), () => this.fecharOpcoesAvatar());
-        this.menuAvatar.replaceChildren(no('strong', pino.nome), ...(this.mesa.atividades?.opcoes(id) ?? []), menu, botao('Fechar opções', () => {
+        this.menuAvatar.replaceChildren(no('strong', pino.nome), ...(this.direcao?.opcoes(id) ?? []), ...(this.mesa.atividades?.opcoes(id) ?? []), menu, botao('Fechar opções', () => {
             this.fecharOpcoesAvatar();
             this.opcoesAvatar.focus();
         }));

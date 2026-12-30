@@ -94,7 +94,8 @@ function abrir(mesa) {
 
 export function montarInvocacoes(cena) {
     const mesa = cena.mesa;
-    const abrirPainel = botao('Invocações', () => abrir(mesa));
+    cena.abrirInvocacoes=()=>abrir(mesa);
+    const abrirPainel = botao('Invocações', cena.abrirInvocacoes);
     cena.palco.before(abrirPainel);
     return () => {
         const e = mesa.estado;

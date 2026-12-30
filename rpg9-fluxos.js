@@ -321,7 +321,7 @@ function mostrarExecucao(painel,d,id,enviar,voltar) {
     if (x) acompanhar(painel,d,x,enviar,voltar); else voltar();
 }
 
-export async function abrirFluxos(mesa) {
+export async function abrirFluxos(mesa,{conducao=false,execucao,origem}={}) {
     const cena = mesa.cenaId ?? null, alerta = no('p',null,'rpg9-aviso');
     alerta.setAttribute('role','status');
     const painel = pilha(textoVazio('Consultando a cena…'));
@@ -337,7 +337,7 @@ export async function abrirFluxos(mesa) {
         try {
             if ((mesa.cenaId ?? null)!==cena) throw Error('A cena mudou. Reabra os eventos.');
             const d = await mesa.rpc('rpg9_fluxos',{p_cena:cena,p_acao,p_dados});
-            if (!painel.isConnected || !mesa.dialogo.open) return;
+            if (!painel.isConnected || !mesa.dialogo.open || d.modelos && !mesa.estado.mestre || (mesa.cenaId??null)!==cena) return;
             if (p_acao!=='validar') dados = d;
             proximo(d);
             mesa.dialogo.scrollTop = 0;
@@ -369,17 +369,35 @@ export async function abrirFluxos(mesa) {
         }
         painel.append(no('h3','Em cena'),...(ativos.length ? ativos.map(cartao) : [textoVazio('Nenhum evento pendente.')]));
         if (mestre) {
+            if (conducao) topo.append(botao('Preparar ou editar',()=>{conducao=false;listar(d);}));
             const editor = m=>editar(painel,d,m,enviar,voltar);
-            topo.append(acao('Novo evento',()=>editor({id:uuid(),revisao:0,nome:'',grafo:{formato:1,
+            if(!conducao) topo.append(acao('Novo evento',()=>editor({id:uuid(),revisao:0,nome:'',grafo:{formato:1,
                 blocos:[{...novoBloco('inicio','inicio'),sim:'fim'},novoBloco('fim','fim')]}})));
-            painel.append(no('h3','Modelos desta cena'));
+            painel.append(no('h3',conducao?'Acontecimentos desta cena':'Modelos desta cena'));
             for (const m of d.modelos) {
                 const ref = {id:m.id,revisao:m.revisao};
                 const item = caixa(no('strong',m.nome+' · v'+m.revisao+' · '+(m.ativo?'Ativo':'Inativo')),
                     linha(botao('Editar',()=>editor(m)),botao('Duplicar',()=>editor({...m,id:uuid(),revisao:0,nome:'Cópia de '+m.nome})),
                         botao(m.ativo?'Desativar':'Ativar',()=>enviar(m.ativo?'desativar':'ativar',ref))));
+                if (conducao) {
+                    item.lastChild.remove();
+                    const blocos=m.grafo?.blocos ?? [];
+                    const inicio=blocos.find(b=>b.tipo==='inicio');
+                    const vinculo=origem && inicio?.fonte?.startsWith(origem+':');
+                    const ver=no('details',null,'u07-detalhe');
+                    ver.open=Boolean(vinculo);
+                    ver.append(no('summary',vinculo?'Relacionado a esta interação':'Prévia reservada ao mestre'),
+                        no('small','Os ramos são alternativas. Mensagens vão à ficha escolhida. Prêmios, reservas e mundo podem mudar de forma persistente.'));
+                    const lista=no('ol');
+                    for (const b of blocos) {
+                        const caminho=portas(b).map(p=>rotulo(b,p)+' → '+(b[p] || 'sem ligação')).join(' / ');
+                        lista.append(no('li',[b.id,tipos[b.tipo],resumo(b,d),caminho].filter(Boolean).join(' · ')));
+                    }
+                    ver.append(lista);
+                    item.append(no('small',inicio ? 'Gatilho · '+resumo(inicio,d):'Sem gatilho definido'),ver);
+                }
                 if (m.erro) item.append(no('p','Início automático suspenso · '+m.erro));
-                if (m.ativo) {
+                if (m.ativo && (!conducao || !m.grafo || m.grafo.blocos?.some(b=>b.tipo==='inicio' && b.fonte==='manual'))) {
                     const ficha = seletor([['','Selecione…'],...pares(d.fichas)]);
                     const pedidos = new Map();
                     const iniciar = passo=>{
@@ -389,7 +407,9 @@ export async function abrirFluxos(mesa) {
                         const pedido = pedidos.get(k);
                         enviar('iniciar',{...ref,pedido,ficha:ficha.value,passo},novos=>mostrarExecucao(painel,novos,pedido,enviar,voltar));
                     };
-                    item.append(linha(campo('Personagem',ficha),acao('Iniciar',()=>iniciar(false)),botao('Passo a passo',()=>iniciar(true))));
+                    const executar=linha(campo('Personagem',ficha),acao('Iniciar',()=>iniciar(false)),botao('Passo a passo',()=>iniciar(true)));
+                    if (conducao && m.grafo) item.querySelector('details').append(executar);
+                    else item.append(executar);
                 }
                 painel.append(item);
             }
@@ -400,5 +420,5 @@ export async function abrirFluxos(mesa) {
             painel.append(historico);
         }
     }
-    await enviar('consultar');
+    await enviar('consultar',{},d=>execucao && mesa.estado.mestre ? mostrarExecucao(painel,d,execucao,enviar,voltar) : listar(d));
 }

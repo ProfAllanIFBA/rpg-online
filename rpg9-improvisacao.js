@@ -111,7 +111,7 @@ function resumo(r) {
     return [modo,r.pa+' PA',...Object.entries(r.custos??{}).filter(([,v])=>v).map(([k,v])=>v+' '+k),r.minutos+' min',r.esforco,alvos+' alvo(s)',
         'Sucesso: '+d(r.sucesso),'Falha: '+d(r.falha)].filter(Boolean).join(' · ');
 }
-export async function abrirImprovisacoes(m) {
+export async function abrirImprovisacoes(m,prioridade) {
     if(!disponivel(m)) return;
     const ctx=contexto(m); const dados=await ler(m,ctx); verificar(m,ctx);
     const painel=grupo('rpg9-pilha',no('p','Propostas não cobram recursos. O mestre autoriza a regra antes da resolução.'));
@@ -128,7 +128,7 @@ export async function abrirImprovisacoes(m) {
         painel.append(sec);
     }
     if(!dados.itens.length) painel.append(no('p','Nenhuma proposta nesta cena.'));
-    for(const p of dados.itens) {
+    for(const p of [...dados.itens].sort((a,b)=>Number(b.id===prioridade)-Number(a.id===prioridade))) {
         const item=grupo('rpg9-bloco rpg9-pilha',no('strong',p.titulo+' · '+nome(m,p.ficha_id)),no('small',tipos[p.origem]+' · '+estados[p.estado]),no('p',p.descricao));
         if(p.regra) item.append(no('p',resumo(p.regra)));
         if(p.resultado) item.append(no('strong',p.resultado.sucesso?'Sucesso':'Falha'),

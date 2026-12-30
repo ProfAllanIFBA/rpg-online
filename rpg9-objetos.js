@@ -117,6 +117,19 @@ function abrir(cena, o, descricao) {
     const dados = { ...contexto(mesa), id:o.id, revisao:o.revisao };
     const painel = grupo('rpg9-pilha u05-consulta');
     const mestre = mesa.estado.mestre;
+    if (mestre && mesa.cenaId && mesa.estado.pode_agir_cena!==false) {
+        const seg=cena.segredos?.regra?.(o.id);
+        const op=grupo('rpg9-acoes');
+        if (seg && !seg.grupo) op.append(botao('Revelar ao grupo',()=>cena.segredos.revelar(seg,true)),
+            botao('Revelar a um personagem',()=>cena.segredos.revelar(seg,false)));
+        if (mesa.sistema?.abrirFluxos) op.append(botao('Eventos da cena',b=>mesa.executar(b,()=>mesa.sistema.abrirFluxos(mesa,{conducao:true,origem:'objeto:'+o.id}))));
+        if (o.tipo==='porta' && cena.direcao && mesa.interfaceCena) op.append(botao('Conduzir passagem',()=>{
+            mesa.dialogo.close();
+            if (mesa.interfaceCena.aberto!=='direcao') mesa.interfaceCena.alternar('direcao');
+            cena.direcao.selecionar('navegacao');
+        }));
+        painel.append(op);
+    }
     if (mestre && o.visual?.interno) painel.append(no('small','Só mestre · '+o.visual.interno));
     for (const texto of [descricao,o.visual?.descricao]) if (texto) painel.append(no('p',texto,'rpg9-texto'));
     if (!o.visual || o.resolvido || o.pendente || o.somente_consulta)
@@ -356,5 +369,5 @@ export function objetosDaCena(cena) {
         if (!b || b.hidden || cena.palco.hidden || cena.quadro.dataset.indicadores==='ocultos') return;
         m.feedback?.mostrar?.(b,[o.pendente?'Teste no chat':o.resolvido?'Resolvido':'Atualizado'],'estado');
     }
-    return { painel, novo, atualizar, retorno, abrir:(o,d)=>abrir(cena,o,d) };
+    return { painel, novo, mostrar, atualizar, retorno, abrir:(o,d)=>abrir(cena,o,d) };
 }

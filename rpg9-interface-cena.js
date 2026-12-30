@@ -291,6 +291,7 @@ export class InterfaceCena {
         this.marca.textContent = [ativo && 'Ativo · ' + ativo, selecionado && cena.selecionado !== id && 'Consulta · ' + selecionado,
             nomes.length && 'Alvo · ' + nomes.join(', ')].filter(Boolean).join('   /   ');
         this.marca.title = this.marca.textContent;
+        cena.direcao?.identificar();
     }
 
     atualizar() {
@@ -328,7 +329,7 @@ export class InterfaceCena {
             curtos.push((abreviado[nome] ?? nome) + ' ' + quantos);
             if (destino) outros.push(botao(avisos.at(-1), () => {
                 if (typeof destino === 'string') {
-                    this.alternar('direcao');
+                    if (this.aberto!=='direcao') this.alternar('direcao');
                     cena.direcao.selecionar(destino);
                 } else {
                     this.alternar('acoes');
@@ -350,6 +351,7 @@ export class InterfaceCena {
         registrar(e.acoes_recentes?.filter(a => a.situacao === 'pendente' && !e.defesas_pendentes?.some(d => d.id === a.id)).length, 'Ação');
         if (e.mestre) {
             registrar(e.testes?.filter(t => t.situacao === 'aberto').length, 'Teste aberto', 'pendencias');
+            registrar(e.direcao?.filter(x=>x.prazo==null || x.estado==='pronto').length, 'Pendências', 'pendencias');
             registrar(e.automacao?.fila?.length, 'Automação', 'automacao');
         }
         registrar(cena.estado?.dialogos?.filter(d => ['aberto','proposta','teste'].includes(d.estado)).length,

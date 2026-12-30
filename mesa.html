@@ -201,7 +201,7 @@
         }
     </style>
     <link rel="stylesheet" href="rpg9-preferencias.css?v=1" media="screen">
-    <link rel="stylesheet" href="rpg9-interface-cena.css?v=6" media="screen">
+    <link rel="stylesheet" href="rpg9-interface-cena.css?v=7" media="screen">
 </head>
 
 <body>
@@ -976,8 +976,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=71'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=82').then(m => m.sistema)
+                    import('./rpg9.js?v=72'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=83').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');

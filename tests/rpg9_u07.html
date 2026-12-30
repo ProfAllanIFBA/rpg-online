@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U07 · Direção de uma sessão preparada</title>
+<link rel="stylesheet" href="../rpg9.css">
+<section id="rpg9">
+    <p id="resultado" role="status">Executando…</p>
+    <div id="navegacao"></div>
+    <dialog class="rpg9-dialogo"></dialog>
+</section>
+<script type="module">
+import { MesaCampanha } from '../rpg9.js?v=72';
+import { narrar, navegar, opcoesNpc, referencias, tempoRapido } from '../rpg9-conducao.js?v=1';
+import { EncontrosRpg9 } from '../rpg9-encontros.js?v=2';
+import { abrirFluxos } from '../rpg9-fluxos.js?v=2';
+
+const resultado=document.querySelector('#resultado'), dialogo=document.querySelector('dialog');
+const corpo=document.querySelector('#navegacao');
+const npc={id:'n',nome:'Guarda',nome_mapa:'Vigia',tipo:'npc',na_cena:true};
+const ator={id:'p',nome:'Viajante',tipo:'jogador',na_cena:true};
+const origem={id:'a',nome:'Porto',estado:'aberta',sessao_id:null,revisao:4,fichas:['n','p']};
+const destino={...origem,id:'b',nome:'Cais',revisao:9,fichas:[]};
+const e={eu:'m',mestre:true,modo:'rpg9',minuto_narrativo:50,pode_agir_cena:true,
+    cenas:[origem,destino],fichas:[npc,ator],pinos_visiveis:['n'],efeitos:[],direcao:[
+        {tipo:'oficina',nome:'Reparo',prazo:55,estado:'pendente'},
+        {tipo:'encontro',id:'i',nome:'Chegada',estado:'pendente'}]};
+const emitidos=[], consultas=[];
+const evento={id:'e',nome:'Chegada',notas:'Reserva',relato:'Um barco atracou.',ativo:true,elenco:[{ficha_id:'n',visivel:true}]};
+const dados={cena_id:'a',faces:12,minuto:50,regioes:[],eventos:[evento],npcs:[npc],tabelas:[],propostas:[],historico:[],
+    posicoes_u07:{n:{x:3500,y:5000,presente:false}}};
+const modelo=fonte=>({id:fonte,revisao:1,nome:'Sinal',ativo:true,grafo:{blocos:[
+    {id:'s',tipo:'inicio',fonte,sim:'fim'},{id:'fim',tipo:'fim'}]}});
+const cena={estado:{pinos:[{id:'n'}],ambientacao:{descricao:'Segredo',descricao_visivel:false}}};
+const mesa=Object.assign(Object.create(MesaCampanha.prototype),{
+    estado:e,cenaId:'a',sala:'ensaio',cena,dialogo,informar(){},async atualizar(){},
+    async operar(op,d){emitidos.push([op,d]);},
+    async rpc(op,d){
+        if (op==='rpg9_fluxos' && d.p_acao==='consultar') {
+            consultas.push(op);
+            return {modelos:[modelo('manual'),modelo('objeto:b:true')],fontes:{},execucoes:[],fichas:{p:'Viajante'}};
+        }
+        emitidos.push([op,d]);
+    }
+});
+const direcao={mesa,corpo,cena};
+const esperar=()=>new Promise(r=>setTimeout(r,0));
+const botao=(t,el=dialogo)=>[...el.querySelectorAll('button')].find(b=>b.textContent===t);
+const campo=(t,el=dialogo)=>el.querySelector('[aria-label="'+t+'"]');
+const escolher=(el,v)=>{el.value=v;el.dispatchEvent(new Event('change'));};
+let n=0;
+function validar(ok,t){if(!ok)throw Error(t);n++;}
+try {
+    narrar(mesa);
+    validar(!dialogo.textContent.includes('Segredo') && !dialogo.querySelector('textarea').value,'Texto reservado');
+    dialogo.close();
+    cena.estado.ambientacao={descricao:'Ao longe…',descricao_visivel:true};
+    narrar(mesa);
+    validar(campo('Mensagem pública').value==='Ao longe…','Texto público');
+    cena.estado.ambientacao.descricao_visivel=false;
+    botao('Publicar no chat da cena').click();
+    await esperar();
+    validar(dialogo.open && !emitidos.length,'Cancelamento de prévia desatualizada');
+    dialogo.close();
+    e.pinos_visiveis=[];
+    narrar(mesa,npc.id);
+    validar(!dialogo.open,'Identidade de NPC oculto');
+    e.pinos_visiveis=['n'];
+    narrar(mesa,npc.id);
+    campo('Mensagem pública').value='Alto!';
+    campo('Mensagem pública').dispatchEvent(new Event('input'));
+    validar(dialogo.querySelector('.u07-publico').textContent==='[Vigia] Alto!','Identidade pública');
+    botao('Publicar no chat da cena').click();
+    await esperar();
+    validar(emitidos.length===1 && emitidos[0][1].p_conteudo==='[Vigia] Alto!' && emitidos.pop()[1].p_sessao==='a','Publicação com a conta atual');
+
+    validar(referencias(mesa).length===1,'Fila sem repetir prazos');
+    tempoRapido(mesa,10,[]);
+    validar(dialogo.textContent.includes('Reparo') && !emitidos.length,'Prévia do relógio');
+    e.minuto_narrativo++;
+    botao('Confirmar avanço').click();
+    await esperar();
+    validar(dialogo.open && !emitidos.length,'Recusar relógio desatualizado');
+    dialogo.close();
+    navegar(direcao);
+    escolher(campo('Destino',corpo),'b');
+    botao('Transferir participantes',corpo).click();
+    validar(!dialogo.querySelector('input:checked') && !emitidos.length,'Seleção vazia');
+    botao('Selecionar jogadores').click();
+    validar(dialogo.querySelectorAll('input:checked').length===1 && dialogo.innerText.includes('Permanecem em Porto · Guarda'),'Quem fica');
+    dialogo.close();
+    validar(!emitidos.length && mesa.cenaId==='a','Fechar sem mover');
+    botao('Transferir participantes',corpo).click();
+    botao('Selecionar jogadores').click();
+    botao('Confirmar transferência').click();
+    await esperar();
+    const [op,d]=emitidos.pop();
+    validar(op==='editar_cena' && d.revisao===9 && d.revisao_origem===4 && d.mover_fichas.join()==='p','Transferência parcial com revisões');
+
+    const encontros=new EncontrosRpg9(mesa);
+    mesa.abrirDialogo('Encontros',encontros.painel(dados,true));
+    escolher(campo('Evento preparado'),'e');
+    validar(!botao('Novo evento preparado') && dialogo.querySelector('.u07-posicoes span')?.style.left==='35%','Prévia de posição');
+    validar(!emitidos.length && dialogo.textContent.includes('Um barco atracou.'),'Consulta sem disparo');
+    encontros.editarEvento(dados,evento);
+    validar(campo('Notas do mestre').value==='Reserva' && campo('Relato público').value===evento.relato,'Editor preservado');
+    const proposta={id:'i',cena_id:'a',evento,origem:'manual',minuto:50};
+    mesa.abrirDialogo('Encontros',encontros.painel({...dados,propostas:[proposta]},true));
+    escolher(campo('Evento preparado'),'e');
+    validar(botao('Preparar escolha manual').disabled,'Proposta já pendente');
+    botao('Revisar confirmação').click();
+    validar(!dialogo.textContent.includes('Reserva') && campo('Relato público').value===evento.relato,'Separação do relato');
+    const enviar=botao('Confirmar encontro');
+    enviar.click(); enviar.click();
+    await esperar();
+    validar(emitidos.length===1 && emitidos.pop()[1].p_dados.previa===evento,'Envio único com a prévia');
+    await abrirFluxos(mesa,{conducao:true,origem:'objeto:b'});
+    validar(dialogo.querySelectorAll('.u07-detalhe[open]').length===1,'Evento vinculado');
+    validar([...dialogo.querySelectorAll('button')].filter(b=>b.textContent==='Iniciar').length===1 && !botao('Novo evento'),'Somente início manual');
+    dialogo.close();
+    validar(!emitidos.length && consultas.length===1,'Fluxos sem gravação');
+    e.mestre=false;
+    narrar(mesa);
+    validar(!dialogo.open && !opcoesNpc(direcao,npc).length,'Sem direção para jogador');
+    resultado.textContent='OK · '+n+' verificações da U07 com transporte simulado';
+} catch (erro) {
+    dialogo.close();
+    resultado.textContent='Falha · '+erro.message;
+    throw erro;
+}
+</script>
+</html>

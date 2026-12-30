@@ -731,3 +731,131 @@ body.cena-jogo #campanhaMesa #rpg9 .rpg9-conteudo, .cena-jogo #rpg9 .rpg9-cena {
 .cena-jogo #rpg9 .u06-produto img { width: 180px; max-width: 100%; border-radius: 8px; }
 .cena-jogo #rpg9 .u06-rastro { position: absolute; top: 8px; left: 8px; z-index: 3; max-width: 56%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .cena-jogo #rpg9 .u06-peca .rpg9-miniatura-arte:has(img[hidden])::before { content: '◆'; opacity: .55; }
+
+/* U07 · A Direção ocupa uma faixa do cenário e deixa a mão acessível. */
+.cena-jogo #rpg9 .rpg9-direcao.cena-aberta:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    width: min(29rem, 100%);
+    padding: 0;
+    gap: 5px;
+    overflow: hidden;
+    font-size: .9rem;
+    background: var(--mesa-painel);
+    box-shadow: 6px 6px 28px #0005;
+}
+.cena-jogo #rpg9 .rpg9-direcao-topo {
+    flex: none;
+    padding: 6px 10px;
+    justify-content: space-between;
+    background: var(--mesa-campo);
+    border-bottom: 1px solid var(--mesa-borda);
+}
+.cena-jogo #rpg9 .rpg9-direcao > small {
+    display: block;
+    padding: 0 10px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.cena-jogo #rpg9 .rpg9-direcao .u07-identidade { color: var(--mesa-destaque); font-weight: 700; }
+.cena-jogo #rpg9 .rpg9-direcao-atalhos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-inline: 8px;
+    flex: none;
+    scrollbar-width: thin;
+}
+.cena-jogo #rpg9 .rpg9-direcao-atalhos button { flex: 1 0 auto; }
+.cena-jogo #rpg9 .rpg9-direcao :is(button, summary) {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: .85rem;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+.cena-jogo #rpg9 #rpg9-direcao-conteudo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0;
+    overflow: hidden;
+}
+.cena-jogo #rpg9 #rpg9-direcao-conteudo[hidden] { display: none; }
+.cena-jogo #rpg9 .rpg9-direcao-nav {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    padding: 5px 8px;
+    border-block: 1px solid var(--mesa-borda);
+    gap: 3px;
+    flex: none;
+}
+.cena-jogo #rpg9 .rpg9-direcao-nav button { padding: 4px; font-size: .8rem; line-height: 1.18; }
+.cena-jogo #rpg9 .rpg9-direcao-nav button[aria-pressed=true] {
+    box-shadow: inset 0 -3px var(--mesa-destaque);
+    color: var(--mesa-texto);
+    background: var(--mesa-campo);
+}
+.cena-jogo #rpg9 .rpg9-direcao-corpo {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
+    padding: 8px;
+    overflow: auto;
+    scrollbar-width: thin;
+    overflow-wrap: anywhere;
+}
+.cena-jogo #rpg9 .rpg9-direcao-corpo > * { flex: none; min-width: 0; max-width: 100%; }
+.cena-jogo #rpg9 .rpg9-direcao-corpo .rpg9-acoes { gap: 4px; }
+.cena-jogo #rpg9 .rpg9-direcao-ficha { border-radius: 8px; padding: 6px; gap: 5px; }
+.cena-jogo #rpg9 .rpg9-direcao-ficha.u07-ativo { border-left: 4px solid var(--mesa-destaque); }
+.cena-jogo #rpg9 .rpg9-direcao-personagem small { color: inherit; opacity: 1; }
+.cena-jogo #rpg9 .rpg9-direcao-personagem:hover { color: var(--mesa-texto); background: var(--mesa-painel); }
+.cena-jogo #rpg9 .rpg9-direcao > details {
+    border-top: 1px solid var(--mesa-borda);
+    padding-inline: 8px;
+    flex: none;
+    max-height: 30%;
+    overflow: auto;
+}
+#rpg9 .u07-detalhe summary { cursor: pointer; color: var(--mesa-destaque); }
+#rpg9 .u07-detalhe p { margin: .3rem 0; }
+#rpg9 .u07-publico { border-left: 3px solid var(--mesa-destaque); padding: .7rem; background: var(--mesa-campo); }
+#rpg9 .u07-destino { display: block; width: 100%; max-height: 45dvh; object-fit: contain; }
+@media (min-width: 901px) and (min-height: 690px) {
+    .cena-jogo #rpg9 .rpg9-cena:has(.rpg9-combate:not([hidden])) .rpg9-direcao.cena-aberta { bottom: calc(27dvh + 6px); }
+}
+@media (max-width: 900px), (max-height: 690px) {
+    .cena-jogo #rpg9 .rpg9-direcao :is(button, summary) { min-height: 42px; }
+    .cena-jogo #rpg9 .rpg9-direcao-nav { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-height: 650px) {
+    .cena-jogo #rpg9 .rpg9-direcao.cena-aberta:not([hidden]) { display: block; overflow: auto; }
+}
+#rpg9 .u07-posicoes {
+    position: relative;
+    width: min(100%, 36rem);
+    overflow: hidden;
+    background: var(--mesa-campo);
+    border-radius: 8px;
+}
+#rpg9 .u07-posicoes:not(:has(img)) { aspect-ratio: 16 / 9; }
+#rpg9 .u07-posicoes img { position: static; width: 100%; height: auto; display: block; }
+#rpg9 .u07-posicoes span {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    padding: .35rem .6rem;
+    border: 2px solid white;
+    border-radius: 50%;
+    color: #211b14;
+    background: #ffda85;
+    font-weight: bold;
+}
+.cena-jogo #rpg9 .rpg9-direcao-ficha details[open] { flex-basis: 100%; }
+.cena-jogo #rpg9 .rpg9-direcao-ficha .rpg9-acoes { margin: 0; }
+.cena-jogo #rpg9 .rpg9-direcao .rpg9-direcao-nav button { min-height: 32px; }
+@media (max-width: 900px) {
+    .cena-jogo #rpg9 .rpg9-direcao .rpg9-direcao-nav button { min-height: 42px; }
+}

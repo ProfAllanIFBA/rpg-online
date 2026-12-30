@@ -238,15 +238,21 @@ export class SegredosRpg9 {
 
     revelar(k, grupoTodo) {
         const cena = this.mesa.cenaId;
-        const ficha = seletor(opcoes(this.fichas()));
+        const fichas=this.fichas();
+        const ficha = seletor([['','Escolha quem recebe'],...fichas.map(f=>[f.id,f.nome+(f.dono_id?' · '+this.mesa.nomeJogador(f.dono_id):' · NPC')])]);
         ficha.required = true;
+        const pedido=crypto.randomUUID();
         const texto = grupoTodo ? 'Revelar ao grupo' : 'Revelar a um personagem';
-        const campos = [no('p', k.nome)];
+        const campos = [no('strong', k.nome),no('p',k.descricao || 'Elemento de cenário','rpg9-texto'),
+            no('small',grupoTodo?'Todos do grupo poderão consultar a descoberta.':'Descoberta individual da ficha selecionada. O mestre conserva acesso.')];
         if (!grupoTodo) campos.push(campo('Personagem', ficha));
-        this.mesa.abrirFormulario(texto, campos, 'Confirmar revelação', () => this.enviar({
-            acao: grupoTodo ? 'revelar_grupo' : 'revelar_ficha', id: crypto.randomUUID(), segredo_id: k.id,
-            ficha_id: grupoTodo ? null : ficha.value
-        }, cena));
+        this.mesa.abrirFormulario(texto, campos, 'Confirmar revelação', () => {
+            const atual=this.regra(k.id);
+            if (!this.mesa.estado.mestre || !atual || atual.revisao!==k.revisao || atual.grupo ||
+                (!grupoTodo && !this.fichas().some(f=>f.id===ficha.value))) throw Error('Revise a descoberta e o destinatário.');
+            return this.enviar({acao:grupoTodo?'revelar_grupo':'revelar_ficha',id:pedido,segredo_id:k.id,
+                ficha_id:grupoTodo?null:ficha.value}, cena);
+        });
     }
 
     dirigir(elementos, proposta) {
