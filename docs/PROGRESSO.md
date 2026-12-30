@@ -1155,6 +1155,18 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Validação técnica.** O [teste da Cena](../tests/rpg9_u02_zoom.html) falhou antes do ajuste de enquadramento e passou após a correção. Chromium local em 390 × 844, 1366 × 768 e 1920 × 1080, com 24 personagens e 16 baús sintéticos. Medidos área, posições e diâmetros com e sem indicadores. Conferidos 200%, seleção, retorno a 100%, imagem 16∶9, grade tática quadrada e redimensionamento. Em ensaio adicional, toque emulado ou clique em baú e personagem, escolha entre personagens coincidentes e centro relativo a 200% após redimensionar. Passaram também os ensaios HTML de 39–49-B e Node de 48, 49 e 49-B. Sem mudança de regras ou gravação no Supabase. Seguem pendentes a partida conectada e a avaliação do proprietário em aparelho físico.
 
+### 29/12/2026 — U03 · Avatar e mão de cartas interativa · Em validação
+
+[Comparativo, dez capturas e roteiro](u03/README.md) · [Código](https://github.com/ProfAllanIFBA/rpg-online/commit/a3734ed1120bfb09d981060ae417983f81865cea) · [Teste sem acesso ao banco](../tests/rpg9_u03.html)
+
+**Na Cena** — clique no avatar controlado ou use Espaço. A barra troca o executor fora do preparo e da escolha de alvo. **Opções**, **Abrir ficha**, duplo clique e Enter continuam disponíveis. Os vínculos de personagem, raça e arquétipo ficam separados. A faixa mostra origem, tipo, PA atual, recursos, limites e impedimentos. Clique ou toque na miniatura para consultar, use **Preparar** para revisar e confirme pelo fluxo da ação. **Fechar carta** ou Esc no painel retorna ao mesmo lugar.
+
+**Resultados automatizados** — em 1366 × 768, 1920 × 1080 e 390 × 844, as cinco opções do Pátio mantiveram o mapa visível com 991 × 455, 1460 × 767 e 380 × 355 px. A Centelha passou a mostrar o rodapé. Testadas projeções do Laboratório por papel, estados locais de custo e permissão, atualização durante a consulta, preparo com alvo, chat e mapa. Passaram os testes de U02, U03, HTML 39–49-B, Node 48–49-B e navegação básica em genérico e GURPS.
+
+**Publicação** — primeira resposta do Pages ainda anterior. Após a implantação, 18 arquivos coincidiram byte a byte, incluindo mesa.html, rpg9.js?v=68, rpg9-modo.js?v=79, rpg9-combate.js?v=22, rpg9-interface-cena.css?v=3 e os testes de U02 e U03. SHA-256 de mesa.html `96dd95826d3ac05cc01cc08ccfe5485d0986334b4e16c7a688f24778b0003400`.
+
+**Pendências** — leituras autenticadas no Supabase em transações revertidas, interface local e envio de uso interceptado. Sem alteração de dados ou regras. Partida conectada, teste de cobrança real, aparelho físico e avaliação do proprietário continuam pendentes. Sem aprovação registrada.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -1213,7 +1225,7 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 | 49 | Integração entre RPG físico e digital | Em validação | 49-B publicada. Dados híbridos por ação, kit revisado e restauração v2 em sala nova testados. Partida em papel e aprovação pendentes. |
 | U01 | [Diagnóstico da experiência atual](DIAGNOSTICO_U01.md) | Em validação | Linha de base, capturas e [roteiro pessoal](u01/ROTEIRO.md). Observação humana e validação conectada pendentes. |
 | U02 | [Reorganização visual da Cena](u02/README.md) | Em validação | Publicada e conferida no Pages. [Comparação com a U01](u02/medidas.csv). Validação conectada e humana pendente. |
-| U03 | Avatar e mão de cartas interativa | Planejada | Miniaturas, consulta ampliada, custos, disponibilidade e troca de executor. |
+| U03 | [Avatar e mão de cartas interativa](u03/README.md) | Em validação | Publicada e conferida no Pages. Automação executada. Partida conectada e validação humana pendentes. |
 | U04 | Ações e reações diretamente no mapa | Planejada | Seleção de carta/alvo, confirmação, defesa, resistência, ajuda e ações livres. |
 | U05 | Objetos visuais e exploração imersiva | Planejada | Imagens e regiões interativas discretas, com sigilo, alinhamento e acesso do mestre. |
 | U06 | Atividades do jogador pela Cena | Planejada | Mochila, comércio, diálogo, missões, oficina, progressão e demais ações pertinentes. |

@@ -1,4 +1,11 @@
 # Histórico de alterações do RPG 9
+
+## 29/12/2026 — U03 · Avatar e mão de cartas interativa
+
+- Um clique no avatar controlado troca a mão na Cena, preservando a consulta de adversários e o executor durante o preparo. Personagem, raça e arquétipo têm área própria. Equipamentos, habilidades, ações básicas e cartas comuns usam os custos e bloqueios da barra existente.
+- A consulta ampliada permite ler a regra inteira e o rodapé da Centelha de treino. **Preparar** abre a revisão. A faixa mantém os controles ainda válidos e a posição horizontal. A ficha conserva a sequência de usos em atualizações compatíveis.
+- [Código publicado](https://github.com/ProfAllanIFBA/rpg-online/commit/a3734ed1120bfb09d981060ae417983f81865cea) conferido no Pages. [Medições e capturas](u03/README.md) e [teste U03](../tests/rpg9_u03.html). Projeções do Laboratório e automação local com pedidos interceptados, sem migração ou gravação de partida. Validação conectada e humana pendente. Sem aprovação.
+
 ## 29/12/2026 — U02 · Correção do zoom da Cena
 
 - **−** em 75% e 50% reduz personagens e objetos proporcionalmente, inclusive em **Visão geral**, mantendo o tabuleiro enquadrado. Em 50% os rótulos ficam reservados à seleção e ao foco pelo teclado.
