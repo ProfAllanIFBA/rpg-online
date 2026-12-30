@@ -1177,6 +1177,16 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
 
+### 30/12/2026 — U07 · Condução de aventuras preparadas pelo mestre · Em validação
+
+**Onde usar** — Na Cena, abra **Direção**. Use **Elenco** ou o menu do avatar para consultar, conversar ou agir como NPC. **Narrar**, **Encontros** e **Eventos** abrem prévias. **Pendências**, **Turnos**, **Diálogos**, **Missões**, **Segredos**, **Navegação** e **Automação** reaproveitam as operações da mesa. A edição completa permanece acessível.
+
+**Piloto** — [Roteiro da emboscada na estrada do vale](u07/README.md). Na sessão inicial do Laboratório de Testes, a partir do Pátio de treino, abra **Direção → Navegação** e escolha **U07 · 1 · A última diligência**. Libere a cena antes de transferir os convidados. A segunda cena é **U07 · 2 · Estrada do vale**. A estalagem e Mara reaproveitam a arte da U06. A estrada e os dois adversários têm ilustrações originais nos anexos da mesa. As duas cenas permanecem em preparação e os convidados continuam em suas cenas anteriores.
+
+**Verificação** — [Código na main](https://github.com/ProfAllanIFBA/rpg-online/commit/5a99409d648c9fc59edb88ef4961d57a8c11a59d) conferido em 22 arquivos no GitHub Pages. Duas migrações no Supabase. O [ensaio U07](../tests/rpg9_u07.html) passou em 1366 × 768, 1920 × 1080 e 390 × 844 com 23 verificações por tamanho, inclusive com os arquivos baixados do Pages. Testes do navegador com transporte simulado e ensaios transacionais revertidos no servidor verificaram controles, sigilo entre duas contas, autoria, transferência parcial, emboscada, relógio e entrega única.
+
+**Pendências** — Validar com mestre e jogadores conectados, operações realmente simultâneas, reconexão, aparelho físico e partida híbrida. A prévia só desenha posições já registradas. As falas públicas preservam a conta autora e identificam a voz no texto. Sem aprovação do proprietário.
+
 ### 30/12/2026 — U06 · Atividades do jogador pela Cena · Em validação
 
 **Onde usar** — Selecione o avatar e abra **Mochila**, **Diário** ou **Aventura** junto da mão. Clique no NPC para conversar ou negociar. Configure **NPC no mapa** no mercador e **Atividade na Cena** nos objetos da U05. [Roteiro, medições, capturas e limites](u06/README.md).
@@ -1257,7 +1267,7 @@ As duas conexões SQL acessaram o objeto sequencialmente. Faltam simultaneidade 
 | U04 | [Ações e reações diretamente no mapa](u04/README.md) | Em validação | Publicada e conferida no Pages. Testes de interface e SQL com reversão executados. Concorrência entre sessões e validação humana pendentes. |
 | U05 | Objetos visuais e exploração imersiva | Em validação | [Depósito da fortaleza, editor e testes](u05/README.md). Validação humana pendente. |
 | U06 | [Atividades do jogador pela Cena](u06/README.md) | Em validação | Estalagem preparada. Publicação, projeções e operações reversíveis conferidas. Concorrência e validação humana pendentes. |
-| U07 | Condução de aventuras preparadas pelo mestre | Planejada | Direção contextual, NPCs, eventos, revelações, recompensas, tempo e transições. |
+| U07 | [Condução de aventuras preparadas pelo mestre](u07/README.md) | Em validação | Duas cenas preparadas no Laboratório. Publicação e ensaios técnicos conferidos. Partida conectada e aprovação pendentes. |
 | U08 | Improvisação, intervenção e correção rápida | Planejada | Arbitragem contextual e histórico, sem duplicação ou cobrança indevida. |
 | U09 | Refinamento visual e adaptação às telas | Planejada | Desktop prioritário; celular com painéis alternáveis e ações essenciais acessíveis. |
 | U10 | Partida experimental e validação integrada | Planejada | Comparar com U01, aventura de referência e percursos verificados para Etapa 50. |

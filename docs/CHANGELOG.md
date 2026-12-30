@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 30/12/2026 — U07 · Condução de aventuras preparadas pelo mestre
+
+- Direção recolhível com elenco da cena, controle de NPCs, pendências, diálogo pelo avatar, publicação de narração com autoria real e prévias de eventos, encontros, revelações, missão e tempo. Navegação distingue consultar, visualizar, liberar e transferir participantes. Preparação e administração continuam acessíveis.
+- Migrações `20261230180906` e `20261230182011` aplicadas no Supabase. Referências reservadas à direção na leitura da mesa, posições registradas na consulta de encontros do mestre e recusa de proposta alterada antes da confirmação. Sem nova regra de distribuição, automação ou rolagem.
+- [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/5a99409d648c9fc59edb88ef4961d57a8c11a59d) conferida em 22 arquivos do Pages. [Piloto, instruções e limites](u07/README.md). Duas cenas em preparação no Laboratório. Os ensaios com convidados foram revertidos. Regressões e 23 verificações U07 por tamanho de tela passaram. Validação prática e concorrência efetiva pendentes.
+
 ## 30/12/2026 — U06 · Atividades do jogador pela Cena
 
 - Mochila com busca, zonas e equipamentos, uso pela U04, diálogo e comércio pelo NPC, acompanhamento de missão e consulta de entregas. Aventura reúne oficina, acampamento, identificação, evolução, acontecimentos e viagens. Voltar e Esc preservam o percurso das consultas integradas.
