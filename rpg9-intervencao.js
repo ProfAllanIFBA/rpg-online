@@ -2,7 +2,7 @@ import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, 
 import { editorDeAjustes, nomeDoEfeito, resumoDosAjustes } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha, editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=8';
 import { editorDesfecho } from './rpg9-consequencias.js?v=12';
-import { seletoresEstruturais } from './rpg9-estruturas.js?v=27';
+import { seletoresEstruturais } from './rpg9-estruturas.js?v=28';
 import { abrirTesteDirecionado } from './rpg9-testes-direcionados.js?v=19';
 import { abrirArvore } from './rpg9-arvores.js?v=4';
 

@@ -251,6 +251,7 @@ export class InterfaceCena {
 
     async ampliar(ativa) {
         this.ampliada = ativa;
+        this.mesa.barraCombate?.classList.remove('mao-ampliada');
         this.nativa = false;
         document.body.classList.toggle('cena-ampliada', ativa);
         this.mesa.cena.telaCheia.textContent = ativa ? 'Sair da tela cheia' : 'Tela cheia';
@@ -279,7 +280,7 @@ export class InterfaceCena {
         }
         const selecionado = cena.rotulosCurtos?.get(cena.selecionado);
         const ativo = cena.rotulosCurtos?.get(id);
-        this.marca.textContent = [ativo && 'Ativo · ' + ativo, selecionado && selecionado !== ativo && 'Seleção · ' + selecionado,
+        this.marca.textContent = [ativo && 'Ativo · ' + ativo, selecionado && cena.selecionado !== id && 'Consulta · ' + selecionado,
             nomes.length && 'Alvo · ' + nomes.join(', ')].filter(Boolean).join('   /   ');
         this.marca.title = this.marca.textContent;
     }

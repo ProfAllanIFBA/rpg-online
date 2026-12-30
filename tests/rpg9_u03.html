@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPG 9 · U03 · Avatar e mão</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-cartas.css">
+<link rel="stylesheet" href="../rpg9-preferencias.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css">
+<style>
+body.mesa-rpg9.cena-jogo {overflow:auto}
+#rpg9 .rpg9-cena-palco {height:45dvh}
+</style>
+<body class="mesa-rpg9 cena-jogo">
+<p id="resultado">Executando…</p>
+<main id="rpg9"></main>
+<script type="module">
+import { CenaRpg9 } from '../rpg9-cena.js?v=51';
+import { sistema } from '../rpg9-modo.js?v=79';
+
+const resultado = document.querySelector('#resultado');
+let total = 0;
+function verificar(teste, mensagem) {
+    if (!teste) throw Error(mensagem);
+    total++;
+}
+const quadro = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const cartas = Array.from({length: 32}, (_, i) => ({
+    id: 'c' + i, nome: 'Magia ' + i, tipo: 'Magia', pa: 1, uso: {}, revisao: 1,
+    codigo: 'U03-' + i, texto: 'Descrição extensa da magia. '.repeat(120) + 'Última regra.'
+}));
+Object.assign(cartas[0], {tipo: 'Arma', uso: {empunhar:true}, nome:'Lâmina'});
+Object.assign(cartas[1], {tipo: 'Item', uso: {destino:'consumir'}, nome:'Poção'});
+cartas[2].recargas = {a: 12};
+cartas[3].max_usos_turno = 1;
+cartas[4].pa = 99;
+cartas[5].basica = true;
+cartas[6].tem_foto = cartas[7].tem_foto = true;
+const fichas = ['a','b','npc'].map((id,i) => ({
+    id, nome:'Ator '+id, tipo:i===2?'npc':'jogador', na_cena:true, dono_id: i ? 'outro':'eu',
+    nivel: 2, pa: 8, pa_turno: 8, delegada: i===1, cartas:i?['c1']:cartas.filter(c=>!c.basica).map(c=>c.id),
+    acoes_basicas: i?[]:['c5'], estoque: {c0:{empunhada:true,quantidade:1},c1:{quantidade:2}},
+    usos_cartas_turno:{c3:1}, usos_categorias_turno:{}, forcas:{FV:{atual:5,maximo:8}}
+}));
+Object.assign(fichas[0], {raca_id:'r', arquetipo_id:'ar'});
+const estruturas = [{id:'r',nome:'Raça',habilidades:[]}, {id:'ar',nome:'Arquétipo',
+    habilidades:[{id:'h',tipo:'Técnica',nome:'Impulso',pa:1}]}];
+const estado = {modo:'rpg9', mestre:false, eu:'eu', dado_livre:true, turnos_ativos:true,
+    fichas, cartas, estruturas, efeitos:[], testes_pendentes:[]};
+const pedidos = [];
+const mesa = {
+    estado, raiz:document.querySelector('#rpg9'), fichaJogo:document.createElement('aside'),
+    sistema:{...sistema, painelNpcs:null, cartasEmJogo:null, montarElementos:null},
+    preferencias:Object.assign(new EventTarget(),{valores:{indicadores:false}}),
+    encontros:{atalho:()=>document.createElement('button')},
+    midias:{carregar:async url=>url, liberar(){}},
+    async rpc(nome, dados) {
+        pedidos.push(nome);
+        if (nome==='rpg9_carta') return cartas.find(c=>c.id===dados.p_carta);
+        if (nome==='rpg9_miniaturas_cena') return {};
+        throw Error('Pedido inesperado');
+    }
+};
+const cena = mesa.cena = new CenaRpg9(mesa);
+mesa.raiz.append(cena.painel);
+const pinos = fichas.map((f,i)=>({...f,x:1800+i*3000,y:5000,movel:false}));
+const atualizar = () => { sistema.atualizarBarra(mesa); sistema.atualizarCartaDeJogo(mesa); };
+try {
+    cena.mostrar({revisao:1,pinos,fundo:null,objetos:[]});
+    atualizar();
+    await quadro();
+    const barra = mesa.barraCombate;
+    const faixa = barra.querySelector('.rpg9-trilho');
+    const itens = faixa.children;
+    verificar(itens.length===33 && barra.querySelectorAll('.mao-vinculos button').length===3,'vínculos permanentes');
+    verificar(itens[0].textContent.includes('Estrutural') && itens[6].textContent.includes('Básica'),'origens');
+    verificar(itens[1].textContent.includes('Equipada') && itens[2].textContent.includes('2 dose'),'equipamento e estoque');
+    verificar(itens[3].dataset.estado==='recarga' && itens[4].lastChild.disabled && itens[5].dataset.estado==='insuficiente','bloqueios');
+    cena.botoes.get('b').click();
+    verificar(barra.dataset.ficha==='b' && itens.length===1,'delegação e mão pequena');
+    cena.botoes.get('npc').click();
+    verificar(barra.dataset.ficha==='b' && cena.selecionado==='npc','consulta sem trocar executor');
+    estado.mestre=true;
+    cena.botoes.get('npc').click();
+    verificar(barra.dataset.ficha==='npc','controle do mestre');
+    estado.mestre=false;
+    cena.botoes.get('a').click();
+    mesa.consultaFichaJogo={secao:'preparo'};
+    cena.botoes.get('b').click();
+    verificar(barra.dataset.ficha==='a','preservar executor em preparo');
+    faixa.scrollLeft=faixa.scrollWidth;
+    const posicao=faixa.scrollLeft, botao=faixa.lastChild.firstChild;
+    const antes=JSON.stringify(fichas);
+    botao.click();
+    await quadro();
+    const consulta=mesa.consultaCartaJogo;
+    const painel=consulta.painel;
+    const fim=painel.querySelector('.rpg9-carta-visual-rodape');
+    const visual=painel.querySelector('.rpg9-carta-visual');
+    painel.scrollTop=painel.scrollHeight;
+    verificar(painel.textContent.includes('Última regra.') && fim.getBoundingClientRect().bottom <= visual.getBoundingClientRect().bottom+1,'regra integral');
+    verificar(fim.getBoundingClientRect().bottom <= painel.getBoundingClientRect().bottom && painel.scrollWidth<=painel.clientWidth+1,'rodapé alcançável');
+    verificar(JSON.stringify(fichas)===antes,'nenhum consumo');
+    const leitura=painel.scrollTop;
+    fichas[0].usos_categorias_turno.magia=2;
+    atualizar();
+    verificar(posicao>0 && faixa.scrollLeft===posicao && consulta===mesa.consultaCartaJogo && painel.scrollTop===leitura,'contexto preservado');
+    verificar(botao.textContent.includes('4 PA') && painel.textContent.includes('4 PA'),'custo por repetição');
+    painel.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+    verificar(document.activeElement===botao && !mesa.consultaCartaJogo && faixa.scrollLeft===posicao,'retorno à mão');
+    botao.click();
+    await quadro();
+    verificar(pedidos.filter(n=>n==='rpg9_carta').length===1 && pedidos.every(n=>['rpg9_carta','rpg9_miniaturas_cena'].includes(n)),'somente leituras e cache');
+    fichas[0].dono_id='outro';
+    atualizar();
+    verificar(!mesa.consultaCartaJogo && barra.dataset.ficha==='b' && itens.length===1,'revogação de acesso');
+    resultado.textContent='OK · '+total+' verificações';
+} catch (erro) {
+    resultado.textContent='Falha · '+erro.message;
+    throw erro;
+}
+</script>
+</body></html>

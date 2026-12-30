@@ -1,6 +1,6 @@
 import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=1';
 import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { PainelDirecao } from "./rpg9-direcao.js?v=6";
+import { PainelDirecao } from "./rpg9-direcao.js?v=7";
 import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=2";
 import { montarChefes } from './rpg9-chefes.js?v=3';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=1';
@@ -347,13 +347,13 @@ export class CenaRpg9 {
             elemento.addEventListener('click', evento => {
                 if (!evento.detail) {
                     this.seletorPinos?.fechar();
-                    return this.selecionar(pino.id);
+                    return this.ativarAvatar(pino.id);
                 }
                 if (!this.seletorPinos) return;
                 const arrastou = this.arrasteConcluido === pino.id;
                 this.arrasteConcluido = null;
                 if (!arrastou) this.escolherPino(elemento, evento, id => {
-                    this.selecionar(id);
+                    this.ativarAvatar(id);
                     if (id !== pino.id) this.botoes.get(id)?.focus({ preventScroll: true });
                 });
             });
@@ -487,6 +487,19 @@ export class CenaRpg9 {
         if (this.mesa.interfaceCena) {
             elemento.style.setProperty('--pos-x', pino.x / 100 + 'cqw');
             elemento.style.setProperty('--pos-y', pino.y / 100 + 'cqh');
+        }
+    }
+
+    ativarAvatar(id) {
+        this.selecionar(id);
+        const { sistema, fichaJogo, consultaFichaJogo, interfaceCena } = this.mesa;
+        // Só o clique direto assume o controle. Consultas, menus, arraste e
+        // escolha de alvo continuam independentes da mão do executor.
+        if (!sistema.atualizarBarra || this.mesa.trocaPendente || consultaFichaJogo?.secao === 'preparo'
+            || fichaJogo?.querySelector('select[data-rpg9-alvo-preparado="true"]:enabled')) return;
+        if (sistema.atualizarBarra(this.mesa, id)) {
+            interfaceCena?.minimizarFicha();
+            if (interfaceCena?.ampliada) this.mesa.barraCombate.classList.add('mao-ampliada');
         }
     }
 

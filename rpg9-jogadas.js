@@ -1,5 +1,5 @@
 import { prepararTatica } from './rpg9-tatica.js?v=2';
-import { lembrarAcao } from './rpg9-combate.js?v=21';
+import { lembrarAcao } from './rpg9-combate.js?v=22';
 import { calcularUso, categoria as categoriaDaCarta, disponibilidade, estadoDoExemplar } from './rpg9-disponibilidade.js?v=18';
 import { consumoPorUso, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { mapaDeAlvos } from './rpg9-alvos.js?v=18';
@@ -579,6 +579,13 @@ export function acoesDaFicha(mesa, fichaInicial, aposUso, preparo) {
             aposUso();
         } else validar();
     });
+    // A ficha pode precisar de novos controles após uma sincronização.
+    // Conservar a sequência também quando a mesma carta aparece várias vezes.
+    formulario.lerOrdem = () => [...ordem];
+    formulario.restaurarOrdem = ids => {
+        ordem = [...ids];
+        validar();
+    };
     atualizarCartas();
     return formulario;
 }

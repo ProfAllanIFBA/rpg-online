@@ -1,4 +1,4 @@
-import { visualDaCarta } from './rpg9-fichas.js?v=55';
+import { visualDaCarta } from './rpg9-fichas.js?v=56';
 import { imprimirCartas } from './rpg9-impressao.js?v=8';
 import { legendaDaCarta, paDaCarta } from './rpg9-simbolos.js?v=6';
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
@@ -90,7 +90,7 @@ export function miniaturaCarta(mesa, carta, origem = {}) {
     const arte = no('span', null, 'rpg9-miniatura-arte');
     arte.append(foto);
     const atual = cartaDisponivel(mesa, id, origem);
-    const pa = paDaCarta(atual ?? carta);
+    const pa = origem.personagem || origem.modelo ? '' : paDaCarta(atual ?? carta);
     abrir.append(no('strong', carta.nome), arte,
         no('span', pa || abrir.dataset.tipo || 'Ver carta', 'rpg9-miniatura-tarja'));
     if (atual?.tem_foto && !origem.modelo && !origem.personagem) {
@@ -138,7 +138,7 @@ async function abrirNaMesa(mesa, id, controle, origem) {
     const chave = contexto(mesa);
     const autorizada = () => {
         const atual = cartaDisponivel(mesa, id, origem);
-        return contexto(mesa) === chave && atual && chaveCarta(id,atual) === chaveCarta(id,carta)
+        return contexto(mesa) === chave && (!origem.preparar || controle.isConnected) && atual && chaveCarta(id,atual) === chaveCarta(id,carta)
             && (!origem.modelo || JSON.stringify(atual) === JSON.stringify(carta));
     };
     fecharCartaDeJogo(mesa);
@@ -153,13 +153,28 @@ async function abrirNaMesa(mesa, id, controle, origem) {
     mapa.href = '#rpg9-mapa-cena';
     painel.append(grupo('rpg9-linha', titulo, fechar), grupo('rpg9-acoes', ...(mesa.cena.ativo ? [mapa] : []), chat));
     painel.addEventListener('keydown', evento => {
-        if (evento.key === 'Escape') fecharCartaDeJogo(mesa, true);
+        if (evento.key === 'Escape') {
+            evento.preventDefault();
+            fecharCartaDeJogo(mesa, true);
+        }
     });
+    const resumo = no('small', controle.getAttribute('aria-description'));
+    let preparar;
+    if (origem.preparar) {
+        preparar = botao('Preparar', () => {
+            if (!autorizada() || origem.preparar.disabled) return;
+            fecharCartaDeJogo(mesa);
+            origem.preparar.click();
+        });
+        preparar.disabled = origem.preparar.disabled;
+        painel.append(grupo('rpg9-linha', resumo, preparar));
+    }
+    painel.tabIndex = 0;
     const status = no('p', 'Carregando carta…');
     status.setAttribute('role', 'status');
     painel.append(status);
     mesa.raiz.append(painel);
-    const consulta = mesa.consultaCartaJogo = { painel, controle, autorizada };
+    const consulta = mesa.consultaCartaJogo = { painel, controle, autorizada, resumo, preparar };
     titulo.focus({ preventScroll: true });
     try {
         const dados = origem.montar ? carta : await dadosDaCarta(mesa, id, carta);

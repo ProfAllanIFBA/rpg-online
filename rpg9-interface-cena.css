@@ -219,29 +219,187 @@ body.cena-jogo #campanhaMesa #rpg9 .rpg9-conteudo, .cena-jogo #rpg9 .rpg9-cena {
     overflow: auto;
     margin: 0;
 }
-.cena-jogo #rpg9 .rpg9-combate > .rpg9-acoes:first-child:not(:has(+ :not([hidden]):not(.rpg9-trilho))) { grid-column: 1/-1; }
+.cena-jogo #rpg9 .rpg9-combate > .rpg9-acoes:first-child:not(:has(+ :not([hidden]):not(.mao-faixa))) { grid-column: 1/-1; }
 .cena-jogo #rpg9 .rpg9-combate select { min-width: 8rem; padding: 4px; font-size: .9rem; min-height: 32px; }
 .cena-jogo #rpg9 .rpg9-combate [role=status] { font-size: .88rem; white-space: nowrap; }
 .cena-jogo #rpg9 .rpg9-pendencias-barra { margin: 0; max-width: 18rem; }
 .cena-jogo #rpg9 .rpg9-pendencias-barra[open] { grid-column: 1/-1; max-width: none; }
 .cena-jogo #rpg9 .rpg9-pendencias-barra summary { font-size: .86rem; }
-.cena-jogo #rpg9 .rpg9-trilho { grid-column: 1/-1; gap: 6px; padding: 0; min-width: 0; }
-.cena-jogo #rpg9 .rpg9-atalho {
-    flex-basis: min(calc(var(--atalho-largura) - 3.125rem), 94%);
-    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-    padding: 4px;
-    gap: 5px;
+/* A faixa e as cartas permanentes têm rolagem própria. O mapa mantém o restante da altura. */
+.cena-jogo #rpg9 .rpg9-combate > .rpg9-acoes { scrollbar-width: thin; }
+.cena-jogo #rpg9 .rpg9-combate select { flex: 1 0 9rem; max-width: 16rem; }
+.cena-jogo #rpg9 .rpg9-combate [role=status] { color: var(--mesa-destaque); }
+.mao-reservas, .mao-condicoes { flex: none; white-space: pre; font-size: .8rem; }
+.mao-condicoes { color: var(--mesa-erro); }
+.mao-condicoes:empty { display: none; }
+.mao-faixa {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: min(17%, 10rem) minmax(0,1fr);
+    gap: 6px;
+    --altura-mao: 8.4rem;
 }
-.cena-jogo #rpg9 .rpg9-atalho .rpg9-pilha { gap: 3px; }
-.cena-jogo #rpg9 .rpg9-atalho button { min-height: 30px; font-size: .82rem; padding: 3px; }
+.mao-vinculos {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: var(--altura-mao);
+    overflow: auto;
+    align-self: center;
+    scrollbar-width: thin;
+}
+.cena-jogo #rpg9 .mao-vinculos button.rpg9-miniatura-carta {
+    min-height: 40px;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    gap: 0;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    background: var(--carta-cor);
+    border: 1px solid #ffffff47;
+    color: white;
+}
+.mao-vinculos .rpg9-miniatura-arte { display: none; }
+.mao-vinculos strong {
+    grid-row: 2;
+    padding: 1px 6px 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .83rem;
+}
+.mao-vinculos .rpg9-miniatura-tarja {
+    padding: 3px 6px 0;
+    font-size: .69rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #f4dba0;
+}
+.cena-jogo #rpg9 .rpg9-trilho {
+    min-width: 0;
+    padding: 5px 6px;
+    gap: 8px;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: none;
+    scrollbar-width: thin;
+}
+.cena-jogo #rpg9 .rpg9-trilho .rpg9-atalho {
+    flex: 1 0 8.2rem;
+    max-width: 10.5rem;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) 31px;
+    align-items: stretch;
+    height: var(--altura-mao);
+    padding: 0;
+    border: 0;
+    gap: 2px;
+    border-radius: 6px;
+}
 .cena-jogo #rpg9 .rpg9-atalho button.rpg9-miniatura-carta {
-    min-height: calc(var(--miniatura-altura) * .64);
-    grid-template-rows: auto minmax(1rem, 1fr) auto;
-    height: 100%;
+    min-height: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    grid-template-rows: auto minmax(1rem,1fr) auto auto;
+    grid-template-columns: minmax(0,1fr);
+    text-align: center;
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid #cbbda6;
+    background: #faf6eb;
+    transition: transform .13s ease;
+    transform-origin: center;
 }
-.cena-jogo .rpg9-atalho .rpg9-miniatura-arte img { height: calc(var(--miniatura-arte) * .6); }
-.cena-jogo #rpg9 .rpg9-atalho small { font-size: .78rem; }
-.cena-jogo.cena-ampliada #rpg9 .rpg9-combate { display: none; }
+.cena-jogo #rpg9 .rpg9-atalho .rpg9-miniatura-carta:is(:hover,:focus-visible) {
+    transform: scale(1.065);
+    z-index: 2;
+    box-shadow: 0 0 0 2px var(--mesa-destaque);
+}
+.mao-tipo, .mao-faixa .rpg9-atalho .rpg9-miniatura-tarja {
+    color: white;
+    background: var(--carta-cor);
+    padding: 3px 2px;
+    line-height: 1.1;
+    font-size: .74rem;
+}
+.mao-faixa .rpg9-atalho .rpg9-miniatura-tarja { font-weight: bold; }
+.mao-faixa .rpg9-atalho strong {
+    grid-row: 3;
+    padding: 2px 3px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+.mao-faixa .rpg9-miniatura-arte {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(ellipse, #fff8, transparent 80%), var(--carta-tom);
+    color: var(--carta-cor);
+}
+.mao-faixa .rpg9-miniatura-arte img { position: absolute; inset: 0; height: 100%; }
+.mao-faixa .rpg9-miniatura-arte:has(img[hidden])::before {
+    content: "◆";
+    font-size: 1.25rem;
+    line-height: 1;
+}
+.mao-faixa [data-tipo="Magia"] .rpg9-miniatura-arte:has(img[hidden])::before { content: "✦"; }
+.mao-faixa [data-tipo="Arma"] .rpg9-miniatura-arte:has(img[hidden])::before { content: "⚔︎"; }
+.mao-faixa [data-tipo="Técnica"] .rpg9-miniatura-arte:has(img[hidden])::before { content: "✥"; }
+.cena-jogo #rpg9 .rpg9-atalho button.rpg9-secundario {
+    font-size: .8rem;
+    padding: 0 3px;
+    line-height: 1.1;
+    min-height: 0;
+    border-color: var(--mesa-destaque);
+    color: var(--mesa-destaque);
+    overflow: hidden;
+}
+.cena-jogo #rpg9 .rpg9-atalho button.rpg9-secundario:enabled:is(:hover,:focus-visible) {
+    color: var(--mesa-botao-texto);
+    background: var(--mesa-botao);
+}
+.cena-jogo #rpg9 .rpg9-atalho button.rpg9-secundario:disabled {
+    opacity: 1;
+    color: var(--mesa-erro);
+    border-color: var(--mesa-borda);
+    background: var(--mesa-bloco);
+}
+.cena-jogo #rpg9 [data-estado="recarga"] button.rpg9-secundario:disabled { color: var(--mesa-suave); }
+.cena-jogo #rpg9 .rpg9-atalho:not([data-estado="pronta"]) .rpg9-miniatura-carta { filter: saturate(.35); }
+.cena-jogo:not(.cena-ampliada) #rpg9 .mao-recolher,
+.cena-jogo.cena-ampliada #rpg9 .rpg9-combate:not(.mao-ampliada) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    .cena-jogo #rpg9 .rpg9-atalho button.rpg9-miniatura-carta { transition: none; }
+}
+
+/* Em tela, a carta cresce com as regras. Só a consulta rola. */
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta {
+    max-height: calc(100dvh - 2rem);
+    grid-template-columns: minmax(0,1fr);
+    grid-auto-rows: max-content;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta > .rpg9-linha:first-child {
+    position: sticky;
+    top: -.85rem;
+    background: var(--mesa-painel);
+    z-index: 1;
+    padding-block: .4rem;
+}
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta h2 { flex: 1; min-width: 0; max-height: 18dvh; overflow: auto; }
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta .rpg9-carta-visual {
+    overflow: visible;
+    min-width: 0;
+    flex: none;
+}
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta .rpg9-carta-visual-interior > * { flex-shrink: 0; }
+.mesa-rpg9 #rpg9 .rpg9-consulta-carta .rpg9-carta-visual-regras { flex-basis: auto; }
+
 
 /* Janelas de apoio em cima da mesma superfície. Não recriar o tabuleiro. */
 .cena-jogo #rpg9 :is(.cena-painel,.rpg9-direcao,.rpg9-ficha-visual),
@@ -352,7 +510,12 @@ body.cena-jogo #campanhaMesa #rpg9 .rpg9-conteudo, .cena-jogo #rpg9 .rpg9-cena {
         max-width: 46%; white-space: normal; max-height: 44px; font-size: .8rem; line-height: 1.2;
     }
     .cena-jogo #rpg9 .cena-topo > button { flex: 1 1 auto; }
-    .cena-jogo #rpg9 .rpg9-combate .rpg9-acoes button, .cena-jogo #rpg9 .rpg9-combate .rpg9-atalho button { min-height: 44px; }
+    .cena-jogo #rpg9 .rpg9-combate .rpg9-acoes button, .cena-jogo #rpg9 .mao-vinculos button.rpg9-miniatura-carta { min-height: 44px; }
+    .mao-faixa { grid-template-columns: 5.4rem minmax(0,1fr); --altura-mao: 9.1rem; }
+    .mao-vinculos .rpg9-miniatura-tarja { font-size: .63rem; letter-spacing: 0; }
+    .cena-jogo #rpg9 .rpg9-trilho .rpg9-atalho { grid-template-rows: minmax(0,1fr) 44px; flex: 0 0 7.6rem; }
+    .cena-jogo #rpg9 .rpg9-combate select { flex-basis: 7rem; min-width: 7rem; }
+    .cena-jogo #rpg9 .rpg9-combate .mao-reservas { font-size: .74rem; }
     .cena-jogo #rpg9 .rpg9-cena-navegacao { flex-wrap: wrap; justify-content: center; }
     .cena-jogo #rpg9 .rpg9-cena-navegacao button { padding-inline: 6px; }
     .cena-jogo #rpg9 .rpg9-cena-navegacao .cena-marca { flex-basis: 100%; }

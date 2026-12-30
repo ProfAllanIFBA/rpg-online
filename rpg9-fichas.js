@@ -20,7 +20,7 @@ import { fotoDaFicha } from './rpg9-midia.js?v=3';
 import { editorDeAjustes, efeitosNaFicha, textoComEfeitos } from './rpg9-efeitos.js?v=14';
 
 import { abrirArvore } from './rpg9-arvores.js?v=3';
-import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=27';
+import { catalogoEstrutural, estruturasDaFicha, seletoresEstruturais } from './rpg9-estruturas.js?v=28';
 
 import { condicoesNaFicha, motivoRestricao } from './rpg9-condicoes.js?v=7';
 

@@ -8,7 +8,7 @@ import { botao, campo, entrada, grupo, no, seletor } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 import { ajustesComSinal, custoDaCarta, detalhesComSimbolos } from './rpg9-simbolos.js?v=6';
 import { testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=18';
-import { lembrarAcao } from './rpg9-combate.js?v=21';
+import { lembrarAcao } from './rpg9-combate.js?v=22';
 import { disponibilidade } from './rpg9-disponibilidade.js?v=18';
 
 
@@ -130,6 +130,22 @@ export function habilidade(mesa, ficha, h, regrasDaCarta, emJogo, config) {
     return bloco;
 }
 
+function regrasDoModelo(mesa, modelo) {
+    const modificador = ajustesComSinal(modelo.efeito_equipado);
+    return [no('p', modelo.texto, 'rpg9-texto'),
+        ...(modificador ? [no('small', modificador + ' enquanto vinculada · 0 PA')] : []),
+        ...resumoAfinidades(modelo.uso?.afinidades).map(linha => no('small', linha)),
+        ...resumoGatilhos(modelo.uso, mesa.estado).map(linha => no('small', linha))];
+}
+
+export function miniaturaModelo(mesa, ficha, m, rotulo) {
+    return mesa.sistema.miniaturaCarta(mesa, m, { ficha: ficha.id, modelo: true, tipo: rotulo,
+        montar: modelo => mesa.sistema.visualDaCarta({ ...modelo, tipo: rotulo }, mesa.estado, {
+            regras: [...regrasDoModelo(mesa, modelo), ...modelo.habilidades.map(h => mesa.sistema.visualDaCarta(h, mesa.estado))]
+        })
+    });
+}
+
 export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
     const painel = grupo('rpg9-pilha', no('h3', 'Cartas estruturais'));
     const extras = (mesa.estado.estruturas ?? []).filter(m => ficha.modelos_adquiridos?.includes(m.id));
@@ -138,19 +154,8 @@ export function estruturasDaFicha(mesa, ficha, regrasDaCarta, emJogo = false) {
         ...extras.map(m => ['Habilidade desbloqueada', m])];
     for (const [rotulo, m] of blocos) {
         if (!m) { painel.append(no('small', rotulo + ' · sem vínculo')); continue; }
-        const regras = modelo => {
-            const modificador = ajustesComSinal(modelo.efeito_equipado);
-            return [no('p', modelo.texto, 'rpg9-texto'),
-                ...(modificador ? [no('small', modificador + ' enquanto vinculada · 0 PA')] : []),
-                ...resumoAfinidades(modelo.uso?.afinidades).map(linha => no('small', linha)),
-                ...resumoGatilhos(modelo.uso, mesa.estado).map(linha => no('small', linha))];
-        };
-        const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), ...regras(m));
-        if (emJogo) bloco.prepend(mesa.sistema.miniaturaCarta(mesa, m, { ficha: ficha.id, modelo: true, tipo: rotulo,
-            montar: modelo => mesa.sistema.visualDaCarta({ ...modelo, tipo: rotulo }, mesa.estado, {
-                regras: [...regras(modelo), ...modelo.habilidades.map(h => mesa.sistema.visualDaCarta(h, mesa.estado))]
-            })
-        }));
+        const bloco = grupo('rpg9-bloco', no('h4', rotulo + ' · ' + m.nome), ...regrasDoModelo(mesa, m));
+        if (emJogo) bloco.prepend(miniaturaModelo(mesa, ficha, m, rotulo));
         for (const h of m.habilidades) bloco.append(ficha.tipo==='modelo'?mesa.sistema.visualDaCarta(h,mesa.estado):habilidade(mesa, ficha, h, regrasDaCarta, emJogo));
         bloco.append(botao('Imprimir regras / PDF',b=>mesa.executar(b,()=>imprimirEstrutura(mesa,m))));
         painel.append(bloco);

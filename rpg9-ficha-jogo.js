@@ -1,17 +1,17 @@
 import { imprimirFicha } from './rpg9-bestiario.js?v=2';
 import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
 import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=3';
+import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=4';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { seloFase } from './rpg9-chefes.js?v=3';
 import { atributos, botao, grupo, no, paPorTurno, reservas, saldoPa, textoVazio } from './rpg9-ui.js?v=8';
 import { mostrarAvatar } from './rpg9-midia.js?v=3';
-import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=55';
+import { editarFicha, regrasDaCarta, visualDaCarta } from './rpg9-fichas.js?v=56';
 import { habilidades } from './rpg9-disponibilidade.js?v=18';
-import { habilidade, estruturasDaFicha } from './rpg9-estruturas.js?v=27';
-import { acoesDaFicha } from './rpg9-jogadas.js?v=53';
+import { habilidade, miniaturaModelo, estruturasDaFicha } from './rpg9-estruturas.js?v=28';
+import { acoesDaFicha } from './rpg9-jogadas.js?v=54';
 import { abrirEfeito, efeitosNaFicha, ajudaNaCondicao, nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha } from './rpg9-condicoes.js?v=7';
 import { situacaoFicha } from './rpg9-aventura.js?v=28';
@@ -159,6 +159,25 @@ function condicaoAtual(mesa, id, ficha, voltar) {
     return painel;
 }
 
+function miniaturaPersonagem(mesa, ficha) {
+    const { id } = ficha;
+    return mesa.sistema.miniaturaCarta(mesa, ficha, {
+        personagem: id, tipo: 'Personagem',
+        montar: atual => visualDaCarta({ nome: atual.nome, tipo: 'Personagem' }, mesa.estado, {
+            formato: 'personagem', regras: [resumo(mesa, atual)]
+        })
+    });
+}
+
+export function cartasPermanentes(mesa, ficha) {
+    const cartas = [miniaturaPersonagem(mesa, ficha)];
+    for (const [id, tipo] of [[ficha.raca_id, 'Raça'], [ficha.arquetipo_id, 'Arquétipo']]) {
+        const modelo = id && mesa.estado.estruturas?.find(m => m.id === id);
+        if (modelo) cartas.push(miniaturaModelo(mesa, ficha, modelo, tipo));
+    }
+    return cartas;
+}
+
 export function fecharFichaDeJogo(mesa) {
     const painel = mesa.fichaJogo;
     if (!painel) return;
@@ -174,7 +193,8 @@ export function abrirFichaDeJogo(mesa, id, secao = 'personagem', preparo) {
     if (!ficha && (!pino || !mesa.estado.consultas?.[id])) return;
     if (mesa.dialogo.open) mesa.dialogo.close();
     if (!ficha && !['cartas', 'condicoes'].includes(secao)) secao = 'condicoes';
-    if (ficha?.na_cena) mesa.sistema.atualizarBarra(mesa, id);
+    if (ficha?.na_cena && ['acoes', 'preparo'].includes(secao)) mesa.sistema.atualizarBarra(mesa, id);
+    mesa.interfaceCena?.retomarFicha();
     if (secao === 'preparo' && !preparo?.length) secao = 'acoes';
     const mesma = !preparo && mesa.consultaFichaJogo?.id === id && mesa.consultaFichaJogo.cena === mesa.cenaId;
     if (!mesma) mesa.consultaFichaJogo = { id, cena: mesa.cenaId };
@@ -220,6 +240,8 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     consulta.assinatura = assinatura;
     consulta.contexto = JSON.stringify(contexto);
     const rascunho = mesmosControles && !concluiu ? lerRascunho(consulta.body) : null;
+    const ordem = rascunho && consulta.body.querySelector('form')?.lerOrdem?.();
+    const rolagem = rascunho && painel.scrollTop;
     const voltar = () => abrirFichaDeJogo(mesa, id, secao);
     const titulo = no('h2', nome);
     titulo.id = 'rpg9-ficha-visual-titulo';
@@ -261,12 +283,7 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     const corpo = grupo('rpg9-pilha');
     corpo.dataset.secao = secao;
     consulta.body = corpo;
-    if (secao === 'personagem') corpo.append(mesa.sistema.miniaturaCarta(mesa, ficha, {
-        personagem: id, tipo: 'Personagem',
-        montar: atual => visualDaCarta({ nome: atual.nome, tipo: 'Personagem' }, e, {
-            formato: 'personagem', regras: [resumo(mesa, atual)]
-        })
-    }), resumo(mesa, ficha),
+    if (secao === 'personagem') corpo.append(miniaturaPersonagem(mesa, ficha), resumo(mesa, ficha),
         estruturasDaFicha(mesa, ficha, h => regrasDaCarta(h, e), true));
     if (secao === 'preparo') {
         const config = consulta.preparo;
@@ -299,6 +316,8 @@ export function atualizarFichaDeJogo(mesa, concluiu = false) {
     painel.replaceChildren(cabecalho, nav, atalhos, corpo);
     painel.hidden = false;
     restaurarRascunho(corpo, rascunho);
+    if (ordem) corpo.querySelector('form')?.restaurarOrdem?.(ordem);
+    if (rascunho) painel.scrollTop = rolagem;
     mesa.cena.atualizarAlvosPreparados();
     if (focoDentro && !painel.contains(document.activeElement)) titulo.focus({ preventScroll: true });
 }
@@ -353,7 +372,9 @@ function pendenciasDoAvatar(mesa, id) {
 export function respostasDaBarra(mesa, id) {
     const lista = grupo('rpg9-acoes');
     for (const { p, rotulo } of pendenciasDoAvatar(mesa, id)) {
-        lista.append(botao('Responder · ' + rotulo, () => abrirResposta(mesa, id, p.id)));
+        const responder = botao('Responder · ' + rotulo, () => abrirResposta(mesa, id, p.id));
+        responder.dataset.pendencia = p.id;
+        lista.append(responder);
     }
     lista.hidden = !lista.childElementCount;
     if (lista.childElementCount < 2) return lista;
