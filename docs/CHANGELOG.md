@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 30/12/2026 — U08 · Improvisação, intervenção e correção rápida
+
+- A proposta recebe sugestões do mapa e do objeto. O mestre pode solicitar teste dirigido ao jogador, arbitrar sem repetir a rolagem e conferir os desfechos antes de autorizar. Atalhos de intervenção, ajustes de uma unidade e reposicionamento pelo painel da ficha.
+- A migração `20261230225551` liga novas mensagens de resultado aos respectivos grupos auditados e permite corrigir o alvo de uma restrição simples. A prévia é revalidada na confirmação. O vínculo mantém o tempo restante. Continuam disponíveis compensação, encerramento, arbitragem e reversão de reserva elegível.
+- [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/c1f74044771820fe54d5828374f2f235ad01f94c) conferida em 19 arquivos do Pages. [Roteiro, comparação com a U01 e limites](u08/README.md). Passaram 27 verificações simuladas por tamanho de tela e o ensaio SQL da barricada com reversão. Validação humana e reconexão autenticada pendentes.
+
 ## 30/12/2026 — U07 · Condução de aventuras preparadas pelo mestre
 
 - Direção recolhível com elenco da cena, controle de NPCs, pendências, diálogo pelo avatar, publicação de narração com autoria real e prévias de eventos, encontros, revelações, missão e tempo. Navegação distingue consultar, visualizar, liberar e transferir participantes. Preparação e administração continuam acessíveis.

@@ -1177,6 +1177,16 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
 
+### 30/12/2026 — U08 · Improvisação, intervenção e correção rápida · Em validação
+
+**Onde usar** — Na Cena, use **Ações → Improvisar ação**, o menu do avatar, um objeto ou **Improvisar reação** na pendência. O mestre encontra a proposta em **Direção → Pendências**. Pode solicitar um teste ao jogador e arbitrar pelo resultado, sem nova rolagem. A prévia resume executor, alvos, custos e desfechos. **Intervenção rápida** oferece ajustes incrementais, posicionamento e acesso à origem das condições. **Rever** no resultado do chat conduz às operações vinculadas.
+
+**Piloto** — [Bloquear a porta com uma mesa](u08/README.md). O ensaio no Pátio de treino passou por proposta sem carta, rolagem do jogador, execução em Máximo, condição em alvo errado, rejeição de prévia desatualizada, transferência sem renovar duração e confirmação idempotente. O histórico conserva autoria, motivo e referência. A correção de alvo de condição limita-se a uma restrição simples elegível. Mensagens anteriores à vinculação podem exigir consulta manual.
+
+**Verificação** — [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/c1f74044771820fe54d5828374f2f235ad01f94c) conferida em 19 arquivos do Pages. [Interface simulada](../tests/rpg9_u08.html) com 27 verificações em cada janela de 1366 × 768, 1920 × 1080 e 390 × 844, inclusive no Pages. Regressões de 43–45, 49-B e U02–U07 no navegador. Migração `20261230225551` aplicada. [SQL no Laboratório](../supabase/tests/rpg9_u08.sql) com reversão, regressões de 43–45 e U04, vínculo de dano ao chat e concorrência da 44 em duas conexões com sobreposição.
+
+**Pendências** — Partida autenticada com mestre e convidado, reconexão real, transferência simultânea da mesma condição, celular físico, partida híbrida e avaliação do proprietário. A falha de rede com recuperação foi simulada no navegador. Não houve aprovação do proprietário.
+
 ### 30/12/2026 — U07 · Condução de aventuras preparadas pelo mestre · Em validação
 
 **Onde usar** — Na Cena, abra **Direção**. Use **Elenco** ou o menu do avatar para consultar, conversar ou agir como NPC. **Narrar**, **Encontros** e **Eventos** abrem prévias. **Pendências**, **Turnos**, **Diálogos**, **Missões**, **Segredos**, **Navegação** e **Automação** reaproveitam as operações da mesa. A edição completa permanece acessível.
@@ -1268,7 +1278,7 @@ As duas conexões SQL acessaram o objeto sequencialmente. Faltam simultaneidade 
 | U05 | Objetos visuais e exploração imersiva | Em validação | [Depósito da fortaleza, editor e testes](u05/README.md). Validação humana pendente. |
 | U06 | [Atividades do jogador pela Cena](u06/README.md) | Em validação | Estalagem preparada. Publicação, projeções e operações reversíveis conferidas. Concorrência e validação humana pendentes. |
 | U07 | [Condução de aventuras preparadas pelo mestre](u07/README.md) | Em validação | Duas cenas preparadas no Laboratório. Publicação e ensaios técnicos conferidos. Partida conectada e aprovação pendentes. |
-| U08 | Improvisação, intervenção e correção rápida | Planejada | Arbitragem contextual e histórico, sem duplicação ou cobrança indevida. |
+| U08 | [Improvisação, intervenção e correção rápida](u08/README.md) | Em validação | Publicada e conferida. Barricada e correção no Laboratório com reversão. Partida autenticada e aprovação pendentes. |
 | U09 | Refinamento visual e adaptação às telas | Planejada | Desktop prioritário; celular com painéis alternáveis e ações essenciais acessíveis. |
 | U10 | Partida experimental e validação integrada | Planejada | Comparar com U01, aventura de referência e percursos verificados para Etapa 50. |
 | 50 | Documentação enciclopédica e referência para IAs | Planejada | Após U10.  Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. GPT-6.3 Astra Extra High. |
