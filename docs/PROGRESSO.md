@@ -1167,6 +1167,16 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — leituras autenticadas no Supabase em transações revertidas, interface local e envio de uso interceptado. Sem alteração de dados ou regras. Partida conectada, teste de cobrança real, aparelho físico e avaliação do proprietário continuam pendentes. Sem aprovação registrada.
 
+### 30/12/2026 — U04 · Ações e reações diretamente no mapa · Em validação
+
+**Onde usar** — Na Cena, com o executor ativo, use **Preparar → avatar → Confirmar**. O título abre a carta. O seletor troca o alvo e Esc ou **Cancelar** desfaz o preparo. **Opções** leva aos ajustes e à revisão completa. A fila identifica a origem da defesa, resistência ou teste. **Tentar escapar** e **Ajudar** ficam junto da mão quando há condições pertinentes. Resposta aberta, improvisação, teste manual, dado avulso e arbitragem mantêm as permissões da mesa.
+
+**Medições** — No Pátio, 3 cliques ou toques para o golpe e a ajuda, 2 para tentar escapar. A primeira esquiva levou 2 no computador e 3 no celular emulado. A resistência inserida na interface levou 1 e 2. Sem rolagem da página ou abertura da ficha nesses percursos. [Comparações U01–U04, capturas, condições de medição e roteiro](u04/README.md).
+
+**Verificação técnica** — [Código publicado](https://github.com/ProfAllanIFBA/rpg-online/commit/686f809fc33ca65bb33b9ecf9a22df4009dee3b4). GitHub Pages conferido byte a byte nos 34 arquivos deste incremento. Ensaio U04 com 26 verificações por janela, além de regressões HTML e Node. Projeções do mestre e de dois convidados. Pedidos do navegador interceptados. No Supabase real, [transação revertida](../supabase/tests/rpg9_u04.sql) com espada, defesa do convidado, dano, resistência independente, decisão do mestre, escape, ajuda e reenvios. Também passaram 23 regressões SQL. Sem migração. O Pátio manteve nove pinos, turno 3 e quatro ações pendentes.
+
+**Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -1226,7 +1236,7 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 | U01 | [Diagnóstico da experiência atual](DIAGNOSTICO_U01.md) | Em validação | Linha de base, capturas e [roteiro pessoal](u01/ROTEIRO.md). Observação humana e validação conectada pendentes. |
 | U02 | [Reorganização visual da Cena](u02/README.md) | Em validação | Publicada e conferida no Pages. [Comparação com a U01](u02/medidas.csv). Validação conectada e humana pendente. |
 | U03 | [Avatar e mão de cartas interativa](u03/README.md) | Em validação | Publicada e conferida no Pages. Automação executada. Partida conectada e validação humana pendentes. |
-| U04 | Ações e reações diretamente no mapa | Planejada | Seleção de carta/alvo, confirmação, defesa, resistência, ajuda e ações livres. |
+| U04 | [Ações e reações diretamente no mapa](u04/README.md) | Em validação | Publicada e conferida no Pages. Testes de interface e SQL com reversão executados. Concorrência entre sessões e validação humana pendentes. |
 | U05 | Objetos visuais e exploração imersiva | Planejada | Imagens e regiões interativas discretas, com sigilo, alinhamento e acesso do mestre. |
 | U06 | Atividades do jogador pela Cena | Planejada | Mochila, comércio, diálogo, missões, oficina, progressão e demais ações pertinentes. |
 | U07 | Condução de aventuras preparadas pelo mestre | Planejada | Direção contextual, NPCs, eventos, revelações, recompensas, tempo e transições. |

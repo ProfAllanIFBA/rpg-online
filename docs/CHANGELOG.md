@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 30/12/2026 — U04 · Ações e reações diretamente no mapa
+
+- **Preparar** abre uma faixa sobre a mão com executor, alvo, custos, efeito previsto, opções e confirmação. O mapa aceita troca de alvo, inclusive entre personagens controlados. A seleção por lista, a revisão completa, as áreas táticas e as técnicas combinadas permanecem disponíveis.
+- O aviso da Cena organiza defesas, testes e resistências por origem, com custos, bloqueios e respostas autorizadas. Incluídos atalhos para improvisação, escape e ajuda pelo avatar. A fila mantém a seleção válida durante a sincronização. Uma trava local protege pedidos da mesma origem em curso.
+- [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/686f809fc33ca65bb33b9ecf9a22df4009dee3b4) e [capturas, métricas e roteiro](u04/README.md). Conferidos os 34 arquivos no Pages. Testes automatizados em três resoluções e operações revertidas no Supabase real. Sem migração ou nova mecânica. Duas chamadas de defesa chegaram em sequência ao banco. Validação simultânea e humana pendente. Sem aprovação.
+
 ## 29/12/2026 — U03 · Avatar e mão de cartas interativa
 
 - Um clique no avatar controlado troca a mão na Cena, preservando a consulta de adversários e o executor durante o preparo. Personagem, raça e arquétipo têm área própria. Equipamentos, habilidades, ações básicas e cartas comuns usam os custos e bloqueios da barra existente.
