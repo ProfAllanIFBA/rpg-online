@@ -69,6 +69,9 @@ export function editorVisual(cena,item,nome,ambiente=null) {
     const vista=Boolean(ambiente),v=(vista?item.zona:item.visual)??{};
     const modo=seletor([['marcador',vista?'Convencional':'Marcador'],['regiao','Região na ilustração'],
         ...(!vista?[['imagem','Imagem própria']]:[])],v.modo??(item.zona?'regiao':'marcador'));
+    const atividade=seletor([['','Sem atalho'],['oficina','Oficina'],['acampamento','Acampamento'],
+        ['viagens','Mapa-múndi'],['diario','Diário'],['mundo','Acontecimentos'],['comercio','Comércio'],
+        ['recompensas','Recompensas após resolução']],v.atividade??'');
     const rotulo=seletor([['sempre','Permanente'],['consulta','Só na consulta'],['nenhum','Sem rótulo']],v.rotulo);
     const interno=entrada('text',v.interno,{maxLength:80});
     const descricao=entrada('textarea',v.descricao,{rows:2,maxLength:600});
@@ -127,7 +130,7 @@ export function editorVisual(cena,item,nome,ambiente=null) {
     const previa=grupo('rpg9-pilha',base,limites,no('small','Toque para posicionar. Arraste o centro para mover ou o canto para dimensionar. O desenho do fundo compartilhado continua visível mesmo sob um segredo.'),
         grupo('rpg9-grade',campo('Horizontal (%)',x),campo('Vertical (%)',y)),dimensoes,imagens);
     const painel=grupo('rpg9-pilha u05-editor',campo('Apresentação',modo),previa,
-        ...(!vista?[grupo('rpg9-grade',campo('Nome no mapa',rotulo),campo('Nota só do mestre',interno)),campo('Descrição pública',descricao)]:[]));
+        ...(!vista?[grupo('rpg9-grade',campo('Nome no mapa',rotulo),campo('Nota só do mestre',interno)),campo('Descrição pública',descricao),campo('Atividade na Cena',atividade,'Atalho público na consulta autorizada. Não executa a solução.')]:[]));
     const zona=()=>({x:valor(x),y:valor(y),largura:valor(w),altura:valor(h),ordem:ordem.valueAsNumber,
         forma:forma.value,destaque:destaque.firstChild.checked});
     function desenhar() {
@@ -184,7 +187,8 @@ export function editorVisual(cena,item,nome,ambiente=null) {
             visual.imagem=arquivos.imagem;
             if (arquivos.final) visual.final=arquivos.final;
         }
-        const padrao=modo.value==='marcador' && rotulo.value==='sempre' && !visual.descricao && !visual.interno;
+        if (atividade.value) visual.atividade=atividade.value;
+        const padrao=!visual.atividade && modo.value==='marcador' && rotulo.value==='sempre' && !visual.descricao && !visual.interno;
         return {x,y,visual:padrao?null:visual};
     }};
 }

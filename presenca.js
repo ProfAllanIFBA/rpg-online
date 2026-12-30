@@ -174,7 +174,10 @@ async function iniciarPresenca(nomeJogador) {
         .on(
             'broadcast',
             { event: 'rpg9_alterado' },
-            () => campanhaAtual?.atualizar()
+            () => {
+                campanhaAtual?.atualizar();
+                campanhaAtual?.atividades?.notificar('comercio');
+            }
         )
         .on(
             'broadcast',
@@ -189,7 +192,10 @@ async function iniciarPresenca(nomeJogador) {
         .on(
             'broadcast',
             { event: 'rpg9_diario_alterado' },
-            () => campanhaAtual?.diario?.atualizar()
+            () => {
+                campanhaAtual?.diario?.atualizar();
+                campanhaAtual?.atividades?.notificar('diario');
+            }
         )
         .on(
             'broadcast',
@@ -206,6 +212,8 @@ async function iniciarPresenca(nomeJogador) {
                 campanhaAtual?.cena.carregar(true);
                 campanhaAtual?.diario?.atualizar();
                 campanhaAtual?.mapaMundi?.atualizar();
+                campanhaAtual?.atividades?.notificar('diario');
+                campanhaAtual?.atividades?.notificar('comercio');
             
                 if (saindoDaMesa) return;
             

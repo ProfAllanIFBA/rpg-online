@@ -1,4 +1,4 @@
-import { editorVisual, imagensDaCena, posicionarZona } from "./rpg9-visuais.js?v=1";
+import { editorVisual, imagensDaCena, posicionarZona } from "./rpg9-visuais.js?v=2";
 import { podeImprovisar, proporImproviso } from "./rpg9-improvisacao.js?v=1";
 import { botao, campo, entrada, grupo, no, numero, seletor, seletorAtributo } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
@@ -190,6 +190,10 @@ function abrir(cena, o, descricao) {
         if (mestre && !cena.objetos.novo.disabled) painel.append(botao('Configurar objeto',()=>editar(cena,o)));
     }
     if (cena.segredos && !cena.segredos.painel.hidden) painel.append(grupo('rpg9-acoes',...cena.segredos.acoesDeBusca()));
+    if (mesa.atividades && !o.somente_consulta && o.visual?.atividade &&
+        (o.visual.atividade!=='recompensas'||o.resolvido)) {
+        painel.prepend(mesa.atividades.atalho(o.visual.atividade,()=>{if(pronto()) mesa.atividades.abrir(o.visual.atividade,{objeto:o.id});}));
+    }
     mesa.abrirDialogo(rotulo(o),painel);
     cena.objetos.consulta={painel,atualizar};
     atualizar();

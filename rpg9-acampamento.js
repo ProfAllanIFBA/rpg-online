@@ -61,7 +61,7 @@ function editar(mesa,cena,d,a,voltar) {
 function iniciar(mesa,cena,d,a,voltar) {
     const fichas=d.fichas.filter(f=>!f.ocupada);
     if(!fichas.length){mesa.informar('Nenhuma ficha disponível nesta cena.');return;}
-    const ficha=seletor(fichas.map(f=>[f.id,f.nome]),fichas[0].id);
+    const ficha=seletor(fichas.map(f=>[f.id,f.nome]),fichas.find(f=>f.id===mesa.atividades?.ficha?.id)?.id??fichas[0].id);
     const equip=seletor([],null);
     const reparo=a.tipo==='reparacao';
     function atualizar(){equip.replaceChildren(new Option('Selecione',''),...(fichas.find(f=>f.id===ficha.value)?.equipamentos??[]).map(x=>new Option(x.nome,x.id)));}

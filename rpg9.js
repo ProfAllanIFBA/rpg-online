@@ -1,10 +1,10 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=53';
+import { CenaRpg9 } from './rpg9-cena.js?v=54';
 import { InterfaceCena } from './rpg9-interface-cena.js?v=3';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=1';
-import { DiarioRpg9 } from './rpg9-diario.js?v=2';
+import { DiarioRpg9 } from './rpg9-diario.js?v=3';
 import { MapaMundiRpg9 } from './rpg9-mapa-mundi.js?v=3';
 
 const mostrarDiario = mesa => mesa.diario.abrir();
@@ -96,6 +96,7 @@ export class MesaCampanha {
         if (this.preferencias) cabecalho.append(this.preferencias.montar(this));
         this.raiz.hidden = false;
         if (estado.modo === 'rpg9' && document.body.classList.contains('mesa-rpg9')) {
+            if (sistema.Atividades) this.atividades = new sistema.Atividades(this);
             this.interfaceCena = new InterfaceCena(this, cabecalho, menu);
             this.aba = abas.findIndex(([, mostrar]) => mostrar === mostrarCena);
         }
@@ -240,6 +241,7 @@ export class MesaCampanha {
         this.sistema.atualizarCartaDeJogo?.(this);
         this.sistema.atualizarFichaDeJogo?.(this);
         this.cena.atualizarControles();
+        this.atividades?.sincronizar();
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-ficha]')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-acampamento]')?.dispatchEvent(new Event('mesa:estado'));
@@ -415,6 +417,7 @@ export class MesaCampanha {
         this.dialogo.classList.toggle('rpg9-dialogo-carta', Boolean(carta));
         this.dialogo.scrollTop = 0;
         if (!this.dialogo.open) this.dialogo.showModal();
+        this.atividades?.cabecalho(cabecalho, conteudo);
     }
 
     abrirFormulario(titulo, campos, rotulo, salvar) {
@@ -424,7 +427,7 @@ export class MesaCampanha {
         formulario.append(...campos, enviar);
         formulario.addEventListener('submit', async evento => {
             evento.preventDefault();
-            if (await this.executar(enviar, salvar)) this.dialogo.close();
+            if (await this.executar(enviar, salvar) && (!this.atividades || formulario.isConnected)) this.dialogo.close();
         });
         this.abrirDialogo(titulo, formulario);
         return { formulario, enviar, cabecalho: this.dialogo.querySelector('#rpg9-dialogo-titulo') };

@@ -81,7 +81,7 @@ function carregarMiniaturas(mesa, cache) {
 export function miniaturaCarta(mesa, carta, origem = {}) {
     const id = carta.carta_id ?? carta.id;
     const chave = contexto(mesa);
-    const abrir = botao(null, () => abrirNaMesa(mesa, id, abrir, origem), 'rpg9-miniatura-carta');
+    const abrir = botao(null, origem.abrir ?? (() => abrirNaMesa(mesa, id, abrir, origem)), 'rpg9-miniatura-carta');
     abrir.setAttribute('aria-label', 'Ampliar carta de ' + carta.nome);
     abrir.dataset.tipo = origem.tipo ?? carta.tipo ?? '';
     const foto = no('img');
@@ -116,7 +116,7 @@ export function atualizarCartaDeJogo(mesa) {
     if (mesa.consultaCartaJogo && !mesa.consultaCartaJogo.autorizada()) fecharCartaDeJogo(mesa);
 }
 
-async function dadosDaCarta(mesa, id, carta) {
+export async function dadosDaCarta(mesa, id, carta) {
     const cache = sessao(mesa);
     const chave = chaveCarta(id, carta);
     if (!cache.cartas.has(chave)) {

@@ -72,7 +72,11 @@ function montarBarra(mesa, painel) {
     const turno = botao('Encerrar turno', () => encerrar(mesa));
     const repetir = botao('Repetir ação', () => abrir('preparo', ultimaAcao(mesa, painel.dataset.ficha)));
     const recolher = botao('Ocultar mão', () => painel.classList.remove('mao-ampliada'), 'rpg9-secundario mao-recolher');
-    topo.append(escolher, saldo, reservas, condicoes, anterior, proxima, botao('Ficha', () => abrir('personagem')),
+    topo.append(escolher, ...(mesa.atividades ? [
+        botao('Mochila', () => mesa.atividades.abrir('mochila')),
+        botao('Diário', () => mesa.atividades.abrir('diario')),
+        botao('Aventura', () => mesa.atividades.abrir('aventura'))
+    ] : []), saldo, reservas, condicoes, anterior, proxima, botao('Ficha', () => abrir('personagem')),
         botao('Combinar cartas', () => abrir('acoes')), arvore, turno, repetir, recolher);
     const faixa = grupo('mao-faixa', permanentes, trilho);
     painel.append(topo, no('div'), faixa);

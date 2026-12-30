@@ -193,7 +193,7 @@ export class DiarioRpg9 {
                 corpo.append(lista);
             }
         }
-        if (this.mestre) {
+        if (this.mestre && acao) {
             const acoes = grupo('rpg9-acoes',
                 acao('Editar entrada', () => this.editar(e, Boolean(e.meta))),
                 acao(e.visivel ? 'Ocultar' : 'Revelar', () => this.salvar('visibilidade', e, { visivel: !e.visivel })));

@@ -14,6 +14,7 @@ export function resumoComercio(saldos) {
 async function alterar(mesa,acao,dados) {
     const r=await mesa.rpc('rpg9_alterar_comercio',{p_acao:acao,p_dados:dados});
     await mesa.atualizar();
+    if(acao==='mercador' && mesa.cena?.ativo) await mesa.cena.carregar(true);
     const texto={pendente:'Proposta enviada; aguarde o mestre.',concluida:'Transação concluída.',recusada:'Negociação recusada.',cancelada:'Negociação cancelada.'};
     mesa.informar(texto[r.estado]??'Configuração comercial salva.');
     return r;
@@ -26,12 +27,15 @@ function editarMoeda(mesa,m={}) {
 }
 function editarMercador(mesa,m={}) {
     const id=m.id??uuid(), nome=entrada('text',m.nome,{required:true,maxLength:80});
+    const npcs=mesa.estado.fichas.filter(f=>f.tipo==='npc');
+    const npc=seletor([['','Sem vínculo'], ...npcs.map(f=>[f.id,f.nome]),
+        ...(m.npc_id&&!npcs.some(f=>f.id===m.npc_id)?[[m.npc_id,'Manter vínculo existente']]:[])],m.npc_id??'');
     const condicoes=entrada('textarea',m.condicoes,{rows:3,maxLength:1000});
     const visivel=marcar('Disponibilizar aos jogadores','sim',m.visivel??false);
     const aprovar=marcar('Exigir aprovação do mestre em todas as transações','sim',m.aprovar??false);
     mesa.abrirFormulario(m.id?'Editar mercador':'Novo mercador',[
-        campo('Nome',nome),campo('Condições de negociação',condicoes,'Condições narrativas; exija aprovação para arbitragem.'),visivel,aprovar
-    ],'Salvar mercador',()=>alterar(mesa,'mercador',{id,nome:nome.value.trim(),condicoes:condicoes.value,visivel:checked(visivel),aprovar:checked(aprovar),revisao:m.revisao??0}));
+        campo('Nome',nome),campo('NPC no mapa',npc),campo('Condições de negociação',condicoes,'Condições narrativas; exija aprovação para arbitragem.'),visivel,aprovar
+    ],'Salvar mercador',()=>alterar(mesa,'mercador',{id,npc_id:npc.value||null,nome:nome.value.trim(),condicoes:condicoes.value,visivel:checked(visivel),aprovar:checked(aprovar),revisao:m.revisao??0}));
 }
 function editarProduto(mesa,d,m,p={}) {
     const cartas=d.catalogo.filter(c=>p.carta_id===c.id||!m.produtos.some(x=>x.carta_id===c.id));
@@ -56,7 +60,7 @@ function ajustar(mesa,d,f) {
         campo('Recurso',r),campo('Variação',qtd,'Positivo credita; negativo retira. O saldo não pode ficar negativo.'),campo('Justificativa',motivo)
     ],'Confirmar ajuste',()=>alterar(mesa,'ajuste',{id,ficha_id:f.id,moeda_id:r.value,delta:qtd.valueAsNumber,motivo:motivo.value}));
 }
-function negociar(mesa,m,p,f,tipo) {
+export function negociar(mesa,m,p,f,tipo,concluir) {
     const id=uuid(), base=p[tipo+'_efetiva']??p[tipo], oferta=marcar('Propor preço diferente (aprovação do mestre)','sim',false);
     const preco=inteiro(base), motivo=entrada('textarea','',{rows:3,maxLength:500});
     const detalhe=grupo('rpg9-pilha',campo('Preço proposto · '+p.moeda,preco),campo('Motivo da proposta',motivo));
@@ -68,10 +72,10 @@ function negociar(mesa,m,p,f,tipo) {
         no('small',tipo==='compra'?'A carta entra no Monte; nível mínimo '+p.nivel+' para Mão/equipamento/uso.':'Venda apenas de carta guardada, íntegra e livre de vínculos.'),
         ...(m.aprovar?[no('p','Todas as transações deste mercador precisam da aprovação do mestre.')]:[]),
         oferta,detalhe
-    ],'Confirmar',()=>alterar(mesa,checked(oferta)?'negociar':tipo==='compra'?'comprar':'vender',{
+    ],'Confirmar',async()=>{const r=await alterar(mesa,checked(oferta)?'negociar':tipo==='compra'?'comprar':'vender',{
         id,ficha_id:f.id,mercador_id:m.id,carta_id:p.carta_id,revisao:p.revisao,revisao_mercador:m.revisao,preco_cotado:base,
         ...(checked(oferta)?{tipo,preco:preco.valueAsNumber,motivo:motivo.value}:{})
-    }));
+    }); concluir?.(r); });
 }
 const status={pendente:'Aguardando aprovação',concluida:'Concluída',recusada:'Recusada',cancelada:'Cancelada'};
 function historico(mesa,painel,d,fichaId) {

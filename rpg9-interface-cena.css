@@ -672,3 +672,62 @@ body.cena-jogo #campanhaMesa #rpg9 .rpg9-conteudo, .cena-jogo #rpg9 .rpg9-cena {
 #rpg9 :is(.u05-zona,.u05-amostra) > img[hidden],
 #rpg9 .rpg9-cena-quadro button.u05-zona[hidden] { display:none; }
 #rpg9 .u05-zona .rpg9-feedback-selo { top:auto; bottom:100%; left:50%; }
+
+/* U06 · uma superfície de consulta, com o palco ainda visível. */
+.cena-jogo #rpg9 dialog.u06 {
+    width: min(46rem, calc(100vw - 22px));
+    max-height: min(90dvh, 54rem);
+    margin: auto max(12px, 3vw) auto auto;
+    padding: 0 16px 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-top: 74px;
+    overflow-wrap: anywhere;
+    background: linear-gradient(135deg,#29251d,#15181a 60%);
+    color: #f3ead7;
+    border: 1px solid #b69960;
+    box-shadow: 0 18px 68px #000b;
+}
+.cena-jogo #rpg9 dialog.u06::backdrop { background: #08070555; }
+.cena-jogo #rpg9 .u06 .rpg9-dialogo-cabecalho {
+    position: sticky; top: 0; z-index: 4;
+    display: flex; flex-wrap: nowrap; gap: 8px;
+    background: #211f1a; margin: 0 -16px 14px; padding: 10px 16px;
+    border-bottom: 1px solid #897047;
+}
+.cena-jogo #rpg9 .u06 h2 { font: bold 1.28rem Georgia,serif; flex: 1; margin: 0; color: #ffe4a6; }
+.cena-jogo #rpg9 .u06 :is(h2,h3,h4,p) { margin-block: 0; }
+.cena-jogo #rpg9 .u06 :is(button,input,select,summary) { min-height: 38px; max-width: 100%; }
+.cena-jogo #rpg9 .u06 :is(button,summary) { white-space: normal; cursor: pointer; }
+.cena-jogo #rpg9 .u06 :is(button,input,select,summary):focus-visible { outline: 3px solid #ffd77b; outline-offset: 2px; }
+.cena-jogo #rpg9 .u06 :is(.rpg9-bloco,.rpg9-pilha,.rpg9-acoes,.rpg9-campo) { min-width: 0; }
+.cena-jogo #rpg9 .u06 .rpg9-pilha { gap: 10px; }
+.cena-jogo #rpg9 .u06 :is(.u06-ouro,summary) { color: #f5ce82; }
+.cena-jogo #rpg9 .u06-grade { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(18rem,100%),1fr)); gap: 10px; }
+.cena-jogo #rpg9 .u06-peca:not([hidden]) {
+    display: grid; grid-template-columns: 74px minmax(0,1fr); gap: 12px;
+    align-items: center; border: 1px solid #63553c; border-radius: 9px;
+    background: #ffffff06; padding: 10px;
+}
+.cena-jogo #rpg9 .u06-peca:focus-within, .cena-jogo #rpg9 .u06-peca:hover { border-color: #d1aa60; }
+.cena-jogo #rpg9 .u06-peca .rpg9-miniatura-carta { width: 74px; height: 103px; font-size: 11px; }
+.cena-jogo #rpg9 .u06-peca .rpg9-link { text-align: left; padding: 0; font-size: 1rem; min-height: 28px; }
+.cena-jogo #rpg9 .u06-peca .rpg9-pilha { gap: 5px; }
+.cena-jogo #rpg9 .u06-slots { display: flex; flex-wrap: wrap; gap: 5px; }
+.cena-jogo #rpg9 .u06-slots small { padding: 6px 10px; background: #30403e; border-radius: 6px; color: #c8efde; }
+.cena-jogo #rpg9 .u06-detalhe { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 14px; align-items: start; }
+.cena-jogo #rpg9 .u06-detalhe .rpg9-carta-visual { max-width: 100%; }
+.cena-jogo #rpg9 .u06-falas .rpg9-texto { font: 1.2rem/1.5 Georgia,serif; color: #ffedc8; }
+.cena-jogo #rpg9 .u06 progress { width: 100%; accent-color: #e8bf66; height: .6rem; }
+@media (max-width: 670px) {
+    .cena-jogo #rpg9 dialog.u06 { margin: auto; padding-inline: 12px; }
+    .cena-jogo #rpg9 .u06 .rpg9-dialogo-cabecalho { margin-inline: -12px; padding-inline: 12px; }
+    .cena-jogo #rpg9 .u06 h2 { font-size: 1rem; }
+    .cena-jogo #rpg9 .u06 :is(button,summary) { min-height: 44px; }
+    .cena-jogo #rpg9 .u06-detalhe { grid-template-columns: minmax(0,1fr); }
+}
+.cena-jogo #rpg9 .u06-grade button img { width: 56px; vertical-align: middle; margin-right: 10px; border-radius: 5px; }
+.cena-jogo #rpg9 .u06-produto { align-items: center; padding: 18px; background: #ffffff08; }
+.cena-jogo #rpg9 .u06-produto img { width: 180px; max-width: 100%; border-radius: 8px; }
+.cena-jogo #rpg9 .u06-rastro { position: absolute; top: 8px; left: 8px; z-index: 3; max-width: 56%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.cena-jogo #rpg9 .u06-peca .rpg9-miniatura-arte:has(img[hidden])::before { content: '◆'; opacity: .55; }

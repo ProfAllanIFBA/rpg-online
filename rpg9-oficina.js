@@ -127,11 +127,11 @@ function iniciarTrabalho(mesa, receita, fichas) {
     }));
 }
 
-export function mostrarOficina(mesa) {
+export function mostrarOficina(mesa, executor) {
     const { mestre, oficina, pode_agir_cena: podeAgir } = mesa.estado;
     const receitas = oficina?.receitas ?? [];
     const trabalhos = oficina?.trabalhos ?? [];
-    const fichas = fichasDaOficina(mesa);
+    const fichas = fichasDaOficina(mesa).filter(f=>!executor || f.id===executor && (mestre || f.dono_id===mesa.estado.eu));
     const painel = grupo('rpg9-pilha');
     const topo = grupo('rpg9-linha', no('h3', 'Receitas'));
     if (mestre) topo.append(botao('Nova receita', () => editarReceita(mesa), 'rpg9-primario'));

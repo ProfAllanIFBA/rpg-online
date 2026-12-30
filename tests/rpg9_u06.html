@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U06 · Atividades da Cena</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css?v=6">
+<body class="mesa-rpg9 cena-jogo">
+<p id="resultado">Executando…</p><main id="rpg9"></main>
+<script type="module">
+import { Atividades } from '../rpg9-atividades.js?v=1';
+import { MesaCampanha } from '../rpg9.js?v=71';
+import { sistema } from '../rpg9-modo.js?v=82';
+import { DiarioRpg9 } from '../rpg9-diario.js?v=2';
+const resultado=document.querySelector('#resultado'), pedidos=[];
+let n=0;
+function verificar(condicao,nome) { if(!condicao) throw Error(nome); n++; }
+const esperar=()=>new Promise(r=>setTimeout(r,25));
+const f={id:'f',nome:'Lia',tipo:'jogador',dono_id:'eu',na_cena:true,formacao_confirmada:true,nivel:1,pa:2,
+    revisao:8,cartas:['a','b','c','d'],mao:['a','b','c','d'],monte:['e'],descarte:['z'],
+    estoque:{a:{quantidade:1,empunhada:true,vinculo_obrigatorio:'equipar'},b:{quantidade:0},c:{quantidade:1},d:{quantidade:1,empunhada:true},e:{quantidade:1}}};
+const cartas=['Anel','Chá','Elmo','Capuz','Vela','Cinzas'].map((nome,i)=>({
+    nome,id:'abcdez'[i],tipo:'Item',pa:1,revisao:1,uso:i===1?{consumo:1}:{empunhar:true}
+}));
+const p={nome:'Vela',carta_id:'e',ativo:true,moeda_ativa:true,moeda:'Coroa',moeda_id:'cor',quantidade:1,compra:1,venda:1,revisao:4,nivel:1};
+const loja={id:'l',nome:'Feira',visivel:true,produtos:[p],revisao:2};
+let falhar=false;
+const m=Object.assign(Object.create(MesaCampanha.prototype),{
+    sala:'s',cenaId:'c',sistema,raiz:document.querySelector('main'),aviso:document.createElement('p'),
+    dialogo:document.createElement('dialog'),barraCombate:{dataset:{ficha:'f'}},
+    estado:{modo:'rpg9',eu:'eu',mestre:false,fichas:[f],cartas,dado_livre:true,turno:1},
+    cena:{palco:document.createElement('div'),estado:{pinos:[{id:'n',nome:'Ivo'}],atividades:[{npc:'n',mercadores:[loja]}]}},
+    atualizar:async()=>{},async rpc(nome,dados){
+        if(nome==='rpg9_carta')return cartas.find(c=>c.id===dados.p_carta);
+        if(nome==='rpg9_comercio')return {mercadores:[loja],fichas:[{...f,saldos:[{id:'cor',nome:'Coroa',saldo:2,ativa:true}],vendaveis:['e']}]};
+        if(nome==='rpg9_diario')return {entradas:[{id:'i',titulo:'O aviso',meta:1,progresso:0,historico:[],recompensas:[]}]};
+        pedidos.push({nome,dados});
+        if(falhar)throw Error('Conexão interrompida');
+        await esperar();return {estado:'concluida'};
+    }
+});
+m.dialogo.className='rpg9-dialogo';
+m.raiz.append(m.cena.palco,m.dialogo);
+m.diario=new DiarioRpg9(m);
+const a=m.atividades=new Atividades(m);
+const buscar=nome=>[...m.dialogo.querySelectorAll('button')].find(b=>b.textContent===nome);
+const tocar=nome=>{const b=buscar(nome);if(!b)throw Error('Falta '+nome);b.click();};
+try{
+    a.abrir('mochila');
+    verificar(m.dialogo.open&&m.dialogo.querySelectorAll('.u06-peca').length===6,'mochila');
+    const filtro=m.dialogo.querySelector('input');
+    filtro.value='cha';filtro.dispatchEvent(new Event('input'));
+    verificar(m.dialogo.querySelectorAll('.u06-peca:not([hidden])').length===1,'busca sem acentos');
+    tocar('Chá');
+    verificar(!buscar('Usar · preparar')&&m.dialogo.innerText.includes('insuficientes'),'sem doses');
+    tocar('Voltar');
+    verificar(m.dialogo.querySelector('input').value==='cha','filtro preservado');
+    a.abrir('item',{id:'a'});verificar(!buscar('Desequipar')&&!buscar('Guardar no Monte'),'vínculo');
+    a.abrir('item',{id:'c'});
+    const troca=m.dialogo.querySelector('select');
+    verificar(troca.options.length===2&&pedidos.length===0,'consulta sem envio e troca sem maldição');
+    troca.value='d';const b=buscar('Equipar');b.click();b.click();await esperar();
+    verificar(pedidos.length===1&&pedidos[0].dados.p_dados.trocar_carta_id==='d','troca única');
+    m.dialogo.close();await esperar();
+    a.abrir('comercio',{npc:'n',loja:'l'});await esperar();
+    tocar('Ver mercadoria');tocar('Voltar');await esperar();
+    verificar(!!buscar('Vender · 1 Coroa')&&pedidos.length===1,'retorno ao mercador');
+    p.quantidade=0;a.notificar('comercio');await esperar();
+    verificar(m.dialogo.innerText.includes('Esgotado')&&!buscar('Comprar · 1 Coroa'),'estoque remoto');
+    p.quantidade=1;p.compra=2;p.revisao++;a.notificar('comercio');await esperar();
+    tocar('Comprar · 2 Coroa');falhar=true;tocar('Confirmar');await esperar();
+    verificar(m.dialogo.open&&m.dialogo.innerText.includes('Conexão interrompida'),'falha');
+    falhar=false;tocar('Confirmar');await esperar();await esperar();
+    verificar(pedidos[1].dados.p_dados.id===pedidos[2].dados.p_dados.id&&pedidos[2].dados.p_dados.preco_cotado===2,'reenvio idempotente');
+    tocar('Vender · 1 Coroa');tocar('Confirmar');await esperar();await esperar();
+    verificar(pedidos.at(-1).dados.p_acao==='vender','venda');
+    m.cena.estado.atividades=[];a.sincronizar(true);
+    verificar(!m.dialogo.open,'vínculo revogado');
+    a.abrir('diario');await esperar();tocar('Acompanhar no mapa');
+    verificar(!a.rastro.hidden&&!m.dialogo.open,'acompanhar');
+    a.abrir('mochila');f.dono_id='outro';a.sincronizar();
+    verificar(!m.dialogo.open&&a.rastro.hidden&&pedidos.length===4,'revogação');
+    resultado.textContent='OK · '+n+' verificações locais · pedidos interceptados';
+}catch(e){resultado.textContent='Falha · '+e.message;throw e;}
+</script></body></html>

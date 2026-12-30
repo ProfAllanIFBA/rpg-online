@@ -1,6 +1,6 @@
 import { abrirBestiario, imprimirFicha, salvarComoModelo, inserirModelo } from './rpg9-bestiario.js?v=2';
 import { abrirIdentificacao, rotuloIdentificacao } from './rpg9-identificacao.js?v=1';
-import { abrirComercio } from './rpg9-comercio.js?v=3';
+import { abrirComercio } from './rpg9-comercio.js?v=4';
 import { abrirReputacao } from './rpg9-reputacao.js?v=1';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { configurarInvocacao } from './rpg9-invocacoes.js?v=1';

@@ -153,7 +153,8 @@ export class CenaRpg9 {
             mesa.raiz.addEventListener('click', evento => {
                 if (!evento.target.closest('.rpg9-cena-pino')) this.seletorPinos.fechar();
                 if (this.menuAvatar.hidden || this.menuAvatar.contains(evento.target)
-                    || this.opcoesAvatar.contains(evento.target)) return;
+                    || this.opcoesAvatar.contains(evento.target)
+                    || (mesa.atividades && evento.target.closest('[data-pino]')?.dataset.pino===this.selecionado)) return;
                 this.fecharOpcoesAvatar();
             });
             this.menuAvatar.addEventListener('keydown', evento => {
@@ -507,6 +508,7 @@ export class CenaRpg9 {
         // escolha de alvo continuam independentes da mão do executor.
         if (!sistema.atualizarBarra || this.mesa.trocaPendente || consultaFichaJogo?.secao === 'preparo'
             || fichaJogo?.querySelector('select[data-rpg9-alvo-preparado="true"]:enabled')) return;
+        if (this.mesa.atividades?.interagir(id)) return;
         if (sistema.atualizarBarra(this.mesa, id)) {
             interfaceCena?.minimizarFicha();
             if (interfaceCena?.ampliada) this.mesa.barraCombate.classList.add('mao-ampliada');
@@ -549,7 +551,7 @@ export class CenaRpg9 {
         this.menuAvatar.setAttribute('aria-label', 'Opções · ' + pino.nome);
         const menu = this.mesa.sistema.opcoesDoAvatar(this.mesa, pino,
             (secao, resposta) => this.abrirFichaDoPino(id, secao, resposta), () => this.fecharOpcoesAvatar());
-        this.menuAvatar.replaceChildren(no('strong', pino.nome), menu, botao('Fechar opções', () => {
+        this.menuAvatar.replaceChildren(no('strong', pino.nome), ...(this.mesa.atividades?.opcoes(id) ?? []), menu, botao('Fechar opções', () => {
             this.fecharOpcoesAvatar();
             this.opcoesAvatar.focus();
         }));
@@ -723,6 +725,7 @@ export class CenaRpg9 {
         }
         this.ambientacao?.controles();
         this.dialogos?.atualizar();
+        this.mesa.atividades?.sincronizar(true);
         this.segredos?.atualizar();
         if (this.mesa.estado.modo === 'rpg9' && this.mesa.estado.mestre) {
             this.direcao ??= new PainelDirecao(this);
