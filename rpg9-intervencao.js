@@ -1,3 +1,4 @@
+import { abrirHistorico } from './rpg9-historico.js?v=3';
 import { atributos, reservas, botao, campo, entrada, grupo, marcar, no, numero, seletor, seletorAtributo, textoVazio } from './rpg9-ui.js?v=8';
 import { editorDeAjustes, nomeDoEfeito, resumoDosAjustes } from './rpg9-efeitos.js?v=14';
 import { condicoesNaFicha, editorRestricoes, resumoRestricoes } from './rpg9-condicoes.js?v=8';
@@ -31,8 +32,21 @@ function valores(mesa, ficha, tipo) {
     const base = tipo === 'atributos';
     const campos = reserva ? [...reservas.map(([id, nome]) => [id, nome, ficha.forcas[id]?.atual]), ['PA','PA bruto',ficha.pa]]
         : atributos.map(([id,nome]) => [id,nome,base ? ficha.atributos[id] : ficha.atuais[id] ?? ficha.atributos[id]]);
-    const controles = campos.map(([id,nome,valor]) => [id, campo(nome+' · '+id,entrada('number',valor,
-        {step:1,...(!reserva && {min:-9999,max:9999}),placeholder:'Sem valor'})),valor]);
+    const controles = campos.map(([id,nome,valor])=>{
+        const input=entrada('number',valor,{step:1,...(!reserva && {min:-9999,max:9999}),placeholder:'Sem valor'});
+        input.setAttribute('aria-label',nome+' · '+id);
+        const linha=grupo('u08-passo');
+        const passo=delta=>{
+            const b=botao(delta>0?'+1':'−1',()=>{
+                input.value=(input.valueAsNumber||0)+delta;
+                input.dispatchEvent(new Event('input',{bubbles:true}));
+            });
+            b.setAttribute('aria-label',(delta>0?'Aumentar ':'Diminuir ')+id);
+            return b;
+        };
+        linha.append(passo(-1),input,passo(1));
+        return [id,grupo('rpg9-campo',no('span',nome+' · '+id),linha),valor];
+    });
     const enviar = pedidoIntervencao(mesa,ficha,'valores');
     mesa.abrirFormulario((reserva?'Reservas e PA':base?'Atributos Base':'Atributos atuais')+' · '+ficha.nome,[
         no('small',reserva?'PA bruto antes de descontar reservas de proteção. Ajuste manual, sem reiniciar os contadores de uso.'
@@ -121,6 +135,7 @@ function condicoes(mesa,ficha) {
         for(const [momento,ajustes] of Object.entries(x.ajustes??{})) linha.append(no('small',momento+' · '+resumoDosAjustes(ajustes)));
         linha.append(...resumoRestricoes(x.restricoes,mesa.estado).map(t=>no('small',t)));
         const botoes=grupo('rpg9-acoes');
+        botoes.append(botao('Origem e correção',()=>abrirHistorico(mesa,ficha.id,{recurso:x.id,tipo:'efeitos_alvos'})));
         botoes.append(botao('Consultar',b=>mesa.sistema.abrirFichaDeJogo(mesa,ficha.id,'condicoes')));
         if(x.ativo&&x.alvos.filter(a=>!a.encerrado).length===1) botoes.append(botao('Ajustar',()=>editar(mesa,ficha,x)));
         else if(x.ativo) linha.append(no('small','Compartilhada; a remoção é somente deste alvo.'));
@@ -225,16 +240,35 @@ function painelRecolhivel(rotulo,corpo,aberto=false) {
 
 export function painelIntervencao(mesa,ficha) {
     if(!podeIntervir(mesa,ficha)) return null;
-    const painel=grupo('rpg9-pilha rpg9-intervencao',no('small','Ajustes diretos do mestre independem da automação. Usar carta ou habilidade mantém os custos e requisitos normais.'),
+    const pino=mesa.cena?.estado?.pinos?.find(p=>p.id===ficha.id&&p.movel);
+    const painel=grupo('rpg9-pilha rpg9-intervencao',no('strong','Intervir como mestre · '+ficha.nome,'u08-mestre'),no('small','Ajustes diretos do mestre independem da automação. Usar carta ou habilidade mantém os custos e requisitos normais.'),
         grupo('rpg9-acoes',
             botao('Reservas e PA',()=>valores(mesa,ficha,'reservas')),
             botao('Atributos atuais',()=>valores(mesa,ficha,'atuais')),
             botao('Atributos Base',()=>valores(mesa,ficha,'atributos')),
             botao('Solicitar teste / resistência',()=>abrirTesteDirecionado(mesa,ficha.id,pedidoIntervencao(mesa,ficha,'teste'))),
+            ...(pino?[botao('Reposicionar no mapa',()=>{
+                const eixo=k=>entrada('number',pino[k]/100,{min:0,max:100,step:0.01,required:true});
+                const x=eixo('x'),y=eixo('y'),cena=mesa.cenaId,sessao=mesa.estado.sessao_ativa_id;
+                mesa.abrirFormulario('Reposicionar · '+ficha.nome,[
+                    no('small','Percentual do mapa a partir do canto superior esquerdo. Também é possível arrastar o avatar.'),
+                    grupo('rpg9-grade',campo('Horizontal (%)',x),campo('Vertical (%)',y))
+                ],'Mover',async()=>{
+                    const atual=mesa.cena.estado?.pinos?.find(p=>p.id===ficha.id&&p.movel);
+                    if(!podeIntervir(mesa,mesa.estado.fichas.find(f=>f.id===ficha.id))||cena!==mesa.cenaId||
+                        sessao!==mesa.estado.sessao_ativa_id||atual?.x!==pino.x||atual?.y!==pino.y)
+                        throw Error('A posição ou a cena mudou. Reabra a intervenção.');
+                    const destino={x:Math.round(x.valueAsNumber*100),y:Math.round(y.valueAsNumber*100)};
+                    await mesa.cena.salvarPosicao(ficha.id,destino);
+                    const fim=mesa.cena.estado.pinos.find(p=>p.id===ficha.id);
+                    if(fim?.x!==destino.x||fim?.y!==destino.y) throw Error('Posição não confirmada. Confira o mapa.');
+                });
+            })]:[]),
             botao('Rolagem avulsa',()=>rolar(mesa,ficha)),
             botao('Vínculos estruturais',()=>estruturais(mesa,ficha)),
             botao('Desbloqueios e árvore',()=>abrirArvore(mesa,ficha.id,f=>pedidoIntervencao(mesa,f,'arvore'))),
             botao('Histórico recente',b=>mesa.executar(b,()=>historico(mesa,ficha))),
+            botao('Corrigir operação',()=>abrirHistorico(mesa,ficha.id)),
             botao('Usar carta / habilidade · Normal',()=>mesa.sistema.abrirFichaDeJogo(mesa,ficha.id,'acoes'))),
         painelRecolhivel('Efeitos e condições · Aplicação direta',condicoes(mesa,ficha),true),
         painelRecolhivel('Cartas comuns · Inventário',inventario(mesa,ficha)));

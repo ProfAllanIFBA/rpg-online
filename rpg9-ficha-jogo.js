@@ -1,7 +1,7 @@
 import { imprimirFicha } from './rpg9-bestiario.js?v=2';
-import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
-import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=4';
+import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=3';
+import { abrirHistorico } from './rpg9-historico.js?v=3';
+import { painelIntervencao, podeIntervir } from './rpg9-intervencao.js?v=5';
 import { abrirIdentificacao } from './rpg9-identificacao.js?v=1';
 import { abrirComercio, resumoComercio } from './rpg9-comercio.js?v=2';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
@@ -404,6 +404,10 @@ export function opcoesDoAvatar(mesa, pino, abrirFicha, fechar) {
     const menu = grupo('rpg9-pilha');
     const ficha = fichaAutorizada(mesa, pino.id);
     if (podeIntervir(mesa,ficha)) menu.append(botao('Intervenção rápida',()=>abrirFicha('intervencao')));
+    if (podeIntervir(mesa,ficha)) menu.append(botao('Corrigir operação',()=>{fechar();abrirHistorico(mesa,ficha.id);}));
+    const ativo=mesa.estado.fichas.find(f=>f.id===mesa.barraCombate?.dataset.ficha);
+    if(ativo && ativo.id!==pino.id && podeImprovisar(mesa,ativo))
+        menu.append(botao('Improvisar com '+ativo.nome,()=>{fechar();proporImproviso(mesa,ativo.id,null,null,null,pino.id);}));
     if (podeImprovisar(mesa,ficha)) menu.append(botao('Improvisar ação ou reação',()=>{ fechar(); proporImproviso(mesa,ficha.id); }));
     if (ficha) menu.append(botao('Ver ficha completa', () => abrirFicha('personagem')));
     if (podeEditarNaCena(mesa, ficha)) {

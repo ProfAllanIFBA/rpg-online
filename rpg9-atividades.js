@@ -6,7 +6,7 @@ import { mostrarOficina } from './rpg9-oficina.js?v=3';
 import { abrirExperiencia, resumoXP } from './rpg9-xp.js?v=1';
 import { abrirArvore } from './rpg9-arvores.js?v=3';
 import { abrirIdentificacao, rotuloIdentificacao } from './rpg9-identificacao.js?v=1';
-import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
+import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=3';
 import { mostrarAvatar } from './rpg9-midia.js?v=5';
 
 const nomes = {

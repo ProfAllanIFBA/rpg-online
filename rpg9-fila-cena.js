@@ -2,7 +2,7 @@ import { botao, grupo, no, seletor } from './rpg9-ui.js?v=8';
 import { acervo } from './rpg9-disponibilidade.js?v=18';
 import { mostrarDefesas } from './rpg9-defesas.js?v=23';
 import { testesNoChat } from './rpg9-testes-direcionados.js?v=22';
-import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
+import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=3';
 
 // Uma entrada por resposta, não por carta. A defesa e os testes da mesma
 // jogada têm identificadores próprios e não se encerram em conjunto.

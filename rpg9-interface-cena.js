@@ -351,7 +351,8 @@ export class InterfaceCena {
         registrar(e.acoes_recentes?.filter(a => a.situacao === 'pendente' && !e.defesas_pendentes?.some(d => d.id === a.id)).length, 'Ação');
         if (e.mestre) {
             registrar(e.testes?.filter(t => t.situacao === 'aberto').length, 'Teste aberto', 'pendencias');
-            registrar(e.direcao?.filter(x=>x.prazo==null || x.estado==='pronto').length, 'Pendências', 'pendencias');
+            registrar(e.direcao?.filter(x=>x.tipo==='improviso').length,'Improviso','pendencias');
+            registrar(e.direcao?.filter(x=>x.tipo!=='improviso'&&(x.prazo==null || x.estado==='pronto')).length, 'Pendências', 'pendencias');
             registrar(e.automacao?.fila?.length, 'Automação', 'automacao');
         }
         registrar(cena.estado?.dialogos?.filter(d => ['aberto','proposta','teste'].includes(d.estado)).length,

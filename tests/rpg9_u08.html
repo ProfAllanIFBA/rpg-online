@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RPG 9 · U08 · Ensaio isolado</title>
+<link rel="stylesheet" href="../rpg9.css">
+<link rel="stylesheet" href="../rpg9-cartas.css">
+<link rel="stylesheet" href="../rpg9-interface-cena.css?v=5">
+<style>body.mesa-rpg9.cena-jogo{overflow:auto}#rpg9 .rpg9-cena-palco{height:38vh}</style>
+<body class="mesa-rpg9 cena-jogo">
+<p id="resultado" role="status">Executando…</p>
+<main id="rpg9"></main>
+<section id="testesChat"></section>
+<script type="module">
+import { MesaCampanha } from '../rpg9.js?v=73';
+import { CenaRpg9 } from '../rpg9-cena.js?v=56';
+import { sistema } from '../rpg9-modo.js?v=84';
+const resultado = document.querySelector('#resultado');
+let n = 0;
+function verificar(ok, texto) {
+    if (!ok) throw Error(texto);
+    n++;
+}
+const aguardar = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+const carta = {id:'espada',nome:'Espada',tipo:'Arma',pa:1,revisao:1,rolar_acerto:true,atributo_acerto:'F',
+    faixas:[1,2,3],uso:{aparar:{atributo:'F',pa:1},consequencia:{reserva_dano:'FV',independentes:[
+        {alvo:'atingidos', resistencia:{atributo:'V',nd:12},falha:{titulo:'Paralisia',duracao:2}}]}}};
+const cartas = [carta, {id:'escudo',nome:'Escudo',tipo:'Proteção',pa:0,uso:{aparar:{atributo:'F',pa:0,progressivo:true}}},
+    {id:'cura',nome:'Curativo',tipo:'Técnica',pa:1,uso:{recarga:'pessoa_dia'}},
+    {id:'magia',nome:'Pulso',tipo:'Magia',pa:1,uso:{custo:{FM:2}}}];
+const fichas = ['Ana','Bruno','Cris'].map((nome,i) => ({
+    id:'p'+i, nome, tipo:'jogador', na_cena:true, dono_id:i?'outro':'eu', delegada:i===1,
+    formacao_confirmada:true,nivel:2,pa:8,pa_turno:8,atributos:{A:3,F:2,V:1},atuais:{},revisao:2,
+    cartas:i?[]:cartas.map(c=>c.id),usos_categorias_turno:{defesa:2},forcas:{FM:{atual:2,maximo:5}}
+}));
+const ataque = {id:'ataque-1',atacante_id:'p2',atacante:'Cris',alvo_id:'p0',alvo:'Ana',carta:'Espada',
+    faces_dado:7,atributo_defesa:'A',minha:true,na_cena:true,acerto:6,respostas:'todas'};
+const teste = {id:'efeito-1',origem_id:'p2',origem_nome:'Cris',ficha_id:'p0',personagem:'Ana',titulo:'Paralisia',
+    resistencia:true,secundaria:true,na_cena:true,pode_rolar:true,atributo:'V',nd:12,faces_dado:7};
+const e = {modo:'rpg9',eu:'eu',mestre:false,pode_agir_cena:true,dado_livre:true,turnos_ativos:true,turno:3,
+    estruturas:[],efeitos:[],fichas,cartas,alvos_ataque:[...fichas],defesas_pendentes:[ataque],testes_pendentes:[]};
+const raiz = document.querySelector('#rpg9');
+const pedidos = [];
+const m = Object.assign(Object.create(MesaCampanha.prototype), {
+    sala:'isolada', cenaId:'teste', estado:e, raiz, aviso:document.createElement('p'),
+    fichaJogo:document.createElement('aside'),dialogo:document.createElement('dialog'),
+    testesChat:document.querySelector('#testesChat'), encontros:{atalho:()=>document.createElement('button')},
+    sistema:{...sistema,painelNpcs:null,cartasEmJogo:null,montarElementos:null},
+    preferencias:Object.assign(new EventTarget(),{valores:{indicadores:false}}),
+    midias:{carregar:async url=>url,liberar(){}}, atualizar:async()=>{},
+    async rpc(nome, dados) {
+        if (nome!=='rpg9_operar') throw Error(nome);
+        pedidos.push(dados);
+        await aguardar();
+        return {};
+    }
+});
+const cena = m.cena = new CenaRpg9(m);
+cena.segredos = null;
+const acoes = document.createElement('div');
+acoes.append(document.createElement('h2'));
+const ui = m.interfaceCena = {ativa:true,acoes,ficha:{hidden:true},marcar(){},fechar(){},minimizarFicha(){},atualizar(){}};
+const mapa = ui.acoesMapa = new sistema.AcoesMapa(m,ui);
+raiz.append(cena.painel,m.fichaJogo,m.dialogo,m.aviso);
+const pinos = fichas.map((f,i)=>({...f,x:1800+i*3200,y:5000,movel:true}));
+const atualizar = () => {
+    sistema.atualizarBarra(m);
+    mapa.fila.respostas(m.testesChat,false);
+    mapa.atualizar();
+};
+const preparar = id => [...m.mao.itens.values()].find(i=>i.id===id).preparar.click();
+const alvo = id => cena.botoes.get(id).click();
+import { abrirImprovisacoes } from '../rpg9-improvisacao.js?v=3';
+import { painelIntervencao } from '../rpg9-intervencao.js?v=5';
+const dlg=m.dialogo, ctl=t=>dlg.querySelector('[aria-label="'+t+'"]');
+dlg.className='rpg9-dialogo';
+const linha=document.createElement('div');
+raiz.append(linha);
+let proposta, dano=false;
+const condicao={id:81,tipo:'efeitos_alvos',titulo:'Alvo da barricada',recurso:'ef',fichas:['p1'],antes:null,depois:{}};
+const ataqueAplicado={id:82,tipo:'acoes_cartas',situacao:'aplicada',titulo:'Espada',fichas:['p0','p2'],
+    depois:{situacao:'aplicada',alvos:['p2'],consequencia:{reserva_dano:'FV'},dados:{dano_recebido:2}}};
+m.rpc=async(nome,{p_acao,p_dados:d})=>{
+    pedidos.push({p_acao,...d});
+    if(p_acao==='improvisacao'){
+        if(d.acao==='propor') proposta={...d,revisao:1,estado:'proposta'};
+        if(d.acao==='listar') return {itens:[proposta]};
+        if(d.acao==='solicitar') Object.assign(proposta,{teste_u08:'t',dirigido:{feito:false,id:'t'},revisao:2});
+        if(d.acao==='preparar') Object.assign(proposta,{regra:d.regra,estado:'preparada',revisao:3});
+        if(d.acao==='executar') proposta.estado='executada';
+    }
+    if(p_acao==='historico'){
+        const registro=dano?ataqueAplicado:condicao;
+        if(d.acao==='listar') return {itens:[registro,{id:60,tipo:'fichas',titulo:'Revisão',fichas:[]}]};
+        if(d.acao==='detalhe') return {registro,vinculos:[],bloqueio:'Confira os efeitos.'};
+        if(d.acao==='prever') return {pedido:'previa',modo:d.modo,dependencias:[],
+            mudancas:dano?[{nome:'Cris',campo:'FV',antes:4,depois:6},{nome:'Ana',campo:'FV',antes:8,depois:6}]:[],
+            efeito:dano?null:{nome:'Bruno',destino:'Ana',titulo:'Barricada',passos:2}};
+        if(d.acao==='confirmar') return {id:83};
+    }
+    return {};
+};
+async function clicar(t,raiz=dlg,duplo=false){
+    const b=[...raiz.querySelectorAll('button')].find(b=>b.textContent===t);
+    if(!b) throw Error('Controle ausente · '+t);
+    b.click(); if(duplo)b.click();
+    await aguardar();
+    if(dlg.open) verificar(dlg.scrollWidth<=dlg.clientWidth+1,'Largura · '+t);
+}
+try {
+    cena.mostrar({revisao:1,pinos,fundo:null,objetos:[]});
+    atualizar();
+    preparar('espada'); alvo('p1');
+    const preparado=mapa.preparo;
+    cena.estado.objetos=[{id:'porta',nome:'Porta',tipo:'porta',solucoes:[],revisao:1}];
+    cena.objetos.atualizar();
+    cena.quadro.querySelector('[data-objeto]').click();
+    await clicar('Improvisar ação');
+    verificar(ctl('Executor').value==='p0'&&ctl('Alvos sugeridos').value==='p1'&&ctl('Objeto envolvido').value==='porta','Contexto');
+    const descricao=ctl('Descrição para o mestre');
+    descricao.value='Bloquear a porta com uma mesa'; descricao.focus();
+    atualizar();
+    verificar(document.activeElement===descricao&&mapa.preparo===preparado&&mapa.controles[0].value==='p1','Rascunho e mira');
+    await clicar('Enviar proposta',dlg,true);
+    verificar(pedidos.length===1&&proposta.sugestao.objeto==='porta'&&proposta.titulo!==proposta.descricao,'Proposta única e reservada');
+    sistema.arbitragemChat(m,linha,{tipo:'dado',id:'evento'});
+    verificar(!linha.childElementCount,'Sem intervenção para jogador');
+    e.mestre=true;
+    await abrirImprovisacoes(m,proposta.id);
+    await clicar('Solicitar teste ao jogador');await clicar('Enviar teste à Cena');
+    verificar(pedidos.at(-1).acao==='solicitar','Teste dirigido');
+    await abrirImprovisacoes(m);
+    verificar(!dlg.textContent.includes('Arbitrar')&&dlg.textContent.includes('Aguarda o teste'),'Espera pelo jogador');
+    proposta.dirigido={feito:true,sucesso:true,total:12,nd:10,id:'t'};
+    await clicar('Atualizar');await clicar('Arbitrar');
+    verificar(ctl('Resolução').disabled&&ctl('Resolução').value==='narrativa'&&!ctl('Objeto da cena').value,'Não repetir dado ou acionar porta');
+    ctl('Condição').closest('details').open=true;
+    ctl('Condição').value='movimento';ctl('Condição').dispatchEvent(new Event('change',{bubbles:true}));
+    verificar(dlg.querySelector('.u08-previa').textContent.includes('Bruno')&&dlg.querySelector('.u08-previa').textContent.includes('movimento'),'Prévia');
+    m.atividades={cabecalho(){}};
+    await clicar('Autorizar regra');
+    await clicar('Confirmar e executar',dlg,true);
+    verificar(pedidos.filter(x=>x.acao==='executar').length===1,'Execução única');
+    dlg.close();
+    e.efeitos=[{id:'ef',ativo:true,titulo:'Barricada',alvos:[{id:'p1',ativo:true}],ajustes:{},restricoes:{movimento:true}}];
+    sistema.arbitragemChat(m,linha,{tipo:'dado',id:'evento'});
+    await clicar('Rever',linha);
+    verificar(pedidos.at(-2).evento==='evento'&&ctl('Correção').value==='transferir','Mensagem → condição');
+    ctl('Novo alvo').value='p0';await clicar('Ver prévia');
+    verificar(dlg.textContent.includes('Bruno → Ana')&&pedidos.at(-1).ficha==='p1','Mudança de alvo');
+    ctl('Motivo obrigatório').value='Alvo incorreto';
+    await clicar('Confirmar correção',dlg,true);
+    verificar(pedidos.filter(x=>x.acao==='confirmar').length===1&&dlg.textContent.includes('#83 vinculado a #81'),'Motivo e vínculo');
+    dlg.close();
+    dano=true;
+    await clicar('Rever',linha);
+    verificar(ctl('Correção').value==='redirecionar','Selecionar dano');
+    ctl('Novo alvo').value='p0';await clicar('Ver prévia');
+    verificar(dlg.textContent.includes('4 → 6')&&dlg.textContent.includes('8 → 6'),'Dano corrigido na prévia');
+    dlg.close();
+    const painel=painelIntervencao(m,fichas[0]);
+    await clicar('Reservas e PA',painel);
+    ctl('Diminuir PA').click();ctl('Aumentar FM').click();
+    verificar(ctl('PA bruto · PA').value==='7'&&ctl('Força Mental · FM').value==='3','Passos locais');
+    dlg.close();
+    resultado.textContent='OK · '+n+' verificações da U08 com transporte simulado';
+} catch(err) {
+    resultado.textContent='Falha · '+err.message;
+    throw err;
+}
+</script>
+</html>

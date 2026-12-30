@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=55';
-import { InterfaceCena } from './rpg9-interface-cena.js?v=4';
+import { CenaRpg9 } from './rpg9-cena.js?v=56';
+import { InterfaceCena } from './rpg9-interface-cena.js?v=5';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=2';

@@ -1,7 +1,8 @@
 // U07 · Atalhos da Direção. Nenhuma operação é disparada pela montagem da prévia.
 import { botao, campo, entrada, grupo, marcar, no, seletor } from './rpg9-ui.js?v=8';
 import { horarioNarrativo } from './rpg9-tempo.js?v=1';
-import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=2';
+import { abrirHistorico } from './rpg9-historico.js?v=3';
+import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=3';
 import { mostrarOficina } from './rpg9-oficina.js?v=3';
 import { nivelVisivel } from './rpg9-automacao.js?v=2';
 
@@ -183,7 +184,9 @@ export function encaminhar(d,x) {
         oficina:()=>abrirOficina(m),
         acampamento:()=>m.sistema.abrirAcampamento(m)
     };
-    return tarefa(m,[rotulos[x.tipo],x.nome,nome(m,x.ficha),prazo(x)&&horarioNarrativo(x.prazo)].filter(Boolean).join(' · '),destinos[x.tipo]);
+    const abrir=tarefa(m,[rotulos[x.tipo],x.nome,nome(m,x.ficha),prazo(x)&&horarioNarrativo(x.prazo)].filter(Boolean).join(' · '),destinos[x.tipo]);
+    if(x.tipo==='fluxo') return linha(abrir,botao('Histórico do evento',()=>abrirHistorico(m,'',{recurso:x.id})));
+    return abrir;
 }
 
 export function filaDirecao(d) {

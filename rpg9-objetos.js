@@ -1,5 +1,6 @@
+import { abrirHistorico } from './rpg9-historico.js?v=3';
 import { editorVisual, imagensDaCena, posicionarZona } from "./rpg9-visuais.js?v=2";
-import { podeImprovisar, proporImproviso } from "./rpg9-improvisacao.js?v=1";
+import { podeImprovisar, proporImproviso } from "./rpg9-improvisacao.js?v=3";
 import { botao, campo, entrada, grupo, no, numero, seletor, seletorAtributo } from './rpg9-ui.js?v=8';
 import { editorDeAjustes } from './rpg9-efeitos.js?v=14';
 import { editorRecompensas } from './rpg9-inventario.js?v=2';
@@ -119,7 +120,7 @@ function abrir(cena, o, descricao) {
     const mestre = mesa.estado.mestre;
     if (mestre && mesa.cenaId && mesa.estado.pode_agir_cena!==false) {
         const seg=cena.segredos?.regra?.(o.id);
-        const op=grupo('rpg9-acoes');
+        const op=grupo('rpg9-acoes',botao('Histórico do objeto',()=>abrirHistorico(mesa,'',{recurso:o.id})));
         if (seg && !seg.grupo) op.append(botao('Revelar ao grupo',()=>cena.segredos.revelar(seg,true)),
             botao('Revelar a um personagem',()=>cena.segredos.revelar(seg,false)));
         if (mesa.sistema?.abrirFluxos) op.append(botao('Eventos da cena',b=>mesa.executar(b,()=>mesa.sistema.abrirFluxos(mesa,{conducao:true,origem:'objeto:'+o.id}))));
@@ -191,8 +192,9 @@ function abrir(cena, o, descricao) {
             b.disabled=!perto;
             comandos.append(b);
         });
+        if (mestre) comandos.append(botao('Intervir · '+selecionada.nome,()=>mesa.sistema.abrirFichaDeJogo(mesa,selecionada.id,'intervencao')));
         if (mestre && perto) comandos.append(botao('Arbitrar tentativa',()=>improvisar(cena,o,selecionada,dados)));
-        if (podeImprovisar(mesa,selecionada)) comandos.append(botao('Improvisar ação',()=>proporImproviso(mesa,ficha.value)));
+        if (podeImprovisar(mesa,selecionada)) comandos.append(botao('Improvisar ação',()=>proporImproviso(mesa,ficha.value,null,null,o.id)));
     }
     if (!o.resolvido && !o.pendente) {
         if (o.somente_consulta) painel.append(no('p','Interação liberada após a revelação ao grupo.'));

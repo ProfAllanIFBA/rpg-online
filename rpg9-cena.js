@@ -1,6 +1,6 @@
-import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=2';
-import { abrirHistorico } from './rpg9-historico.js?v=2';
-import { PainelDirecao } from "./rpg9-direcao.js?v=8";
+import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=3';
+import { abrirHistorico } from './rpg9-historico.js?v=3';
+import { PainelDirecao } from "./rpg9-direcao.js?v=9";
 import { abrirBiblioteca } from "./rpg9-biblioteca.js?v=2";
 import { montarChefes } from './rpg9-chefes.js?v=4';
 import { montarInvocacoes } from './rpg9-invocacoes.js?v=2';

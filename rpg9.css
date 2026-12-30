@@ -1452,3 +1452,23 @@ body.mesa-com-painel {
 .rpg9-registro small:empty { display: none; }
 .rpg9-historico strong { color: var(--rpg9-dourado); }
 .rpg9-historico .rpg9-grade { grid-template-columns: repeat(auto-fit,minmax(min(148px,100%),1fr)); }
+
+/* U08 · Controles do mestre e resumo de arbitragem na Cena. */
+.u08-mestre { color:var(--mesa-destaque,#efca88); }
+.u08-passo { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:4px; }
+#rpg9 .u08-passo :is(button,input) { min-width:0; padding-inline:5px; text-align:center; }
+#rpg9 .rpg9-dialogo:has(.u08-arbitrar) { width:min(770px,calc(100% - 24px)); }
+.u08-arbitrar :is(details,.rpg9-grade,.rpg9-bloco) { min-width:0; overflow-wrap:anywhere; }
+.u08-arbitrar details[open] > summary { margin-bottom:8px; }
+.u08-previa { border-inline-start:3px solid var(--mesa-destaque,#efca88); line-height:1.4; }
+#chat .u08-chat {
+    display:inline-block; padding:.15em .48em; margin-inline-start:.5em; font-size:.82em;
+    color:inherit; background:transparent; border:1px solid currentColor; border-radius:6px; cursor:pointer;
+}
+#chat .u08-chat:is(:hover,:focus-visible) { color:var(--mesa-destaque,#efca88); text-decoration:underline; }
+.u08-decisao,.u08-opcoes { display:grid; gap:8px; align-items:start; }
+.u08-decisao { grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); }
+.u08-opcoes { grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr)); }
+.u08-opcoes details[open] { grid-column:1/-1; }
+#rpg9 .u08-arbitrar { gap:8px; }
+#rpg9 .u08-arbitrar select[multiple] { min-height:4rem; }

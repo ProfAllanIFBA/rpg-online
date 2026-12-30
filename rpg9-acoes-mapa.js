@@ -5,11 +5,11 @@ import { habilidade } from './rpg9-estruturas.js?v=29';
 import { botaoReacao, resumoUso } from './rpg9-aventura.js?v=29';
 import { ajudaNaCondicao, destinosAjuda, nomeDoEfeito, criarEfeito } from './rpg9-efeitos.js?v=15';
 import { painelEscapes, resumoAjuda } from './rpg9-condicoes.js?v=7';
-import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=1';
+import { podeImprovisar, proporImproviso } from './rpg9-improvisacao.js?v=3';
 import { abrirTesteDirecionado, precisaAbrirCenaDoTeste, testeDirecionadoPendente } from './rpg9-testes-direcionados.js?v=22';
 import { regraTatica } from './rpg9-tatica.js?v=3';
 import { seletorDePinos } from './rpg9-pinos.js?v=2';
-import { FilaCena } from './rpg9-fila-cena.js?v=1';
+import { FilaCena } from './rpg9-fila-cena.js?v=2';
 
 function contexto(m) {
     const e = m.estado;

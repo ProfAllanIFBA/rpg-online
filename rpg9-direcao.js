@@ -1,4 +1,4 @@
-import { abrirHistorico } from './rpg9-historico.js?v=2';
+import { abrirHistorico } from './rpg9-historico.js?v=3';
 import { painelAutomacao, resumoAutomacao } from './rpg9-automacao.js?v=2';
 // Etapa 41: composição de controles existentes, sem novo estado de jogo ou RPC.
 import { atributos, botao, campo, grupo, no, paPorTurno, reservas, saldoPa, seletor, textoVazio } from './rpg9-ui.js?v=8';
@@ -10,8 +10,8 @@ import { nomeDoEfeito } from './rpg9-efeitos.js?v=14';
 import { acervo } from './rpg9-disponibilidade.js?v=18';
 import { abrirBiblioteca } from './rpg9-biblioteca.js?v=2';
 
-import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=2';
-import { linha, tarefa, dobrar, opcoesNpc, narrar, tempoRapido, navegar, filaDirecao, referencias, encaminhar, abrirOficina, politica } from './rpg9-conducao.js?v=1';
+import { abrirImprovisacoes } from './rpg9-improvisacao.js?v=3';
+import { linha, tarefa, dobrar, opcoesNpc, narrar, tempoRapido, navegar, filaDirecao, referencias, encaminhar, abrirOficina, politica } from './rpg9-conducao.js?v=2';
 
 const rotulos = {
     elenco: 'Elenco', pendencias: 'Pendências e testes', tempo: 'Turnos e tempo',
