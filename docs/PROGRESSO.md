@@ -1177,6 +1177,16 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
 
+### 30/12/2026 — U05 · Objetos visuais e exploração imersiva · Em validação
+
+[Implementação na main](https://github.com/ProfAllanIFBA/rpg-online/commit/ef21e47ad365156439d3ac1394f7575cc1fb72e3) · [Roteiro, medições e capturas](u05/README.md) · [Teste da Cena](../tests/rpg9_u05.html)
+
+Em **Laboratório de Testes → Gerenciar cenas → U05 · O depósito da fortaleza**, abra a preparação sem deslocar os convidados. **Explorar** reúne busca, consulta por lista e criação pelo mestre. **Regiões** destaca os objetos, a descoberta e o raio. Imagem própria, região ou marcador utilizam as soluções e o sigilo existentes. A área de uma saída ou inspeção de primeira pessoa acompanha a própria vista.
+
+Um clique até a consulta e dois até uma solução simples com executor ativo. Verificados alinhamento nas seis escalas, três resoluções, 200 regiões, toque emulado, edição, sobreposição e regressões U02–U04. Pedidos locais interceptados. Supabase real em transações revertidas, com 5/5, 7/5 e 7/7 objetos para dois jogadores antes, na descoberta individual e após o compartilhamento. Conferidos item, distância, teste, repetição, improviso, imagem por estado, instalação de aventura e transição entre ambientes. A migração 20261230095713_rpg9_u05 já estava aplicada e foi versionada. As imagens são lidas sob autorização em lotes. Persistiram apenas a preparação e seu conteúdo no Laboratório. GitHub Pages conferido em 28/28 arquivos do incremento.
+
+As duas conexões SQL acessaram o objeto sequencialmente. Faltam simultaneidade comprovada, partida conectada, avaliação humana de imersão e aparelho físico. Sem aprovação. U06 permanece planejada.
+
 ## Quadro de etapas
 
 | Etapa | Funcionalidade | Estado | Notas |
@@ -1237,7 +1247,7 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 | U02 | [Reorganização visual da Cena](u02/README.md) | Em validação | Publicada e conferida no Pages. [Comparação com a U01](u02/medidas.csv). Validação conectada e humana pendente. |
 | U03 | [Avatar e mão de cartas interativa](u03/README.md) | Em validação | Publicada e conferida no Pages. Automação executada. Partida conectada e validação humana pendentes. |
 | U04 | [Ações e reações diretamente no mapa](u04/README.md) | Em validação | Publicada e conferida no Pages. Testes de interface e SQL com reversão executados. Concorrência entre sessões e validação humana pendentes. |
-| U05 | Objetos visuais e exploração imersiva | Planejada | Imagens e regiões interativas discretas, com sigilo, alinhamento e acesso do mestre. |
+| U05 | Objetos visuais e exploração imersiva | Em validação | [Depósito da fortaleza, editor e testes](u05/README.md). Validação humana pendente. |
 | U06 | Atividades do jogador pela Cena | Planejada | Mochila, comércio, diálogo, missões, oficina, progressão e demais ações pertinentes. |
 | U07 | Condução de aventuras preparadas pelo mestre | Planejada | Direção contextual, NPCs, eventos, revelações, recompensas, tempo e transições. |
 | U08 | Improvisação, intervenção e correção rápida | Planejada | Arbitragem contextual e histórico, sem duplicação ou cobrança indevida. |

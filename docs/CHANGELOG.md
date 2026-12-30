@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 30/12/2026 — U05 · Objetos visuais e exploração imersiva
+
+- A Cena aceita marcadores, imagens com transparência e regiões retangulares ou elípticas. O mestre pode pré-visualizar posição e dimensões, mostrar regiões e configurar nome público, descoberta, soluções e arte após resolução. Saídas e inspeções em primeira pessoa também aceitam regiões.
+- **Explorar** dá acesso a busca e seleção por lista. A consulta mantém o executor ativo e a carta preparada. A autorização do servidor precede a apresentação e a leitura das imagens. Versionada a migração U05 encontrada no projeto. Sem regra nova de custo, serviço adicional ou mudança de bucket.
+- [Código](https://github.com/ProfAllanIFBA/rpg-online/commit/ef21e47ad365156439d3ac1394f7575cc1fb72e3) · [Evidências, limites e roteiro](u05/README.md). Cena preparada com sete objetos no Laboratório. Conferidos 28 arquivos no Pages, projeções distintas e operações revertidas no Supabase. Concorrência simultânea e validação humana pendentes. Sem aprovação.
+
 ## 30/12/2026 — U04 · Ações e reações diretamente no mapa
 
 - **Preparar** abre uma faixa sobre a mão com executor, alvo, custos, efeito previsto, opções e confirmação. O mapa aceita troca de alvo, inclusive entre personagens controlados. A seleção por lista, a revisão completa, as áreas táticas e as técnicas combinadas permanecem disponíveis.
