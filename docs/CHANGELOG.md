@@ -1,5 +1,11 @@
 # Histórico de alterações do RPG 9
 
+## 31/12/2026 — U09 · Refinamento visual e adaptação às telas
+
+- Defesa e resistência acessíveis durante consultas, com retorno à leitura válida. Preservação do filtro e da rolagem na mochila, foco destacado e aviso breve das mudanças de PA.
+- Mão e chat recolhíveis, mapa maior no computador e no celular deitado, deslocamento pelo fundo, tolerância ao arraste e nomes adaptados à densidade. Preferências individuais de rótulos, barras e painéis. Sem mudança de regras ou banco.
+- [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/45fcf69f2676c9d1ce4d80bbfe37b73967a5d219) conferida em 13 arquivos do Pages. [Comparação, testes e roteiro](u09/README.md). Ensaio simulado de 14 verificações em quatro telas e testes SQL revertidos no Laboratório. Pendentes partida simultânea, reconexão autenticada, aparelho físico e avaliação do proprietário.
+
 ## 30/12/2026 — U08 · Improvisação, intervenção e correção rápida
 
 - A proposta recebe sugestões do mapa e do objeto. O mestre pode solicitar teste dirigido ao jogador, arbitrar sem repetir a rolagem e conferir os desfechos antes de autorizar. Atalhos de intervenção, ajustes de uma unidade e reposicionamento pelo painel da ficha.

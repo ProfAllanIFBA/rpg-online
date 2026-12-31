@@ -1177,6 +1177,16 @@ Em 1366 × 768, a página saiu do topo em 49 dos 59 percursos. O mapa do jogador
 
 **Pendências** — As duas chamadas SQL de concorrência ocorreram em sequência. Falta observar sobreposição efetiva no servidor, duas sessões conectadas, reconexão, aparelho físico e partida com pessoas. Sem aprovação da U04 ou de etapas anteriores.
 
+### 31/12/2026 — U09 · Refinamento visual e adaptação às telas · Em validação
+
+**Onde usar** — Na Cena, alterne Mão e Chat. Use −, +, Enquadrar, Visão geral e Tela cheia. Em Mesa → Preferências, ajuste nomes, barras, cartas e painéis. Uma defesa pode ser acessada pelo aviso dentro da consulta da mochila. A confirmação retorna ao item quando ele continua válido.
+
+**Resultado** — [Relatório, capturas e instruções](u09/README.md). No notebook de 1366 × 768 a imagem enquadrada passou de 808 × 455 para 853 × 480. Em 844 × 390 passou de 254 × 143 para 483 × 272 com mão sob demanda. Defesa durante a leitura em três ativações, sem alternar abas. Reproduzidos também estados do Pátio com o Arco de caça.
+
+**Verificação** — [Implementação](https://github.com/ProfAllanIFBA/rpg-online/commit/45fcf69f2676c9d1ce4d80bbfe37b73967a5d219) conferida em 13 arquivos do Pages. [Ensaio de interface](../tests/rpg9_u09.html) com 14 verificações por janela, localmente e no Pages, em 1366 × 768, 1920 × 1080, 390 × 844 e 844 × 390. Regressões 43–45, 49, 49-B e U02–U08. Densidade simulada de 24 personagens e 16 objetos. Supabase saudável, ensaios SQL U04 e U08 revertidos, sem migração ou transferência dos pilotos.
+
+**Pendências** — Transporte simulado no navegador, toque emulado e ensaios conectados de banco em separado. Partida autenticada simultânea, reconexão real, aparelho físico e avaliação do proprietário pendentes. Sem aprovação registrada.
+
 ### 30/12/2026 — U08 · Improvisação, intervenção e correção rápida · Em validação
 
 **Onde usar** — Na Cena, use **Ações → Improvisar ação**, o menu do avatar, um objeto ou **Improvisar reação** na pendência. O mestre encontra a proposta em **Direção → Pendências**. Pode solicitar um teste ao jogador e arbitrar pelo resultado, sem nova rolagem. A prévia resume executor, alvos, custos e desfechos. **Intervenção rápida** oferece ajustes incrementais, posicionamento e acesso à origem das condições. **Rever** no resultado do chat conduz às operações vinculadas.
@@ -1279,7 +1289,7 @@ As duas conexões SQL acessaram o objeto sequencialmente. Faltam simultaneidade 
 | U06 | [Atividades do jogador pela Cena](u06/README.md) | Em validação | Estalagem preparada. Publicação, projeções e operações reversíveis conferidas. Concorrência e validação humana pendentes. |
 | U07 | [Condução de aventuras preparadas pelo mestre](u07/README.md) | Em validação | Duas cenas preparadas no Laboratório. Publicação e ensaios técnicos conferidos. Partida conectada e aprovação pendentes. |
 | U08 | [Improvisação, intervenção e correção rápida](u08/README.md) | Em validação | Publicada e conferida. Barricada e correção no Laboratório com reversão. Partida autenticada e aprovação pendentes. |
-| U09 | Refinamento visual e adaptação às telas | Planejada | Desktop prioritário; celular com painéis alternáveis e ações essenciais acessíveis. |
+| U09 | [Refinamento visual e adaptação às telas](u09/README.md) | Em validação | Publicada e conferida. Retorno ao item após defesa testado com transporte simulado. Partida conectada e validação humana pendentes. |
 | U10 | Partida experimental e validação integrada | Planejada | Comparar com U01, aventura de referência e percursos verificados para Etapa 50. |
 | 50 | Documentação enciclopédica e referência para IAs | Planejada | Após U10.  Referência pública, modular e versionada de regras, configurações e exemplos verificados; Markdown, índice/llms.txt, versão consolidada e PDF pesquisável; auditoria de cobertura, privacidade e consulta. GPT-6.3 Astra Extra High. |
 | 51 | Consolidação e lançamento da Primeira Edição | Planejada | Escopo integral da antiga Etapa 50, com revisão final da documentação enciclopédica conforme a versão lançada. GPT-6.3 Astra Extra High. |
