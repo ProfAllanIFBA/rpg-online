@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../">
+<title>U09 · Cena simulada</title>
+<body class="mesa-com-painel mesa-rpg9">
+<output id="resultado">Executando…</output>
+<script type="module">
+import { MesaCampanha } from './rpg9.js?v=74';
+import { sistema } from './rpg9-modo.js?v=85';
+
+const resultado = document.querySelector('#resultado');
+let n = 0;
+function verificar(ok, nome) { if (!ok) throw Error(nome); n++; }
+const quadro = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+const el = id => document.getElementById(id);
+const botao = (raiz, nome) => [...raiz.querySelectorAll('button')].find(b => b.textContent.startsWith(nome));
+const cartas = Array.from({length:32}, (_,i) => ({
+    id:'c'+i, nome:i ? 'Técnica '+i : 'Espada', tipo:i ? 'Técnica' : 'Arma', revisao:1, pa:1,
+    codigo:'U09-'+i, uso:{}, texto:'Regra de treinamento da guarda. '.repeat(100)+'Última linha.'
+}));
+Object.assign(cartas[0], {rolar_acerto:true,atributo_acerto:'F',faixas:[1,2,3]});
+const ids = cartas.map(c => c.id);
+const f = {id:'a',tipo:'jogador',dono_id:'ensaio-u09',nome:'Lia',nivel:1,na_cena:true,formacao_confirmada:true,
+    pa:8,pa_turno:8,revisao:1,atributos:{A:3,F:2,V:1},atuais:{},forcas:{FV:{atual:8,maximo:9}},
+    cartas:ids,mao:ids,estoque:{c0:{quantidade:1}},usos_categorias_turno:{}};
+const alvo = {id:'b',nome:'Guarda',tipo:'npc',na_cena:true};
+const ataque = {id:'golpe-1',atacante_id:'b',atacante:'Guarda',alvo_id:'a',alvo:'Lia',carta:'Espada',
+    faces_dado:7,atributo_defesa:'A',minha:true,na_cena:true,acerto:6,respostas:'todas'};
+const teste = {id:'efeito-1',origem_id:'b',origem_nome:'Guarda',ficha_id:'a',personagem:'Lia',titulo:'Rede',
+    resistencia:true,secundaria:true,na_cena:true,pode_rolar:true,atributo:'V',nd:6,faces_dado:7};
+let estado = {modo:'rpg9',eu:f.dono_id,mestre:false,pode_agir_cena:true,dado_livre:true,turnos_ativos:true,
+    turno:1,faces_dado:7,estruturas:[],jogadores:[],efeitos:[],fichas:[f],cartas,alvos_ataque:[f,alvo],
+    cenas:[{id:'teste',nome:'Pátio simulado',estado:'aberta',minha:true,sessao_id:null}],
+    defesas_pendentes:[],testes_pendentes:[],acoes_recentes:[],cartas_em_jogo:[]};
+const mapa = {fundo:null,revisao:1,pinos:[{...f,x:2400,y:3800,movel:true},{...alvo,x:7200,y:4500}],objetos:[]};
+const pedidos = [];
+const banco = {async rpc(nome,p) {
+    const a = p.p_pedido ?? nome;
+    if (a==='rpg9_cena') return {data:mapa};
+    if (a==='estado_da_mesa') return {data:estado};
+    if (a==='rpg9_carta') return {data:cartas.find(c=>c.id===p.p_dados.p_carta)};
+    if (a==='rpg9_operar') {
+        pedidos.push(p.p_dados);
+        estado = {...estado,defesas_pendentes:[],testes_pendentes:[],fichas:[{...f,revisao:2}]};
+    }
+    return {data:{entradas:[]}};
+}};
+try {
+    // Usar o HTML e os estilos da mesa, sem inicializar autenticação, presença ou rede de jogo.
+    const html = await (await fetch('mesa.html')).text();
+    const base = new DOMParser().parseFromString(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''),'text/html');
+    const estilos = [...base.querySelectorAll('link[rel=stylesheet],style')];
+    await Promise.all(estilos.map(node => new Promise(resolve=>{
+        node.onload=resolve;
+        node.onerror=resolve;
+        document.head.append(node);
+        if (node.tagName==='STYLE') resolve();
+    })));
+    document.body.prepend(...base.body.children);
+    el('tamanhoChat').closest('.fonte-chat').hidden=true;
+    el('tituloChat').hidden=false;
+    el('mensagem').disabled=false;
+    const m = new MesaCampanha({banco,sala:'ensaio-u09',elemento:el('rpg9'),estado,sistema,
+        mostrar(){},mudarChat(){},mudarCena(ativa,dados){
+            document.body.classList.toggle('mesa-vendo-cena',ativa);
+            el('dadosCena').replaceChildren(...(dados?[dados]:[]));
+        },testesChat:el('testesChat'),feedbackChat:el('cabecalhoTituloChat')});
+    await quadro();
+    const ui = m.interfaceCena, d=m.dialogo, resposta=ui.resposta;
+    const atualizar = dados => { estado=m.estado={...estado,...dados}; m.renderizar(); };
+    m.cena.botoes.get('a').click();
+    verificar(m.mao.trilho.children.length===32,'mão extensa');
+    el('mensagem').value='Rascunho';
+    m.cena.mudarZoom(4);
+    await quadro();
+    m.cena.area.scrollTo(110,70);
+    m.mao.trilho.scrollLeft=210;
+    const contexto = () => JSON.stringify([m.barraCombate.dataset.ficha,m.cena.selecionado,m.cena.zoom,
+        m.cena.area.scrollLeft,m.cena.area.scrollTop,m.mao.trilho.scrollLeft,el('mensagem').value]);
+    const antes=contexto();
+    botao(m.barraCombate,'Mochila').click();
+    const busca=d.querySelector('input[type=search]');
+    busca.focus();
+    busca.value='Espada';
+    busca.dispatchEvent(new Event('input'));
+    atualizar({turno:2});
+    verificar(document.activeElement.value==='Espada','foco na busca');
+    d.querySelector('.u06-peca:not([hidden]) .rpg9-link').click();
+    await quadro();
+    d.scrollTop=230;
+    const y=d.scrollTop;
+    atualizar({defesas_pendentes:[ataque]});
+    const aviso=d.querySelector('.resposta-aviso');
+    verificar(y>0 && aviso.offsetHeight && aviso.getBoundingClientRect().top>=0 && d.scrollTop===y,'defesa perceptível');
+    aviso.focus(); aviso.click();
+    verificar(resposta.painel.open && d.open && resposta.painel.contains(m.testesChat),'fila sobre a consulta');
+    botao(resposta.painel,'Esquivar').click();
+    verificar(resposta.confirmacao.open && resposta.confirmacao.textContent.includes('d7'),'dado da jogada');
+    resposta.confirmacao.close();
+    verificar(!pedidos.length && d.open,'cancelar sem consumo');
+    botao(resposta.painel,'Esquivar').click();
+    const confirmar=botao(resposta.confirmacao,'Confirmar defesa');
+    confirmar.click(); confirmar.click();
+    await quadro();
+    verificar(pedidos.length===1 && pedidos[0].p_acao==='responder_ataque' && pedidos[0].p_dados.id===ataque.id,'defesa única');
+    verificar(d.open && !resposta.painel.open && m.atividades.rota.id==='c0' && d.scrollTop===y,'retomar o mesmo item e posição');
+    verificar(antes===contexto(),'mão, mapa e rascunho');
+    d.scrollTop=d.scrollHeight;
+    verificar(d.textContent.includes('Última linha.') && d.querySelector('.rpg9-carta-visual-rodape').getBoundingClientRect().bottom<=d.getBoundingClientRect().bottom+1,'rodapé');
+    botao(d,'Voltar').click();
+    verificar(d.querySelector('input').value==='Espada','filtro mantido');
+    d.close();
+    await quadro();
+    m.mao.trilho.lastElementChild.firstElementChild.click();
+    await quadro();
+    const carta=m.consultaCartaJogo.painel;
+    carta.scrollTop=160;
+    atualizar({testes_pendentes:[teste]});
+    carta.querySelector('.resposta-aviso').click();
+    botao(resposta.painel,'Resistir').click();
+    await quadro();
+    verificar(pedidos.at(-1).p_acao==='rolar_teste_direcionado' && carta.isConnected && carta.scrollTop===160,'resistência durante leitura');
+    sistema.fecharCartaDeJogo(m,true);
+    m.atividades.abrir('mochila');
+    atualizar({defesas_pendentes:[ataque]});
+    d.querySelector('.resposta-aviso').click();
+    atualizar({pode_agir_cena:false,defesas_pendentes:[]});
+    verificar(!resposta.painel.open && !d.open,'consulta inválida encerrada');
+    verificar(!scrollY,'sem rolagem da página');
+    resultado.textContent='OK · '+n+' verificações U09 · transporte simulado';
+} catch (e) {
+    resultado.textContent='Falha · '+e.message;
+    throw e;
+} finally {
+    resultado.style.cssText='position:fixed;inset:auto 0 0;z-index:30;padding:8px;background:#191813;color:white';
+}
+</script>
+</body></html>

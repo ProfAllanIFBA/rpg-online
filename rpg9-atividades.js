@@ -86,7 +86,7 @@ export class Atividades {
         if(this.pilha.length || this.sub) barra.prepend(botao('Voltar',()=>this.voltar()));
         const titulo=barra.querySelector('h2');
         titulo.tabIndex=-1;
-        titulo.focus({preventScroll:true});
+        if (!this.atualizando) titulo.focus({preventScroll:true});
     }
     voltar() {
         if(this.m.dialogo.querySelector('[aria-busy]')) return;
@@ -122,8 +122,7 @@ export class Atividades {
         const aberto=r && m.dialogo.open && !this.sub;
         if(tipo==='diario' && !m.estado.mestre) {
             if(aberto && ['diario','recompensas'].includes(r.k)) {
-                r.y=m.dialogo.scrollTop;
-                this.exibir();
+                this.atualizarConsulta();
             } else if(this.seguindo) {
                 const atual=this.seguindo;
                 this.rastro.hidden=true;
@@ -133,8 +132,7 @@ export class Atividades {
             }
         }
         if(tipo==='comercio' && aberto && r.k==='comercio') {
-            r.y=m.dialogo.scrollTop;
-            this.exibir();
+            this.atualizarConsulta();
         }
     }
     sincronizar(cena=false) {
@@ -146,16 +144,36 @@ export class Atividades {
         if(this.sub || this.montando || this.ocupado) return;
         if(cena && r.k==='conversar') {
             const assinatura=JSON.stringify(this.falas(r));
-            if(assinatura!==r.assinatura) this.exibir();
+            if(assinatura!==r.assinatura) this.atualizarConsulta();
         } else if(!cena && ['mochila','equipamentos','item','oficina','aventura'].includes(r.k)) {
-            r.y=m.dialogo.scrollTop;
-            this.exibir();
+            if (r.assinatura && r.assinatura===this.assinaturaInventario()) return;
+            this.atualizarConsulta();
         }
+    }
+    assinaturaInventario() {
+        const {estado:e,interfaceCena} = this.m;
+        return JSON.stringify([this.ficha,e.turno,e.turnos_ativos,e.cartas,e.efeitos,e.modo_monte,
+            e.trocas_por_turno,e.dados_bloqueados,e.testes_pendentes,interfaceCena?.acoesMapa?.preparo?.id]);
+    }
+    atualizarConsulta() {
+        const d = this.m.dialogo, foco = document.activeElement;
+        const campos = 'input,select,textarea,button,summary';
+        const indice = [...d.querySelectorAll(campos)].indexOf(foco);
+        const inicio = foco.selectionStart, fim = foco.selectionEnd;
+        this.rota.y = d.scrollTop;
+        this.atualizando = true;
+        try { this.exibir(); } finally { this.atualizando = false; }
+        if (indice < 0) return;
+        const novo = d.querySelectorAll(campos)[indice];
+        if (novo?.tagName !== foco.tagName || novo.textContent !== foco.textContent) return;
+        novo.focus({preventScroll:true});
+        if (inicio != null) novo.setSelectionRange(inicio,fim);
     }
     exibir() {
         const m=this.m, r=this.rota, f=this.ficha, k=r.k;
         if(!this.valida(r)) return m.dialogo.close();
         m.dialogo.classList.add('u06');
+        if (['mochila','equipamentos','item'].includes(k)) r.assinatura=this.assinaturaInventario();
         this.montando=true;
         const mostrar=(p,t=nomes[k])=>m.abrirDialogo(t,p);
         try {
@@ -311,7 +329,7 @@ export class Atividades {
         if(s.vinculo_obrigatorio) acoes.append(texto('Vínculo obrigatório. Só o mestre pode liberar.'));
         if(c.identificacao && jogador(m,f)) acoes.append(this.atalho('identificar',()=>this.abrir('identificar',{id:c.id})));
         const mover=(nome,movimento,trocar)=>botao(nome,async b=>{
-            if(this.ocupado || !b.isConnected || !this.valida(r) || this.ficha!==f) return;
+            if(this.ocupado || !b.isConnected || !this.valida(r) || this.ficha?.revisao!==f.revisao) return;
             this.ocupado=true;
             try {
                 const ok=await m.executar(b,()=>m.operar('vinculo',{ficha_id:f.id,carta_id:c.id,
@@ -360,9 +378,11 @@ export class Atividades {
         const visual=pilha(texto('Consultando carta…'));
         m.abrirDialogo(c.nome,grupo('u06-detalhe',acoes,visual));
         m.sistema.dadosDaCarta(m,c.id,c).then(d=>{
-            if(visual.isConnected && this.valida(r) && d.revisao===c.revisao)
+            if(visual.isConnected && this.valida(r) && d.revisao===c.revisao) {
                 visual.replaceChildren(m.sistema.visualDaCarta(d,e));
-            else visual.replaceChildren(texto('A carta mudou. Consulte novamente.'));
+                // A carta assíncrona devolve a altura da consulta após a atualização.
+                if (r.y && m.dialogo.open && this.rota===r) m.dialogo.scrollTop=r.y;
+            } else visual.replaceChildren(texto('A carta mudou. Consulte novamente.'));
         }).catch(()=>visual.replaceChildren(texto('Carta indisponível.')));
     }
     produto(f,r) {

@@ -1,4 +1,5 @@
 import { botao, grupo, no } from './rpg9-ui.js?v=8';
+import { RespostaCena } from './rpg9-resposta-cena.js?v=1';
 import { horarioNarrativo } from './rpg9-tempo.js?v=1';
 
 // Apenas apresentação. Cada controle continua na instância que já conhece as
@@ -38,9 +39,16 @@ export class InterfaceCena {
         this.alerta.setAttribute('aria-live', 'polite');
         this.topo = grupo('cena-topo', criar('menu', 'Mesa', 'cena-menu'),
             grupo('cena-contexto', situacao, this.alerta),
-            criar('acoes', 'Ações', 'cena-acoes'), criar('grupo', 'Grupo', 'cena-grupo'),
+            criar('mao', 'Mão', 'mao-cena'), criar('acoes', 'Ações', 'cena-acoes'), criar('grupo', 'Grupo', 'cena-grupo'),
             criar('direcao', 'Direção', 'cena-direcao'), this.dado,
             criar('chat', 'Chat', 'conversaMesa'));
+        this.horizontal = matchMedia('(max-height:530px) and (orientation:landscape)');
+        this.horizontal.addEventListener('change', () => { this.maoHorizontal = false; this.disporMao(); });
+        this.semChat = mesa.preferencias.valores.semChat;
+        mesa.preferencias.addEventListener('change', () => {
+            this.semChat = mesa.preferencias.valores.semChat;
+            if (this.ativa) this.dispor();
+        });
         this.topo.hidden = true;
         this.situacao = situacao;
         this.turno = grupo('cena-turno', this.tempo);
@@ -76,6 +84,7 @@ export class InterfaceCena {
         linha.querySelector('h2')?.remove();
         this.acoes.append(cena.cartasEmJogo.condicoesDoJogador, cena.dialogos.painel, linha);
         this.acoes.append(...extras.filter(el => !this.acoes.contains(el)));
+        this.resposta = new RespostaCena(mesa);
         this.acoesMapa = new mesa.sistema.AcoesMapa(mesa, this);
         cena.painel.append(this.acoes);
         this.marca = no('span', '', 'cena-marca');
@@ -101,6 +110,7 @@ export class InterfaceCena {
             }
         });
         document.addEventListener('keydown', evento => {
+            if (evento.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
             if (!this.ativa || evento.key !== 'Escape' || evento.defaultPrevented ||
                 document.querySelector('dialog[open],.rpg9-consulta-carta')) return;
             if (this.aberto) this.fechar(true);
@@ -168,6 +178,11 @@ export class InterfaceCena {
     exibir(ativa) {
         if (this.ativa === ativa) return;
         this.ativa = ativa;
+        if (!ativa) {
+            this.resposta.fechar();
+            this.resposta.texto = '';
+            this.resposta.avisar();
+        }
         this.topo.hidden = !ativa;
         document.body.classList.toggle('cena-jogo', ativa);
         if (ativa) {
@@ -198,12 +213,38 @@ export class InterfaceCena {
         if (foco) this.botoes[anterior]?.focus({ preventScroll: true });
     }
 
+    disporMao() {
+        const barra = this.mesa.barraCombate;
+        const b = this.botoes.mao;
+        b.hidden = !barra || barra.hidden;
+        if (!barra) return;
+        barra.id = 'mao-cena';
+        const mostrar = this.ampliada ? barra.classList.contains('mao-ampliada') :
+            this.horizontal.matches ? this.maoHorizontal : !this.mesa.preferencias.valores.semMao;
+        barra.classList.toggle('mao-recolhida', !mostrar);
+        b.setAttribute('aria-expanded', String(Boolean(mostrar)));
+        b.title = mostrar ? 'Recolher mão' : 'Mostrar mão';
+    }
+
+    mostrarMao(ativa = true) {
+        if (this.ampliada) this.mesa.barraCombate.classList.toggle('mao-ampliada', ativa);
+        else if (this.horizontal.matches) this.maoHorizontal = ativa;
+        else if (this.mesa.preferencias.valores.semMao === ativa) this.mesa.preferencias.definir('semMao', !ativa);
+        this.disporMao();
+    }
+
     alternar(id) {
+        if (id === 'mao') {
+            if (this.sobreposto && this.aberto) this.fechar();
+            return this.mostrarMao(this.botoes.mao.getAttribute('aria-expanded') !== 'true');
+        }
         if (id === 'chat') {
             if (this.conversa.hidden || this.historico.hidden || this.aberto === 'fila' || (!this.mesa.fichaJogo.hidden && this.ficha.hidden)) return this.abrirChat();
-            if (!this.sobreposto) this.semChat = true;
+            if (!this.sobreposto) this.mesa.preferencias.definir('semChat', true);
             return this.fechar();
         }
+        if (id === 'fila' && this.resposta.texto && (this.mesa.consultaCartaJogo || this.aberto === 'direcao' ||
+            (!this.mesa.fichaJogo.hidden && this.ficha.hidden))) return this.resposta.abrir();
         if (id === this.aberto) return this.fechar(true);
         const { cena } = this.mesa;
         if (this.mesa.consultaCartaJogo) this.mesa.sistema.fecharCartaDeJogo(this.mesa);
@@ -229,7 +270,7 @@ export class InterfaceCena {
         if (this.mesa.consultaCartaJogo) this.mesa.sistema.fecharCartaDeJogo(this.mesa);
         if (this.historico.hidden) this.mesa.preferencias.definir('chatRecolhido', false);
         this.minimizarFicha();
-        this.semChat = false;
+        if (!this.sobreposto && this.semChat) this.mesa.preferencias.definir('semChat', false);
         this.aberto = this.sobreposto ? 'chat' : null;
         this.dispor();
         this.chat.tabIndex = 0;
@@ -247,12 +288,14 @@ export class InterfaceCena {
         if (id === 'fila') this.conversa.scrollTop = 0;
 
         this.conversa.classList.toggle('cena-fila', id === 'fila');
+        this.disporMao();
         this.acoesMapa.fila.destacar();
         if (!ocultar && this.noFim) {
             this.chat.scrollTop = this.chat.scrollHeight;
             this.noFim = false;
         }
         for (const [k, b] of Object.entries(this.botoes)) {
+            if (k === 'mao') continue;
             b.setAttribute('aria-expanded', String(k === 'chat' ? !ocultar && id !== 'fila' : k === id));
         }
     }
@@ -319,6 +362,8 @@ export class InterfaceCena {
             cena.direcao.assinatura = null;
         }
         this.acoesMapa.atualizar();
+        this.disporMao();
+        this.resposta.atualizar(this.acoesMapa.fila);
         const avisos = [];
         const curtos = [];
         const outros = [];

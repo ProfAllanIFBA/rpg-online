@@ -5,7 +5,9 @@ const tamanhos = [['pequeno', 'Pequeno'], ['padrao', 'Padrão'], ['grande', 'Gra
 const fontesChat = [['13', 'Compacta'], ['16', 'Padrão'], ['19', 'Grande'], ['22', 'Maior']];
 const animacoes = [['completo', 'Completo'], ['reduzido', 'Reduzido'], ['desligado', 'Desligado']];
 
+const rotulos = [['auto','Automático'], ['curto','Apelidos curtos'], ['sigla','Só siglas'], ['nome','Nomes completos']];
 const padroes = {
+    rotulos: 'auto', barras:true, semChat:false, semMao:false,
     tema: 'escuro', fonte: 'padrao', fonteChat: '16', cartas: 'padrao',
     compacto: false, telaCheia: false, participantesRecolhidos: false, larguraParticipantes: 220,
     chatRecolhido: false, alturaChat: 0, indicadores: true,
@@ -17,7 +19,7 @@ function ler(chave) {
 }
 
 function validar(dados) {
-    const opcoes = { tema: temas, fonte: tamanhos, fonteChat: fontesChat, cartas: tamanhos, feedback: animacoes };
+    const opcoes = { rotulos, tema: temas, fonte: tamanhos, fonteChat: fontesChat, cartas: tamanhos, feedback: animacoes };
     const limites = { larguraParticipantes: [180, 320], alturaChat: [0, 520], volume: [0, 100] };
     const preferencias = { ...padroes };
     for (const [chave, padrao] of Object.entries(padroes)) {
@@ -132,8 +134,12 @@ export class PreferenciasRpg9 extends EventTarget {
                     selecionar('fonteChat', 'Fonte do chat', fontesChat),
                     selecionar('cartas', 'Tamanho das cartas', tamanhos),
                     marcarOpcao('compacto', 'Modo compacto'),
-                    marcarOpcao('indicadores', 'Mostrar indicadores no mapa')),
+                    selecionar('rotulos', 'Nomes no mapa', rotulos),
+                    marcarOpcao('indicadores', 'Mostrar indicadores no mapa'),
+                    marcarOpcao('barras', 'Barras de reservas nos indicadores')),
                 secao('Painéis',
+                    marcarOpcao('semMao', 'Recolher mão na Cena'),
+                    marcarOpcao('semChat', 'Recolher chat lateral na Cena'),
                     marcarOpcao('participantesRecolhidos', 'Recolher participantes'),
                     selecionar('larguraParticipantes', 'Largura dos participantes (desktop)',
                         [['180', 'Estreita'], ['220', 'Padrão'], ['270', 'Larga'], ['320', 'Maior']]),
@@ -164,6 +170,8 @@ export class PreferenciasRpg9 extends EventTarget {
             corpo.dataset.temaRpg9 = p.tema;
             raiz.dataset.fonteRpg9 = p.fonte;
             corpo.dataset.cartasRpg9 = p.cartas;
+            corpo.dataset.rotulos = p.rotulos;
+            corpo.classList.toggle('sem-barras', !p.barras);
             corpo.classList.toggle('rpg9-compacta', p.compacto);
             corpo.classList.toggle('rpg9-tela-cheia', p.telaCheia);
             if (!p.telaCheia && document.fullscreenElement === raiz) document.exitFullscreen().catch(() => {});

@@ -30,6 +30,13 @@ export class FeedbackRpg9 {
         for (const destino of this.selos.keys()) this.limparSelo(destino);
     }
 
+    reiniciar() {
+        this.limparSelos();
+        this.pinos.clear();
+        if (this.mesa.mao) this.mesa.mao.pa = null;
+        this.turno = null;
+    }
+
     limparMapa() {
         for (const destino of this.mesa.cena.botoes.values()) this.limparSelo(destino);
         this.pinos.clear();

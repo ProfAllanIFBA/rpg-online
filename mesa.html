@@ -201,7 +201,7 @@
         }
     </style>
     <link rel="stylesheet" href="rpg9-preferencias.css?v=1" media="screen">
-    <link rel="stylesheet" href="rpg9-interface-cena.css?v=7" media="screen">
+    <link rel="stylesheet" href="rpg9-interface-cena.css?v=8" media="screen">
 </head>
 
 <body>
@@ -977,8 +977,8 @@
                 document.title = 'RPG Online - ' + nome;
                 if (modoGurps) configurarDadosGurps();
                 const [{ MesaCampanha }, sistema] = await Promise.all([
-                    import('./rpg9.js?v=73'),
-                    modoRpg9 ? import('./rpg9-modo.js?v=84').then(m => m.sistema)
+                    import('./rpg9.js?v=74'),
+                    modoRpg9 ? import('./rpg9-modo.js?v=85').then(m => m.sistema)
                         : import('./mesa-livre.js?v=1').then(m => m.sistemaLivre(modoGurps))
                 ]);
                 const elemento = el(modoGurps ? 'gurps' : 'rpg9');
@@ -1022,6 +1022,7 @@
 
                             // O RPG 9 já recebeu o estado de entrada. A inscrição no canal
                             // privado sincroniza novamente após abrir a cena.
+                            if (modoRpg9 && !primeiraConexao) campanhaAtual.feedback?.reiniciar();
                             carregarParticipantes(!modoRpg9 || !primeiraConexao);
                             primeiraConexao = false;
 

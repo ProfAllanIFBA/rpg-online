@@ -98,6 +98,7 @@ export class AcoesMapa {
     preparar(id) {
         const m = this.mesa, f = this.ativo;
         if (!f || m.trocaPendente || this.painel.querySelector('[aria-busy]')) return;
+        if (this.ui.horizontal?.matches) this.ui.mostrarMao(false);
         if (this.preparo?.id === id) {
             this.ui.fechar();
             this.ui.minimizarFicha();

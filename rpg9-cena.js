@@ -114,6 +114,7 @@ export class CenaRpg9 {
         navegacao.prepend(this.abrirFicha);
         if (mesa.sistema.opcoesDoAvatar) {
             const preferencias = mesa.preferencias;
+            this.habilitarDeslocamento();
             this.indicadores = botao('Mostrar indicadores', () => {
                 preferencias.definir('indicadores', !preferencias.valores.indicadores);
             });
@@ -305,6 +306,7 @@ export class CenaRpg9 {
                 this.dimensionar();
             }
         }
+        this.quadro.classList.toggle('mapa-denso', estado.pinos.length + (estado.objetos?.length ?? 0) >= 20);
         const ids = new Set(estado.pinos.map(pino => pino.id));
         if (this.menuAvatar) this.rotulosCurtos = rotulosCurtos([...estado.pinos, ...(estado.objetos ?? [])]);
         if (this.arraste && !estado.pinos.some(pino => pino.id === this.arraste.id && pino.movel)) this.soltarSemMover();
@@ -419,12 +421,17 @@ export class CenaRpg9 {
                 alvo.setAttribute('aria-hidden', 'true');
                 elemento.append(alvo);
             }
-            const { indicadores, rotulos } = indicadoresDoPino(pino);
             const anteriores = elemento.querySelector('.rpg9-pino-indicadores');
-            if (anteriores) anteriores.replaceWith(indicadores);
-            else elemento.append(indicadores);
-            elemento.classList.toggle('rpg9-pino-da-vez', Boolean(pino.da_vez));
-            this.rotularPino(elemento, pino, rotulos);
+            const chave = JSON.stringify([pino.da_vez,pino.fora,pino.estado,pino.condicoes,pino.forcas]);
+            if (!anteriores || elemento.chaveIndicadores !== chave) {
+                const { indicadores, rotulos } = indicadoresDoPino(pino);
+                if (anteriores) anteriores.replaceWith(indicadores);
+                else elemento.append(indicadores);
+                elemento.rotulosDoPino = rotulos;
+                elemento.chaveIndicadores = chave;
+                elemento.classList.toggle('rpg9-pino-da-vez', Boolean(pino.da_vez));
+            }
+            this.rotularPino(elemento, pino);
         } else {
             elemento.setAttribute('aria-label', pino.movel ? 'Mover ' + pino.nome : pino.nome);
             elemento.title = pino.movel ? 'Duplo clique ou Enter para abrir a ficha' : pino.nome;
@@ -511,7 +518,7 @@ export class CenaRpg9 {
         if (this.mesa.atividades?.interagir(id)) return;
         if (sistema.atualizarBarra(this.mesa, id)) {
             interfaceCena?.minimizarFicha();
-            if (interfaceCena?.ampliada) this.mesa.barraCombate.classList.add('mao-ampliada');
+            if (!interfaceCena?.mostrarMao && interfaceCena?.ampliada) this.mesa.barraCombate.classList.add('mao-ampliada');
         }
     }
 
@@ -577,6 +584,39 @@ export class CenaRpg9 {
         this.opcoesAvatar.setAttribute('aria-expanded', 'false');
     }
 
+    habilitarDeslocamento() {
+        const area = this.area;
+        area.tabIndex = 0;
+        this.imagem.draggable = false;
+        let gesto;
+        // Toque no fundo usa a rolagem nativa. No mouse, só capturar após
+        // ultrapassar a tolerância, sem converter o fim de um arraste em
+        // clique de movimento, seleção de alvo ou investigação.
+        area.addEventListener('pointerdown', e => {
+            if (!e.isPrimary || e.button !== 0) return;
+            gesto = null;
+            if (e.target.closest('button,input,select,a')) return;
+            gesto = { id:e.pointerId, x:e.clientX, y:e.clientY, esquerda:area.scrollLeft, topo:area.scrollTop };
+        }, true);
+        area.addEventListener('pointermove', e => {
+            if (gesto?.id !== e.pointerId || !e.buttons) return;
+            const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
+            if (!gesto.moveu && Math.hypot(dx,dy) < 6) return;
+            gesto.moveu = true;
+            if (e.pointerType === 'touch') return;
+            if (!area.hasPointerCapture(e.pointerId)) area.setPointerCapture(e.pointerId);
+            area.scrollTo(gesto.esquerda - dx, gesto.topo - dy);
+        });
+        area.addEventListener('pointercancel', () => { gesto = null; });
+        area.addEventListener('click', e => {
+            if (gesto?.moveu && e.detail) {
+                e.stopImmediatePropagation();
+                e.preventDefault();
+            }
+            gesto = null;
+        }, true);
+    }
+
     iniciarArraste(id, evento) {
         if (this.mesa.interfaceCena?.acoesMapa?.mirando) return;
         if (evento.button !== 0 || !evento.isPrimary || this.arraste || this.movendo.has(id)) return;
@@ -588,7 +628,7 @@ export class CenaRpg9 {
         }
         const { clientX, clientY, pointerId, currentTarget: elemento } = evento;
         const area = this.quadro.getBoundingClientRect();
-        this.arraste = { id, pointerId, clientX, clientY, x: pino.x, y: pino.y, area, destino: null };
+        this.arraste = { tolerancia: this.mesa.interfaceCena ? (evento.pointerType === 'touch' ? 12 : 6) : 4, id, pointerId, clientX, clientY, x: pino.x, y: pino.y, area, destino: null };
         elemento.focus({ preventScroll: true });
         elemento.setPointerCapture(pointerId);
     }
@@ -598,7 +638,7 @@ export class CenaRpg9 {
         if (!arraste || evento.pointerId !== arraste.pointerId) return;
         const dx = evento.clientX - arraste.clientX;
         const dy = evento.clientY - arraste.clientY;
-        if (!arraste.destino && Math.hypot(dx, dy) < 4) return;
+        if (!arraste.destino && Math.hypot(dx, dy) < arraste.tolerancia) return;
         arraste.destino = {
             x: ajustar(arraste.x + dx / arraste.area.width * limite),
             y: ajustar(arraste.y + dy / arraste.area.height * limite)
@@ -632,7 +672,7 @@ export class CenaRpg9 {
     }
 
     moverParaPonto(evento) {
-        if (this.mesa.interfaceCena?.acoesMapa?.mirando) return;
+        if (this.mesa.interfaceCena?.acoesMapa?.mirando || evento.defaultPrevented) return;
         if (this.seletorPinos && !this.seletorPinos.painel.hidden) return;
         if (!this.estado?.pinos.some(p => p.id===this.selecionado && p.movel) || evento.target.closest('.rpg9-cena-pino')) return;
         const { left, top, width, height } = this.quadro.getBoundingClientRect();

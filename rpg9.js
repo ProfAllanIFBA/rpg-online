@@ -1,6 +1,6 @@
 import { botao, campo, entrada, grupo, no, numero, seletor, textoVazio } from './rpg9-ui.js?v=7';
-import { CenaRpg9 } from './rpg9-cena.js?v=56';
-import { InterfaceCena } from './rpg9-interface-cena.js?v=5';
+import { CenaRpg9 } from './rpg9-cena.js?v=57';
+import { InterfaceCena } from './rpg9-interface-cena.js?v=6';
 import { MidiasRpg9 } from './rpg9-midia.js?v=5';
 
 import { EncontrosRpg9 } from './rpg9-encontros.js?v=2';
@@ -242,6 +242,7 @@ export class MesaCampanha {
         this.sistema.atualizarFichaDeJogo?.(this);
         this.cena.atualizarControles();
         this.atividades?.sincronizar();
+        this.interfaceCena?.resposta?.confirmacao.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('form')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-ficha]')?.dispatchEvent(new Event('mesa:estado'));
         this.dialogo.querySelector('[data-rpg9-acampamento]')?.dispatchEvent(new Event('mesa:estado'));
@@ -343,7 +344,12 @@ export class MesaCampanha {
         const fila = this.interfaceCena.acoesMapa.fila, contexto = fila.contexto;
         try {
             const resultado = await this.enviarOperacao(acao, dados);
-            if (contexto === fila.contexto) fila.concluida(acao, dados);
+            if (contexto === fila.contexto) {
+                fila.concluida(acao, dados);
+                if (!fila.itens.some(i => i.chave === chave) && /^(defesa|resistencia):/.test(chave)) {
+                    this.interfaceCena.resposta?.fechar();
+                }
+            }
             return resultado;
         } finally {
             ocupadas.delete(chave);
@@ -383,7 +389,7 @@ export class MesaCampanha {
         controle.disabled = true;
         controle.setAttribute('aria-busy', 'true');
         this.informar('');
-        const avisoDialogo = this.dialogo.contains(controle) && this.dialogo.querySelector('.rpg9-aviso');
+        const avisoDialogo = controle.closest('dialog')?.querySelector('.rpg9-aviso');
         if (avisoDialogo) avisoDialogo.textContent = '';
         try {
             await agir();
@@ -403,34 +409,41 @@ export class MesaCampanha {
         }
     }
 
-    abrirDialogo(titulo, conteudo, { voltar, carta } = {}) {
+    abrirDialogo(titulo, conteudo, { voltar, carta, janela = this.dialogo } = {}) {
         const nome = no('h2', titulo);
-        nome.id = 'rpg9-dialogo-titulo';
+        const principal = janela === this.dialogo;
+        nome.id = principal ? 'rpg9-dialogo-titulo' : 'resposta-titulo';
         const fechar = botao('Fechar', () => {
-            if (!this.dialogo.querySelector('[aria-busy="true"]')) this.dialogo.close();
+            if (!janela.querySelector('[aria-busy="true"]')) janela.close();
         });
         const cabecalho = grupo('rpg9-linha rpg9-dialogo-cabecalho', nome, fechar);
         const aviso = no('p', null, 'rpg9-aviso');
         aviso.setAttribute('role', 'status');
-        this.dialogo.replaceChildren(cabecalho, aviso, conteudo);
-        if (voltar) this.dialogo.append(botao('Voltar à ficha', voltar));
-        this.dialogo.classList.toggle('rpg9-dialogo-carta', Boolean(carta));
-        this.dialogo.scrollTop = 0;
-        if (!this.dialogo.open) this.dialogo.showModal();
-        this.atividades?.cabecalho(cabecalho, conteudo);
+        janela.replaceChildren(cabecalho, aviso, conteudo);
+        if (voltar) janela.append(botao('Voltar à ficha', voltar));
+        janela.classList.toggle('rpg9-dialogo-carta', Boolean(carta));
+        janela.scrollTop = 0;
+        if (!janela.open) janela.showModal();
+        if (principal) {
+            this.atividades?.cabecalho(cabecalho, conteudo);
+            this.interfaceCena?.resposta?.avisar();
+        }
     }
 
     abrirFormulario(titulo, campos, rotulo, salvar) {
+        const resposta = this.interfaceCena?.resposta;
+        const janela = resposta?.painel.open
+            ? resposta.confirmacao : this.dialogo;
         const formulario = no('form', null, 'rpg9-formulario');
         const enviar = no('button', rotulo);
         enviar.type = 'submit';
         formulario.append(...campos, enviar);
         formulario.addEventListener('submit', async evento => {
             evento.preventDefault();
-            if (await this.executar(enviar, salvar) && (!this.atividades || formulario.isConnected)) this.dialogo.close();
+            if (await this.executar(enviar, salvar) && (!this.atividades || formulario.isConnected)) janela.close();
         });
-        this.abrirDialogo(titulo, formulario);
-        return { formulario, enviar, cabecalho: this.dialogo.querySelector('#rpg9-dialogo-titulo') };
+        this.abrirDialogo(titulo, formulario, { janela });
+        return { formulario, enviar, cabecalho: janela.querySelector('h2') };
     }
 }
 

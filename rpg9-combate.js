@@ -71,7 +71,7 @@ function montarBarra(mesa, painel) {
     const arvore = botao('Árvore', () => abrirArvore(mesa, painel.dataset.ficha));
     const turno = botao('Encerrar turno', () => encerrar(mesa));
     const repetir = botao('Repetir ação', () => abrir('preparo', ultimaAcao(mesa, painel.dataset.ficha)));
-    const recolher = botao('Ocultar mão', () => painel.classList.remove('mao-ampliada'), 'rpg9-secundario mao-recolher');
+    const recolher = botao('Ocultar mão', () => mesa.interfaceCena?.mostrarMao ? mesa.interfaceCena.mostrarMao(false) : painel.classList.remove('mao-ampliada'), 'rpg9-secundario mao-recolher');
     topo.append(escolher, ...(mesa.atividades ? [
         botao('Mochila', () => mesa.atividades.abrir('mochila')),
         botao('Diário', () => mesa.atividades.abrir('diario')),
@@ -180,6 +180,12 @@ export function atualizarBarra(mesa, id) {
     }
     escolher.value = ficha.id;
     escolher.disabled = Boolean(mapa?.preparo);
+    const pa = e.turnos_ativos === false ? null : saldoPa(ficha);
+    if (!mudou && Number.isFinite(pa) && Number.isFinite(barra.pa) && barra.pa !== pa) {
+        const delta = pa - barra.pa;
+        mesa.feedback?.mostrar?.(barra.saldo.parentElement, [(delta > 0 ? '+' : '') + delta + ' PA'], 'turno');
+    }
+    barra.pa = pa;
     barra.saldo.textContent = e.turnos_ativos === false ? 'Sem contagem de PA' : saldoPa(ficha) + '/' + paPorTurno(ficha) + ' PA';
     barra.reservas.textContent = ['FV','FM','FE'].filter(k => ficha.forcas?.[k]).map(k => {
         const v = ficha.forcas[k];
@@ -230,6 +236,7 @@ export function atualizarBarra(mesa, id) {
     if (!mudou && antigo.open && pendentes.tagName === 'DETAILS') pendentes.open = true;
     if (mudou || !antigo.isEqualNode(pendentes)) antigo.replaceWith(pendentes);
     trilho.scrollLeft = posicao;
+    if (escolhida) mesa.interfaceCena?.mostrarMao?.();
     barra.ajustar();
     return Boolean(escolhida);
 }
